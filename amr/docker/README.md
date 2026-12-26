@@ -112,13 +112,15 @@ docker compose build
 |----------------------------------|------------------------------|-------|------------------------------------------------|
 | `ros2_ws/src`                    | `/ros2_ws/src`               | rw    | ROS2-Pakete (Quellcode)                        |
 | `amr/scripts`                    | `/amr_scripts`, `/scripts`   | ro    | Symlink-Aufloesung fuer `my_bot/my_bot/`       |
-| `~/amr_bags`                     | `/amr_bags`                  | ro    | Referenzaufnahmen                              |
+| `AMR_BAGS`, sonst `~/amr_bags`   | `/amr_bags`                  | ro    | Referenzaufnahmen                              |
 | Volumes `dev_jazzy_build/install/log` | `/ros2_ws/build,install,log` | rw    | Eigener Build-Cache, getrennt vom Pi-Container |
+
+**Ablage der Aufnahmen:** Ohne weitere Angabe bindet der dev-Container `~/amr_bags` ein. Liegen die Aufnahmen auf dem Entwicklungsrechner woanders, den Ordner in `amr/docker/.env` eintragen (nicht versioniert), etwa `AMR_BAGS=${HOME}/<bag-ordner>`. Der Pfad muss existieren, sonst legt Docker dort einen leeren Ordner an, und im Container fehlen die Aufnahmen ohne Fehlermeldung. `AMR_BAGS` gilt nur fuer den dev-Container; der Pi-Container `amr_ros2` und `record_reference_bags.sh` verwenden immer `~/amr_bags`.
 
 **Einrichtung** (einmalig):
 
 ```bash
-mkdir -p ~/amr_bags                              # vor dem ersten Start, sonst legt Docker es als root an
+mkdir -p ~/amr_bags                              # nur ohne AMR_BAGS; vor dem ersten Start, sonst legt Docker es als root an
 cd amr-autonomy-lab/amr/docker
 docker compose -f docker-compose.dev.yml build   # nur Mac/iMac; braucht Internet (iMac x86_64: ca. 7 Min, MacBook arm64: ca. 2 Min)
 ```
@@ -151,8 +153,8 @@ ros2 bag play /tmp/k7v_probe
 **Referenzaufnahmen holen und abspielen:**
 
 ```bash
-# auf dem Mac
-rsync -av pi@amr.local:amr_bags/ ~/amr_bags/
+# auf dem Mac; <bag-ordner> ist der Pfad aus AMR_BAGS, sonst ~/amr_bags
+rsync -av pi@amr.local:amr_bags/ <bag-ordner>/
 
 # im Container
 ros2 bag info /amr_bags/<JJJJMMTT_HHMM>_<szene>

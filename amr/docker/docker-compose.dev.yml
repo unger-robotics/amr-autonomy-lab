@@ -13,7 +13,7 @@
 # ROS-2-Teilnehmer ausserhalb des Containers, also auch nicht den Fahrkern.
 #
 # Verwendung (Details in README.md, Abschnitt "Entwicklung ohne Roboter"):
-#   mkdir -p ~/amr_bags                                 # einmalig
+#   mkdir -p ~/amr_bags                                 # einmalig, entfaellt mit AMR_BAGS in .env
 #   docker compose -f docker-compose.dev.yml build      # nur Mac/iMac, NICHT auf dem Pi
 #   docker compose -f docker-compose.dev.yml up -d      # auf dem Pi: up -d --no-build
 #   docker compose -f docker-compose.dev.yml exec amr-dev /entrypoint.sh bash
@@ -50,8 +50,8 @@ services:
       - ../scripts:/amr_scripts:ro
       - ../scripts:/scripts:ro
 
-      # Referenzaufnahmen (nur lesen)
-      - ${HOME}/amr_bags:/amr_bags:ro
+      # Referenzaufnahmen (nur lesen). Anderer Ordner: AMR_BAGS in amr/docker/.env
+      - ${AMR_BAGS:-${HOME}/amr_bags}:/amr_bags:ro
 
       # Eigener Build-Cache, getrennt von den Volumes des Pi-Containers und
       # von den Humble-Volumes dev_* (Python-3.10-Artefakte)
