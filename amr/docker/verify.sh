@@ -41,9 +41,12 @@ else
 fi
 echo ""
 
-# Hilfsfunktion: Befehl im Container ausfuehren
+# Hilfsfunktion: Befehl im Container ausfuehren. Der Waechter (stop_guard.py) ist dort PID 1 und
+# schreibt seine Meldungen auf stdout; sie gehoeren nicht zur Ausgabe des Befehls. Der
+# Rueckgabewert bleibt der des Befehls, nicht der von sed.
 run_in_container() {
-    docker compose -f "$AMR_COMPOSE_FILE" run --rm -T amr "$@" 2>/dev/null
+    docker compose -f "$AMR_COMPOSE_FILE" run --rm -T amr "$@" 2>/dev/null | sed '/^stop_guard: /d'
+    return "${PIPESTATUS[0]}"
 }
 
 # ---------------------------------------------------------------------------
