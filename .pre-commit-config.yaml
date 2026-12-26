@@ -1,4 +1,4 @@
-# pre-commit Konfiguration fuer amr-projekt
+# pre-commit Konfiguration fuer amr-autonomy-lab
 # Installation: .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pre-commit install
 # Manuell: pre-commit run --all-files
 repos:

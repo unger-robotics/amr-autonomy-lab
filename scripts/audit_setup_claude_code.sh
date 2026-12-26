@@ -2,7 +2,7 @@
 # Zweck: Installiert 4 Audit-Subagenten und einen Orchestrierungs-Befehl fuer Claude Code
 # Aufruf: ./scripts/audit_setup_claude_code.sh
 # Abhaengigkeiten: Claude Code CLI (claude), Bash 4.0+
-# Umgebung: Ausfuehrung im AMR-Projekt-Stammverzeichnis (amr-projekt/)
+# Umgebung: Ausfuehrung im AMR-Projekt-Stammverzeichnis (amr-autonomy-lab/)
 #
 # Architektur:
 #   Agent 1 (docs-auditor)     — docs/ gegen amr/ (Technik-Doku)

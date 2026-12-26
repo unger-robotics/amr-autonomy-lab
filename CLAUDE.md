@@ -410,7 +410,7 @@ Planung und Betrieb: `planung/` enthaelt Testanleitungen, Messprotokolle, System
 
 ## Online-Dokumentation (MkDocs Material + GitHub Pages)
 
-- Live-Site: `https://unger-robotics.github.io/amr-projekt/`
+- Live-Site: `https://unger-robotics.github.io/amr-autonomy-lab/`
 - Konfiguration: `mkdocs.yml` (Material-Theme, deutsche Sprache, Mermaid, Minify)
 - Custom Theme: `docs/stylesheets/extra.css` (HUD-Farbdesign: BgBase #0B131E, AccPrim #00E5FF, StatSucc #00FF66, StatCrit #FF2A40)
 - Logo/Favicon: `docs/assets/amr_hud_icon.svg`

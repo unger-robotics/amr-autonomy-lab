@@ -54,7 +54,7 @@ Rohbilder (`/camera/image_raw`) sind bewusst nicht enthalten, sie kaemen auf ca.
 Voraussetzung: Der Stack laeuft mit den Argumenten der Szene, und `~/amr_bags` existiert.
 
 ```bash
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 amr/scripts/record_reference_bags.sh a_stand 60
 ```
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://unger-robotics.github.io/amr-projekt/sitemap.xml
+Sitemap: https://unger-robotics.github.io/amr-autonomy-lab/sitemap.xml

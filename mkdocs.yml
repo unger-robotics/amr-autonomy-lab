@@ -1,18 +1,18 @@
 # =============================================================================
 # MkDocs-Konfiguration – AMR-Plattform Dokumentation
-# Repo: unger-robotics/amr-projekt
+# Repo: unger-robotics/amr-autonomy-lab
 # Theme: Material for MkDocs (SEO-optimiert, responsive, Dark Mode)
 # =============================================================================
 
 site_name: "AMR-Plattform – Autonomer Mobiler Roboter"
-site_url: "https://unger-robotics.github.io/amr-projekt/"
+site_url: "https://unger-robotics.github.io/amr-autonomy-lab/"
 site_description: >-
   Offene Robotik-Plattform mit ROS 2 Jazzy, ESP32-S3 micro-ROS und
   Raspberry Pi 5. Projektarbeit nach VDI 2206. Lernplattform fuer
   autonomes Fahren im Kfz-Massstab.
 site_author: "Jan Unger"
-repo_url: "https://github.com/unger-robotics/amr-projekt"
-repo_name: "unger-robotics/amr-projekt"
+repo_url: "https://github.com/unger-robotics/amr-autonomy-lab"
+repo_name: "unger-robotics/amr-autonomy-lab"
 copyright: "© 2026 Jan Unger – AMR-Plattform Dokumentation"
 
 # =============================================================================
@@ -121,7 +121,7 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/unger-robotics/amr-projekt
+      link: https://github.com/unger-robotics/amr-autonomy-lab
       name: AMR-Plattform auf GitHub
   generator: false   # "Made with MkDocs" Footer ausblenden
   # Google Analytics einbinden (optional – ID ersetzen):

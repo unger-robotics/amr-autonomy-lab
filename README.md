@@ -1,7 +1,7 @@
 # AMR — Autonomes Fahrzeug im Kleinformat
 
-[![Release](https://img.shields.io/github/v/release/unger-robotics/amr-projekt)](https://github.com/unger-robotics/amr-projekt/releases/latest)
-[![Docs](https://img.shields.io/badge/docs-online-00E5FF)](https://unger-robotics.github.io/amr-projekt/)
+[![Release](https://img.shields.io/github/v/release/unger-robotics/amr-autonomy-lab)](https://github.com/unger-robotics/amr-autonomy-lab/releases/latest)
+[![Docs](https://img.shields.io/badge/docs-online-00E5FF)](https://unger-robotics.github.io/amr-autonomy-lab/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](amr/LICENSE)
 [![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy-blue)](https://docs.ros.org/en/jazzy/)
 [![Platform](https://img.shields.io/badge/platform-Raspberry_Pi_5-c51a4a)](https://www.raspberrypi.com/products/raspberry-pi-5/)
@@ -301,7 +301,7 @@ cd amr/docker/
 ## Projektstruktur
 
 ```
-amr-projekt/
+amr-autonomy-lab/
 ├── amr/                            Fahrkern (Kfz: Antriebsstrang + ECUs)
 │   ├── mcu_firmware/
 │   │   ├── drive_node/             ECM: Antrieb, PID, Odometrie, LED
@@ -406,7 +406,7 @@ Hardwareunterlagen und Medien liegen auf dem Mac neben dem Repository in `amr-fa
 ## Online-Dokumentation
 
 Die vollstaendige Projektdokumentation ist unter
-**[unger-robotics.github.io/amr-projekt](https://unger-robotics.github.io/amr-projekt/)**
+**[unger-robotics.github.io/amr-autonomy-lab](https://unger-robotics.github.io/amr-autonomy-lab/)**
 verfuegbar.
 
 ## Lizenz

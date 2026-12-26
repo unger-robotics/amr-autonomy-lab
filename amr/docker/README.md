@@ -119,7 +119,7 @@ docker compose build
 
 ```bash
 mkdir -p ~/amr_bags                              # vor dem ersten Start, sonst legt Docker es als root an
-cd amr-projekt/amr/docker
+cd amr-autonomy-lab/amr/docker
 docker compose -f docker-compose.dev.yml build   # nur Mac/iMac; braucht Internet (iMac x86_64: ca. 7 Min, MacBook arm64: ca. 2 Min)
 ```
 

@@ -31,7 +31,7 @@ cat /etc/udev/rules.d/99-amr-mcu.rules
 Die udev-Regeln werden durch `host_setup.sh` installiert:
 
 ```bash
-cd ~/amr-projekt/amr/docker
+cd ~/amr-autonomy-lab/amr/docker
 sudo bash host_setup.sh
 ```
 

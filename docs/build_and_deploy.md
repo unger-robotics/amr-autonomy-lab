@@ -201,14 +201,14 @@ Der Live-Betrieb benoetigt vier Terminals. T1 ist einmalig (Reset + Pruefung), T
 ```bash
 lsusb
 ls /dev/ttyACM* /dev/ttyUSB* /dev/amr_*
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 python3 -c "import serial,time;[exec('s=serial.Serial(p,921600);s.dtr=False;s.rts=True;time.sleep(0.1);s.dtr=True;s.rts=False;time.sleep(0.05);s.dtr=False;s.close()') for p in ['/dev/amr_drive','/dev/amr_sensor']]"
 ```
 
 ### T2: Full-Stack Launch mit allen Subsystemen
 
 ```bash
-cd ~/amr-projekt/amr/docker
+cd ~/amr-autonomy-lab/amr/docker
 ./run.sh ros2 launch my_bot full_stack.launch.py \
     use_dashboard:=True use_camera:=True use_vision:=True \
     use_audio:=True use_respeaker:=True use_tts:=True \
@@ -228,14 +228,14 @@ Erfolgsindikatoren:
 ### T3: Hailo-8L Vision auf dem Host (Python 3.13)
 
 ```bash
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 python3 amr/scripts/host_hailo_runner.py
 ```
 
 Falls keine Hailo-Hardware angeschlossen ist:
 
 ```bash
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 PYTHONUNBUFFERED=1 python3 amr/scripts/host_hailo_runner.py --fallback
 ```
 
@@ -247,7 +247,7 @@ Kriterium:
 ### T4: Vite-Dev-Server Dashboard
 
 ```bash
-cd ~/amr-projekt/dashboard
+cd ~/amr-autonomy-lab/dashboard
 npm run dev
 ```
 
@@ -258,7 +258,7 @@ Die Benutzeroberflaeche ist danach erreichbar unter `https://amr.local:5173/`.
 Im laufenden System ueber ein zweites Terminal pruefen:
 
 ```bash
-cd ~/amr-projekt/amr/docker
+cd ~/amr-autonomy-lab/amr/docker
 ./run.sh exec bash
 ```
 

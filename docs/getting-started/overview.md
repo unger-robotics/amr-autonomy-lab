@@ -24,8 +24,8 @@ Die **AMR-Plattform** (Autonomous Mobile Robot) ist ein offenes Robotik-Projekt,
 ### 1. Repository klonen
 
 ```bash
-git clone https://github.com/unger-robotics/amr-projekt.git
-cd amr-projekt
+git clone https://github.com/unger-robotics/amr-autonomy-lab.git
+cd amr-autonomy-lab
 ```
 
 ### 2. Host-Setup und Docker-Image

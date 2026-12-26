@@ -1,4 +1,4 @@
-# Ruff-Konfiguration fuer amr-projekt
+# Ruff-Konfiguration fuer amr-autonomy-lab
 # Python-Linting + Formatierung (ersetzt Flake8, Black, isort)
 
 target-version = "py312"

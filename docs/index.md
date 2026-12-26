@@ -33,8 +33,8 @@ Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
 
 ```bash
 # Repository klonen
-git clone https://github.com/unger-robotics/amr-projekt.git
-cd amr-projekt
+git clone https://github.com/unger-robotics/amr-autonomy-lab.git
+cd amr-autonomy-lab
 
 # Dokumentation lokal bauen (erfordert Python 3.10+)
 pip install mkdocs-material mkdocs-minify-plugin pymdown-extensions
@@ -46,7 +46,7 @@ Die Dokumentation ist dann unter `http://127.0.0.1:8000` erreichbar.
 ## Projektstruktur
 
 ```
-amr-projekt/
+amr-autonomy-lab/
 ├── amr/mcu_firmware/      # ESP32-S3 Firmware (PlatformIO + micro-ROS)
 ├── amr/pi5/ros2_ws/       # ROS 2 Workspace (Pi 5)
 ├── amr/docker/            # Dockerfile, docker-compose, run.sh
@@ -71,4 +71,4 @@ amr-projekt/
 
 Dieses Projekt ist Teil einer Projektarbeit.
 
-[:fontawesome-brands-github: Repository auf GitHub](https://github.com/unger-robotics/amr-projekt){ .md-button .md-button--primary }
+[:fontawesome-brands-github: Repository auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab){ .md-button .md-button--primary }

@@ -13,7 +13,7 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 # Zielpfad relativ zum Home-Verzeichnis auf dem Mac (rsync host:pfad),
 # ueberschreibbar per AMR_SYNC_REMOTE_BASE
-REMOTE_BASE="${AMR_SYNC_REMOTE_BASE:-daten/projekts/amr-projekt}"
+REMOTE_BASE="${AMR_SYNC_REMOTE_BASE:-daten/projekts/amr-fahrzeuglabor/amr-autonomy-lab}"
 
 SOURCE="${1:-mac}"
 

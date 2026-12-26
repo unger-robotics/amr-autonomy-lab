@@ -224,7 +224,7 @@ cd amr/docker/
 **Terminal 2 — Hailo-Runner auf dem Host:**
 
 ```bash
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 PYTHONUNBUFFERED=1 python3 amr/scripts/host_hailo_runner.py \
     --model hardware/models/yolov8s.hef --threshold 0.35
 ```
@@ -238,7 +238,7 @@ PYTHONUNBUFFERED=1 python3 amr/scripts/host_hailo_runner.py --fallback
 **Terminal 3 — Benutzeroberflaeche:**
 
 ```bash
-cd ~/amr-projekt/dashboard
+cd ~/amr-autonomy-lab/dashboard
 npm run dev
 ```
 

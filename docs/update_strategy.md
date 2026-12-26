@@ -132,7 +132,7 @@ docker run --rm --entrypoint bash amr-ros2-jazzy:latest \
   -c "pip freeze" > image-vorher-pip.txt
 
 # Neues Image bauen (nur docker-compose.yml; docker-compose.dev.yml auf dem Pi nie bauen)
-cd ~/amr-projekt/amr/docker
+cd ~/amr-autonomy-lab/amr/docker
 docker compose build --no-cache --pull
 ./run.sh colcon build --packages-select my_bot --symlink-install
 ./verify.sh
@@ -186,8 +186,8 @@ Weitere installierte Plattformversionen (Mac: 7.1.2 und 9.0.0) bleiben liegen, w
 PATH="$HOME/.platformio/penv/bin:$PATH" pio pkg install -g -p espressif32@<version>
 
 # Validierung: beide Knoten bauen, ohne Upload
-cd ~/amr-projekt/amr/mcu_firmware/drive_node && PATH="$HOME/.platformio/penv/bin:$PATH" pio run -e drive_node
-cd ~/amr-projekt/amr/mcu_firmware/sensor_node && PATH="$HOME/.platformio/penv/bin:$PATH" pio run -e sensor_node
+cd ~/amr-autonomy-lab/amr/mcu_firmware/drive_node && PATH="$HOME/.platformio/penv/bin:$PATH" pio run -e drive_node
+cd ~/amr-autonomy-lab/amr/mcu_firmware/sensor_node && PATH="$HOME/.platformio/penv/bin:$PATH" pio run -e sensor_node
 
 # Flash- und RAM-Belegung sowie sha256 von firmware.bin gegen den vorigen Build vergleichen
 ```
@@ -287,7 +287,7 @@ STAND=JJJJMMTT   # gewaehlten Stand eintragen
 gzip -t ~/amr-backup/amr-rootfs-$STAND.tar.gz && echo "Archiv lesbar"
 shasum -a 256 ~/amr-backup/amr-rootfs-$STAND.tar.gz > ~/amr-backup/amr-rootfs-$STAND.tar.gz.sha256
 tar -tzf ~/amr-backup/amr-rootfs-$STAND.tar.gz \
-  | grep -E 'home/pi/amr-projekt/$|boot/firmware/(config.txt|initramfs_2712)$|boot/vmlinuz-'
+  | grep -E 'home/pi/amr-autonomy-lab/$|boot/firmware/(config.txt|initramfs_2712)$|boot/vmlinuz-'
 ```
 
 ### Kernel-Rueckweg ohne Kartenabbild (Mac)
@@ -356,8 +356,8 @@ Karten gleicher Nenngroesse unterscheiden sich in der genauen Kapazitaet. Ist di
 cat /etc/debian_version && uname -r     # Stand vor dem Update?
 apt-mark showhold                      # Holds aus Schicht 1 und 2 vorhanden?
 findmnt / /boot/firmware               # beide Partitionen eingehaengt?
-cd ~/amr-projekt && git status --short && git log -1 --oneline
-cd ~/amr-projekt/amr/docker && ./verify.sh
+cd ~/amr-autonomy-lab && git status --short && git log -1 --oneline
+cd ~/amr-autonomy-lab/amr/docker && ./verify.sh
 ```
 
 Erst danach Teilsysteme in Betrieb nehmen; Aktorik- und Fahrtests nur nach Freigabe.
