@@ -74,7 +74,7 @@ Die Ziele laufen gleichzeitig. Ohne Fehler erscheint eine Zeile je Testdatei, so
 - **Regelsets:** E/W (pycodestyle), F (Pyflakes), I (isort), UP (pyupgrade), B (bugbear), C4 (comprehensions), SIM (simplify), C90 (McCabe)
 - **McCabe max-complexity:** 15
 - **Ignoriert:** E501 (Zeilenlaenge vom Formatter), E741 (mehrdeutige Variablennamen), SIM108 (Ternary), B008 (Funktionsaufruf in Default-Argument)
-- **Ausgeschlossene Verzeichnisse:** `my_bot/my_bot` (Symlink-Verzeichnis), `.venv`, `.pio`, `node_modules`, `dashboard`, `build`, `install`, `log`, `suche`, `sources`, `projektarbeit`
+- **Ausgeschlossene Verzeichnisse:** `my_bot/my_bot` (Symlink-Verzeichnis), `.venv`, `.pio`, `node_modules`, `dashboard`, `build`, `install`, `log`, `sources`, `projektarbeit`
 - **Per-file-ignores:** C901-Ausnahmen fuer `dashboard_bridge.py`, `hailo_inference_node.py`, `host_hailo_runner.py`, `hardware_info.py`, `hardware_info/*.py`, `scripts/md_to_html_converter.py`; F401 fuer Import-Fallback-Pattern (`dashboard_bridge.py`, `gemini_semantic_node.py`, `hailo_inference_node.py`, `host_hailo_runner.py`); SIM115 fuer `serial_latency_logger.py`; E501 fuer Launch-Dateien und `setup.py`
 - **Format:** Double quotes, Space indent
 

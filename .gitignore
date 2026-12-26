@@ -117,9 +117,6 @@ planung/vortrag/*.pdf
 projektarbeit/latex/out/
 planung/vortrag/out/
 
-# --- Suche: lokale PDF-Kopien ---
-suche/*.pdf
-
 # Kostentabellen (intern, nicht öffentlich)
 hardware/kosten/
 

@@ -9,7 +9,7 @@ extend-exclude = [
     "amr/pi5/ros2_ws/src/my_bot/my_bot",
     ".venv", ".pio", "node_modules", "dashboard",
     "build", "install", "log",
-    "suche", "sources", "projektarbeit",
+    "sources", "projektarbeit",
 ]
 
 [lint]

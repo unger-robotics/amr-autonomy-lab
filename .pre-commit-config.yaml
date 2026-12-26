@@ -21,7 +21,7 @@ repos:
         types: [python]
         exclude: >-
           (?x)^(amr/pi5/ros2_ws/src/my_bot/my_bot/(?!odom_to_tf\.py).*
-          |dashboard/.*|suche/.*|projektarbeit/.*)$
+          |dashboard/.*|projektarbeit/.*)$
 
   # clang-format: C++ Formatierung
   - repo: https://github.com/pre-commit/mirrors-clang-format
@@ -51,11 +51,11 @@ repos:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
         exclude: >-
-          (?x)^(projektarbeit|suche|sources)/
+          (?x)^(projektarbeit|sources)/
           |^amr/mcu_firmware/common/can/amr_vehicle\.(c|h)$
       - id: end-of-file-fixer
         exclude: >-
-          (?x)^(projektarbeit|suche|sources)/
+          (?x)^(projektarbeit|sources)/
           |^amr/mcu_firmware/common/can/amr_vehicle\.(c|h)$
       - id: check-yaml
         args: [--allow-multiple-documents, --unsafe]

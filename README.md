@@ -319,7 +319,6 @@ amr-projekt/
 ├── tests/                          pytest und GoogleTest auf dem Host (CAN, bag_check, Sicherheitslogik, Firmware)
 ├── scripts/                        Wartung, CAN-Codegenerator, Sync
 ├── sources/                        Literatur-Kernaussagen
-├── suche/                          Literaturrecherche
 └── transfer/                       Eingangsordner fuer Arbeitsauftraege
 ```
 
