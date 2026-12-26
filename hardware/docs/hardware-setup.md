@@ -24,7 +24,7 @@ Dieses Dokument beschreibt den **physischen Aufbau** (Stromversorgung, Verkabelu
 - **LED-Streifen** 12 V SMD 5050 (2 Segmente mit je 3 LEDs) ueber IRLZ24N (Low-Side)
 - **Energie:** Akkupack 3S1P aus Samsung INR18650-35E ohne BMS, Hauptsicherung 10 A, DC/DC-Wandler fuer den Pi 5 (5 V) und die Servos (6 V)
 
-> Schaltplaene (nur lokal, nicht im Repository, siehe Abschnitt 13): `hardware/schaltplan/amr_ESP32-S3#1_DriveNode.pdf`, `amr_ESP32-S3#2_SensorNode.pdf`, `amr_Raspberry_Pi5.pdf` und `amr_schaltplan_can.pdf` (Stand 03/2026) sowie `schaltplan.pdf` (Spannungsversorgung, Stand 12/2025). Massgeblich fuer Pins und Parameter sind `config_drive.h` und `config_sensors.h`.
+> Schaltplaene (nur lokal, nicht im Repository, siehe Abschnitt 13): `amr-fahrzeuglabor/amr-elektronik/schaltplan/amr_ESP32-S3#1_DriveNode.pdf`, `amr_ESP32-S3#2_SensorNode.pdf`, `amr_Raspberry_Pi5.pdf` und `amr_schaltplan_can.pdf` (Stand 03/2026) sowie `schaltplan.pdf` (Spannungsversorgung, Stand 12/2025). Massgeblich fuer Pins und Parameter sind `config_drive.h` und `config_sensors.h`.
 
 ---
 
@@ -606,10 +606,10 @@ Im Repository:
 - `amr/mcu_firmware/drive_node/platformio.ini` und `amr/mcu_firmware/sensor_node/platformio.ini` (Build, Ports, micro-ROS)
 - `docs/robot_parameters.md` (Parameterliste) und `docs/serial_port_management.md` (udev, DTR/RTS-Reset)
 
-Nur lokal (per `.gitignore` ausgeschlossen):
+Nur lokal, neben dem Repository im Ordner `amr-fahrzeuglabor/amr-elektronik/`:
 
-- `hardware/schaltplan/`: Schaltplaene je Knoten (`amr_ESP32-S3#1_DriveNode.pdf`, `amr_ESP32-S3#2_SensorNode.pdf`), Pi 5 (`amr_Raspberry_Pi5.pdf`), CAN-Bus (`amr_schaltplan_can.pdf`) und Spannungsversorgung (`schaltplan.pdf`, Stand 12/2025)
-- `hardware/kosten/` (Kosten) und `hardware/latex/` (Hardware-Spezifikation)
+- `schaltplan/`: Schaltplaene je Knoten (`amr_ESP32-S3#1_DriveNode.pdf`, `amr_ESP32-S3#2_SensorNode.pdf`), Pi 5 (`amr_Raspberry_Pi5.pdf`), CAN-Bus (`amr_schaltplan_can.pdf`) und Spannungsversorgung (`schaltplan.pdf`, Stand 12/2025)
+- `datasheet/` und `can-bus/` (Datenblaetter), `kosten/` (Kosten) und `latex/` (Hardware-Spezifikation, nur PDF)
 
 ---
 

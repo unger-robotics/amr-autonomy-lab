@@ -389,16 +389,18 @@ Code editieren
   ↓
 push-to-github.sh ──────────▶ main aktuell
                                                         git pull
-Medien aufnehmen
+Aufnahmen, Binaerdateien
   ↓
-sync_to_mac.sh all ────────────────────────────────────▶ Medien-Archiv
+sync_to_mac.sh all ────────────────────────────────────▶ amr-medien, Arbeitskopie
 ```
 
 ```bash
 ./scripts/sync/push-to-github.sh "feat: Beschreibung"   # Code → GitHub
-./scripts/sync/sync_to_mac.sh all                        # Medien → Mac(s)
-./scripts/sync/sync_from_mac.sh mac                      # Medien ← Mac
+./scripts/sync/sync_to_mac.sh all                        # Binaerdateien → Mac(s)
+./scripts/sync/sync_from_mac.sh mac                      # Binaerdateien ← Mac
 ```
+
+Hardwareunterlagen und Medien liegen auf dem Mac neben dem Repository in `amr-fahrzeuglabor/`. `sync_to_mac.sh` legt neue Aufnahmen aus `hardware/media/` dort in `amr-medien/` ab; die uebrigen Unterlagen nehmen die Sync-Skripte aus.
 
 `push-to-github.sh` nimmt mit `git add -A` alle Aenderungen auf. Weil das Repository oeffentlich ist, vorher `git status` pruefen: Schluessel, Zugangsdaten und lokale Berichte duerfen nicht in den Commit.
 

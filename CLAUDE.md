@@ -255,7 +255,6 @@ T1 ist einmalig (Reset + Pruefung), T2-T4 sind langlebige Prozesse in separaten 
 ```bash
 cd projektarbeit/latex/ && make        # Projektarbeit PDF (2x pdflatex)
 cd projektarbeit/latex/ && make once   # Schnelldurchlauf (1x)
-cd hardware/latex/ && make             # Hardware-Spezifikation PDF (Quellen nur lokal, gitignored)
 cd planung/vortrag/ && make            # Beamer-Vortrag PDF
 ```
 
@@ -330,7 +329,7 @@ Ein Wartungsskript fuer das Host-System gibt es nicht mehr (`rover_wartung.sh` e
 - `dashboard/` — React/Vite Benutzeroberflaeche
 - `projektarbeit/` — Projektarbeit (Markdown-Kapitel + LaTeX)
 - `planung/vortrag/` — Beamer-Praesentationen
-- `hardware/` — Hardware-Spezifikationen; `hardware/can-bus/amr_vehicle.dbc` ist die CAN-Signaldatenbank (Single Source of Truth). `hardware/latex/` und `hardware/kosten/` sind nur lokal (gitignored)
+- `hardware/` — Hardware-Spezifikationen; `hardware/can-bus/amr_vehicle.dbc` ist die CAN-Signaldatenbank (Single Source of Truth). Schaltplaene, Datenblaetter, Kosten und Medien liegen nur lokal neben dem Repository in `amr-fahrzeuglabor/` (`amr-elektronik/`, `amr-medien/`)
 - `validation/` — Messdaten und Auswertungen je Pruefung (P-CAN2, P-AD1)
 - `tests/` — pytest auf dem Host, C- und C++-Tests mit GoogleTest in `tests/gtest/` (Start ueber das `Makefile` im Projektstamm)
 - `transfer/` — Eingangsordner fuer Auftraege; uebernommene Inhalte gehoeren nach `docs/plan/` bzw. `validation/`
@@ -435,8 +434,8 @@ mkdocs build --strict
 
 ```bash
 ./scripts/sync/push-to-github.sh "feat: Beschreibung"   # Code → GitHub
-./scripts/sync/sync_to_mac.sh all                        # Medien → Mac(s)
-./scripts/sync/sync_from_mac.sh mac                      # Medien ← Mac
+./scripts/sync/sync_to_mac.sh all                        # Binaerdateien → Mac(s)
+./scripts/sync/sync_from_mac.sh mac                      # Binaerdateien ← Mac
 ```
 
-Code wird ueber GitHub synchronisiert, grosse Mediendateien direkt via rsync zwischen Pi 5 und Mac(s). `push-to-github.sh` nimmt mit `git add -A` alle Aenderungen auf; vorher `git status` pruefen (oeffentliches Repository).
+Code wird ueber GitHub synchronisiert, grosse Binaerdateien (HEF-Modell, Zertifikate, PDFs) direkt via rsync zwischen Pi 5 und Mac(s). Die nach `amr-fahrzeuglabor/` ausgelagerten Hardwareunterlagen nehmen die Sync-Skripte aus; neue Aufnahmen aus `hardware/media/` legt `sync_to_mac.sh` auf dem Mac in `amr-fahrzeuglabor/amr-medien/` ab. `push-to-github.sh` nimmt mit `git add -A` alle Aenderungen auf; vorher `git status` pruefen (oeffentliches Repository).

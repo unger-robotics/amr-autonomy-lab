@@ -37,6 +37,9 @@ fi
 
 # Regelreihenfolge: rsync wertet von oben nach unten aus,
 # erster Treffer entscheidet.
+# Die Regeln /hardware/... nehmen Unterlagen aus, die auf dem Mac in
+# amr-fahrzeuglabor/ liegen (amr-elektronik, amr-medien, amr-forschung);
+# versionierte Dateien aus diesen Ordnern kommen ueber Git.
 rsync -avz --progress \
     --exclude='.git/' \
     --exclude='node_modules/' \
@@ -45,6 +48,15 @@ rsync -avz --progress \
     --exclude='dashboard/dist/' \
     --exclude='site/' \
     --exclude='.DS_Store' \
+    --exclude='/hardware/schaltplan/' \
+    --exclude='/hardware/datasheet/' \
+    --exclude='/hardware/kosten/' \
+    --exclude='/hardware/latex/' \
+    --exclude='/hardware/media/' \
+    --exclude='/hardware/akku/*.HEIC' \
+    --exclude='/hardware/can-bus/*.pdf' \
+    --exclude='/hardware/can-bus/*.png' \
+    --exclude='/hardware/docs/*.pdf' \
     --include='*/' \
     --include='*.pdf' \
     --include='*.PDF' \

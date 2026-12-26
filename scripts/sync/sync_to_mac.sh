@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Synchronisiert grosse Binaerdateien vom Pi5 zu einem oder mehreren Zielen.
-# Erfasst automatisch alle Binaries im gesamten Projektbaum.
+# Erfasst automatisch alle Binaries im gesamten Projektbaum. Aufnahmen aus
+# hardware/media/ gehen in die Medienablage amr-fahrzeuglabor/amr-medien/.
 #
 # Verwendung: ./scripts/sync/sync_to_mac.sh [ZIEL]
 #   ZIEL: mac, book (alias mbp), all (Standard: all)
@@ -14,6 +15,8 @@ PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 # Zielpfad relativ zum Home-Verzeichnis auf dem Mac (rsync host:pfad),
 # ueberschreibbar per AMR_SYNC_REMOTE_BASE
 REMOTE_BASE="${AMR_SYNC_REMOTE_BASE:-daten/projekts/amr-projekt}"
+# Medienablage auf dem Mac, ueberschreibbar per AMR_SYNC_MEDIA_BASE
+MEDIA_BASE="${AMR_SYNC_MEDIA_BASE:-daten/projekts/amr-fahrzeuglabor/amr-medien}"
 
 sync_to_host() {
     local host="$1"
@@ -27,6 +30,9 @@ sync_to_host() {
 
     # Regelreihenfolge: rsync wertet von oben nach unten aus,
     # erster Treffer entscheidet.
+    # Die Regeln /hardware/... nehmen Unterlagen aus, die auf dem Mac in
+    # amr-fahrzeuglabor/ liegen (amr-elektronik, amr-medien, amr-forschung);
+    # versionierte Dateien aus diesen Ordnern kommen ueber Git.
     rsync -avz --progress \
         --exclude='.git/' \
         --exclude='node_modules/' \
@@ -35,6 +41,15 @@ sync_to_host() {
         --exclude='dashboard/dist/' \
         --exclude='site/' \
         --exclude='.DS_Store' \
+        --exclude='/hardware/schaltplan/' \
+        --exclude='/hardware/datasheet/' \
+        --exclude='/hardware/kosten/' \
+        --exclude='/hardware/latex/' \
+        --exclude='/hardware/media/' \
+        --exclude='/hardware/akku/*.HEIC' \
+        --exclude='/hardware/can-bus/*.pdf' \
+        --exclude='/hardware/can-bus/*.png' \
+        --exclude='/hardware/docs/*.pdf' \
         --include='*/' \
         --include='*.pdf' \
         --include='*.PDF' \
@@ -53,7 +68,19 @@ sync_to_host() {
         --include='*.hef' \
         --include='*.pem' \
         --exclude='*' \
-        "${PROJECT_DIR}/" "${host}:${REMOTE_BASE}/"
+        "${PROJECT_DIR}/" "${host}:${REMOTE_BASE}/" || return 1
+
+    # Aufnahmen: alles in hardware/media/, was nicht in Git liegt. Ein Mac ohne
+    # Medienablage erhaelt sie weiter in der Arbeitskopie.
+    local media_ziel="${MEDIA_BASE}"
+    if ! ssh -o ConnectTimeout=5 "${host}" "test -d '${MEDIA_BASE}'"; then
+        media_ziel="${REMOTE_BASE}/hardware/media"
+    fi
+    echo "--- Aufnahmen -> ${host}:${media_ziel}"
+    git -C "${PROJECT_DIR}/hardware/media" ls-files --others -z \
+        -- . ':(exclude,glob)**/.DS_Store' |
+        rsync -avz --progress --from0 --files-from=- \
+            "${PROJECT_DIR}/hardware/media/" "${host}:${media_ziel}/" || return 1
 
     echo "=== ${host}: Sync abgeschlossen ==="
 }
@@ -69,8 +96,11 @@ case "${TARGET}" in
         sync_to_host "book"
         ;;
     all)
-        sync_to_host "mac"
-        sync_to_host "book"
+        # Ein nicht erreichbarer Mac darf den anderen nicht aufhalten.
+        status=0
+        sync_to_host "mac" || status=1
+        sync_to_host "book" || status=1
+        exit "${status}"
         ;;
     *)
         echo "Unbekanntes Ziel: ${TARGET}"
