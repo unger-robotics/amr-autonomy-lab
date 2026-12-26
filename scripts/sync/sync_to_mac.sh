@@ -33,7 +33,8 @@ sync_to_host() {
     # Die Regeln /hardware/... nehmen Unterlagen aus, die auf dem Mac in
     # amr-fahrzeuglabor/ liegen (amr-elektronik, amr-medien, amr-forschung);
     # versionierte Dateien aus diesen Ordnern kommen ueber Git.
-    # planung/vortrag/ gibt es nicht mehr; auf dem Pi liegen dort noch alte Bauergebnisse.
+    # planung/vortrag/ gibt es nicht mehr; die Ausnahme haelt alte Bauergebnisse fern,
+    # falls ein Rechner den Ordner noch hat.
     rsync -avz --progress \
         --exclude='.git/' \
         --exclude='node_modules/' \
