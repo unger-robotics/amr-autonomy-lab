@@ -97,14 +97,10 @@ hailort.log
 # Profiling / Debug
 gstshark_*/
 
-# LaTeX-Build-Artefakte
-planung/vortrag/out/
-
 # Generierte LaTeX-PDFs (reproduzierbar via make)
 projektarbeit/latex/main.pdf
 projektarbeit/latex/farbdesign.pdf
 hardware/latex/main.pdf
-planung/vortrag/*.pdf
 
 # Linting-Caches
 .ruff_cache/
@@ -115,7 +111,9 @@ planung/vortrag/*.pdf
 
 # --- LaTeX-Build-Ausgabe ---
 projektarbeit/latex/out/
-planung/vortrag/out/
+
+# Vortrag liegt lokal in amr-fahrzeuglabor/amr-vortrag/; alte Bauergebnisse nie aufnehmen
+/planung/vortrag/
 
 # Kostentabellen (intern, nicht öffentlich)
 hardware/kosten/

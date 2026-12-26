@@ -24,7 +24,6 @@ Diese Datei ist die zentrale Referenz fuer Dokumentationskonventionen. Detaillie
 | `projektarbeit/` | Wissenschaftliche Projektarbeit (7 Kapitel) | Markdown + LaTeX |
 | `projektarbeit/latex/` | LaTeX-Kompilation der Projektarbeit | `.tex`, `.cls`, `.bib` |
 | `planung/` | Roadmap, Testanleitungen, Messprotokolle, Abschlussbericht | Markdown |
-| `planung/vortrag/` | Beamer-Praesentationen | LaTeX |
 | `hardware/` | Hardware-Spezifikationen, Akku, CAN-Bus mit DBC | Markdown, DBC |
 | `docs/` | Technische Referenzdokumente | Markdown |
 
@@ -107,7 +106,6 @@ Vollstaendige Stilregeln: `docs/projektarbeit_style.md`.
 ```bash
 cd projektarbeit/latex/ && make        # Projektarbeit PDF (2x pdflatex + bibtex)
 cd projektarbeit/latex/ && make once   # Schnelldurchlauf (1x pdflatex)
-cd planung/vortrag/ && make            # Beamer-Vortrag PDF
 ```
 
 ---

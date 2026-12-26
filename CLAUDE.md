@@ -255,7 +255,6 @@ T1 ist einmalig (Reset + Pruefung), T2-T4 sind langlebige Prozesse in separaten 
 ```bash
 cd projektarbeit/latex/ && make        # Projektarbeit PDF (2x pdflatex)
 cd projektarbeit/latex/ && make once   # Schnelldurchlauf (1x)
-cd planung/vortrag/ && make            # Beamer-Vortrag PDF
 ```
 
 ### Linting
@@ -328,8 +327,7 @@ Ein Wartungsskript fuer das Host-System gibt es nicht mehr (`rover_wartung.sh` e
 - `docs/plan/` — Phasenplan K0–K10, Arbeitsplaene, Berichte (K7-V), Verzahnung mit dem Leitbuch Winner (`verzahnung-leitbuch-winner.md`, geprueft von `tests/test_verzahnung.py`)
 - `dashboard/` — React/Vite Benutzeroberflaeche
 - `projektarbeit/` — Projektarbeit (Markdown-Kapitel + LaTeX)
-- `planung/vortrag/` — Beamer-Praesentationen
-- `hardware/` — Hardware-Spezifikationen; `hardware/can-bus/amr_vehicle.dbc` ist die CAN-Signaldatenbank (Single Source of Truth). Schaltplaene, Datenblaetter, Kosten und Medien liegen nur lokal neben dem Repository in `amr-fahrzeuglabor/` (`amr-elektronik/`, `amr-medien/`)
+- `hardware/` — Hardware-Spezifikationen; `hardware/can-bus/amr_vehicle.dbc` ist die CAN-Signaldatenbank (Single Source of Truth). Schaltplaene, Datenblaetter, Kosten und Medien liegen nur lokal neben dem Repository in `amr-fahrzeuglabor/` (`amr-elektronik/`, `amr-medien/`), ebenso der Beamer-Vortrag (`amr-vortrag/`)
 - `validation/` — Messdaten und Auswertungen je Pruefung (P-CAN2, P-AD1)
 - `tests/` — pytest auf dem Host, C- und C++-Tests mit GoogleTest in `tests/gtest/` (Start ueber das `Makefile` im Projektstamm)
 - `transfer/` — Eingangsordner fuer Auftraege; uebernommene Inhalte gehoeren nach `docs/plan/` bzw. `validation/`

@@ -40,7 +40,7 @@ fi
 # Die Regeln /hardware/... nehmen Unterlagen aus, die auf dem Mac in
 # amr-fahrzeuglabor/ liegen (amr-elektronik, amr-medien, amr-forschung);
 # versionierte Dateien aus diesen Ordnern kommen ueber Git.
-# Die Vortrags-PDFs erzeugt make auf jedem Rechner selbst.
+# planung/vortrag/ gibt es nicht mehr; auf dem Pi liegen dort noch alte Bauergebnisse.
 rsync -avz --progress \
     --exclude='.git/' \
     --exclude='node_modules/' \
@@ -59,7 +59,7 @@ rsync -avz --progress \
     --exclude='/hardware/can-bus/*.pdf' \
     --exclude='/hardware/can-bus/*.png' \
     --exclude='/hardware/docs/*.pdf' \
-    --exclude='/planung/vortrag/*.pdf' \
+    --exclude='/planung/vortrag/' \
     --include='*/' \
     --include='*.pdf' \
     --include='*.PDF' \
