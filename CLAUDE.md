@@ -232,19 +232,19 @@ Backend (dashboard_bridge.py) faellt auf HTTP/WS zurueck; Vite-Frontend erforder
 # T1: Reset beider ESP32-S3 via DTR/RTS, dann Geraete pruefen
 lsusb
 ls /dev/ttyACM* /dev/ttyUSB* /dev/amr_*
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 python3 -c "import serial,time;[exec('s=serial.Serial(p,921600);s.dtr=False;s.rts=True;time.sleep(0.1);s.dtr=True;s.rts=False;time.sleep(0.05);s.dtr=False;s.close()') for p in ['/dev/amr_drive','/dev/amr_sensor']]"
 
 # T2: Full-Stack Launch mit allen Subsystemen
-cd ~/amr-projekt/amr/docker
+cd ~/amr-autonomy-lab/amr/docker
 ./run.sh ros2 launch my_bot full_stack.launch.py use_dashboard:=True use_camera:=True use_vision:=True use_audio:=True use_respeaker:=True use_tts:=True use_voice:=True
 
 # T3: Hailo-8L Vision auf dem Host (Python 3.13, ohne API-Schluessel)
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 python3 amr/scripts/host_hailo_runner.py
 
 # T4: Vite-Dev-Server Dashboard
-cd ~/amr-projekt/dashboard
+cd ~/amr-autonomy-lab/dashboard
 npm run dev
 ```
 

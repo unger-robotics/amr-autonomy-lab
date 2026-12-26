@@ -64,22 +64,22 @@ Je Szene ein Foto und kurze Notizen: Objekt, Abstaende, Weg, Boden, Licht. Die N
 
 ```bash
 # T1: ESP32-Reset (die seriellen Ports muessen frei sein, kein micro_ros_agent darf laufen)
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 python3 -c "import serial,time;[exec('s=serial.Serial(p,921600);s.dtr=False;s.rts=True;time.sleep(0.1);s.dtr=True;s.rts=False;time.sleep(0.05);s.dtr=False;s.close()') for p in ['/dev/amr_drive','/dev/amr_sensor']]"
 
 # T2: Stack mit den Argumenten der Szenen a und c (woertlich, mit grossem T)
-cd ~/amr-projekt/amr/docker
+cd ~/amr-autonomy-lab/amr/docker
 ./run.sh ros2 launch my_bot full_stack.launch.py use_camera:=True use_dashboard:=True use_vision:=True
 
 # T3: Hailo-Runner auf dem Host, erst wenn T2 laeuft
-cd ~/amr-projekt && python3 amr/scripts/host_hailo_runner.py
+cd ~/amr-autonomy-lab && python3 amr/scripts/host_hailo_runner.py
 ```
 
 ### Kurzpruefung vor der ersten Aufnahme
 
 ```bash
 # T4
-cd ~/amr-projekt/amr/docker && ./run.sh exec bash
+cd ~/amr-autonomy-lab/amr/docker && ./run.sh exec bash
 ros2 topic hz /vision/detections   # ca. 5 Hz, mit Ctrl+C beenden
 ros2 topic hz /imu                 # ca. 38 Hz, mit Ctrl+C beenden
 exit
@@ -92,7 +92,7 @@ Fehlen `/imu` oder `/range/front`, ist die Sensor- und Sicherheitsbasis nicht ve
 Hindernis aufstellen, dann:
 
 ```bash
-cd ~/amr-projekt && amr/scripts/record_reference_bags.sh a_stand 60
+cd ~/amr-autonomy-lab && amr/scripts/record_reference_bags.sh a_stand 60
 ```
 
 Die Aufnahme beginnt ohne Countdown mit der Zeile `Aufnahme: ...`. Danach den Raum verlassen und nach ca. 80 s zurueckkommen.
@@ -125,17 +125,17 @@ Roboter auf die Startmarke stellen.
 # T1: ESP32-Reset wie in Durchgang 1 (nach jedem Stopp noetig, micro-ROS verbindet nicht neu)
 
 # T2: Stack mit Standardargumenten
-cd ~/amr-projekt/amr/docker && ./run.sh ros2 launch my_bot full_stack.launch.py
+cd ~/amr-autonomy-lab/amr/docker && ./run.sh ros2 launch my_bot full_stack.launch.py
 ```
 
 In T2 auf `Managed nodes are active` warten; dann ist Nav2 bereit. Den Roboter ab jetzt nicht mehr beruehren.
 
 ```bash
 # T5: Shell fuer das Fahrziel vorbereiten
-cd ~/amr-projekt/amr/docker && ./run.sh exec bash
+cd ~/amr-autonomy-lab/amr/docker && ./run.sh exec bash
 
 # T4: Aufnahme starten
-cd ~/amr-projekt && amr/scripts/record_reference_bags.sh b_nav2 60
+cd ~/amr-autonomy-lab && amr/scripts/record_reference_bags.sh b_nav2 60
 
 # T5: innerhalb von ca. 5 s nach der Zeile "Aufnahme: ..." das Ziel setzen
 ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose "{pose: {header: {frame_id: map}, pose: {position: {x: 2.0, y: 0.0}, orientation: {w: 1.0}}}}"
@@ -187,7 +187,7 @@ Bezug: Messvorschlag 1 in `docs/plan/bericht-k7v-phase1-4.md`, Anhang C.2.
 ## Abschluss
 
 ```bash
-cd ~/amr-projekt
+cd ~/amr-autonomy-lab
 git add validation/P-AD1/
 git commit -m "test(k7v): Referenzaufnahmen a bis c (J5)"
 git push

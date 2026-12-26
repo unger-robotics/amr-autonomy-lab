@@ -1004,7 +1004,7 @@ sudo systemctl status microros-agent
 │   micro-ROS Distro           │ Jazzy                                    │
 │   ESP-IDF (Basis)            │ v5.x (via PlatformIO espressif32)       │
 │   ROS-2-Build                │ colcon (im Docker-Container)            │
-│   Versionskontrolle          │ Git (unger-robotics/amr-projekt)        │
+│   Versionskontrolle          │ Git (unger-robotics/amr-autonomy-lab)   │
 └──────────────────────────────┴───────────────────────────────────────────┘
 ```
 

@@ -80,7 +80,7 @@ def _repo_candidates() -> list[Path]:
     """
     here = Path(__file__).resolve()
     candidates = [here.parents[i] for i in range(min(3, len(here.parents)))]
-    candidates += [Path("/ros2_ws/src/my_bot"), Path("/home/pi/amr-projekt")]
+    candidates += [Path("/ros2_ws/src/my_bot"), Path("/home/pi/amr-autonomy-lab")]
     seen: set[Path] = set()
     unique: list[Path] = []
     for candidate in candidates:

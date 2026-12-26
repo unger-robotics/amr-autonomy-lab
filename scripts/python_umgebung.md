@@ -13,7 +13,7 @@ pip install requests
 chmod +x *.py
 
 # 5. Gemini API-Schlüssel-Datei anlegen (https://aistudio.google.com/app/apikey)
-vim /home/pi/amr-projekt/scripts/.gemini_api.key
+vim /home/pi/amr-autonomy-lab/scripts/.gemini_api.key
 
 # 6. Skripte ausführen und testen
 ./gemini_modelle_auflisten.py

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Speicherort: /home/pi/amr-projekt/scripts/update_dependencies.sh
+# Speicherort: /home/pi/amr-autonomy-lab/scripts/update_dependencies.sh
 
-PROJECT_DIR="/home/pi/amr-projekt"
+PROJECT_DIR="/home/pi/amr-autonomy-lab"
 DATE=$(date "+%Y-%m-%d %H:%M:%S")
 
 echo "=== Interaktive Projekt-Aktualisierung: ${DATE} ==="

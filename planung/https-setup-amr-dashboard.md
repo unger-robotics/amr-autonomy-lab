@@ -8,13 +8,13 @@ Das AMR-Dashboard (Vite + React) auf dem Raspberry Pi 5 soll ueber HTTPS erreich
 
 ```
 Mac (mac / MacBook)              Raspberry Pi 5
-┌──────────────────┐              ┌──────────────────────────┐
-│  mkcert -install │              │  ~/amr-projekt/dashboard │
-│  (lokale CA)     │──Zertifikat──│  ├── amr.local+5.pem     │
-│                  │    via scp   │  ├── amr.local+5-key.pem  │
-│  Chrome/Safari   │──HTTPS──────▶│  └── vite.config.ts      │
-│  vertraut CA     │              │      (https: {...})       │
-└──────────────────┘              └──────────────────────────┘
+┌──────────────────┐              ┌───────────────────────────────┐
+│  mkcert -install │              │  ~/amr-autonomy-lab/dashboard │
+│  (lokale CA)     │──Zertifikat──│  ├── amr.local+5.pem          │
+│                  │    via scp   │  ├── amr.local+5-key.pem       │
+│  Chrome/Safari   │──HTTPS──────▶│  └── vite.config.ts           │
+│  vertraut CA     │              │      (https: {...})            │
+└──────────────────┘              └───────────────────────────────┘
 ```
 
 **Prinzip:** Die CA wird auf dem Mac erzeugt und dort im Trust Store registriert. Das Zertifikat wird auf den Pi kopiert. Der Browser vertraut dem Zertifikat, weil er die CA kennt.
@@ -91,12 +91,12 @@ Funktioniert, solange der Browser `https://amr.local:5173/` aufruft (nicht die I
 ## Zertifikat auf den Pi kopieren
 
 ```bash
-scp amr.local+5*.pem pi@amr.local:~/amr-projekt/dashboard/
+scp amr.local+5*.pem pi@amr.local:~/amr-autonomy-lab/dashboard/
 ```
 
 ## vite.config.ts anpassen
 
-Auf dem Pi (`~/amr-projekt/dashboard/vite.config.ts`):
+Auf dem Pi (`~/amr-autonomy-lab/dashboard/vite.config.ts`):
 
 ```ts
 import { defineConfig } from 'vite'
@@ -180,8 +180,8 @@ import websockets
 
 ssl_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 ssl_ctx.load_cert_chain(
-    certfile='/home/pi/amr-projekt/dashboard/amr.local+5.pem',
-    keyfile='/home/pi/amr-projekt/dashboard/amr.local+5-key.pem'
+    certfile='/home/pi/amr-autonomy-lab/dashboard/amr.local+5.pem',
+    keyfile='/home/pi/amr-autonomy-lab/dashboard/amr.local+5-key.pem'
 )
 
 async def handler(ws):
