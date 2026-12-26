@@ -33,11 +33,13 @@ sync_to_host() {
     # Die Regeln /hardware/... nehmen Unterlagen aus, die auf dem Mac in
     # amr-fahrzeuglabor/ liegen (amr-elektronik, amr-medien, amr-forschung);
     # versionierte Dateien aus diesen Ordnern kommen ueber Git.
+    # Die Vortrags-PDFs erzeugt make auf jedem Rechner selbst.
     rsync -avz --progress \
         --exclude='.git/' \
         --exclude='node_modules/' \
         --exclude='__pycache__/' \
         --exclude='.pio/' \
+        --exclude='.venv/' \
         --exclude='dashboard/dist/' \
         --exclude='site/' \
         --exclude='.DS_Store' \
@@ -50,6 +52,7 @@ sync_to_host() {
         --exclude='/hardware/can-bus/*.pdf' \
         --exclude='/hardware/can-bus/*.png' \
         --exclude='/hardware/docs/*.pdf' \
+        --exclude='/planung/vortrag/*.pdf' \
         --include='*/' \
         --include='*.pdf' \
         --include='*.PDF' \
