@@ -409,6 +409,15 @@ Die vollstaendige Projektdokumentation ist unter
 **[unger-robotics.github.io/amr-autonomy-lab](https://unger-robotics.github.io/amr-autonomy-lab/)**
 verfuegbar.
 
+MkDocs erzeugt die [Sitemap](https://unger-robotics.github.io/amr-autonomy-lab/sitemap.xml)
+aus den Seiten, die für die Suche vorgesehen sind. Die
+[Vorlage](docs/overrides/sitemap.xml) lässt Seiten mit `robots: noindex, nofollow`
+aus. Diese bleiben über ihre direkte Adresse erreichbar. Am 26.12.2026
+umfasst die Dokumentation 35 Seiten, davon 30 in der Sitemap.
+
+[Veröffentlichung und Search Console prüfen](docs/seo-setup-checklist.md) ·
+[Weiterleitungen für alte Lesezeichen](https://github.com/unger-robotics/unger-robotics.github.io)
+
 ## Lizenz
 
 MIT — siehe [LICENSE](amr/LICENSE)

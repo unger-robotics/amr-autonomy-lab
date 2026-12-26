@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for file in pages %}
+    {%- set page = file.page %}
+    {%- set robots = (page.meta.robots | default('') | lower | replace(',', ' ')).split() %}
+    {%- set url = page.canonical_url or page.abs_url %}
+    {%- if url and not page.is_link and 'noindex' not in robots and 'none' not in robots %}
+    <url>
+        <loc>{{ url | e }}</loc>
+        {%- if page.update_date %}
+        <lastmod>{{ page.update_date }}</lastmod>
+        {%- endif %}
+    </url>
+    {%- endif %}
+{%- endfor %}
+</urlset>

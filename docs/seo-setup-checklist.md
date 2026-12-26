@@ -1,47 +1,76 @@
 ---
 description: >-
-  Checkliste fuer Google Search Console, Sitemap-Einreichung
-  und SEO-Verifizierung.
+  Veröffentlichung der AMR-Dokumentation, Sitemap, Weiterleitungen
+  und Indexierung in der Google Search Console prüfen.
 robots: noindex, nofollow
 ---
 
-# SEO Setup Checklist (intern)
+# Veröffentlichung und Google Search Console
 
-Diese Datei ist NICHT in der Navigation – sie dient als interne Referenz.
+Die [AMR-Dokumentation](https://unger-robotics.github.io/amr-autonomy-lab/)
+läuft seit dem 26. Dezember 2026 unter `/amr-autonomy-lab/`.
+Google hat die Inhaberschaft per HTML-Datei bestätigt und die neue Startseite
+als indexiert gemeldet. Die Bestätigungsdatei in `docs/` muss erhalten bleiben.
 
-## Google Search Console
+## Sitemap beim Build prüfen
 
-1. [ ] Property hinzufuegen: `https://unger-robotics.github.io/amr-autonomy-lab/`
-2. [x] Verifikation: HTML-Datei (`googleac48f43e9ebd9a9e.html`) im `docs/`-Verzeichnis
-3. [ ] Sitemap einreichen: `sitemap.xml` unter Sitemaps hinzufuegen
-4. [ ] URL-Pruefung: Startseite manuell indexieren lassen
-5. [ ] Abdeckungsbericht pruefen (nach 1-2 Wochen)
+Die Vorlage `docs/overrides/sitemap.xml` wertet das Feld `robots` im Kopf
+der Markdown-Dateien aus. MkDocs erzeugt daraus `sitemap.xml` und
+`sitemap.xml.gz`. Der Build veröffentlicht weiter alle 35 HTML-Seiten.
+Die fünf internen Seiten zu Dokumentationsprüfung, Literaturarbeit,
+Schreibstil, Qualitätsprüfungen und dieser Checkliste tragen `noindex`.
+Damit enthält die Sitemap zum Umzug 30 URLs. Neue öffentliche Seiten
+kommen beim nächsten Build automatisch hinzu.
 
-## Bing Webmaster Tools (optional)
+`noindex` verhindert keine direkten Aufrufe. Vertrauliche Informationen
+gehören außerhalb der veröffentlichten Dokumentation.
 
-1. [ ] https://www.bing.com/webmasters oeffnen
-2. [ ] Import aus Google Search Console moeglich
-3. [ ] Sitemap einreichen
-
-## Pruefung nach 1-2 Wochen
-
-- [ ] `site:unger-robotics.github.io/amr-autonomy-lab` in Google suchen
-- [ ] Mindestens Startseite indexiert?
-- [ ] Search Console: Abdeckungsbericht pruefen
-- [ ] OG-Vorschau testen: https://www.opengraph.xyz/
-
-## Technische Pruefpunkte
+Im Repository mit installierten MkDocs-Abhängigkeiten ausführen.
 
 ```bash
-# Sitemap erreichbar?
-curl -s -o /dev/null -w "%{http_code}" https://unger-robotics.github.io/amr-autonomy-lab/sitemap.xml
+mkdocs build --strict
+python3 - <<'PY'
+import gzip
+from pathlib import Path
+from xml.etree import ElementTree
 
-# robots.txt erreichbar?
-curl -s https://unger-robotics.github.io/amr-autonomy-lab/robots.txt
-
-# Meta-Tags im HTML?
-curl -s https://unger-robotics.github.io/amr-autonomy-lab/ | grep -iE '(og:title|og:description|description|keywords)'
-
-# GitHub-Repo-Metadaten?
-gh repo view unger-robotics/amr-autonomy-lab --json description,homepageUrl,repositoryTopics
+xml = Path("site/sitemap.xml").read_bytes()
+assert gzip.decompress(Path("site/sitemap.xml.gz").read_bytes()) == xml
+urls = [e.text for e in ElementTree.fromstring(xml).findall(".//{*}loc")]
+assert len(urls) == len(set(urls))
+assert all(u.startswith("https://unger-robotics.github.io/amr-autonomy-lab/") for u in urls)
+print(len(urls), "eindeutige URLs")
+PY
 ```
+
+Änderungen in `docs/` oder `mkdocs.yml` auf `main` starten die
+[Veröffentlichung auf GitHub Pages](https://github.com/unger-robotics/amr-autonomy-lab/actions/workflows/deploy-docs.yml).
+Nach dem erfolgreichen Lauf die [öffentliche Sitemap](https://unger-robotics.github.io/amr-autonomy-lab/sitemap.xml)
+mit dem lokalen Build vergleichen.
+
+## Abruf und Indexierung unterscheiden
+
+1. Im [Sitemaps-Bericht](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Funger-robotics.github.io%2Famr-autonomy-lab%2F)
+   für `/sitemap.xml` den Status, das letzte Lesedatum und die Zahl der erkannten Seiten prüfen.
+   Für den Stand vom 26.12.2026 sind 30 Einträge vorgesehen.
+2. Bei einem Abruffehler die Detailmeldung öffnen und die XML-Adresse mit der
+   URL-Prüfung live testen. Ein erfolgreicher Live-Test allein bestätigt noch
+   keine Verarbeitung der Sitemap.
+3. Im Bericht **Seiten** die Indexierung getrennt prüfen. Bei abweichenden
+   Zahlen das letzte Crawling der einzelnen URL und den Berichtsstand vergleichen.
+   Nach ein bis zwei Wochen die Entwicklung erneut beurteilen.
+
+## Alte Lesezeichen
+
+Die [Weiterleitungen](https://github.com/unger-robotics/unger-robotics.github.io)
+erhalten den Pfad aller 35 früheren Seiten unter `/amr-projekt/`.
+Die alte Property für den Verlauf behalten. Die frühere Sitemap entfällt.
+Für den Pfadwechsel auf derselben Domain ist keine Adressänderung in der
+Search Console nötig. Bestehende Suchtreffer können bis zum nächsten
+Crawling noch die alte URL zeigen.
+
+## Weitere Prüfungen
+
+Bei Bedarf die Vorschau des Titelbilds und der Beschreibung prüfen.
+Für [Bing Webmaster Tools](https://www.bing.com/webmasters) kann dieselbe
+öffentliche Sitemap verwendet werden.
