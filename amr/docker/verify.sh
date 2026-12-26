@@ -92,11 +92,14 @@ DRIVE_DEV="/dev/amr_drive"
 SENSOR_DEV="/dev/amr_sensor"
 DEVICES_FOUND=0
 
+# Geprueft wird das Geraet hinter dem udev-Link: Die Links gibt es nur auf dem Host, im Container
+# legt sie erst run.sh an.
 if [ -e "$DRIVE_DEV" ]; then
-    if run_in_container test -r "$DRIVE_DEV" 2>/dev/null; then
-        pass "Drive-Node $DRIVE_DEV lesbar im Container"
+    DRIVE_TTY=$(readlink -f "$DRIVE_DEV")
+    if run_in_container test -r "$DRIVE_TTY" 2>/dev/null; then
+        pass "Drive-Node $DRIVE_DEV ($DRIVE_TTY) lesbar im Container"
     else
-        warn "Drive-Node $DRIVE_DEV existiert, aber Zugriff im Container unklar"
+        warn "Drive-Node $DRIVE_DEV ($DRIVE_TTY) im Container nicht lesbar"
     fi
     DEVICES_FOUND=$((DEVICES_FOUND + 1))
 else
@@ -104,10 +107,11 @@ else
 fi
 
 if [ -e "$SENSOR_DEV" ]; then
-    if run_in_container test -r "$SENSOR_DEV" 2>/dev/null; then
-        pass "Sensor-Node $SENSOR_DEV lesbar im Container"
+    SENSOR_TTY=$(readlink -f "$SENSOR_DEV")
+    if run_in_container test -r "$SENSOR_TTY" 2>/dev/null; then
+        pass "Sensor-Node $SENSOR_DEV ($SENSOR_TTY) lesbar im Container"
     else
-        warn "Sensor-Node $SENSOR_DEV existiert, aber Zugriff im Container unklar"
+        warn "Sensor-Node $SENSOR_DEV ($SENSOR_TTY) im Container nicht lesbar"
     fi
     DEVICES_FOUND=$((DEVICES_FOUND + 1))
 else
