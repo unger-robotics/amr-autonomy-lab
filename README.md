@@ -67,7 +67,8 @@ Fahrbefehle erreichen den Fahrkern ausschliesslich ueber micro-ROS. Gestoppt wir
 Pfad 1: Sicherheitslogik auf dem Pi 5 (micro-ROS / UART 921600 Baud)
   cliff_safety_node sperrt bei Kante oder Ultraschall < 100 mm
   oder Sensorwerten aelter als 0,5 s (die letzten beiden nur Vorwaertsfahrt)
-  und gibt einen Null-Sollwert auf /cmd_vel aus
+  und gibt einen Null-Sollwert auf /cmd_vel aus. Fahrbefehle aus Nav2 gelten nur
+  bei aktivem Navigationsziel und laufender Rueckmeldung des Navigators
 
 Pfad 2: CAN-Direktpfad Sensor-Knoten → Drive-Knoten (ohne Pi 5)
   0x120 Kante, 0x141 Batterieabschaltung → tv=0, tw=0
@@ -151,6 +152,7 @@ Stoppfaelle mit dem aktuellen Stand (ROS 2 Jazzy, Firmware 4.2.0/3.2.0, 25.12.20
 Ablauf und Protokoll: `planung/testanleitung_pr1_100hz.md`.
 
 - Cliff-Latenz des Sicherheitsknotens (26.12.2026, aufgebockt, 3 Laeufe): hoechstens 1,9 ms, Grenze 50 ms. Gemessen auf dem Pi 5 vom Empfang von `/cliff` bis zum Null-Sollwert auf `/cmd_vel`, nicht bis zum Motorstillstand (`planung/messprotokoll_phase1_phase2.md`).
+- Ausfall des Navigators (26.12.2026, aufgebockt, 4 Versuche): Null-Sollwert auf `/cmd_vel` nach hoechstens 545 ms (`validation/VZ-21/`). Ohne Navigationsziel kam in 3 von 3 Versuchen kein Nav2-Fahrbefehl durch (`validation/VZ-20/`).
 - Die Stoppzeiten sind obere Schranken, weil der Fahrkern die Motor-PWM nur alle 100 ms meldet. Der Wert fuer das Ende des Fahrbefehls entstand mit der direkten Vorversion der Firmware (`6b39d14`). Fahrversuche auf dem Boden stehen mit dieser Firmware aus.
 - Offener Befund: Der CAN-Controller MCP2515 am Pi 5 verliert Frames im Burst (Empfangsueberlauf, bis 27 % auf 0x200 in `validation/P-CAN2/`).
 
@@ -167,11 +169,12 @@ Ablauf und Protokoll: `planung/testanleitung_pr1_100hz.md`.
 
 ## Projektstand
 
-Stand 25.12.2026. Versionen und Testnachweise im Einzelnen: `docs/reference/hardware-software.md`.
+Stand 26.12.2026. Versionen und Testnachweise im Einzelnen: `docs/reference/hardware-software.md`.
 
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).
 - **Firmware:** Drive-Knoten 4.2.0 und Sensor-Knoten 3.2.0, geflasht am 25.12.2026: 100-Hz-Grundtakt, gepruefte I2C-Zugriffe, Unterspannungssperre (`docs/firmware/freertos.md`). Aufgebockt abgenommen.
+- **Sicherheitslogik:** Nav2-Fahrbefehle nur mit Navigationsziel und laufendem Navigator (seit 26.12.2026). Faellt `ros2 launch` weg, beendet `launch_guard` den Stack geordnet (`amr/docker/README.md`).
 - **CAN:** Telemetrie und Stopp ueber CAN laufen. Die Signaldatenbank `hardware/can-bus/amr_vehicle.dbc` wird per CI geprueft.
 - **Referenzaufnahmen:** Entwicklungsumgebung ohne Roboter und `bag_check` liegen vor (`docs/ros2/referenz-bags.md`).
 - **Nicht wiederholt mit dem aktuellen Stand:** Fahrversuche auf dem Boden, Navigation, Docking.
@@ -274,7 +277,7 @@ cd amr/docker/
 
 ### Entwicklung ohne Roboter
 
-`amr/docker/docker-compose.dev.yml` startet dasselbe Image ohne Geraete und ohne API-Schluessel, im Bridge-Netz mit `ROS_DOMAIN_ID=42` und `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`. Der Container dient dem Paketbau und der Wiedergabe von Referenzaufnahmen auf einem Entwicklungsrechner (arm64 oder x86_64). Auf dem Pi wird er nur mit `up -d --no-build` gestartet. Bedienung: `amr/docker/README.md`, Abschnitt "Entwicklung ohne Roboter".
+`amr/docker/docker-compose.dev.yml` startet dasselbe Image ohne Geraete und ohne API-Schluessel, im Bridge-Netz mit `ROS_DOMAIN_ID=42` und `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`. Der Container dient dem Paketbau und der Wiedergabe von Referenzaufnahmen auf einem Entwicklungsrechner (arm64 oder x86_64). Auf dem Pi wird er nur mit `up -d --no-build` gestartet. Die Aufnahmen liegen in `~/amr_bags`; einen anderen Ordner nennt `AMR_BAGS` in `amr/docker/.env`. Bedienung: `amr/docker/README.md`, Abschnitt "Entwicklung ohne Roboter".
 
 ## Launch-Argumente
 
@@ -315,7 +318,7 @@ amr-autonomy-lab/
 ├── hardware/                       Spezifikationen, Akku, CAN-Bus mit DBC
 ├── planung/                        Roadmap, Testanleitungen, Messprotokolle
 ├── projektarbeit/                  Projektarbeit (Markdown + LaTeX)
-├── validation/                     Messdaten und Auswertungen (P-CAN2, P-AD1, PR1)
+├── validation/                     Messdaten und Auswertungen je Pruefung
 ├── tests/                          pytest und GoogleTest auf dem Host (CAN, bag_check, Sicherheitslogik, Firmware)
 ├── scripts/                        Wartung, CAN-Codegenerator, Sync
 ├── sources/                        Literatur-Kernaussagen
@@ -354,7 +357,7 @@ pre-commit run --all-files
 
 Einmalig: `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pre-commit install`
 
-GitHub Actions: `can-dbc-check.yml` (Host-Tests) fuehrt pytest, GoogleTest, ASan/UBSan und clang-tidy bei Aenderungen an DBC, Generator, Tests, Firmware, Anforderungsliste L1, Phasenplan oder Verzahnungsdokument aus; `deploy-docs.yml` baut die Online-Dokumentation bei Aenderungen in `docs/` oder `mkdocs.yml`.
+GitHub Actions: `can-dbc-check.yml` (Host-Tests) fuehrt pytest, GoogleTest, ASan/UBSan und clang-tidy bei Aenderungen an DBC, Generator, Tests, Firmware, den geprueften Skripten in `amr/scripts/`, Anforderungsliste L1, Phasenplan oder Verzahnungsdokument aus; `deploy-docs.yml` baut die Online-Dokumentation bei Aenderungen in `docs/` oder `mkdocs.yml`.
 
 Die uebrige Validierung erfolgt experimentell ueber ROS-2-Testknoten auf dem Pi 5 (`planung/testanleitung_phase*.md`).
 
@@ -399,7 +402,7 @@ sync_to_mac.sh all ────────────────────�
 ./scripts/sync/sync_from_mac.sh mac                      # Binaerdateien ← Mac
 ```
 
-Hardwareunterlagen und Medien liegen auf dem Mac neben dem Repository in `amr-fahrzeuglabor/`. `sync_to_mac.sh` legt neue Aufnahmen aus `hardware/media/` dort in `amr-medien/` ab; die uebrigen Unterlagen nehmen die Sync-Skripte aus.
+Hardwareunterlagen und Medien liegen auf dem Mac neben dem Repository in `amr-fahrzeuglabor/`. `sync_to_mac.sh` legt neue Aufnahmen aus `hardware/media/` dort in `amr-medien/` ab; die uebrigen Unterlagen nehmen die Sync-Skripte aus. Referenzaufnahmen holt der Mac getrennt per `rsync` (`amr/docker/README.md`).
 
 `push-to-github.sh` nimmt mit `git add -A` alle Aenderungen auf. Weil das Repository oeffentlich ist, vorher `git status` pruefen: Schluessel, Zugangsdaten und lokale Berichte duerfen nicht in den Commit.
 
@@ -410,13 +413,13 @@ Die vollstaendige Projektdokumentation ist unter
 verfuegbar.
 
 MkDocs erzeugt die [Sitemap](https://unger-robotics.github.io/amr-autonomy-lab/sitemap.xml)
-aus den Seiten, die für die Suche vorgesehen sind. Die
-[Vorlage](docs/overrides/sitemap.xml) lässt Seiten mit `robots: noindex, nofollow`
-aus. Diese bleiben über ihre direkte Adresse erreichbar. Am 26.12.2026
+aus den Seiten, die fuer die Suche vorgesehen sind. Die
+[Vorlage](docs/overrides/sitemap.xml) laesst Seiten mit `robots: noindex, nofollow`
+aus. Diese bleiben ueber ihre direkte Adresse erreichbar. Am 26.12.2026
 umfasst die Dokumentation 35 Seiten, davon 30 in der Sitemap.
 
-[Veröffentlichung und Search Console prüfen](docs/seo-setup-checklist.md) ·
-[Weiterleitungen für alte Lesezeichen](https://github.com/unger-robotics/unger-robotics.github.io)
+[Veroeffentlichung und Search Console pruefen](docs/seo-setup-checklist.md) ·
+[Weiterleitungen fuer alte Lesezeichen](https://github.com/unger-robotics/unger-robotics.github.io)
 
 ## Lizenz
 

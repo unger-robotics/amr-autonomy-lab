@@ -271,7 +271,7 @@ Einmalig einrichten: `python3 -m venv .venv && .venv/bin/pip install -r requirem
 
 ### Tests und Validierung
 
-Automatisierte Tests gibt es nur auf dem Host, ohne Hardware: `make all` prueft und testet Python, C und C++ (Uebersicht mit `make`, Einzelheiten in `docs/quality_checks.md`), `.venv/bin/python -m pytest tests/` nur Python. GitHub Actions fuehrt die Host-Tests (Python, C, C++) bei Aenderungen an `hardware/can-bus/`, `amr/mcu_firmware/`, `scripts/can_*`, `tests/`, `Makefile`, `docs/anforderungsliste-L1.md`, `docs/plan/phasenplan-v2.md` oder `docs/plan/verzahnung-leitbuch-winner.md` aus (`.github/workflows/can-dbc-check.yml`); `./scripts/can_generate.sh` erzeugt C-Code und Signalkatalog aus der DBC.
+Automatisierte Tests gibt es nur auf dem Host, ohne Hardware: `make all` prueft und testet Python, C und C++ (Uebersicht mit `make`, Einzelheiten in `docs/quality_checks.md`), `.venv/bin/python -m pytest tests/` nur Python. GitHub Actions fuehrt die Host-Tests (Python, C, C++) bei Aenderungen an `hardware/can-bus/`, `amr/mcu_firmware/`, den dort aufgefuehrten Skripten in `amr/scripts/`, `scripts/can_*`, `tests/`, `Makefile`, `docs/anforderungsliste-L1.md`, `docs/plan/phasenplan-v2.md` oder `docs/plan/verzahnung-leitbuch-winner.md` aus (`.github/workflows/can-dbc-check.yml`); `./scripts/can_generate.sh` erzeugt C-Code und Signalkatalog aus der DBC.
 
 Die uebrige Validierung erfolgt experimentell ueber ROS2-Testknoten auf dem Pi 5 (V-Modell-Phasenplan). Aktorik- und Fahrtests nur nach Freigabe (siehe Freigaberegeln):
 
@@ -295,6 +295,7 @@ cd amr/docker/
 ./run.sh ros2 run my_bot can_validation_test # CAN-Bus-Validierung
 ./run.sh ros2 run my_bot cliff_latency_test  # Cliff-Latenz-Messung
 ./run.sh ros2 run my_bot dashboard_latency_test # Dashboard-Latenz-Messung
+./run.sh ros2 run my_bot nav_cmd_gap_test    # Luecken zwischen Nav2-Fahrbefehlen (liest mit, Ziel getrennt setzen)
 ```
 
 Testprozeduren und erwartete Messwerte: `planung/testanleitung_phase*.md` und `planung/messprotokoll_phase*.md`
@@ -327,8 +328,8 @@ Ein Wartungsskript fuer das Host-System gibt es nicht mehr (`rover_wartung.sh` e
 - `docs/plan/` — Phasenplan K0–K10, Arbeitsplaene, Berichte (K7-V), Verzahnung mit dem Leitbuch Winner (`verzahnung-leitbuch-winner.md`, geprueft von `tests/test_verzahnung.py`)
 - `dashboard/` — React/Vite Benutzeroberflaeche
 - `projektarbeit/` — Projektarbeit (Markdown-Kapitel + LaTeX)
-- `hardware/` — Hardware-Spezifikationen; `hardware/can-bus/amr_vehicle.dbc` ist die CAN-Signaldatenbank (Single Source of Truth). Schaltplaene, Datenblaetter, Kosten und Medien liegen nur lokal neben dem Repository in `amr-fahrzeuglabor/` (`amr-elektronik/`, `amr-medien/`), ebenso der Beamer-Vortrag (`amr-vortrag/`)
-- `validation/` — Messdaten und Auswertungen je Pruefung (P-CAN2, P-AD1)
+- `hardware/` — Hardware-Spezifikationen; `hardware/can-bus/amr_vehicle.dbc` ist die CAN-Signaldatenbank (Single Source of Truth). Schaltplaene, Datenblaetter, Kosten und Medien liegen nur lokal neben dem Repository in `amr-fahrzeuglabor/` (`amr-elektronik/`, `amr-medien/`), ebenso Referenzaufnahmen (`amr-messdaten/amr_bags/`) und der Beamer-Vortrag (`amr-vortrag/`)
+- `validation/` — Messdaten und Auswertungen, ein Ordner je Pruefung (etwa P-CAN2, PR1, IT-09, T-07, VZ-19 bis VZ-21)
 - `tests/` — pytest auf dem Host, C- und C++-Tests mit GoogleTest in `tests/gtest/` (Start ueber das `Makefile` im Projektstamm)
 - `transfer/` — Eingangsordner fuer Auftraege; uebernommene Inhalte gehoeren nach `docs/plan/` bzw. `validation/`
 
@@ -356,6 +357,7 @@ Alle Werte kommen aus der Host-Umgebung oder aus `amr/docker/.env` (gitignored) 
 - `GEMINI_API_KEY`: Erforderlich fuer `gemini_semantic_node` (Szenenanalyse in `use_vision`); ohne Key bricht dieser Knoten mit Fehler ab, die Hailo-Detektion laeuft weiter. Optional fuer Gemini Audio-STT in `use_voice` (`use_gemini_stt:=True`); ohne Key faellt die Sprachsteuerung auf lokales faster-whisper zurueck. Nicht noetig fuer `host_hailo_runner.py` und `tts_speak_node` (gTTS, braucht Internet); ohne Key spricht TTS nur Kommando-Antworten von `/tts/speak`, keine Szenenanalyse
 - `GEMINI_VISION_MODEL`, `GEMINI_VOICE_MODEL`, `GEMINI_MODEL`, `GEMINI_THINKING_BUDGET`, `GEMINI_REQUEST_INTERVAL`: optionale Modell- und Taktvorgaben (Default-Modell `gemini-2.5-flash`)
 - `OPENWEATHER_API_KEY`, `AMR_LOCATION`: optional fuer Sprachbefehle zu Wetter und Standort; den Standort nur in `.env` setzen
+- `AMR_BAGS`: nur fuer `docker-compose.dev.yml` auf dem Entwicklungsrechner, Ordner der Referenzaufnahmen (Default `~/amr_bags`). Er wird eingebunden, nicht als Variable durchgereicht. Fehlt der Ordner, legt Docker ihn leer an, ohne Fehlermeldung. Der Pi-Container und `record_reference_bags.sh` verwenden immer `~/amr_bags`
 
 ## Bekannte Fallstricke
 
@@ -376,7 +378,7 @@ Alle Werte kommen aus der Host-Umgebung oder aus `amr/docker/.env` (gitignored) 
 - **Docker numpy<2 Pin**: cv_bridge (apt) ist gegen NumPy 1.x ABI kompiliert. Ohne `numpy<2` (pip-Constraint der venv) crasht cv_bridge mit `_ARRAY_API`-Fehler. `openwakeword==0.6.0` ist fixiert (neuere Versionen aendern Modell-API) und wird mit `--no-deps` installiert, weil `tflite-runtime` kein cp312-aarch64-Wheel hat
 - **Gemini-Quota (Free-Tier)**: Die Kontingente (RPM, RPD) haengen vom Modell ab. Standard des `gemini_semantic_node` ist `gemini-2.5-flash`, `GEMINI_VISION_MODEL` (Host-Umgebung oder `amr/docker/.env`) waehlt ein anderes. Bei 8s-Intervall (~450 Req/h) kann das Tageslimit nach wenigen Stunden erreicht sein. Symptom: `429 RESOURCE_EXHAUSTED` in Logs, Dashboard zeigt dauerhaft "Warte auf Vision-Pipeline...". Quota-Status pruefen unter https://aistudio.google.com/
 - **Vision-Pipeline stille Fehler**: `gemini_semantic_node` scheitert still wenn `/camera/image_raw` fehlt (v4l2_camera_node abgestuerzt) oder Gemini-Quota erschoepft. Warn-Log fuer fehlendes Kamerabild seit 03.04.2026 eingebaut (gedrosselt 10s)
-- **Referenzaufnahmen nur im dev-Container abspielen**: Bags in `~/amr_bags/` enthalten `/cmd_vel`, `/nav_cmd_vel` und `/dashboard_cmd_vel`. Im Pi-Container `amr_ros2` (Host-Netz, Domain 0) erreicht eine Wiedergabe den Fahrkern. Abspielen nur mit `amr/docker/docker-compose.dev.yml` (isoliert, Domain 42, localhost only; auf dem Pi `up -d --no-build`, nie `build`). Aufnahme und Pruefung: `amr/scripts/record_reference_bags.sh`, `bag_check` (`docs/ros2/referenz-bags.md`)
+- **Referenzaufnahmen nur im dev-Container abspielen**: Bags in `~/amr_bags/` (Entwicklungsrechner: Ordner aus `AMR_BAGS`) enthalten `/cmd_vel`, `/nav_cmd_vel` und `/dashboard_cmd_vel`. Im Pi-Container `amr_ros2` (Host-Netz, Domain 0) erreicht eine Wiedergabe den Fahrkern. Abspielen nur mit `amr/docker/docker-compose.dev.yml` (isoliert, Domain 42, localhost only; auf dem Pi `up -d --no-build`, nie `build`). Aufnahme und Pruefung: `amr/scripts/record_reference_bags.sh`, `bag_check` (`docs/ros2/referenz-bags.md`)
 - **CAN-Bridge und micro-ROS publizieren dieselben Topics**: `can_bridge_node` (`use_can:=True`) publiziert `/imu`, `/range/front`, `/cliff`, `/battery` und `/battery_shutdown` parallel zu den micro-ROS-Agents. Bei Messungen nur eine Quelle aktiv lassen, sonst ist die Herkunft der Daten nicht bestimmbar
 - **CAN-Empfang am Pi 5 (MCP2515)**: Der Controller verliert Frames im Burst (Empfangsueberlauf, `rx_over_errors`), vor allem 0x200. Befund und Werte in `validation/P-CAN2/P-CAN2-A.md`; Tausch auf MCP2518FD in K3 vorgesehen
 
