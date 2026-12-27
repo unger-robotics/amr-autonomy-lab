@@ -21,7 +21,7 @@ static void bus_off_while_driving() {
             guard.receive(can::id_cliff_rx, 1, 0, now);
             guard.receive(can::id_battery_shutdown_rx, 1, 0, now);
         }
-        cmd.stamp = now;
+        cmd.received_at_ms = now;
         cmd.sequence += new_command;
         return guard.inhibit(cmd, now);
     };
@@ -71,17 +71,17 @@ int main() {
             guard.receive(0x141, 1, 1, 20);
         if (tick == 3)
             guard.receive(0x141, 1, 0, 30);
-        cmd.stamp = 10 * tick;
+        cmd.received_at_ms = 10 * tick;
         ++cmd.sequence;
         bool inhibit = guard.inhibit(cmd, 10 * tick);
-        bool due = guard.pidDue();
+        bool due = guard.pid_due();
         assert(inhibit == (tick == 2));
         if (tick == 2)
             assert(!due); // Stopp auch zwischen Regelzyklen
         pid += due;
     }
     assert(pid == 50);
-    cmd.stamp = 1000;
+    cmd.received_at_ms = 1000;
     guard.receive(0x120, 1, 0, 1000);
     assert(!guard.inhibit(cmd, 1199));
     assert(guard.inhibit(cmd, 1200)); // Ausfall nach erstem Kantenframe
@@ -113,14 +113,16 @@ int main() {
     cmd = {};
     cmd.sequence = 1;
     direct.receive(0x141, 1, 0, 0);
-    assert(!direct.inhibit(cmd, 500));
+    // SIA-04: Die Frist ist bereits mit dem Grenzwert abgelaufen.
+    assert(!direct.inhibit(cmd, 499));
+    assert(direct.inhibit(cmd, 500));
     assert(direct.inhibit(cmd, 501));
     ++cmd.sequence;
-    cmd.stamp = 1499;
+    cmd.received_at_ms = 1499;
     assert(!direct.inhibit(cmd, 1499));
     assert(direct.inhibit(cmd, 1500));
-    cmd.stamp = UINT32_MAX - 10;
+    cmd.received_at_ms = UINT32_MAX - 10;
     ++cmd.sequence;
-    direct.receive(0x141, 1, 0, cmd.stamp);
+    direct.receive(0x141, 1, 0, cmd.received_at_ms);
     assert(!direct.inhibit(cmd, 5));
 }

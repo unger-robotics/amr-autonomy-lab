@@ -16,7 +16,7 @@ Die vorliegende Arbeit adressiert diese Herausforderung durch den Entwurf und di
 
 ## 1.2 Zielsetzung und Projektfragen
 
-Das Ziel dieser Arbeit besteht darin, ein kostenguenstiges AMR-System fuer den KLT-Transport so zu entwickeln und experimentell zu validieren, dass die Kernfunktionen des Gesamtsystems aufeinander abgestimmt, sicher gekoppelt und reproduzierbar nachweisbar sind. Im Mittelpunkt stehen nicht einzelne Demonstrationsfunktionen, sondern das belastbare Zusammenwirken der Systemebenen.
+Ziel dieser Arbeit ist es, das autonome Fahren im Raum an einem kostenguenstigen AMR zu untersuchen. Nach Winner et al. (4. Auflage 2024, korrigierte Publikation 2025) gliedert die Arbeit das Zusammenspiel von Umfelderfassung, Lokalisierung, Verhaltensentscheidung und Bewegungsregelung in pruefbare Funktionen. Der KLT dient als Anwendungsbeispiel aus der industriellen Intralogistik. Die experimentelle Bewertung gilt der Fahrzeugbewegung und dem Andocken an eine Station ohne Ladefunktion.
 
 Daraus ergeben sich drei Projektfragen.
 

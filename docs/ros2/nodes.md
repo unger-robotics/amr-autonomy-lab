@@ -46,13 +46,16 @@ Alle Knoten werden ueber `full_stack.launch.py` orchestriert. Optionale Knoten s
 | Topic | Typ | Rate | Beschreibung |
 |---|---|---|---|
 | `/scan` | `sensor_msgs/LaserScan` | ~7,5 Hz | RPLidar A1 Laserscandaten |
-| `/nav_cmd_vel` | `geometry_msgs/Twist` | — | Nav2-Fahrbefehl |
-| `/dashboard_cmd_vel` | `geometry_msgs/Twist` | — | Dashboard-Joystick |
+| `/cmd_vel_nav` | `geometry_msgs/Twist` | — | Regler vor dem Glaetter, Frischepruefung bei Rueckgabe |
+| `/nav_cmd_vel` | `geometry_msgs/Twist` | — | Nav2-Fahrbefehl nach dem Glaetter |
+| `/dashboard_cmd_vel` | `geometry_msgs/Twist` | — | Manueller Eingang fuer Joystick oder einzelnen kontrollierten Test |
 | `/emergency_stop` | `std_msgs/Bool` | — | Not-Halt aus der Benutzeroberflaeche, sperrt alle Fahrbefehle |
 | `/vision/detections` | `std_msgs/String` | ~5 Hz | Hailo YOLOv8 (JSON) |
 | `/vision/semantics` | `std_msgs/String` | — | Gemini Szenenbeschreibung |
 | `/voice/command` | `std_msgs/String` | event | Strukturierter Sprachbefehl |
 | `/audio/play` | `std_msgs/String` | — | WAV-Dateiname |
+
+Die [Rueckgabe an Nav2](navigation.md#vorrang-und-rueckgabe-an-nav2) nutzt den Dienst `/cliff_safety_node/release_to_nav` vom Typ `std_srvs/srv/Trigger`.
 
 ## Launch-Parameter
 
@@ -67,7 +70,7 @@ Alle Knoten werden ueber `full_stack.launch.py` orchestriert. Optionale Knoten s
 | `use_dashboard` | False | WebSocket + MJPEG |
 | `use_vision` | False | Hailo + Gemini |
 | `use_audio` | False | Audio-Feedback |
-| `use_can` | False | CAN-to-ROS2-Bridge |
+| `use_can` | False | Mit Sensor-Agent passiv auf `/can/*` ohne 0x150, sonst aktiv. [Diagnose und IT-10](../validation.md#it-10) |
 | `use_tts` | False | TTS-Sprachausgabe |
 | `use_respeaker` | False | ReSpeaker DoA/VAD |
 | `use_voice` | False | Sprachsteuerung |

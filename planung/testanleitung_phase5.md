@@ -105,16 +105,16 @@ docker cp <pfad>/rootCA.pem amr_ros2:/tmp/mkcert_ca.pem
 
 ### Testfall 5.1: cmd_vel-Latenz (automatisiert)
 
-**Messprinzip:** WebSocket-Client sendet 100x `cmd_vel(0.05, 0)` mit
-10 Hz. ROS2-Subscriber auf `/cmd_vel` misst die Ankunftszeit. Die Latenz
-ist die Differenz zwischen Sende- und Empfangszeitpunkt (`time.monotonic`).
+**Messprinzip für IT-09.** Eine einzige Steuerquelle sendet standardmäßig 100 Befehle mit 10 Hz. Jeder Befehl erhält einen eigenen geraden Geschwindigkeitssollwert von 0,040 bis unter 0,050 m/s. Die monotone Uhr erfasst die Zeit vom Versand bis zum gleichlautenden Twist auf `/cmd_vel`. Ein Nullbefehl trägt keine Kennung und zählt nie als Antwort auf einen Fahrbefehl.
 
-**Datenpfad:** WebSocket → dashboard_bridge → /dashboard_cmd_vel →
-cliff_safety_node → /cmd_vel → Subscriber
+**Datenpfad** WebSocket → dashboard_bridge → `/dashboard_cmd_vel` → cliff_safety_node → `/cmd_vel` → Subscriber
 
-**Akzeptanzkriterien:**
-- p95 < 100 ms
-- avg < 50 ms
+**Lokale Arbeitsregel für FA-13**
+
+- Das Maximum aller zugeordneten Antworten muss unter 300 ms bleiben. Durchschnitt und p95 dienen der Diagnose.
+- Jede Anforderung braucht genau eine Antwort. Fremde, doppelte, fehlende oder verspätete Antworten verhindern ein positives Urteil. Ein Sollwert darf auf dem Pfad weder gerundet noch skaliert werden.
+- Ab 500 ms zählt eine Antwort als verspätet. `timeouts` ist die Summe aus `missing` und `late`. Nach dem letzten Stopp beobachtet das Programm den Eingang noch 500 ms.
+- WLAN, Volllast nach NFA-21 und Totmannverhalten sind gesondert nachzuweisen.
 
 ### Testfall 5.2: Telemetrie-Vollstaendigkeit (automatisiert)
 
@@ -188,7 +188,8 @@ cd amr/docker/
 ./run.sh bash -c "cat /ros2_ws/build/my_bot/my_bot/dashboard_results.json"
 ```
 
-**dashboard_results.json** — Enthaltene Felder: `timestamp`, `all_passed`,
+`dashboard_results.json` führt `timestamp`, `complete`, `result`, `all_passed` und die Messreihe für Test 5.1 in `metrics.measurements`.
+Das Gesamturteil setzt alle fünf Teiltests voraus. Die Datei enthält
 `tests[]` mit `name`, `result` (PASS/FAIL), `metrics` (testspezifisch),
 `kriterien` (Schwellwerte).
 
@@ -196,5 +197,7 @@ cd amr/docker/
 
 ```bash
 cd amr/docker/
-./run.sh ros2 run my_bot validation_report
+./run.sh python3 /amr_scripts/validation_report.py /ros2_ws/build/my_bot/my_bot/
 ```
+
+Der eigenständige Bericht wird neben den JSON-Dateien gespeichert. Bei fehlenden oder durchgefallenen Kriterien liefert das Programm Code 1, auch wenn das Schreiben erfolgreich war.

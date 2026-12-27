@@ -1,4 +1,7 @@
-// C-Code aus der DBC (amr_vehicle.c) gegen von Hand berechnete Rahmen.
+/**
+ * @file can_code_test.cpp
+ * @brief Prüfe den generierten C-Code mit unabhängigen Bytefolgen (SA-10, T-09).
+ */
 #include "amr_vehicle.h"
 #include <array>
 #include <gtest/gtest.h>
@@ -31,6 +34,43 @@ TEST(CanCode, ImuAccel) {
     EXPECT_NEAR(amr_vehicle_sensor_imu_acc_accel_y_decode(msg.accel_y), -0.25, 1e-9);
     EXPECT_NEAR(amr_vehicle_sensor_imu_acc_accel_z_decode(msg.accel_z), 9.81, 1e-9);
     EXPECT_NEAR(amr_vehicle_sensor_imu_acc_gyro_z_decode(msg.gyro_z), -1.57, 1e-9);
+}
+
+/**
+ * @brief Prüfe 0x130 als int16 von -32768 bis 32767, niederwertiges Byte zuerst.
+ *
+ * Je Schritt gelten 0,001 m/s² für die Beschleunigung und 0,01 rad/s für die Gierrate.
+ * Der generierte Entpacker verwirft kürzere Nutzdaten mit -EINVAL.
+ */
+TEST(CanCode, SignedImuScale) {
+    for (const int raw : {-32768, -1000, 0, 1000, 32767}) {
+        const auto bits = static_cast<uint16_t>(raw);
+        const auto low = static_cast<uint8_t>(bits);
+        const auto high = static_cast<uint8_t>(bits >> 8);
+        const Bytes<8> payload{low, high, low, high, low, high, low, high};
+        amr_vehicle_sensor_imu_acc_t sample{};
+        ASSERT_EQ(amr_vehicle_sensor_imu_acc_unpack(&sample, payload.data(), 7), -EINVAL);
+        ASSERT_EQ(amr_vehicle_sensor_imu_acc_unpack(&sample, payload.data(), payload.size()), 0);
+        EXPECT_EQ(sample.accel_x, raw);
+        EXPECT_NEAR(amr_vehicle_sensor_imu_acc_accel_x_decode(sample.accel_x), raw / 1000.0, 1e-9);
+        EXPECT_NEAR(amr_vehicle_sensor_imu_acc_accel_y_decode(sample.accel_y), raw / 1000.0, 1e-9);
+        EXPECT_NEAR(amr_vehicle_sensor_imu_acc_accel_z_decode(sample.accel_z), raw / 1000.0, 1e-9);
+        EXPECT_NEAR(amr_vehicle_sensor_imu_acc_gyro_z_decode(sample.gyro_z), raw / 100.0, 1e-9);
+    }
+}
+
+TEST(CanCode, ResetCausesInBothHeartbeats) {
+    for (uint8_t cause = 0; cause < 4; ++cause) {
+        const Bytes<8> payload{static_cast<uint8_t>((cause << 6) | 0x1F), 42};
+        amr_vehicle_drive_heartbeat_t drive{};
+        amr_vehicle_sensor_heartbeat_t sensor{};
+        ASSERT_EQ(amr_vehicle_drive_heartbeat_unpack(&drive, payload.data(), 2), 0);
+        ASSERT_EQ(amr_vehicle_sensor_heartbeat_unpack(&sensor, payload.data(), payload.size()), 0);
+        EXPECT_EQ(drive.drive_reset_cause, cause);
+        EXPECT_EQ(sensor.sensor_reset_cause, cause);
+        EXPECT_EQ(drive.drive_encoder_ok, 1);
+        EXPECT_EQ(sensor.sensor_imu_ok, 1);
+    }
 }
 
 TEST(CanCode, MotorPwm) {

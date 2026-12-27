@@ -189,7 +189,7 @@ Bei blockiertem I²C ist die PWM-Abschaltung unbestaetigt.
 
 | Mechanismus | Beschreibung |
 |---|---|
-| **Inter-Core Watchdog** | Core 0 ueberwacht `shared.heartbeat` |
+| **Inter-Core Watchdog** | Core 0 ueberwacht `shared.heartbeat`. Ab dem 50. unveraenderten Vergleich haelt `SensorStatusLed` die Warn-LED an. Jede Aenderung setzt den Zaehler zurueck und erlaubt das normale Blinken. Die Warnung trennt keine Last. |
 | **Batterie** | Start gesperrt, Messfehler und Unterspannung loesen Stopp aus |
 | **Servoausgaenge** | `allOff()` bis zur Bestaetigung wiederholen, nach Stellfehler neu initialisieren |
 | **Servo-Diagnostik via CAN** | Heartbeat 0x1F0 meldet I2C-Fehler und Servo-Write-Erfolge (8 Bytes) |

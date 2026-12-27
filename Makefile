@@ -9,6 +9,8 @@
 # make asan                    C und C++ mit ASan und UBSan testen
 # make coverage                Zeilenabdeckung mit HTML-Berichten (auch coverage-python, -c, -cpp)
 # make tidy                    clang-tidy: Fehlerregeln, mit ALLE=1 auch Stilhinweise aus .clang-tidy
+# make konventionen            Selbsttests zu Namen, Dokumentation und Einheiten
+# make konventionen SRC=Datei  Zusatzpruefung nur fuer die angegebene Datei
 # make test-linux              Tests zu launch_guard und lifecycle_start im Jazzy-Container (sonst uebersprungen)
 # make clean                   Nur build/lokal entfernen
 #
@@ -64,8 +66,8 @@ vorbereiten:
 
 # --- Pruefen ohne Ausfuehren ---
 ifneq ($(strip $(SRC)),)
-ifneq ($(strip $(filter-out check,$(MAKECMDGOALS))),)
-$(error SRC gibt es nur mit make check SRC=Datei)
+ifneq ($(strip $(filter-out check konventionen,$(MAKECMDGOALS))),)
+$(error SRC gibt es nur mit make check oder make konventionen)
 endif
 knoten = $(if $(findstring sensor_node,$(SRC)),sensor_node,drive_node)
 check:
@@ -85,6 +87,30 @@ check:
 	esac
 else
 check: check-python check-c check-cpp
+endif
+
+# Freiwillige Einzelpruefung. Der bestehende Code bleibt von neuen CI-Regeln unberuehrt.
+.PHONY: konventionen
+konventionen:
+ifeq ($(strip $(SRC)),)
+	@$(PY) -m pytest -q -p no:cacheprovider --noconftest tests/konventionen/check_style.py
+else
+	@test -f "$(SRC)" || { echo "Datei fehlt: $(SRC)"; exit 1; }
+	@case "$(abspath $(SRC))" in \
+	  $(CURDIR)/$(MCU)/common/can/*) echo "Erzeugter Code: make can-code verwenden"; exit 1 ;; \
+	  *.py) $(PY) -m ruff check --config ruff.toml --select N801,N802,N803,N806,D100,D101,D102,D103,D417 "$(SRC)"; exit $$? ;; \
+	  *.cpp|*.cc|*.hpp|*/$(MCU)/*.h|*/tests/firmware/*.h) lang=c++ ;; \
+	  *.c|*.h) lang=c ;; \
+	  *) echo "Erwartet: .py, .c, .h, .cpp, .cc oder .hpp"; exit 1 ;; \
+	esac; \
+	$(TIDY) --quiet --config-file=.clang-tidy --checks='-*,readability-identifier-naming' \
+	    --warnings-as-errors=readability-identifier-naming --header-filter='^$$' "$(SRC)" \
+	    -- -x "$$lang" -std="$${lang}17" -Itests/firmware -I$(MCU)/common -I$(MCU)/$(knoten)/include \
+	    $(if $(shell command -v xcrun),-isysroot $(shell xcrun --show-sdk-path)) || exit 1; \
+	case "$(SRC)" in *.h|*.hpp) \
+	    mkdir -p $(OUT)/doxygen && \
+	    HEADER="$(abspath $(SRC))" DOC_OUT="$(abspath $(OUT))/doxygen" doxygen tests/konventionen/Doxyfile ;; \
+	esac
 endif
 
 check-python: ruff ruff-format mypy

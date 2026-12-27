@@ -51,10 +51,10 @@
 * **Dateien:** `nav2_params.yaml`, `full_stack.launch.py` (mit `use_nav`)
 * **ROS-2-Knoten:** `controller_server` (Regulated Pure Pursuit), `planner_server` (NavFn), `bt_navigator`, `velocity_smoother`; Lokalisierung ueber `slam_toolbox` (kein `amcl`)
 * **Topics:** `/goal_pose` (Sub), `/nav_cmd_vel` (Pub), `/plan` (Pub), `/lookahead_point` (Pub)
-* **Testfall:** Skript `nav_test`. Vorgabe von Wegpunkten innerhalb der kartierten Wohnung.
-* **Kriterium:** Die Ziele werden ohne physische Kollision erreicht; die Endposition liegt innerhalb eines Radius von 10 cm um die Zielkoordinate; der Gierfehler betraegt weniger als 8,6 Grad (0,15 rad).
-* **Testfall 2 (ArUco-Docking):** Skript `docking_test`. Zehn aufeinanderfolgende Docking-Versuche an der ArUco-Ladestation.
-* **Kriterium 2:** Erfolgsquote >= 80 %, lateraler Versatz < 2 cm.
+* **Testfaelle:** IT-05 (`nav_test`, Nav2) und IT-06 (`nav_square_test`, Vektorfahrt) getrennt mit jeweils vier vollstaendigen Zielposen dokumentieren.
+* **Kriterium:** FA-03 verlangt je Ziel einen Positionsfehler <= 0,03 m und einen absoluten Gierfehler <= 0,05 rad. FA-10 erfordert zehn definierte kollisionsfreie Zielanfahrten.
+* **Testfall 2 (ArUco-Docking):** Skript `docking_test`. Zehn aufeinanderfolgende Docking-Versuche an der ArUco-Dockingstation ohne Ladefunktion.
+* **Kriterium 2:** FA-16 fordert mindestens 80 % Erfolg bezogen auf alle geplanten Versuche. Bei jedem Erfolg muss der ungerundete Betrag des lateralen Versatzes < 2 cm sein. Ein Ausreisser verhindert das Bestehen.
 
 ArUco-Marker <chev.me/arucogen>
 
@@ -81,7 +81,7 @@ aruco_node:
 * **ROS-2-Knoten:** `dashboard_bridge`, `audio_feedback_node`
 * **Topics:** `/dashboard_cmd_vel` (Pub), `/audio/play` (Sub)
 * **Testfall:** Eingabe eines manuellen Fahrbefehls ueber das Browser-Dashboard.
-* **Kriterium:** Die Latenz zwischen Klick im Browser und Motoranlauf, sichtbar im Topic `/cmd_vel`, liegt unter 100 ms.
+* **Kriterium:** IT-09 zu FA-13 misst vom WebSocket-Versand bis zum zugeordneten `/cmd_vel`. Lokal gilt ein Maximum < 300 ms mit vollstaendiger Zuordnung (AP04c, Bestaetigung OP-12 offen). Deadman ab letztem Heartbeat oder Fahrbefehl der steuernden Sitzung bis zum ersten Nullbefehl < 500 ms. Der Motoranlauf ist ein eigener Messpunkt.
 
 ## Phase 6: Sprachschnittstelle
 
@@ -93,7 +93,7 @@ aruco_node:
 * **Topics:** `/voice/audio_raw`, `/voice/text`, `/voice/intent`, `/cmd_vel_mux/voice`
 * **Testfall 1:** Sprachbefehl "Notstopp" waehrend einer aktiven Nav2-Fahrt.
 * **Kriterium 1:** Der Intent wird erkannt, und der `voice_command_mux` stoppt die Fahrt in weniger als 500 ms, ohne dass der Nav2-Controller den Stopp ueberschreiben kann.
-* **Testfall 2:** Sprachbefehl "Fahre zur Ladestation".
+* **Testfall 2:** Sprachbefehl "Fahre zur Dockingstation".
 * **Kriterium 2:** Der Intent triggert eine ROS-2-Aktion fuer Nav2, sendet aber keine direkten PWM- oder Geschwindigkeitswerte an den Drive-Knoten.
 
 ---

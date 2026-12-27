@@ -8,9 +8,9 @@ Bruecke zwischen ROS2-Topics und Web-Clients:
 
 Sicherheitsmechanismen:
   - Geschwindigkeitsbegrenzung (0.4 m/s linear, 1.0 rad/s angular)
-  - Deadman-Timer (300 ms ohne Heartbeat/cmd_vel -> Stopp)
+  - Deadman-Timer (mehr als 300 ms ohne Heartbeat/cmd_vel des Controllers -> Stopp)
   - Single-Controller (nur ein Client darf cmd_vel senden)
-  - Client-Disconnect -> sofortiger Stopp
+  - Controller-Disconnect -> sofortiger Stopp
 
 Verwendung:
   ros2 run my_bot dashboard_bridge
@@ -33,7 +33,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import deque
+from collections.abc import Coroutine
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
 import numpy as np
 import rclpy
@@ -41,6 +43,7 @@ from geometry_msgs.msg import Point, PoseStamped, Twist
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import OccupancyGrid, Odometry
 from rclpy.action import ActionClient
+from rclpy.clock import Clock, ClockType
 from rclpy.duration import Duration
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
@@ -75,6 +78,7 @@ MJPEG_REPEAT_S = 1.0
 TELEMETRY_HZ = 10.0
 SCAN_BROADCAST_HZ = 2.0
 DEADMAN_TIMEOUT_S = 0.3
+DEADMAN_TIMEOUT_NS = round(DEADMAN_TIMEOUT_S * 1_000_000_000)
 # Pruefraster: Der Stopp folgt spaetestens Timeout + Raster nach dem letzten Lebenszeichen
 DEADMAN_CHECK_S = 0.05
 FINAL_STOP_ACK_S = 0.5  # hoechste Wartezeit auf die Bestaetigung des finalen Stopps
@@ -166,13 +170,14 @@ class MjpegHandler(BaseHTTPRequestHandler):
     """HTTP-Handler fuer MJPEG-Stream und einfache Testseite."""
 
     # Referenz auf den ROS2-Node (wird in start_mjpeg_server gesetzt)
-    bridge_node = None
+    bridge_node: "DashboardBridge | None" = None
 
     def log_message(self, fmt, *args):
         """Unterdrueckt Standard-HTTP-Logging."""
         pass
 
-    def do_GET(self):
+    def do_GET(self) -> None:  # noqa: N802 - Callback von BaseHTTPRequestHandler
+        """Liefere den Kamerastream oder die zugehörige Testseite aus."""
         if self.path == "/stream":
             self._handle_stream()
         elif self.path == "/":
@@ -263,10 +268,10 @@ TEST_DESCRIPTIONS = {
     "rotation": "Drehung 90/180/360 Grad Genauigkeit",
     "cliff_latency": "Cliff-Sensor Reaktionszeit",
     "docking": "ArUco-Marker Docking-Anfahrt",
-    "nav_square": "Nav2 Quadratfahrt Wiederholgenauigkeit",
-    "nav": "Nav2 Punkt-zu-Punkt Navigation",
+    "nav_square": "IT-06 Quadratfahrt mit eigener Vektorsteuerung in odom",
+    "nav": "IT-05 Nav2-Zielanfahrt in map",
     "slam": "SLAM Toolbox Kartierung Konsistenz",
-    "dashboard_latency": "WebSocket Round-Trip Latenz",
+    "dashboard_latency": "IT-09 WebSocket bis /cmd_vel und weitere Dashboard-Tests",
     "can": "CAN-Bus Nachrichtentransport",
 }
 
@@ -281,6 +286,8 @@ class WebSocketServer:
         self.node = node
         self.clients = set()
         self.controller_ws = None  # Nur ein Client darf cmd_vel senden
+        # Nur für die Bereinigung beim letzten Client. Die Totmannfrist ist sitzungsgebunden.
+        self._dashboard_active = False
         self.loop = None
         self.ssl_ctx = ssl_ctx
         self._motion_active = False
@@ -288,49 +295,76 @@ class WebSocketServer:
         self._test_proc = None  # asyncio.subprocess.Process des laufenden Tests
         self._test_key = None  # Key des laufenden Tests
 
-    async def handler(self, ws):
-        """Verbindungs-Handler fuer neue WebSocket-Clients."""
+    async def handler(self, ws: Any) -> None:
+        """Betreue eine Verbindung bis zum Schließen oder zum Sendefehler.
+
+        Args:
+            ws: WebSocket dieser Sitzung. Ein erneuter Verbindungsaufbau
+                erzeugt eine neue Sitzung ohne Steuerberechtigung.
+        """
         self.clients.add(ws)
         self.node.get_logger().info(f"WebSocket-Client verbunden ({len(self.clients)} aktiv)")
-        # Aktuellen Vision-Status an neuen Client senden
         try:
             status = json.dumps({"op": "vision_status", "enabled": self.node.vision_enabled})
             await ws.send(status)
-        except Exception:
-            pass
-        try:
             async for raw in ws:
                 try:
                     msg = json.loads(raw)
-                except json.JSONDecodeError:
+                except ValueError:
                     continue
                 self._handle_message(ws, msg)
         except websockets.exceptions.ConnectionClosed:
             pass
         finally:
-            self.clients.discard(ws)
-            if self.controller_ws is ws:
-                self.controller_ws = None
-                self.node.publish_stop()
-                self.node.get_logger().info("Controller-Client getrennt -> Stopp gesendet")
-            # Totmannschalter: alle Clients weg → Motoren stoppen (kein voller E-STOP,
-            # damit Reconnect ohne manuelle Freigabe funktioniert)
-            if len(self.clients) == 0 and self.node.dashboard_was_connected:
-                self.node.publish_stop()
-                self.node.cancel_nav_goal()
-            self.node.get_logger().info(f"WebSocket-Client getrennt ({len(self.clients)} aktiv)")
+            self._disconnect_client(ws)
 
-    def _handle_message(self, ws, msg):
+    def _disconnect_client(self, ws: object) -> None:
+        """Beende jede Verbindung nur einmal, auch bei konkurrierendem Sendefehler."""
+        if ws not in self.clients:
+            return
+        self.clients.remove(ws)
+        was_controller = self.controller_ws is ws
+        if was_controller:
+            self.controller_ws = None
+            self.node.stop_controller()
+        if not self.clients and self._dashboard_active:
+            self._dashboard_active = False
+            if not was_controller:
+                self.node.publish_stop()
+            self.node.cancel_nav_goal()
+        self.node.get_logger().info(f"WebSocket-Client getrennt ({len(self.clients)} aktiv)")
+
+    @staticmethod
+    def _velocity_component(value: object) -> float | None:
+        """Lies eine endliche JSON-Zahl. Auch boolesche Werte sind hier ungültig."""
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            return None
+        try:
+            component = float(value)
+        except OverflowError:
+            return None
+        return component if math.isfinite(component) else None
+
+    def _handle_drive_command(self, ws: object, message: dict) -> None:
+        """Übernimm die Steuerung erst mit dem ersten gültigen Befehl (FA-13)."""
+        # Annahme und Freigabe laufen synchron im selben WebSocket-Eventloop.
+        if self.controller_ws is not None and ws is not self.controller_ws:
+            return
+        velocity_x_mps = self._velocity_component(message.get("linear_x"))
+        yaw_rate_radps = self._velocity_component(message.get("angular_z"))
+        if velocity_x_mps is None or yaw_rate_radps is None:
+            return
+        if self.node.publish_cmd_vel(velocity_x_mps, yaw_rate_radps, from_controller=True):
+            self.controller_ws = ws
+            self._dashboard_active = True
+
+    def _handle_message(self, ws: Any, msg: object) -> None:
+        """Verarbeite nur Nachrichten noch verbundener Clients."""
+        if ws not in self.clients or not isinstance(msg, dict):
+            return
         op = msg.get("op", "")
         if op == "cmd_vel":
-            # Single-Controller: erster Client = Controller
-            if self.controller_ws is None:
-                self.controller_ws = ws
-            if ws is not self.controller_ws:
-                return  # Nicht der Controller
-            lin_x = clamp(float(msg.get("linear_x", 0.0)), MAX_LINEAR)
-            ang_z = clamp(float(msg.get("angular_z", 0.0)), MAX_ANGULAR)
-            self.node.publish_cmd_vel(lin_x, ang_z)
+            self._handle_drive_command(ws, msg)
         elif op == "servo_cmd":
             pan = float(msg.get("pan", 90.0))
             tilt = float(msg.get("tilt", 90.0))
@@ -342,7 +376,9 @@ class WebSocketServer:
             led_pwm = led_pct * 2.55  # 0-100% → 0-255
             self.node.publish_hardware_cmd(motor_limit, servo_speed, led_pwm, led_pct)
         elif op == "heartbeat":
-            self.node.record_heartbeat()
+            self._dashboard_active = True
+            if ws is self.controller_ws:
+                self.node.record_heartbeat()
         elif op == "estop":
             self.node.unified_estop("dashboard")
         elif op == "estop_release":
@@ -404,7 +440,7 @@ class WebSocketServer:
         elif op == "test_run":
             test_key = str(msg.get("test_key", "")).strip().lower()
             if test_key in AVAILABLE_TESTS:
-                asyncio.run_coroutine_threadsafe(self._execute_test(ws, test_key), self.loop)
+                self._schedule(self._execute_test(ws, test_key))
             else:
                 resp = json.dumps(
                     {
@@ -416,13 +452,20 @@ class WebSocketServer:
                 if self.loop:
                     asyncio.run_coroutine_threadsafe(ws.send(resp), self.loop)
         elif op == "test_stop":
-            asyncio.run_coroutine_threadsafe(self._stop_test(ws), self.loop)
+            self._schedule(self._stop_test(ws))
         elif op == "command":
             text = str(msg.get("text", "")).strip()
             resp = self._handle_command(text, ws)
             if resp is not None:
                 with contextlib.suppress(Exception):
                     asyncio.get_event_loop().create_task(ws.send(json.dumps(resp)))
+
+    def _schedule(self, task: Coroutine[Any, Any, None]) -> None:
+        """Übergebe eine Aufgabe an den gestarteten WebSocket-Eventloop."""
+        if self.loop is None:
+            task.close()
+            raise RuntimeError("WebSocket-Eventloop noch nicht gestartet")
+        asyncio.run_coroutine_threadsafe(task, self.loop)
 
     def _handle_command(self, text, ws=None):
         """Parst Freitext-Kommandos und fuehrt sie aus."""
@@ -475,7 +518,7 @@ class WebSocketServer:
                     "text": "Bewegung bereits aktiv",
                     "success": False,
                 }
-            asyncio.run_coroutine_threadsafe(self._execute_forward(ws, dist), self.loop)
+            self._schedule(self._execute_forward(ws, dist))
             return None
 
         # "dreh dich zu mir" / "schau zu mir" / "schau mich an"
@@ -502,7 +545,7 @@ class WebSocketServer:
                     "text": "Bewegung bereits aktiv",
                     "success": False,
                 }
-            asyncio.run_coroutine_threadsafe(self._execute_turn(ws, angle), self.loop)
+            self._schedule(self._execute_turn(ws, angle))
             return None
 
         # -- Stopp-Phrasen (Sprache/Text) → einheitlicher Notstopp --
@@ -541,9 +584,7 @@ class WebSocketServer:
                     "text": "Bewegung bereits aktiv",
                     "success": False,
                 }
-            asyncio.run_coroutine_threadsafe(
-                self._execute_forward(ws, dist, reverse=True), self.loop
-            )
+            self._schedule(self._execute_forward(ws, dist, reverse=True))
             return None
 
         # "schau nach links/rechts/mitte/vorne"
@@ -664,7 +705,7 @@ class WebSocketServer:
                         "text": "Bewegung bereits aktiv",
                         "success": False,
                     }
-                asyncio.run_coroutine_threadsafe(self._execute_forward(ws, dist), self.loop)
+                self._schedule(self._execute_forward(ws, dist))
                 return None
             elif cmd in ("backward", "zurueck", "rueckwaerts") and len(parts) >= 2:
                 dist = float(parts[1])
@@ -680,9 +721,7 @@ class WebSocketServer:
                         "text": "Bewegung bereits aktiv",
                         "success": False,
                     }
-                asyncio.run_coroutine_threadsafe(
-                    self._execute_forward(ws, dist, reverse=True), self.loop
-                )
+                self._schedule(self._execute_forward(ws, dist, reverse=True))
                 return None
             elif cmd in ("turn", "dreh", "drehe", "drehung") and len(parts) >= 2:
                 angle = float(parts[1])
@@ -698,7 +737,7 @@ class WebSocketServer:
                         "text": "Bewegung bereits aktiv",
                         "success": False,
                     }
-                asyncio.run_coroutine_threadsafe(self._execute_turn(ws, angle), self.loop)
+                self._schedule(self._execute_turn(ws, angle))
                 return None
             elif cmd == "turn_to_speaker":
                 return self._handle_turn_to_speaker(ws)
@@ -722,7 +761,7 @@ class WebSocketServer:
                         "success": True,
                     }
                 elif sub in AVAILABLE_TESTS:
-                    asyncio.run_coroutine_threadsafe(self._execute_test(ws, sub), self.loop)
+                    self._schedule(self._execute_test(ws, sub))
                     return None
                 else:
                     return {
@@ -930,7 +969,7 @@ class WebSocketServer:
 
         direction = "links" if turn_angle > 0 else "rechts"
         label = f"Drehe zum Sprecher ({quadrant}, DoA {doa}°, {abs(turn_angle)}° {direction})..."
-        asyncio.run_coroutine_threadsafe(self._execute_turn(ws, turn_angle, label=label), self.loop)
+        self._schedule(self._execute_turn(ws, turn_angle, label=label))
         return None
 
     async def _execute_turn(self, ws, angle_deg, label=None):
@@ -1042,7 +1081,7 @@ class WebSocketServer:
         """Stoppt den laufenden Test-Subprocess."""
         proc = self._test_proc
         test_key = self._test_key
-        if proc is None or proc.returncode is not None:
+        if proc is None or proc.returncode is not None or test_key is None:
             await self._send_response(ws, "Kein Test aktiv", False)
             return
         entry_point = AVAILABLE_TESTS.get(test_key, test_key)
@@ -1059,21 +1098,15 @@ class WebSocketServer:
         self._test_key = None
         await self._send_response(ws, f"Test {entry_point}: Abgebrochen", False)
 
-    async def broadcast(self, data_str):
-        """Sendet JSON-String an alle verbundenen Clients."""
+    async def broadcast(self, data_str: str) -> None:
+        """Sende JSON an alle Clients und löse ausgefallene Verbindungen sofort."""
         if not self.clients:
             return
-        stale = set()
         for ws in list(self.clients):
             try:
                 await ws.send(data_str)
-            except (websockets.exceptions.ConnectionClosed, Exception):
-                stale.add(ws)
-        for ws in stale:
-            self.clients.discard(ws)
-            if self.controller_ws is ws:
-                self.controller_ws = None
-                self.node.publish_stop()
+            except Exception:
+                self._disconnect_client(ws)
 
     async def _run(self):
         """Startet den WebSocket-Server und Broadcast-Loops."""
@@ -1209,17 +1242,16 @@ class DashboardBridge(Node):
         self.latest_jpeg = None
         self.jpeg_seq = 0  # Zaehlt die Kamerabilder, damit jeder Client jedes nur einmal erhaelt
         self.jpeg_ready = threading.Condition(self.lock)
-        self.odom_times = deque(maxlen=HZ_WINDOW)
-        self.scan_times = deque(maxlen=HZ_WINDOW)
-        self.odom_latencies = deque(maxlen=100)
-        self.imu_latencies = deque(maxlen=100)
+        self.odom_times: deque[float] = deque(maxlen=HZ_WINDOW)
+        self.scan_times: deque[float] = deque(maxlen=HZ_WINDOW)
+        self.odom_latencies: deque[float] = deque(maxlen=100)
+        self.imu_latencies: deque[float] = deque(maxlen=100)
         self._last_latency_log = 0.0
         self._clock_offset_ms = 0.0
-        self._offset_samples = deque(maxlen=200)
+        self._offset_samples: deque[float] = deque(maxlen=200)
         self._offset_calibrated = False
-        self.last_cmd_time = 0.0
-        self.last_heartbeat_time = 0.0
-        self.deadman_stop_time = None  # letzter Stopp des Deadman, None = nicht ausgeloest
+        self._last_controller_activity_ns: int | None = None
+        self._last_deadman_stop_ns: int | None = None
         self.battery_data = None  # dict: voltage, current, power, percentage, runtime_min
         self.battery_ema_current_a = 0.0
         self.battery_ema_initialized = False
@@ -1232,10 +1264,10 @@ class DashboardBridge(Node):
 
         # --- Sensor-Status (Ultraschall, Cliff, IMU-Hz) ---
         self.ultrasonic_range = 0.0
-        self.ultrasonic_times = deque(maxlen=HZ_WINDOW)
+        self.ultrasonic_times: deque[float] = deque(maxlen=HZ_WINDOW)
         self.cliff_detected = False
-        self.cliff_times = deque(maxlen=HZ_WINDOW)
-        self.imu_times = deque(maxlen=HZ_WINDOW)
+        self.cliff_times: deque[float] = deque(maxlen=HZ_WINDOW)
+        self.imu_times: deque[float] = deque(maxlen=HZ_WINDOW)
 
         # --- Audio-Status (ReSpeaker, Spracherkennung) ---
         self.sound_direction = 0
@@ -1311,7 +1343,7 @@ class DashboardBridge(Node):
         # --- Vision State (geschuetzt durch Lock) ---
         self.latest_detections = None  # dict (geparster JSON)
         self.latest_semantics = None  # dict (geparster JSON)
-        self.detection_times = deque(maxlen=HZ_WINDOW)
+        self.detection_times: deque[float] = deque(maxlen=HZ_WINDOW)
         self.camera_image_width = 1456
         self.camera_image_height = 1088
 
@@ -1341,13 +1373,14 @@ class DashboardBridge(Node):
         # --- E-Stop State (Totmannschalter) ---
         self.estop_engaged = False
         self.estop_source = ""
-        self.dashboard_was_connected = False
 
         # --- /emergency_stop Subscriber (Hardware-E-Stop, Phase 2) ---
         self.create_subscription(Bool, "/emergency_stop", self._emergency_stop_cb, 10)
 
         # --- Deadman-Timer (Timeout 300 ms, Pruefung alle 50 ms) ---
-        self.deadman_timer = self.create_timer(DEADMAN_CHECK_S, self._deadman_cb)
+        self.deadman_timer = self.create_timer(
+            DEADMAN_CHECK_S, self._deadman_cb, clock=Clock(clock_type=ClockType.STEADY_TIME)
+        )
 
         # --- TLS-Kontext (optional, fuer HTTPS/WSS) ---
         ssl_ctx = _create_ssl_context()
@@ -1614,7 +1647,7 @@ class DashboardBridge(Node):
                 "ts": round(time.time(), 3),
             }
         )
-        if self.ws_server.loop:
+        if self.ws_server and self.ws_server.loop:
             asyncio.run_coroutine_threadsafe(
                 self.ws_server.broadcast(transcript_msg), self.ws_server.loop
             )
@@ -1701,30 +1734,44 @@ class DashboardBridge(Node):
 
     # --- Deadman-Timer ---
 
-    def _deadman_cb(self):
-        now = time.time()
+    def _deadman_cb(self) -> None:
+        """Stoppe bei mehr als 300 ms Stille der steuernden Sitzung (FA-13).
+
+        Alle Zeitpunkte stammen aus derselben monotonen Uhr in Nanosekunden.
+        Prüfung und Nullbefehl bleiben unter einer Sperre, damit kein alter
+        Timerentscheid einen inzwischen angenommenen Befehl überschreibt.
+        """
         with self.lock:
-            last_cmd = self.last_cmd_time
-            last_hb = self.last_heartbeat_time
-            was_connected = self.dashboard_was_connected
-        # Pruefen ob Steuerbefehle oder Heartbeat empfangen wurden
-        # Nur stoppen wenn Dashboard irgendwann verbunden war (Totmannschalter)
-        last_activity = max(last_cmd, last_hb)
-        if not (
-            was_connected and last_activity > 0.0 and (now - last_activity) > DEADMAN_TIMEOUT_S
-        ):
-            self.deadman_stop_time = None
-            return
-        # Sofort stoppen, danach nur alle 300 ms wiederholen: Nullbefehle im Pruefraster wuerden
-        # Nav2-Fahrbefehle auf /cmd_vel verdraengen.
-        if self.deadman_stop_time is None or now - self.deadman_stop_time >= DEADMAN_TIMEOUT_S:
-            self.deadman_stop_time = now
+            if self.shutting_down or self._last_controller_activity_ns is None:
+                return
+            now_ns = time.monotonic_ns()
+            if now_ns - self._last_controller_activity_ns <= DEADMAN_TIMEOUT_NS:
+                return
+            # Wiederholungen im 50-ms-Raster würden andere Befehle verdrängen.
+            if (
+                self._last_deadman_stop_ns is not None
+                and now_ns - self._last_deadman_stop_ns < DEADMAN_TIMEOUT_NS
+            ):
+                return
             self.publish_stop()
+            self._last_deadman_stop_ns = now_ns
 
     # --- Publizier-Methoden (thread-safe) ---
 
-    def publish_cmd_vel(self, linear_x, angular_z):
-        """Publiziert Twist auf /cmd_vel mit Geschwindigkeitsbegrenzung."""
+    def publish_cmd_vel(
+        self, linear_x: float, angular_z: float, *, from_controller: bool = False
+    ) -> bool:
+        """Sende den begrenzten Sollwert und bestätige die Annahme.
+
+        Args:
+            linear_x: Längsgeschwindigkeit in m/s, positiv nach vorn.
+            angular_z: Gierrate in rad/s, positiv nach links.
+            from_controller: Nur ein geprüfter WebSocket-Fahrbefehl zählt
+                für FA-13. Interne Bewegungsabläufe erneuern die Frist nicht.
+
+        Returns:
+            True nach der Ausgabe, False bei gesperrtem Antrieb während des Beendens.
+        """
         twist = Twist()
         twist.linear.x = clamp(float(linear_x), MAX_LINEAR)
         twist.angular.z = clamp(float(angular_z), MAX_ANGULAR)
@@ -1732,12 +1779,16 @@ class DashboardBridge(Node):
         # darf nach dem finalen Stopp keinen Fahrbefehl mehr senden.
         with self.lock:
             if self.shutting_down:
-                return
+                return False
+            received_at_ns = time.monotonic_ns() if from_controller else None
             self.pub_cmd_vel.publish(twist)
-            self.last_cmd_time = time.time()
+            if received_at_ns is not None:
+                self._last_controller_activity_ns = received_at_ns
+                self._last_deadman_stop_ns = None
+            return True
 
-    def publish_stop(self):
-        """Publiziert Twist(0,0,0) auf /cmd_vel."""
+    def publish_stop(self) -> None:
+        """Sende einen Nullbefehl, ohne die Totmannfrist zu erneuern."""
         self.pub_cmd_vel.publish(Twist())
 
     def publish_final_stop(self):
@@ -1780,13 +1831,19 @@ class DashboardBridge(Node):
             self.hw_servo_speed = servo_speed
             self.hw_led_pwm = led_pct if led_pct is not None else led_pwm
 
-    def record_heartbeat(self):
-        """Aktualisiert den Heartbeat-Zeitstempel."""
+    def record_heartbeat(self) -> None:
+        """Erneuere die Frist der steuernden Sitzung auf der monotonen Uhr."""
         with self.lock:
-            self.last_heartbeat_time = time.time()
-            if not self.dashboard_was_connected:
-                self.dashboard_was_connected = True
-                self.get_logger().info("Dashboard-Heartbeat aktiv -> Totmannschalter scharf")
+            if not self.shutting_down and self._last_controller_activity_ns is not None:
+                self._last_controller_activity_ns = time.monotonic_ns()
+                self._last_deadman_stop_ns = None
+
+    def stop_controller(self) -> None:
+        """Stoppe sofort und lösche die Zeitstempel der getrennten Sitzung."""
+        with self.lock:
+            self._last_controller_activity_ns = None
+            self._last_deadman_stop_ns = None
+            self.publish_stop()
 
     # --- Einheitlicher Notstopp (Totmannschalter) ---
 
@@ -2381,6 +2438,7 @@ def _interrupt_once(_signum, _frame):
 
 
 def main(args=None):
+    """Starte die Dashboard-Bridge und sende beim Beenden einen finalen Nullbefehl."""
     # Eigene Signalbehandlung: Mit den Handlern von rclpy wird der Kontext bei
     # SIGINT/SIGTERM schon vor dem finally-Block geschlossen, und der
     # Stopp-Befehl auf /cmd_vel scheitert ("publisher's context is invalid").

@@ -298,7 +298,7 @@ static void stop_survives_bus_off() {
     auto cycle = [&](uint32_t now, bool cliff) {
         if (can.recover(now))
             edge.lost();
-        edge.publish(cliff, false, [&](bool flag) { return can.sendCliff(flag); });
+        edge.publish(cliff, false, [&](bool flag) { return can.send_cliff(flag); });
     };
     cycle(0, false);
     Twai.queue.clear(); // auf dem Bus uebertragen
@@ -322,7 +322,7 @@ static void heartbeat() {
     drivers::TwaiCan can;
     assert(can.init());
     mock_reset_reason = ESP_RST_TASK_WDT;
-    can.sendHeartbeat(true, true, true, false, true, 1, 2, 3);
+    can.send_heartbeat(true, true, true, false, true, 1, 2, 3);
     const auto &msg = Twai.queue.back();
     assert(msg.identifier == 0x1F0 && msg.data_length_code == 8 && msg.data[0] == 0x97);
     assert(msg.data[2] == 1 && msg.data[4] == 2 && msg.data[6] == 3);

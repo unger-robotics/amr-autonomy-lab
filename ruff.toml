@@ -33,6 +33,10 @@ ignore = [
 [lint.mccabe]
 max-complexity = 15
 
+# Die Zusatzregeln fuer Namen und Docstrings aktiviert nur make konventionen.
+[lint.pydocstyle]
+convention = "google"
+
 [lint.isort]
 known-first-party = ["amr_utils"]
 known-third-party = ["rclpy", "geometry_msgs", "nav_msgs", "sensor_msgs",

@@ -6,18 +6,19 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Verzahnungsdokument (Planung): ordnet Leitbuch, Anforderungsliste, Phasenplan, Entwicklungsumgebung und Weiterbildungsplan einander zu |
-| Version | 1.20 (Entwurf) |
+| Version | 1.22 (Entwurf) |
 | Datum | 2026-12-27 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent; Abschnitt 3 freigegeben am 2026-12-25, Freigabe des uebrigen Dokuments offen) |
-| Projektstand | `main` = `f812544` (2026-12-27): ROS 2 Jazzy, Firmware 4.3.0 (Fahrkern) und 3.4.1 (Sensor- und Sicherheitsbasis) |
-| Bezug | `docs/anforderungsliste-L1.md` (v1.15), `docs/plan/phasenplan-v2.md` (v2.8), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.16), Orientierung zum Winner-Handbuch in der Fachbibliothek |
+| Projektstand | Basis `86cebc8` mit Korrekturen AP00 bis AP07 am 27.12.2026. Zuletzt geflasht wurden 4.3.0 und 3.4.1. Die CAN-Messung K2b lief mit 4.3.0 und 3.3.0 unter ROS 2 Jazzy. |
+| Bezug | `docs/anforderungsliste-L1.md` (v1.17), `docs/plan/phasenplan-v2.md` (v2.10), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.17), Orientierung zum Winner-Handbuch in der Fachbibliothek |
 | Abgrenzung | Neues Dokument. Der Lernplan `Verzahnung-Winner-AMR.md` mit den Transferpaketen, den `transfer/auftrag-k7v.md` und `docs/plan/bericht-k7v-phase0.md` zitieren, liegt nicht im Repository und lag bei der Erstellung nicht vor. Seine Kennungen (O6, A1/A3/A4, T1) werden hier weder verwendet noch neu vergeben |
 | Zweck | Eine Stelle, an der steht, welche Unterlage wofuer gilt, welches Winner-Kapitel zu welcher Stufe der Funktionskette, welchem Ausbaupaket und welcher Anforderung gehoert und in welcher Reihenfolge gelesen wird. Liefert die Kapitelzuordnung, auf die Annahme A4 des Phasenplans verweist |
 
 ## 1 Ergebnis in Kuerze
 
+- **Projektziel.** Autonomes Fahren im Raum nach Winner (2025). Der KLT dient als Intralogistikbeispiel. Die Station dient nur der Andockuntersuchung und hat keine Ladefunktion. Die Kurzform Winner (2025) bezieht sich auf die korrigierte Publikation der vierten Auflage von 2024. [Fundstellen und Zuordnung der Pruefungen](bericht-ap05.md#winner).
 - **Rahmen.** Das V-Modell aus Winner, Kapitel 4, ordnet die Unterlagen: Die Anforderungsliste L1 steht oben, Zielarchitektur und CAN-Signaldatenbank in der Mitte, der Quelltext unten. Auf gleicher Hoehe steht rechts der Test. Der Phasenplan legt die Reihenfolge fest und gehoert zu keiner Ebene (Abschnitt 3).
-- **Funktionskette.** Neun der zwoelf Stufen aus Ziel Z2 des Phasenplans sind im Handbuch durch Abb. 20.1 belegt. Environment, Trajectory Control und Vehicle sind ueber andere Kapitel zugeordnet. Jede Stufe hat jetzt Kapitel, Seiten, Paket und Anforderungen (Abschnitt 4).
+- **Funktionskette.** Neun der zwoelf Projektstufen aus Z2 sind inhaltlich Abb. 20.1 zugeordnet. Die englische Stufenfolge ist eine Arbeitsgliederung (VZ-8). Environment, Trajectory Control und Vehicle sind ueber andere Kapitel zugeordnet. Jede Stufe hat jetzt Kapitel, Seiten, Paket und Anforderungen (Abschnitt 4).
 - **Lernweg.** Gelesen wird in der Reihenfolge der naechsten Projektschritte, nicht in Buchreihenfolge (Abschnitt 5).
 - **Offen.** Einundzwanzig Abweichungen zwischen den Unterlagen sind in Abschnitt 6 gesammelt, vierzehn davon sind erledigt, darunter seit dem 2026-12-26 die doppelt belegten Kennungen (VZ-2) und der ausbleibende Fahrbefehl am CAN-Gateway (VZ-18). Der `velocity_smoother` wiederholt den letzten Fahrbefehl jetzt hoechstens 0,4 s lang, unter voller Last und bei ausgefallenem Regler bestaetigt (VZ-19). Dabei fiel auf, dass der Regler nach einer Stoerung ohne gueltiges Ziel weiterfahren kann. Das ist behoben und am aufgebockten Roboter nachgewiesen (VZ-20). Den Absturz des Navigators selbst erkennt der Sicherheitsknoten jetzt an der ausbleibenden Rueckmeldung, ebenfalls am aufgebockten Roboter nachgewiesen (VZ-21). Die Radaranbindung (VZ-3) ist seit dem 2026-12-25 zurueckgestellt, weil keine Radar-Hardware vorhanden ist.
 
@@ -27,12 +28,12 @@ Jede Unterlage hat genau eine Aufgabe:
 
 | Unterlage | Ort | Aufgabe | Stand |
 | --- | --- | --- | --- |
-| Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.15 vom 2026-12-27: 91 Anforderungen, davon 41 "Erfuellt" und 29 "Nicht umgesetzt" |
-| Phasenplan v2 | `docs/plan/phasenplan-v2.md` | Reihenfolge der Ausbaupakete K0–K10 in zwei Makrozyklen, Gates G0–G4 | v2.8 vom 2026-12-27: Stand je Paket in Abschnitt 3.1; K0, K1 und K2 abgeschlossen; Vorarbeiten K7-V umgesetzt, Referenzaufnahmen und Tag `k7v-refbags-v1` offen; K3 bis K10 seit dem 21.12.2026 zurueckgestellt, daraus vorgezogen nur der CAN-Sendeplan |
+| Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.17 vom 27.12.2026. 33 von 91 erfuellt, davon 27 von 70 MUSS |
+| Phasenplan v2 | `docs/plan/phasenplan-v2.md` | Reihenfolge der Ausbaupakete K0–K10 in zwei Makrozyklen, Gates G0–G4 | v2.10 vom 2026-12-27: Stand je Paket in Abschnitt 3.1; K0, K1 und K2 abgeschlossen; Vorarbeiten K7-V umgesetzt, Referenzaufnahmen und Tag `k7v-refbags-v1` offen; K3 bis K10 seit dem 21.12.2026 zurueckgestellt, daraus vorgezogen nur der CAN-Sendeplan |
 | Hardware, Software und Nachweise | `docs/reference/hardware-software.md` | Verbauter Stand, Versionen, aktuelle und fruehere Messwerte | 2026-12-27 |
 | ARM64-Dokument | `amr-fahrzeuglabor/amr-simulation/AMR-Mac-Lyrical-Start/`, lokal neben dem Repository | Entwicklungsumgebung, Umstieg auf Lyrical, Wartungsfristen bis 2031 | Stand 25.12.2026 |
 | Lyrical-Mac-Arbeitsplan | ebenda | Aufbau des Mac-Labors | 20.12.2026; laut To-do-Liste 1.6 abgeschlossen, gilt damit als Nachweis und nicht mehr als Anleitung |
-| To-do-Liste Lyrical und ARM64 | ebenda | Laufende Aufgaben und Freigaben | Version 1.16 vom 27.12.2026 |
+| To-do-Liste Lyrical und ARM64 | ebenda | Laufende Aufgaben und Freigaben | Version 1.17 vom 27.12.2026 |
 | Weiterbildungsplan Systementwicklung | ausserhalb des Repositorys | Lernweg in zehn Etappen und Abschlussprojekt | Ausgabe 6 vom 25.12.2026 |
 | Winner-Handbuch mit Orientierung | Fachbibliothek, ausserhalb des Repositorys | Leitbuch: Begriffe, Verfahren, Lernplan mit 46 Lernbloecken | Orientierung liegt vor, Kapitel 14 ist bearbeitet |
 
@@ -110,19 +111,19 @@ Die deutschen Begriffe aus Abb. 20.1 entsprechen weitgehend denen in L1, Abschni
 
 ### 4.2 Zuordnung Stufe → Kapitel → Plattform → Paket → Anforderung
 
-Kennungen nach L1 v1.15. Der Phasenplan verwendet seit v2.6 dieselben (Abschnitt 6, VZ-2). SA-22 und FA-31 gelten fuer die ganze Kette und stehen deshalb bei keiner einzelnen Stufe. Die Pakete K8a bis K9c nennt der Phasenplan, L1 nennt nur K8 und K9.
+Kennungen nach L1 v1.17. Der Phasenplan verwendet seit v2.6 dieselben (Abschnitt 6, VZ-2). SA-22 und FA-31 gelten fuer die ganze Kette und stehen deshalb bei keiner einzelnen Stufe. L1 und Phasenplan unterscheiden die Teilpakete K8a bis K9c.
 
 | Stufe (Phasenplan Z2) | In Abb. 20.1 | Winner: Kapitel und Seiten | AMR: Ort und Bestand | Paket | L1 |
 | --- | --- | --- | --- | --- | --- |
 | Environment | — | Kap. 48 bis 50, Einsatzgebiete (S. 1309–1379) | Einsatzszenario in L1: Innenraum, ebener Boden | — | Einsatzszenario |
 | Sensors | Sensorschicht: Radare, Lidare, Kameras, IMU, DGPS, digitale Karte | Kap. 14 Ultraschall (S. 269–286), Kap. 15 Radar (S. 287–355), Kap. 16 LiDAR (S. 357–377), Kap. 17 Kamera (S. 379–409) | HC-SR04, Kantensensor und MPU6050 an der Sensor- und Sicherheitsbasis; RPLIDAR A1 und IMX296 am Pi 5; Radar BGT60TR13C geplant | Bestand; Radar K7 (simuliert) und K10 | SIA-02, NFA-02, NFA-04, SA-13, SA-17, SA-18 |
-| Sensor Preprocessing | Sensorvorverarbeitung: Objektdetektion und Klassifikation, semantische Pixelklassifikation und weitere | Kap. 15.1 bis 15.4 (S. 289–317), Kap. 18 Maschinelles Sehen (S. 411–444), Kap. 19 Stereosehen (S. 445–474), Kap. 44.3.1 Semantische Segmentierung (S. 1214), Kap. 44.3.2 Objektdetektion (S. 1216) | Hailo-8L mit YOLOv8 am Pi 5 (Bestand); Radarkette nach Phasenplan D-02 auf der Radar-ECU | K8; Radar S-B und K10 | FA-18, FA-15 |
-| Perception | Perzeptionsschicht: gridbasierte und objektbasierte Repraesentation | Kap. 20.2 objektbasiert (S. 480), Kap. 20.3 rasterbasiert (S. 493) | Occupancy Grid und Costmap (Bestand); Objektliste neu | K8a | FA-18, FA-19, FA-32 |
+| Sensor Preprocessing | Sensorvorverarbeitung: Objektdetektion und Klassifikation, semantische Pixelklassifikation und weitere | Kap. 15.1 bis 15.4 (S. 289–317), Kap. 18 Maschinelles Sehen (S. 411–444), Kap. 19 Stereosehen (S. 445–474), Kap. 44.3.1 Semantische Segmentierung (S. 1214), Kap. 44.3.2 Objektdetektion (S. 1216) | Hailo-8L mit YOLOv8 am Pi 5 (Bestand); Radarkette nach Phasenplan D-02 auf der Radar-ECU | Bestand, K8a und K8b, Radar S-B und K10 | FA-18, FA-15 |
+| Perception | Perzeptionsschicht: gridbasierte und objektbasierte Repraesentation | Kap. 20.2 objektbasiert (S. 480), Kap. 20.3 rasterbasiert (S. 493) | Occupancy Grid und Costmap (Bestand); Objektliste neu | K8a | FA-18, FA-32 |
 | Localization | Eigenbewegung und Lokalisierung | Kap. 21 SLAM und kartenbasierte Lokalisierung (S. 511–566), Kap. 20.2.4 (S. 492) | SLAM Toolbox, Odometrie, IMU-Fusion am Pi 5 | Bestand | FA-01, FA-02, FA-03, NFA-03, NFA-04, NFA-11 |
-| Environment Model | Fahrumgebungsmodell | Kap. 20.1 (S. 478), Kap. 20.4 Fusionierte Umgebungsmodellierung (S. 504), Kap. 20.2.5 Zeitliche Aspekte (S. 492) | Neu: versionierte ROS-2-Nachricht, Objektliste mit stabiler Kennung | K7 (Schnittstelle), K8b | FA-19, SA-14 |
+| Environment Model | Fahrumgebungsmodell | Kap. 20.1 (S. 478), Kap. 20.4 Fusionierte Umgebungsmodellierung (S. 504), Kap. 20.2.5 Zeitliche Aspekte (S. 492) | Neu: versionierte ROS-2-Nachricht, Objektliste mit stabiler Kennung | K7 (Schnittstelle), K8b, K10 (reale Wiederholung) | FA-18, FA-19, FA-23, SA-14 |
 | Prediction | Situationspraediktion | Kein eigenes Kapitel. Kap. 29.4.2 Praediktion von Trajektorien (S. 743–745), Kap. 44.3.3 (S. 1218), Kap. 32.6.2 Kurspraediktion (S. 840) | Neu | K9a | FA-20 |
 | Behavior | Handlungsplanung, Verhaltensentscheidung | Kap. 42 (S. 1145–1182): 42.2 Verfahren (S. 1146), 42.3 Architekturen (S. 1168), 42.4 Arbitratorkonzept (S. 1170) | Nav2 Behavior Tree als Ausgangspunkt; nach SIA-15 publiziert nur die Sicherheitslogik auf dem Fahrbefehls-Topic (teilweise umgesetzt) | K9b | FA-21, SIA-15 |
-| Trajectory Planning | Trajektorienplanung | Kap. 43 Optimale Trajektorien (S. 1183–1204), Kap. 34.4.1 Trajektorienplanung (S. 896) | Nav2 Planner (Bestand) | K9c | FA-22, NFA-17 |
+| Trajectory Planning | Trajektorienplanung | Kap. 43 Optimale Trajektorien (S. 1183–1204), Kap. 34.4.1 Trajektorienplanung (S. 896) | Nav2 Planner (Bestand) | K9c | FA-22, NFA-17, SIA-15 |
 | Trajectory Control | — | Kap. 34.4.2 Trajektorienfolgeregelung (S. 897), Kap. 34.5 Fahrzeugfuehrungsebene (S. 900), Kap. 32.7 Folgeregelung (S. 844) | RPP-Regler in Nav2 mit 0,15 m/s; Drehzahlregelung mit 50 Hz im Fahrkern | Bestand | NFA-01, NFA-05, NFA-12, FA-06, FA-07 |
 | Actuators, Vehicle | Aktoren | Kap. 24 Lenksysteme (S. 611–641), Kap. 25 Bremssysteme (S. 643–668); nur als Vergleich, der AMR lenkt ueber die Raddrehzahlen | Cytron MDD3A und zwei Motoren JGA25-370 | Bestand | SIA-07, SIA-17 |
 | Rueckkopplung | — | wie Localization | Odometrie und IMU; ueber CAN 0x200, 0x201 und 0x130 | K3 | NFA-03, NFA-04, NFA-16 |
@@ -229,21 +230,25 @@ Version 1.19 (2026-12-27): Bezug auf L1 v1.14 (Stoppzeiten zu SIA-03 und SIA-12 
 
 Version 1.20 (2026-12-27): Bezug auf L1 v1.15 und Phasenplan v2.8 (Stand je Paket, K2 abgeschlossen).
 
+Version 1.21 (2026-12-27). Bezug auf L1 v1.16 und Phasenplan v2.9 zum lokalen AP03-Entwurf. Die Hardwareabnahme bleibt offen.
+
+Version 1.22 (2026-12-27). AP05 gleicht L1 v1.17, Phasenplan v2.10, To-do-Liste 1.17 und die korrigierte Ausgabe des Leitbuchs ab. VZ-15 klaert die Messdefinition. Fuer FA-13 fehlt weiterhin die vollstaendige Zuordnung der Messdaten gemaess AP04.
+
 ## 8 Bezugsdokumente und Quellen
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
-| L1 | Anforderungsliste L1 v1.15, 2026-12-27 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
-| PLAN | Phasenplan v2.8, 2026-12-27 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
-| IST | `docs/reference/hardware-software.md`, 2026-12-27 | Aktueller und frueherer Nachweisstand, 197 Host-Tests (27.12.2026) |
+| L1 | Anforderungsliste L1 v1.17, 2026-12-27 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
+| PLAN | Phasenplan v2.10, 2026-12-27 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
+| IST | `docs/reference/hardware-software.md`, 2026-12-27 | Messstaende und Grenzen der Fahrzeugnachweise. Lokale Pruefungen je AP im zugehoerigen Bericht |
 | PR1 | `planung/testanleitung_pr1_100hz.md` | Messwerte vom 24. und 25.12.2026 |
 | K7-V | `transfer/auftrag-k7v.md`, `docs/plan/bericht-k7v-phase0.md` | Bezug auf den Lernplan, Befund B-V8, Winner 20.2.5 und 47.3.1 |
 | ZIEL | `docs/architecture/zielarchitektur.md`, `planung/roadmap.md`, `planung/DoD-checkliste-phasen.md` | Radaranbindung ueber SPI3 |
 | DBC | CAN-Signaldatenbank (`hardware/can-bus/amr_vehicle.dbc`) | Knoten RADAR_ECU, Kennungen 0x300 bis 0x308 und 0x3F0 |
-| TODO | To-do-Liste Lyrical und ARM64, Version 1.7, 2026-12-26 (ausserhalb des Repositorys) | Zurueckstellung K3 bis K10, Stand des Mac-Labors, OP-13 im Akku- und Netzteilbetrieb |
+| TODO | To-do-Liste Lyrical und ARM64, Version 1.17, 2026-12-27 (ausserhalb des Repositorys) | Zurueckstellung K3 bis K10, Stand des Mac-Labors, OP-13 im Akku- und Netzteilbetrieb |
 | WBP | Weiterbildungsplan Systementwicklung, Ausgabe 6, 2026-12-25 (ausserhalb des Repositorys) | Etappen 05, 06, 08, 09 und 10, Abschlussprojekt |
 | ORIENT | Orientierung zum Winner-Handbuch (Fachbibliothek, ausserhalb des Repositorys) | Lernbloecke LB 1 bis LB 46 |
-| WINNER | Winner, H.; Dietmayer, K. C. J.; Eckstein, L.; Jipp, M.; Maurer, M.; Stiller, C. (Hrsg.): Handbuch Assistiertes und Automatisiertes Fahren. 4. Aufl. Wiesbaden: Springer Vieweg, 2024. DOI 10.1007/978-3-658-38486-9 | Leitbuch. Kapitel und Seiten nach `INDEX.md` der Fachbibliothek (Stand 2026-12-24) |
+| WINNER | Winner, H.; Dietmayer, K. C. J.; Eckstein, L.; Jipp, M.; Maurer, M.; Stiller, C. (Hrsg.): Handbuch Assistiertes und Automatisiertes Fahren. 4. Aufl. Wiesbaden: Springer Vieweg, 2024, korrigierte Publikation 2025. DOI 10.1007/978-3-658-38486-9 | Leitbuch. Kapitel nach `INDEX.md` der Fachbibliothek. Ausgabe, Erratum und ausgewaehlte Stellen am 27.12.2026 im Original geprueft |
 | WINNER-02 | Shi, E.; Gasser, T. M.: Klassifizierung automatisierter Fahrfunktionen. In: WINNER, S. 25–35 | Wirkweisen A bis C, Level 0 bis 5, Geltungsbereich |
 | WINNER-04 | Seiniger, P.; Seeck, A.; Wiggerich, A.: Rahmenbedingungen fuer Fahrerassistenz aus Typgenehmigung und Verbraucherschutz. In: WINNER, S. 55–69 | V-Modell, Abb. 4.1 (S. 57); explizite und implizite Anforderungen, Abschnitt 4.3 (S. 60–64) |
 | WINNER-20 | Dietmayer, K.; Gies, F.; Nuss, D.; Reuter, S.; Schreiber, M.: Repraesentation fusionierter Umfelddaten. In: WINNER, S. 477–510 | Verarbeitungskette, Abb. 20.1 (S. 478) |

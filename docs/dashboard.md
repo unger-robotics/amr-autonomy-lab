@@ -173,7 +173,7 @@ Zentraler Store in `src/store/telemetryStore.ts` mit 60+ Properties:
 | Operation | Rate | Beschreibung |
 |---|---|---|
 | `cmd_vel` | 10 Hz | Fahrbefehl (linear_x, angular_z) |
-| `heartbeat` | 5 Hz | Deadman-Switch |
+| `heartbeat` | 5 Hz | Erneuert die Totmannfrist nur fuer die steuernde Verbindung |
 | `servo_cmd` | 10 Hz | Pan, Tilt (throttled) |
 | `hardware_cmd` | 10 Hz | Motor-Limit, Servo-Speed, LED-PWM (throttled) |
 | `nav_goal` | — | Navigationsziel (x, y, yaw) |
@@ -198,8 +198,8 @@ Zentraler Store in `src/store/telemetryStore.ts` mit 60+ Properties:
 ### Sicherheitsmechanismen
 
 - **Geschwindigkeitsbegrenzung:** 0.4 m/s linear, 1.0 rad/s angular (hart im Bridge-Node)
-- **Deadman-Timer:** 300 ms ohne Heartbeat → automatischer Stopp
-- **Single-Controller:** Nur ein WebSocket-Client darf `cmd_vel` senden
+- **Deadman-Timer:** Die Bridge prueft alle 50 ms mit monotoner Uhr. Nach mehr als 300 ms ohne Heartbeat oder Fahrbefehl der steuernden Verbindung sendet sie einen Nullbefehl.
+- **Single-Controller:** Der erste gueltige `cmd_vel` aktiviert die Ueberwachung auch ohne vorherigen Heartbeat. `linear_x` in m/s und `angular_z` in rad/s muessen beide als endliche JSON-Zahlen vorliegen. Andere Clients koennen bis zur Trennung weder die Steuerung uebernehmen noch die Frist verlaengern.
 - **Client-Disconnect:** Sofortiger Stopp bei Verbindungsverlust des Controllers
 - **E-Stop:** Sendet 5x Zero-Velocity bei Betaetigung
 
@@ -268,7 +268,8 @@ Sensor-Knoten ──► /cliff (Bool, 20 Hz) ───────────�
 ```
 
 - Bei `use_cliff_safety:=True` (Standard): `dashboard_bridge` wird per Launch-Remapping von `/cmd_vel` auf `/dashboard_cmd_vel` umgeleitet
-- Bei `use_cliff_safety:=False`: `dashboard_bridge` publiziert direkt auf `/cmd_vel`
+- Bei `use_cliff_safety:=False` ist das Dashboard nur als getrennter Einzelversuch ohne Nav2 moeglich. Der gemeinsame Start wird abgewiesen.
+- Der Joystick hat bis zur [ausdruecklichen Rueckgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) Vorrang. Loslassen, ein Totmannstopp oder ein neuer Zielpunkt heben die Sperre nicht auf.
 - Cliff-Safety blockiert alle Fahrbefehle bei Cliff (`/cliff` = true) oder Not-Halt
 - Nur die Vorwaertsfahrt blockiert sie bei Ultraschall < 100 mm (Freigabe > 140 mm, Hysterese) oder wenn `/cliff` bzw. `/range/front` aelter als 0,5 s ist
 - Fahrbefehle aus Nav2 gelten nur bei aktivem Navigationsziel und laufender Rueckmeldung des Navigators (hoechstens 0,5 s alt), der Joystick ist davon nicht betroffen

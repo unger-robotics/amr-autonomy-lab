@@ -12,8 +12,8 @@ Verwendung:
     ros2 run my_bot straight_drive_test uncorrected   # Nur ohne Korrektur
 """
 
-# HINWEIS: Publiziert direkt auf /cmd_vel (umgeht cliff_safety_node).
-# Nur fuer Laborbedingungen (Roboter auf Bloecken/geschlossenes Testfeld).
+# SIA-15: Im Prüfmodus belegt genau ein Werkzeug den manuellen Eingang.
+# Ein direkt auf /cmd_vel umgeleiteter Einzelversuch zählt nicht als Systemnachweis.
 
 import math
 import os
@@ -33,14 +33,14 @@ try:
     from amr_utils import ANSI_BOLD, ANSI_CYAN, ANSI_GREEN, ANSI_RED, ANSI_RESET, save_json
 except ImportError:
     try:
-        from my_bot.amr_utils import (
-            ANSI_BOLD,
-            ANSI_CYAN,
-            ANSI_GREEN,
-            ANSI_RED,
-            ANSI_RESET,
-            save_json,
-        )
+        from my_bot import amr_utils as ros_utils
+
+        ANSI_BOLD = ros_utils.ANSI_BOLD
+        ANSI_CYAN = ros_utils.ANSI_CYAN
+        ANSI_GREEN = ros_utils.ANSI_GREEN
+        ANSI_RED = ros_utils.ANSI_RED
+        ANSI_RESET = ros_utils.ANSI_RESET
+        save_json = ros_utils.save_json
     except ImportError:
         ANSI_GREEN = "\033[32m"
         ANSI_RED = "\033[31m"
@@ -73,6 +73,8 @@ def quaternion_to_yaw(q):
 
 
 class StraightDriveTest(Node):
+    """Vergleiche die Geradeausfahrt mit und ohne Kurskorrektur."""
+
     def __init__(self, use_correction=True):
         super().__init__("straight_drive_test")
 
@@ -121,7 +123,7 @@ class StraightDriveTest(Node):
         self.stable_count = 0
 
         # ROS2
-        self.pub_cmd = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.pub_cmd = self.create_publisher(Twist, "/dashboard_cmd_vel", 10)
         self.sub_imu = self.create_subscription(Imu, "/imu", self.imu_callback, 10)
         self.sub_odom = self.create_subscription(Odometry, "/odom", self.odom_callback, 10)
 
@@ -130,6 +132,7 @@ class StraightDriveTest(Node):
         self.get_logger().info("Gyro-Kalibrierung (3s still stehen)...")
 
     def imu_callback(self, msg):
+        """Verarbeite die Gierrate in rad/s zur Schätzung des Drehwinkels."""
         now = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         gz = msg.angular_velocity.z
 
@@ -205,6 +208,7 @@ class StraightDriveTest(Node):
             )
 
     def odom_callback(self, msg):
+        """Aktualisiere den zurückgelegten Weg aus der Odometrie."""
         self.current_x = msg.pose.pose.position.x
         self.current_y = msg.pose.pose.position.y
         self.current_yaw = quaternion_to_yaw(msg.pose.pose.orientation)
@@ -288,6 +292,7 @@ class StraightDriveTest(Node):
             self.print_result(elapsed)
 
     def stop_robot(self):
+        """Fordere den Stillstand über den manuellen Eingang an."""
         # Phase 1: Aktives Bremsen (kurzer Rueckwaerts-Impuls)
         brake = Twist()
         brake.linear.x = -0.03
@@ -301,6 +306,7 @@ class StraightDriveTest(Node):
             time.sleep(0.02)
 
     def print_result(self, elapsed):
+        """Gib das Ergebnis mit der verstrichenen Zeit in Sekunden aus."""
         if self.start_x is None or self.start_y is None or self.start_yaw is None:
             return
         dx = self.current_x - self.start_x
@@ -384,10 +390,11 @@ def run_single_test(use_correction):
     return result
 
 
-def main(args=None):
+def main(args: list[str] | None = None):
+    """Starte die Geradeausprüfung mit Ausgabe über die Sicherheitslogik."""
     # Eigene Signalbehandlung (wie dashboard_bridge): Mit den Handlern von rclpy
     # ist der Kontext nach Strg+C schon geschlossen, der Stopp-Befehl auf
-    # /cmd_vel scheitert dann. SIGTERM wie SIGINT behandeln.
+    # /dashboard_cmd_vel scheitert dann. SIGTERM wie SIGINT behandeln.
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     signal.signal(signal.SIGINT, signal.default_int_handler)
     signal.signal(signal.SIGTERM, signal.default_int_handler)

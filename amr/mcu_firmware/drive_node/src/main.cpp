@@ -32,11 +32,16 @@
 #include "diff_drive_kinematics.hpp"
 #include "pid_controller.hpp"
 #include "robot_hal.hpp"
+#include "motor_pwm.hpp"
+#ifdef AMR_IT10_TRACE
+#include "source_trace.hpp"
+#endif
 #include "twai_can.hpp"
 #include "drive_safety.hpp"
 #include "ros_topics.hpp"
 #include "usb_transport.hpp"
 #include "xrce_heartbeat.hpp"
+#include "core_watchdog.hpp"
 
 // --- Namespace-Aliase ---
 using amr::control::PidController;
@@ -60,6 +65,9 @@ bool can_ok = false;
 
 struct SharedData {
     amr::control::DriveInput command;
+#ifdef AMR_IT10_TRACE
+    uint32_t odom_cycle = 0;
+#endif
     float ox = 0, oy = 0, oth = 0, ov = 0, ow = 0;
     uint32_t heartbeat = 0;
 };
@@ -103,12 +111,12 @@ void controlTask(void *p) {
         const auto cmd = shared.command;
         ++shared.heartbeat;
         portEXIT_CRITICAL(&mux);
-        const auto now = millis();
-        bool blocked = safety.inhibit(cmd, now);
-        float tv = blocked ? 0 : cmd.tv;
-        float tw = blocked ? 0 : cmd.tw;
-        bool hard_stop =
-            fabsf(tv) < amr::pid::hard_stop_threshold && fabsf(tw) < amr::pid::hard_stop_threshold;
+        const auto now_ms = millis();
+        bool blocked = safety.inhibit(cmd, now_ms);
+        float velocity_x_mps = blocked ? 0 : cmd.velocity_x_mps;
+        float yaw_rate_radps = blocked ? 0 : cmd.yaw_rate_radps;
+        bool hard_stop = fabsf(velocity_x_mps) < amr::pid::hard_stop_threshold &&
+                         fabsf(yaw_rate_radps) < amr::pid::hard_stop_threshold;
         if (hard_stop) {
             hal.setMotors(0, 0);
             last_sp_l = last_sp_r = 0;
@@ -116,7 +124,7 @@ void controlTask(void *p) {
             pid_r.reset();
         }
 
-        if (safety.pidDue()) {
+        if (safety.pid_due()) {
             uint32_t now_us = micros();
             float dt = (now_us - last_us) / 1000000.0f;
             last_us = now_us;
@@ -140,10 +148,10 @@ void controlTask(void *p) {
             ml_filt = amr::pid::ema_alpha * ml + (1.0f - amr::pid::ema_alpha) * ml_filt;
             mr_filt = amr::pid::ema_alpha * mr + (1.0f - amr::pid::ema_alpha) * mr_filt;
 
-            WheelTargets t = kinematics.computeMotorSpeeds(tv, tw);
+            WheelTargets t = kinematics.computeMotorSpeeds(velocity_x_mps, yaw_rate_radps);
 
             // Motor-Limit anwenden (0-100% → 0.0-1.0 Faktor)
-            float motor_scale = cmd.limit / 100.0f;
+            float motor_scale = cmd.motor_limit_pct / 100.0f;
             t.left_rad_s *= motor_scale;
             t.right_rad_s *= motor_scale;
 
@@ -181,6 +189,9 @@ void controlTask(void *p) {
             RobotState s = kinematics.updateOdometry(ml, mr, dt);
 
             portENTER_CRITICAL(&mux);
+#ifdef AMR_IT10_TRACE
+            shared.odom_cycle = pid_cycle + 1U;
+#endif
             shared.ox = s.x;
             shared.oy = s.y;
             shared.oth = s.theta;
@@ -193,21 +204,27 @@ void controlTask(void *p) {
             // micro-ROS-Verbindungsstatus laufen (setup() blockiert bis Agent da).
             if (can_ok) {
                 if (amr::can::slot_odom.due(pid_cycle)) {
+#ifdef AMR_IT10_TRACE
+                    amr::trace::can_path.record(amr::can::id_odom_pos, pid_cycle + 1U);
+#endif
                     can.sendOdomPos(s.x, s.y);
                     float v_lin = (ml + mr) * amr::kinematics::wheel_radius / 2;
+#ifdef AMR_IT10_TRACE
+                    amr::trace::can_path.record(amr::can::id_odom_heading, pid_cycle + 1U, s.theta);
+#endif
                     can.sendOdomHeading(s.theta, v_lin);
                 }
                 if (amr::can::slot_encoder.due(pid_cycle))
                     can.sendEncoder(ml_filt, mr_filt);
                 if (amr::can::slot_motor_pwm.due(pid_cycle)) {
-                    int16_t duty_l = static_cast<int16_t>(pid_out_l * amr::pwm::motor_max);
-                    int16_t duty_r = static_cast<int16_t>(pid_out_r * amr::pwm::motor_max);
-                    can.sendMotorPwm(duty_l, duty_r);
+                    // 0x220 zeigt die Reglerausgänge vor der Totzone, keine Pinmessung.
+                    can.sendMotorPwm(amr::control::pid_output_counts(pid_out_l),
+                                     amr::control::pid_output_counts(pid_out_r));
                 }
                 if (amr::can::slot_heartbeat.due(pid_cycle)) {
                     bool active = !hard_stop;
-                    can.sendHeartbeat(true, true, active, safety.batteryStop(cmd.ros, now), true,
-                                      blocked);
+                    can.sendHeartbeat(true, true, active, safety.battery_stop(cmd.ros, now_ms),
+                                      true, blocked);
                 }
             }
             ++pid_cycle;
@@ -216,19 +233,23 @@ void controlTask(void *p) {
     }
 }
 
-/** /cmd_vel Subscriber-Callback: Speichert v/omega in SharedData, setzt Failsafe-Timer. */
-void vel_cb(const void *m) {
-    if (m == nullptr)
+/**
+ * @brief Stemple den seriellen Befehl lokal für SIA-04. Ungültige Werte fordern Stopp an.
+ * @param[in] message Empfangener Twist in m/s und rad/s, bei Nullzeiger keine Änderung.
+ */
+void vel_cb(const void *message) {
+    if (message == nullptr)
         return;
-    const geometry_msgs__msg__Twist *msg = (const geometry_msgs__msg__Twist *)m;
+    const auto *msg = static_cast<const geometry_msgs__msg__Twist *>(message);
 
-    float tv = msg->linear.x, tw = msg->angular.z;
-    bool valid = std::isfinite(tv) && std::isfinite(tw);
-    uint32_t now = millis();
+    const float velocity_x_mps = msg->linear.x;
+    const float yaw_rate_radps = msg->angular.z;
+    const bool valid = std::isfinite(velocity_x_mps) && std::isfinite(yaw_rate_radps);
+    const uint32_t now_ms = millis();
     portENTER_CRITICAL(&mux);
-    shared.command.tv = valid ? tv : 0;
-    shared.command.tw = valid ? tw : 0;
-    shared.command.stamp = now;
+    shared.command.velocity_x_mps = valid ? velocity_x_mps : 0;
+    shared.command.yaw_rate_radps = valid ? yaw_rate_radps : 0;
+    shared.command.received_at_ms = now_ms;
     ++shared.command.sequence;
     portEXIT_CRITICAL(&mux);
 }
@@ -242,7 +263,7 @@ void hardware_cmd_callback(const void *m) {
     if (!std::isfinite(msg->x) || !std::isfinite(msg->z))
         return;
     portENTER_CRITICAL(&mux);
-    shared.command.limit = std::clamp(static_cast<float>(msg->x), 0.0f, 100.0f);
+    shared.command.motor_limit_pct = std::clamp(static_cast<float>(msg->x), 0.0f, 100.0f);
     portEXIT_CRITICAL(&mux);
     led_pwm = std::clamp(static_cast<float>(msg->z), 0.0f, 255.0f);
 }
@@ -253,9 +274,9 @@ void battery_shutdown_callback(const void *m) {
         return;
     const std_msgs__msg__Bool *msg = (const std_msgs__msg__Bool *)m;
 
-    uint32_t now = millis();
+    const uint32_t now_ms = millis();
     portENTER_CRITICAL(&mux);
-    shared.command.ros.receive(msg->data, now);
+    shared.command.ros.receive(msg->data, now_ms);
     portEXIT_CRITICAL(&mux);
 }
 
@@ -374,21 +395,13 @@ void setup() {
  * LED-Heartbeat/Override → Odom Publish (20 Hz).
  */
 void loop() {
-    // Inter-Core Watchdog: Core 1 Heartbeat pruefen
-    static uint32_t last_hb = 0;
-    static uint32_t hb_miss_count = 0;
+    static amr::control::CoreWatchdog core_watchdog(amr::timing::watchdog_miss_limit);
 
     portENTER_CRITICAL(&mux);
-    uint32_t hb = shared.heartbeat;
+    const uint32_t heartbeat = shared.heartbeat;
     portEXIT_CRITICAL(&mux);
-    if (hb == last_hb) {
-        if (++hb_miss_count > amr::timing::watchdog_miss_limit) {
-            hal.setMotors(0, 0);
-        }
-    } else {
-        hb_miss_count = 0;
-    }
-    last_hb = hb;
+    if (core_watchdog.observe(heartbeat))
+        hal.setMotors(0, 0);
 
     rclc_executor_spin_some(&executor, RCL_MS_TO_NS(10));
     delay(1);
@@ -436,6 +449,9 @@ void loop() {
         float x = 0, y = 0, th = 0, v = 0, w = 0;
 
         portENTER_CRITICAL(&mux);
+#ifdef AMR_IT10_TRACE
+        const uint32_t odom_cycle = shared.odom_cycle;
+#endif
         x = shared.ox;
         y = shared.oy;
         th = shared.oth;
@@ -459,6 +475,10 @@ void loop() {
         msg_odom.pose.pose.orientation.w = cos(th / 2);
         msg_odom.twist.twist.linear.x = v;
         msg_odom.twist.twist.angular.z = w;
+#ifdef AMR_IT10_TRACE
+        amr::trace::reference_path.record(amr::can::id_odom_pos, odom_cycle);
+        amr::trace::reference_path.record(amr::can::id_odom_heading, odom_cycle, th);
+#endif
         rcl_ret_t pub_rc = rcl_publish(&pub_odom, &msg_odom, NULL);
         if (pub_rc != RCL_RET_OK && led_pwm < 0.5f) {
             digitalWrite(amr::hal::pin_led_internal, LOW); // Zeige Fehler auf interner LED

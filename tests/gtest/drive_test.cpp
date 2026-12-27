@@ -1,5 +1,10 @@
 // Drive-Knoten: gesendete CAN-Rahmen gegen die DBC, dazu Regler und Kinematik.
 #include "Arduino.h"
+#include "core_watchdog.hpp"
+#include "drive_safety.hpp"
+#include "motor_pwm.hpp"
+#include <limits>
+#include <utility>
 #include "esp_system.h"
 #include "diff_drive_kinematics.hpp"
 #include "pid_controller.hpp"
@@ -7,6 +12,105 @@
 #include "twai_can.hpp"
 
 using namespace amr;
+
+// SIA-04/12/17: Versetze den ersten Prüftakt relativ zur letzten gültigen Meldung.
+// Geprüft wird die Sperrentscheidung. Die Pinlaufzeit ist am Fahrzeug separat zu messen.
+TEST(DriveSafety, detects_loss_on_first_due_tick_at_every_phase) {
+    static_assert(timing::base_period_ms == 10);
+    for (uint32_t phase_ms = 0; phase_ms < 10; ++phase_ms) {
+        control::DriveSafety serial, cliff;
+        control::DriveInput command;
+        command.velocity_x_mps = 0.2F;
+        command.sequence = 1;
+        command.ros.receive(false, 0);
+        cliff.receive(can::id_cliff_rx, 1, 0, 0);
+        for (uint32_t now_ms = phase_ms; now_ms < 520; now_ms += timing::base_period_ms) {
+            EXPECT_EQ(serial.inhibit(command, now_ms), now_ms >= 500);
+            EXPECT_EQ(cliff.inhibit(command, now_ms), now_ms >= 200);
+        }
+    }
+}
+
+// SIA-07: Die PID-Meldung auf 0x220 liegt vor der Totzone der Endstufe.
+TEST(MotorPwm, limits_each_direction_and_keeps_raw_telemetry) {
+    EXPECT_EQ(control::pid_output_counts(0.08F), 20);
+    EXPECT_EQ(control::pid_output_counts(-0.079F), -20);
+    for (const int direction : {-1, 1}) {
+        EXPECT_EQ(control::motor_pwm_counts(direction * 0.079F), 0);
+        EXPECT_EQ(control::motor_pwm_counts(direction * 0.08F), direction * 35);
+        EXPECT_EQ(control::motor_pwm_counts(direction * 0.081F), direction * 35);
+        EXPECT_EQ(control::motor_pwm_counts(direction * 0.5F), direction * 127);
+        EXPECT_EQ(control::motor_pwm_counts(direction * 0.999F), direction * 254);
+        EXPECT_EQ(control::motor_pwm_counts(direction * 1.0F), direction * 255);
+        EXPECT_EQ(control::motor_pwm_counts(direction * 1.001F), direction * 255);
+        EXPECT_EQ(control::motor_pwm_counts(direction * 1.0e30F), direction * 255);
+    }
+}
+
+// SIA-07: Ungültige Stellwerte dürfen auch die Ganzzahlwandlung nicht erreichen.
+TEST(MotorPwm, zeros_invalid_outputs) {
+    constexpr float infinity = std::numeric_limits<float>::infinity();
+    for (const float control_ratio :
+         {0.0F, infinity, -infinity, std::numeric_limits<float>::quiet_NaN()}) {
+        EXPECT_EQ(control::motor_pwm_counts(control_ratio), 0);
+        EXPECT_EQ(control::pid_output_counts(control_ratio), 0);
+    }
+}
+
+// SIA-05: Eine Änderung vor der Grenze verwirft die ganze bisherige Folge.
+TEST(CoreWatchdog, trips_on_fiftieth_unchanged_sample_and_resets_on_wrap) {
+    static_assert(timing::watchdog_miss_limit == 50);
+    control::CoreWatchdog watchdog(timing::watchdog_miss_limit);
+    for (const uint32_t heartbeat : {1U, UINT32_MAX}) {
+        EXPECT_FALSE(watchdog.observe(heartbeat));
+        for (int comparison = 1; comparison <= 49; ++comparison)
+            EXPECT_FALSE(watchdog.observe(heartbeat));
+    }
+    EXPECT_TRUE(watchdog.observe(UINT32_MAX));
+    EXPECT_TRUE(watchdog.observe(UINT32_MAX));
+    EXPECT_FALSE(watchdog.observe(0));
+    EXPECT_FALSE(watchdog.observe(0));
+}
+
+// SIA-04 und SIA-17: Auch über den Überlauf darf ein alter Befehl nicht wieder wirken.
+TEST(DriveSafety, expires_at_five_hundred_ms_and_requires_another_command) {
+    control::DriveSafety safety;
+    control::DriveInput command;
+    command.sequence = 1;
+    command.received_at_ms = UINT32_MAX - 100;
+    command.ros.receive(false, command.received_at_ms);
+    EXPECT_FALSE(safety.inhibit(command, command.received_at_ms + 499));
+    EXPECT_TRUE(safety.inhibit(command, command.received_at_ms + 500));
+    EXPECT_TRUE(safety.inhibit(command, command.received_at_ms + 501));
+    command.received_at_ms += 502;
+    EXPECT_TRUE(safety.inhibit(command, command.received_at_ms));
+    ++command.sequence;
+    EXPECT_FALSE(safety.inhibit(command, command.received_at_ms));
+}
+
+// SIA-12: Auch eine neue Fahrt rückwärts oder eine Drehung bleibt bei Ausfall gesperrt.
+TEST(DriveSafety, monitors_cliff_after_first_frame_in_all_directions) {
+    for (const auto &motion : {std::pair{0.2F, 0.0F}, std::pair{-0.2F, 0.0F}, std::pair{0.0F, 0.5F},
+                               std::pair{0.0F, -0.5F}}) {
+        control::DriveSafety safety;
+        control::DriveInput command;
+        command.velocity_x_mps = motion.first;
+        command.yaw_rate_radps = motion.second;
+        command.sequence = 1;
+        command.ros.receive(false, 0);
+        EXPECT_FALSE(safety.inhibit(command, 201));
+        safety.receive(can::id_cliff_rx, 1, 0, 210);
+        EXPECT_FALSE(safety.inhibit(command, 409));
+        ++command.sequence;
+        EXPECT_TRUE(safety.inhibit(command, 410));
+        safety.receive(can::id_cliff_rx, 1, 0, 411);
+        EXPECT_TRUE(safety.inhibit(command, 411));
+        ++command.sequence;
+        EXPECT_FALSE(safety.inhibit(command, 412));
+        safety.receive(can::id_cliff_rx, 0, 0, 413);
+        EXPECT_TRUE(safety.inhibit(command, 413));
+    }
+}
 
 class DriveCan : public testing::Test {
   protected:

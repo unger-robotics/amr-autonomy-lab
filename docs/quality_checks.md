@@ -46,10 +46,35 @@ make test FALL=Battery                       # nur passende Testfaelle, in allen
 | `make asan` | C- und C++-Tests mit AddressSanitizer und UndefinedBehaviorSanitizer |
 | `make coverage` | Zeilenabdeckung mit HTML-Berichten in `build/lokal/coverage`; einzeln mit `coverage-python`, `coverage-c`, `coverage-cpp`. C und C++ nur auf dem Mac (Werkzeuge von Xcode) |
 | `make tidy` | clang-tidy mit Fehlerregeln, Abbruch bei Befund; `make tidy ALLE=1` listet auch die Stilhinweise nach `.clang-tidy`, ohne Abbruch |
+| `make konventionen` | Lokale Positiv- und Negativproben fuer Namensregeln, Docstrings, Doxygen und die Umrechnung von Einheiten |
+| `make konventionen SRC=Datei` | Zusatzpruefung auf genau einer eigenen Quell- oder Headerdatei |
 | `make test-linux` | Tests zu `launch_guard` und `lifecycle_start` im Jazzy-Container; auf dem Mac ueberspringt `make test` sie |
 | `make clean` | `build/lokal` loeschen |
 
 Die Ziele laufen gleichzeitig. Ohne Fehler erscheint eine Zeile je Testdatei, sonst die ganze Ausgabe. Voraussetzung auf dem Mac: `.venv` nach `requirements-dev.txt` und `brew install cmake googletest llvm`.
+
+### Namensgebung und Dokumentation im eigenen Code
+
+Funktionen, Methoden und Variablen erhalten englische Namen in `snake_case`.
+Bei Messwerten gehoert die Einheit zum Namen, beispielsweise `distance_mm`.
+Klassen und Strukturen behalten `CamelCase`, private C++-Felder enden auf `_`.
+Kommentare, Python-Docstrings und Doxygen-Vertraege sind auf Deutsch.
+
+Im Projektstamm mit der vorhandenen Python-Umgebung, LLVM und Doxygen pruefen.
+
+```bash
+make konventionen
+make konventionen SRC=tests/konventionen/check_style.py
+```
+
+Die Einzelpruefung nutzt Ruff mit ausgewaehlten Namens- und Google-Docstring-Regeln
+oder clang-tidy mit `readability-identifier-naming`. Header werden anschliessend
+mit Doxygen geprueft. Fuer `.h` gilt C17, im Firmwarebaum und in
+`tests/firmware/` C++17. Erzeugte CAN-Dateien mit `make can-code` pruefen.
+Die Zusatzpruefung ist unabhaengig von `make check`, `make test` und der CI.
+Sie beurteilt die ganze ausgewaehlte Datei. Vorhandene Befunde getrennt vom
+eigenen Diff betrachten. Einheiten, Bezugsrahmen und Fehlerreaktionen bleiben
+Teil des fachlichen Reviews und der Funktionstests.
 
 ## Pre-commit Hooks (11 Hooks)
 
@@ -131,6 +156,16 @@ clang-format --dry-run --Werror \
 .venv/bin/python -m pytest tests/
 ```
 
+## Anforderungsliste und Phasenplan
+
+`.venv/bin/python -B scripts/check_traceability.py` prueft Kennungen, Testverzeichnis,
+Paketzuordnung, Projektfragen, Belegfelder und Versionsangaben. Mit `--status` gibt
+das Werkzeug nur die aus den Einzelzeilen berechnete Markdown-Tabelle aus.
+Die Option `--todo PFAD` prueft zusaetzlich die lokale To-do-Datei. Diese liegt
+ausserhalb des Repositorys und ist fuer die CI nicht erforderlich.
+`tests/test_traceability.py` verwendet gezielt veraenderte Kopien im Speicher.
+Die inhaltliche Bewertung der Messprotokolle bleibt eine eigene Pruefung.
+
 ## Automatisierte Tests (pytest)
 
 Die Tests laufen auf dem Host ohne Hardware (`.venv/bin/python -m pytest tests/`):
@@ -138,6 +173,10 @@ Die Tests laufen auf dem Host ohne Hardware (`.venv/bin/python -m pytest tests/`
 | Datei | Gegenstand |
 |---|---|
 | `tests/test_can_dbc_check.py` | T-09: Konsistenz der CAN-Signaldatenbank `hardware/can-bus/amr_vehicle.dbc` (Kennungen, Laengen, Bitlagen, Skalierungen, Zykluszeiten) |
+| `tests/test_can_measurement.py` | IT-08 prüft die Stichprobenfelder der zwölf periodischen IDs gegen die DBC, Altprotokolle und gleichzeitige Fehler |
+| `tests/test_can_shadow.py` | IT-10 mit Quellschlüsseln, unterschiedlichen Raten, Winkelumlauf, Zeit- und Wertgrenzen |
+| `tests/test_can_health.py`, `tests/can_health_loopback.py` | Virtuelle Uhr und separater ROS-2-Test mit lokalem Datagrammpaar ohne CAN-Bus |
+| `tests/test_can_timing.py` | T-10 prüft Empfangsplätze, Verluste, Zähler, Ereignisse und Jitter. Mit `AMR_K2B` zusätzlich die private Aufnahme im angegebenen Ordner. |
 | `tests/test_bag_check.py` | ROS-freie Statistik- und Launch-Funktionen von `amr/scripts/bag_check.py` mit synthetischen Daten |
 | `tests/test_firmware.py` | Treiber und Schutzfunktionen beider ESP32-S3-Knoten (C++) mit virtueller Uhr und nachgebildeten Controllern fuer I2C, CAN und USB |
 | `tests/test_cliff_safety_node.py` | Sperren in `amr/scripts/cliff_safety_node.py`, vor allem veraltete Sensorwerte, fehlendes Navigationsziel und ausgefallener Navigator; dazu das Messprogramm zu T-07 (`amr/scripts/cliff_latency_test.py`) gegen den Sicherheitsknoten und gegen gestoerte Fassungen; `rclpy` durch Attrappen ersetzt |

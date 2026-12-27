@@ -13,6 +13,7 @@ MCU = HERE.parents[1] / "amr" / "mcu_firmware"
 
 @pytest.mark.parametrize("node", ["sensor_node", "drive_node"])
 def test_firmware(node, tmp_path):
+    """Übersetze und prüfe den echten Firmwarepfad mit Hardwareattrappen."""
     binary = tmp_path / node
     subprocess.run(
         [
@@ -84,13 +85,13 @@ DRIVE_FRAMES = {
     "sendHeartbeat": 0x2F0,
 }
 SENSOR_FRAMES = {
-    "sendRange": 0x110,
-    "sendCliff": 0x120,
-    "sendImuAccel": 0x130,
-    "sendImuHeading": 0x131,
-    "sendBattery": 0x140,
-    "sendBatteryShutdown": 0x141,
-    "sendHeartbeat": 0x1F0,
+    "send_range": 0x110,
+    "send_cliff": 0x120,
+    "send_imu_acceleration": 0x130,
+    "send_imu_heading": 0x131,
+    "send_battery": 0x140,
+    "send_battery_shutdown": 0x141,
+    "send_heartbeat": 0x1F0,
 }
 
 

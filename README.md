@@ -10,6 +10,8 @@ Projektarbeit nach VDI 2206: Ein Autonomer Mobiler Roboter (AMR / Autonomous Mob
 
 ![AMR Draufsicht](hardware/media/amr-draufsicht_web.png)
 
+**Projektziel.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner et al. (*Handbuch Assistiertes und Automatisiertes Fahren*, 4. Auflage 2024, korrigierte Publikation 2025). Der AMR soll seine Position bestimmen, das Umfeld erfassen und seine Fahrt planen und ausfuehren. Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Die Dockingstation dient ausschliesslich zur Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
+
 ## Kfz-Analogie
 
 Das AMR operiert in einer strukturierten Indoor-Umgebung (Operational Design Domain, ODD). Die SAE-Level gelten nur fuer einzelne Fahrfunktionen und hier als Analogie: Die Fahrt mit Nav2 ist fuer Level 4 ausgelegt, aber nicht nachgewiesen; die Fernsteuerung entspricht Level 0 (Einordnung in `docs/anforderungsliste-L1.md`, Einsatzszenario). Die Dreischicht-Architektur bildet die Steuergeraete-Topologie eines modernen Kfz ab: Fahrkern (Antriebsstrang), Bedien- und Leitstandsebene (Kombiinstrument) und intelligente Interaktion (ADAS). Jede Anforderung benennt eine Funktion, einen messbaren Schwellwert und einen Nachweis — wie ein Kfz-Sicherheitsziel mit Fehlertoleranzzeit und Pruefvorschrift nach ISO 26262.
@@ -21,7 +23,7 @@ Ebene C – Intelligente Interaktion              Kfz: ADAS Level 3+ / HMI
   Hailo-8L Vision (34 ms Inferenz)               → ADAS-Frontkamera + Edge-KI
   Gemini Cloud-Semantik + Sensorfusion             → Cloud-basierte Szenenanalyse + Umfelddaten
   Sprachschnittstelle (Gemini Audio-STT / Whisper)  → Sprachsteuerung (Cloud + Offline-Fallback, HMI)
-  ArUco-Docking (0,73 cm Versatz)                 → Automatisches Einparken (APA)
+  ArUco-Docking (max. 3,18 cm Versatz in P4)      → Automatisches Einparken (APA)
 
 Ebene B – Bedien- und Leitstandsebene           Kfz: Kombiinstrument + Infotainment
   Dashboard (React/Vite/TypeScript)               → Head-Up-Display / Zentraldisplay
@@ -61,7 +63,7 @@ Ebene A – Fahrkern                               Kfz: Antriebsstrang + Fahrwer
 
 ## Stopp-Pfade und CAN-Bus (Kfz: Redundante Bussysteme)
 
-Fahrbefehle erreichen den Fahrkern ausschliesslich ueber micro-ROS. Gestoppt wird er ueber drei voneinander unabhaengige Pfade, von denen zwei ohne den Pi 5 auskommen:
+Fahrbefehle erreichen den Fahrkern ausschliesslich ueber micro-ROS. Die folgenden drei Pfade beschreiben den lokalen Entwurf nach AP03. Die Aenderungen am Fahrkern sind noch nicht am Fahrzeug abgenommen.
 
 ```
 Pfad 1: Sicherheitslogik auf dem Pi 5 (micro-ROS / UART 921600 Baud)
@@ -72,13 +74,13 @@ Pfad 1: Sicherheitslogik auf dem Pi 5 (micro-ROS / UART 921600 Baud)
 
 Pfad 2: CAN-Direktpfad Sensor-Knoten → Drive-Knoten (ohne Pi 5)
   0x120 Kante, 0x141 Batterieabschaltung → tv=0, tw=0
-  0x120 bleibt laenger als 200 ms aus → tv=0, tw=0
+  ab 200 ms seit dem letzten 0x120 nach dessen erstem Empfang → tv=0, tw=0
 
 Pfad 3: Sollwert-Timeout in der Firmware (ohne Pi 5)
-  laenger als 500 ms kein /cmd_vel → tv=0, tw=0
+  ab 500 ms ohne /cmd_vel im seriellen Betrieb → tv=0, tw=0
 ```
 
-Die uebrigen CAN-Frames (Odometrie, Encoder, Motor-PWM, IMU, Batterie, Heartbeats) sind Telemetrie. `can_bridge_node` stellt sie bei `use_can:=True` parallel zu micro-ROS als ROS-2-Topics bereit und leitet `/servo_cmd` als CAN 0x150 an den Sensor-Knoten weiter.
+Mit `use_can:=True use_sensors:=True` arbeitet die CAN-Brücke passiv. Die fünf Sensorausgänge liegen unter `/can/imu`, `/can/range/front`, `/can/cliff`, `/can/battery` und `/can/battery_shutdown`. Die Standard-Topics gehören dem Sensor-Agenten. Die Brücke abonniert in diesem Modus kein `/servo_cmd` und sendet kein 0x150. Mit `use_sensors:=False` bleibt die bisherige aktive Brücke verfügbar. Beide Modi melden `/can/health`. [IT-10 und Messgrenzen](docs/validation.md#it-10).
 
 ## Dual-Core-Architektur (Kfz: ECU-Partitionierung)
 
@@ -137,13 +139,13 @@ Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweil
 | LiDAR-Scanrate           | 7,7 Hz                                   | Lidar-Scanrate         | PASS   |
 | Datenverlust micro-ROS   | < 0,1 %                                  | Botschaftsverlust      | PASS   |
 | Hailo-8L Inferenz        | 34 ms                                    | ADAS-Latenz            | PASS   |
-| ArUco-Docking            | 100 %, 0,73 cm Versatz                   | Einparkquote (APA)     | PASS   |
+| ArUco-Docking | 10/10, mittlerer Betrag 0,726 cm, Maximum 3,18 cm | FA-16, je Erfolg < 2 cm | FAIL nach AP04 |
 | Pfadfolgefehler (ATE)    | MAE 0,16 m / RMSE 0,19 m (T3.1)          | Fahrdynamik-Pruefstand | PASS   |
 | CAN-Bus (K0-Baseline)    | 193 Frames/s, 11/12 IDs, 0,46 % Verlust  | CAN-Frameverlust       | PASS   |
 
 Messprotokolle: `planung/messprotokoll_phase*.md`, Regressionsschwellen: `planung/baseline_k0_referenzwerte.md`.
 
-Stoppfaelle unter ROS 2 Jazzy, aufgebockt mit drehenden Raedern, Zeit bis Motor-PWM 0. Kante und Ausfall des Sensor-Knotens sind mit Firmware 4.3.0/3.3.0 gemessen (27.12.2026), die uebrigen mit 4.2.0/3.2.0 (25.12.2026):
+Stoppfaelle unter ROS 2 Jazzy, aufgebockt mit drehenden Raedern, historische Zeit bis zur Nullmeldung. Die damaligen Pruefgrenzen und PASS-Urteile gelten nur fuer das jeweilige Protokoll. Die Sperrentscheidung, die PWM am Pin und der physische Stillstand sind getrennt nachzuweisen. Kante und Ausfall des Sensor-Knotens sind mit Firmware 4.3.0/3.3.0 gemessen (27.12.2026), die uebrigen mit 4.2.0/3.2.0 (25.12.2026):
 
 | Ausloeser                               | Gemessen (hoechster Wert) | Grenze im Test | Status |
 |-----------------------------------------|---------------------------|----------------|--------|
@@ -173,13 +175,13 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 ## Projektstand
 
-Stand 27.12.2026. Versionen und Testnachweise im Einzelnen: `docs/reference/hardware-software.md`.
+**Stand vom 27.12.2026.** [Arbeitsplan AP00 bis AP07](docs/plan/arbeitsplan-korrekturen.md) auf Basis von `86cebc8`. [AP06](docs/plan/bericht-ap06.md) bestätigt im K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. AP03d und die Fahrzeugmessungen bleiben offen. Die [Anforderungsliste L1 1.17](docs/anforderungsliste-L1.md) fuehrt 33 von 91 als erfuellt, darunter 27 von 70 MUSS. K0 bis K2 sind abgeschlossen. G1 und die Fahrfreigabe sind offen. [Phasenplan 2.10](docs/plan/phasenplan-v2.md) und [Versionen und Messstaende](docs/reference/hardware-software.md) trennen Planung und Fahrzeugnachweise.
 
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).
 - **Firmware:** Drive-Knoten 4.3.0 und Sensor-Knoten 3.4.1, geflasht am 27.12.2026. Neu sind der CAN-Sendeplan und im Sensor-Knoten engere Servogrenzen mit sanfter Rampe, die Servos fahren nacheinander (`validation/Servo/README.md`). 100-Hz-Grundtakt, gepruefte I2C-Zugriffe und Unterspannungssperre (`docs/firmware/freertos.md`) sind mit der Vorversion 4.2.0/3.2.0 aufgebockt abgenommen.
 - **Sicherheitslogik:** Nav2-Fahrbefehle nur mit Navigationsziel und laufendem Navigator (seit 26.12.2026). Faellt `ros2 launch` weg, beendet `launch_guard` den Stack geordnet (`amr/docker/README.md`).
-- **CAN:** Telemetrie und Stopp ueber CAN laufen, Telemetrie am Pi 5 ohne Frameverlust (27.12.2026). Die Signaldatenbank `hardware/can-bus/amr_vehicle.dbc` wird per CI geprueft.
+- **CAN:** Telemetrie und Stopp ueber CAN laufen, K2b am Pi 5 mit 4.3.0/3.3.0 am 27.12.2026 ohne Frameverlust in 600 s im Profil A1. A2 mit Objekterkennung und NFA-21 sind offen. Die Signaldatenbank `hardware/can-bus/amr_vehicle.dbc` wird per CI geprueft.
 - **Referenzaufnahmen:** Entwicklungsumgebung ohne Roboter und `bag_check` liegen vor (`docs/ros2/referenz-bags.md`).
 - **Nicht wiederholt mit dem aktuellen Stand:** Stoppzeiten bei Batteriesperre, Ende des Fahrbefehls und `docker stop`, Fahrversuche auf dem Boden, Navigation, Docking.
 
@@ -300,7 +302,7 @@ cd amr/docker/
 | `use_dashboard`    | False   | Kombiinstrument                      |
 | `use_vision`       | False   | ADAS-Objekterkennung                 |
 | `use_audio`        | False   | Audio-Feedback (HMI)                 |
-| `use_can`          | False   | CAN-Telemetrie (parallel)            |
+| `use_can`          | False   | Mit Sensor-Agent passiv auf `/can/*`            |
 | `use_tts`          | False   | Sprachausgabe (TTS)                  |
 | `use_respeaker`    | False   | Richtungsmikrofon (DoA)              |
 | `use_voice`        | False   | Sprachsteuerung (Gemini/Whisper STT) |

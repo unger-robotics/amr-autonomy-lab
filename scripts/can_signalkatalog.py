@@ -15,45 +15,46 @@ import argparse
 
 import can_model
 
-TITEL = "CAN-Signalkatalog"
-BESCHREIBUNG = (
+TITLE = "CAN-Signalkatalog"
+DESCRIPTION = (
     "Aus der Signaldatenbank amr_vehicle.dbc erzeugte Uebersicht aller "
     "CAN-Nachrichten, Signale, Zykluszeiten und Sendeoffsets."
 )
 
 
-def _signaltyp(signal) -> str:
+def _signal_type(signal) -> str:
     """Kurzbezeichnung des Datentyps eines Signals."""
     if signal.is_float:
         return f"float{signal.length}"
-    vorzeichen = "" if signal.is_signed else "u"
-    return f"{vorzeichen}int{signal.length}"
+    prefix = "" if signal.is_signed else "u"
+    return f"{prefix}int{signal.length}"
 
 
-def _zahl(wert) -> str:
+def _number(value) -> str:
     """Zahlenformat ohne unnoetige Nachkommastellen."""
-    if wert is None:
+    if value is None:
         return "-"
-    if isinstance(wert, float) and wert == int(wert):
-        return str(int(wert))
-    return str(wert)
+    if isinstance(value, float) and value == int(value):
+        return str(int(value))
+    return str(value)
 
 
-def _zelle(text: str | None) -> str:
+def _cell(text: str | None) -> str:
     """Text fuer eine Tabellenzelle; Zeilenumbrueche werden entfernt."""
     if not text:
         return "-"
     return " ".join(text.split())
 
 
-def _kopf(db) -> list[str]:
-    zeilen = [
+def _header(db) -> list[str]:
+    """Erzeuge Metadaten und Kennwerte des Katalogs."""
+    lines = [
         "---",
-        f"title: {TITEL}",
-        f"description: {BESCHREIBUNG}",
+        f"title: {TITLE}",
+        f"description: {DESCRIPTION}",
         "---",
         "",
-        f"# {TITEL}",
+        f"# {TITLE}",
         "",
         '!!! info "Erzeugte Datei"',
         "    Diese Seite wird aus `hardware/can-bus/amr_vehicle.dbc` erzeugt",
@@ -61,9 +62,9 @@ def _kopf(db) -> list[str]:
         "    Signaldatenbank, nicht in dieser Datei. Der Abgleich wird mit Testfall",
         "    T-09 (`tests/test_can_dbc_check.py`, Schritt 5) geprueft.",
         "",
-        "Die Signaldatenbank ist die alleinige Quelle fuer Kennungen, Nutzdatenlaengen,",
-        "Bitlagen, Skalierungen und Zykluszeiten (SA-10). Byte-Order ist durchgehend",
-        "Intel (Little Endian); float32-Signale entsprechen dem `memcpy` der Firmware.",
+        "Die DBC definiert Kennungen, Nutzdatenlaengen, Bitlagen, Skalierungen und",
+        "Zykluszeiten. Eigene Laufzeitdefinitionen bleiben offen (SA-10). Byte-Order ist",
+        "Intel (Little Endian). float32-Signale entsprechen dem `memcpy` der Firmware.",
         "",
         "| Kennwert | Wert |",
         "| --- | --- |",
@@ -73,19 +74,20 @@ def _kopf(db) -> list[str]:
         f"| Rechnerische Buslast | {can_model.bus_load_percent(db):.2f} Prozent (ohne Bitstopfen) |",
         "",
     ]
-    return zeilen
+    return lines
 
 
-def _uebersicht(db) -> list[str]:
-    zeilen = [
+def _overview(db) -> list[str]:
+    """Liste die Nachrichten mit Sender, Länge und Zeitplan auf."""
+    lines = [
         "## Uebersicht",
         "",
         "| Kennung | Name | Sender | Empfaenger | DLC | Zyklus [ms] | Offset [ms] | Sendeart |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for message in sorted(db.messages, key=lambda m: m.frame_id):
-        attribute = {name: wert.value for name, wert in message.dbc.attributes.items()}
-        zeilen.append(
+        attributes = {name: value.value for name, value in message.dbc.attributes.items()}
+        lines.append(
             "| 0x{:03X} | {} | {} | {} | {} | {} | {} | {} |".format(
                 message.frame_id,
                 message.name,
@@ -93,16 +95,17 @@ def _uebersicht(db) -> list[str]:
                 ", ".join(can_model.receivers_of(message)) or "-",
                 message.length,
                 message.cycle_time if message.cycle_time else "-",
-                attribute.get("GenMsgStartDelayTime", "-"),
+                attributes.get("GenMsgStartDelayTime", "-"),
                 message.send_type or "-",
             )
         )
-    zeilen.append("")
-    return zeilen
+    lines.append("")
+    return lines
 
 
-def _sendeplan(db) -> list[str]:
-    zeilen = [
+def _schedule(db) -> list[str]:
+    """Gruppiere den Sendeplan nach Steuergerät."""
+    lines = [
         "## Sendeplan je Steuergeraet",
         "",
         "Die Offsets gelten innerhalb eines Senders; die Takte der Steuergeraete sind",
@@ -111,124 +114,127 @@ def _sendeplan(db) -> list[str]:
         "",
     ]
     for node in db.nodes:
-        nachrichten = [
+        messages = [
             m
             for m in sorted(db.messages, key=lambda m: m.frame_id)
             if can_model.sender_of(m) == node.name
         ]
-        if not nachrichten:
+        if not messages:
             continue
-        takt = can_model.TICK_MS.get(node.name)
-        taktangabe = f" (Takt {takt} ms)" if takt else ""
-        zeilen.append(f"### {node.name}{taktangabe}")
-        zeilen.append("")
-        zeilen.append("| Kennung | Name | Zyklus [ms] | Offset [ms] | Rate [Hz] |")
-        zeilen.append("| --- | --- | --- | --- | --- |")
-        for message in nachrichten:
-            attribute = {name: wert.value for name, wert in message.dbc.attributes.items()}
+        tick_ms = can_model.TICK_MS.get(node.name)
+        tick_label = f" (Takt {tick_ms} ms)" if tick_ms else ""
+        lines.append(f"### {node.name}{tick_label}")
+        lines.append("")
+        lines.append("| Kennung | Name | Zyklus [ms] | Offset [ms] | Rate [Hz] |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for message in messages:
+            attributes = {name: value.value for name, value in message.dbc.attributes.items()}
             rate = can_model.message_rate_hz(message)
-            zeilen.append(
+            lines.append(
                 "| 0x{:03X} | {} | {} | {} | {} |".format(
                     message.frame_id,
                     message.name,
                     message.cycle_time if message.cycle_time else "-",
-                    attribute.get("GenMsgStartDelayTime", "-"),
+                    attributes.get("GenMsgStartDelayTime", "-"),
                     f"{rate:.1f}" if rate else "-",
                 )
             )
-        zeilen.append("")
-    return zeilen
+        lines.append("")
+    return lines
 
 
-def _nachrichten(db) -> list[str]:
-    zeilen = ["## Nachrichten im Einzelnen", ""]
+def _messages(db) -> list[str]:
+    """Beschreibe Bitlagen, Grenzen und Einheiten der Signale."""
+    lines = ["## Nachrichten im Einzelnen", ""]
     for message in sorted(db.messages, key=lambda m: m.frame_id):
-        zeilen.append(f"### 0x{message.frame_id:03X} {message.name}")
-        zeilen.append("")
+        lines.append(f"### 0x{message.frame_id:03X} {message.name}")
+        lines.append("")
         if message.comment:
-            zeilen.append(_zelle(message.comment))
-            zeilen.append("")
-        zeilen.append("| Signal | Startbit | Laenge | Typ | Faktor | Offset | Bereich | Einheit |")
-        zeilen.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+            lines.append(_cell(message.comment))
+            lines.append("")
+        lines.append("| Signal | Startbit | Laenge | Typ | Faktor | Offset | Bereich | Einheit |")
+        lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
         for signal in sorted(message.signals, key=lambda s: s.start):
-            zeilen.append(
+            lines.append(
                 "| {} | {} | {} | {} | {} | {} | {} bis {} | {} |".format(
                     signal.name,
                     signal.start,
                     signal.length,
-                    _signaltyp(signal),
-                    _zahl(signal.scale),
-                    _zahl(signal.offset),
-                    _zahl(signal.minimum),
-                    _zahl(signal.maximum),
+                    _signal_type(signal),
+                    _number(signal.scale),
+                    _number(signal.offset),
+                    _number(signal.minimum),
+                    _number(signal.maximum),
                     signal.unit or "-",
                 )
             )
-        zeilen.append("")
+        lines.append("")
         for signal in sorted(message.signals, key=lambda s: s.start):
             if signal.choices:
-                werte = ", ".join(
-                    f"{schluessel} {wert}" for schluessel, wert in sorted(signal.choices.items())
+                choices = ", ".join(
+                    f"{key} {value}" for key, value in sorted(signal.choices.items())
                 )
-                zeilen.append(f"Wertetabelle `{signal.name}`: {werte}")
-                zeilen.append("")
+                lines.append(f"Wertetabelle `{signal.name}`: {choices}")
+                lines.append("")
             if signal.comment:
-                zeilen.append(f"Hinweis `{signal.name}`: {_zelle(signal.comment)}")
-                zeilen.append("")
-    return zeilen
+                lines.append(f"Hinweis `{signal.name}`: {_cell(signal.comment)}")
+                lines.append("")
+    return lines
 
 
-def _globaler_kommentar(dbc_pfad: str) -> list[str]:
+def _global_comment(dbc_path: str) -> list[str]:
     """Liest den globalen Kommentarblock (CM_) aus der Signaldatenbank.
 
     cantools haelt den datenbankweiten Kommentar nicht im Objektmodell vor,
     deshalb wird er hier aus dem Quelltext der DBC gelesen.
     """
-    with open(dbc_pfad, encoding="utf-8") as datei:
-        inhalt = datei.read()
-    beginn = inhalt.find('\nCM_ "')
-    if beginn < 0:
+    with open(dbc_path, encoding="utf-8") as stream:
+        content = stream.read()
+    start = content.find('\nCM_ "')
+    if start < 0:
         return []
-    beginn += len('\nCM_ "')
-    ende = inhalt.find('";', beginn)
-    if ende < 0:
+    start += len('\nCM_ "')
+    end = content.find('";', start)
+    if end < 0:
         return []
-    return inhalt[beginn:ende].splitlines()
+    return content[start:end].splitlines()
 
 
-def _traceability(dbc_pfad: str) -> list[str]:
-    zeilen = ["## Herkunft der Festlegungen", ""]
-    kommentar = _globaler_kommentar(dbc_pfad)
-    if not kommentar:
+def _traceability(dbc_path: str) -> list[str]:
+    """Übernimm den Kommentar zur Herkunft der Daten."""
+    lines = ["## Herkunft der Festlegungen", ""]
+    comment = _global_comment(dbc_path)
+    if not comment:
         return []
-    zeilen.append("Wortlaut des datenbankweiten Kommentars in `amr_vehicle.dbc`:")
-    zeilen.append("")
-    zeilen.append("```text")
-    zeilen.extend(kommentar)
-    zeilen.append("```")
-    zeilen.append("")
-    return zeilen
+    lines.append("Wortlaut des datenbankweiten Kommentars in `amr_vehicle.dbc`:")
+    lines.append("")
+    lines.append("```text")
+    lines.extend(comment)
+    lines.append("```")
+    lines.append("")
+    return lines
 
 
 def erzeuge(dbc_pfad: str | None = None) -> str:
     """Erzeugt den Signalkatalog als Markdown-Text."""
     db = can_model.load_database(dbc_pfad)
-    zeilen: list[str] = []
-    zeilen.extend(_kopf(db))
-    zeilen.extend(_uebersicht(db))
-    zeilen.extend(_sendeplan(db))
-    zeilen.extend(_nachrichten(db))
-    zeilen.extend(_traceability(dbc_pfad or can_model.DBC_PATH))
-    return "\n".join(zeilen).rstrip() + "\n"
+    lines: list[str] = []
+    lines.extend(_header(db))
+    lines.extend(_overview(db))
+    lines.extend(_schedule(db))
+    lines.extend(_messages(db))
+    lines.extend(_traceability(dbc_pfad or can_model.DBC_PATH))
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def main() -> int:
+    """Schreibe den erzeugten Katalog in die angegebene Datei."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dbc", default=can_model.DBC_PATH, help="Pfad der Signaldatenbank")
     parser.add_argument("--output", required=True, help="Pfad der zu schreibenden Markdown-Datei")
-    argumente = parser.parse_args()
-    with open(argumente.output, "w", encoding="utf-8") as datei:
-        datei.write(erzeuge(argumente.dbc))
+    args = parser.parse_args()
+    with open(args.output, "w", encoding="utf-8") as stream:
+        stream.write(erzeuge(args.dbc))
     return 0
 
 

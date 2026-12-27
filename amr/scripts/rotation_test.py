@@ -11,8 +11,8 @@ Verwendung:
     ros2 run my_bot rotation_test -- -90       # -90 Grad (rueckwaerts)
 """
 
-# HINWEIS: Publiziert direkt auf /cmd_vel (umgeht cliff_safety_node).
-# Nur fuer Laborbedingungen (Roboter auf Bloecken/geschlossenes Testfeld).
+# SIA-15: Im Prüfmodus belegt genau ein Werkzeug den manuellen Eingang.
+# Ein direkt auf /cmd_vel umgeleiteter Einzelversuch zählt nicht als Systemnachweis.
 
 import math
 import signal
@@ -30,7 +30,13 @@ try:
     from amr_utils import ANSI_BOLD, ANSI_GREEN, ANSI_RED, ANSI_RESET, save_json
 except ImportError:
     try:
-        from my_bot.amr_utils import ANSI_BOLD, ANSI_GREEN, ANSI_RED, ANSI_RESET, save_json
+        from my_bot import amr_utils as ros_utils
+
+        ANSI_BOLD = ros_utils.ANSI_BOLD
+        ANSI_GREEN = ros_utils.ANSI_GREEN
+        ANSI_RED = ros_utils.ANSI_RED
+        ANSI_RESET = ros_utils.ANSI_RESET
+        save_json = ros_utils.save_json
     except ImportError:
         ANSI_GREEN = "\033[32m"
         ANSI_RED = "\033[31m"
@@ -42,6 +48,8 @@ AKZEPTANZ_WINKEL_DEG = 5.0
 
 
 class RotationController(Node):
+    """Regle den Drehwinkel mit der integrierten Gierrate der IMU."""
+
     def __init__(self, target_deg=360.0):
         super().__init__("rotation_controller")
 
@@ -71,13 +79,14 @@ class RotationController(Node):
         self.result = None
 
         # ROS2
-        self.pub_cmd = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.pub_cmd = self.create_publisher(Twist, "/dashboard_cmd_vel", 10)
         self.sub_imu = self.create_subscription(Imu, "/imu", self.imu_callback, 10)
 
         self.get_logger().info(f"Ziel: {target_deg:.1f} Grad Drehung mit IMU-Gyro-Feedback")
         self.get_logger().info("Gyro-Kalibrierung (3s still stehen)...")
 
     def imu_callback(self, msg):
+        """Verarbeite die Gierrate in rad/s zur Schätzung des Drehwinkels."""
         now = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
 
         if self.last_stamp is None:
@@ -153,12 +162,14 @@ class RotationController(Node):
             )
 
     def stop_robot(self):
+        """Fordere den Stillstand über den manuellen Eingang an."""
         twist = Twist()
         for _ in range(10):
             self.pub_cmd.publish(twist)
             time.sleep(0.02)
 
     def print_result(self, elapsed):
+        """Gib das Ergebnis mit der verstrichenen Zeit in Sekunden aus."""
         achieved = math.degrees(self.accumulated_rad)
         error_deg = self.target_deg - achieved
         passed = abs(error_deg) < AKZEPTANZ_WINKEL_DEG
@@ -198,10 +209,11 @@ class RotationController(Node):
         }
 
 
-def main(args=None):
+def main(args: list[str] | None = None):
+    """Starte die Drehprüfung mit Ausgabe über die Sicherheitslogik."""
     # Eigene Signalbehandlung (wie dashboard_bridge): Mit den Handlern von rclpy
     # ist der Kontext nach Strg+C schon geschlossen, der Stopp-Befehl auf
-    # /cmd_vel scheitert dann. SIGTERM wie SIGINT behandeln.
+    # /dashboard_cmd_vel scheitert dann. SIGTERM wie SIGINT behandeln.
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     signal.signal(signal.SIGINT, signal.default_int_handler)
     signal.signal(signal.SIGTERM, signal.default_int_handler)

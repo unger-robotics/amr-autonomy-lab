@@ -19,15 +19,103 @@ Beschreibung von Testablaeufen, Validierungsskripten und Nachweisen.
 - Hardware-in-the-loop-Pruefungen
 - Messgroessen, Kriterien und Ergebnisablage
 
+## Stoppzeiten und Betriebsarten
+
+Der lokale Entwurf AP03 ergaenzt [L1](anforderungsliste-L1.md) und die
+Testfaelle T-01, T-05, T-07, IT-08 und IT-11. Im Repository enthaelt
+`docs/plan/pruefplan-ap03.md` die Messpunkte, Gegenproben und offenen
+Freigaben. Der Ablauf ist fuer die spaetere Pruefung vorgesehen.
+
+| Messung | Beginn | Ende und Grenze |
+|---|---|---|
+| SIA-01 | positives `/cliff` am Pi | erster Nullbefehl auf `/cmd_vel` in < 50 ms, Bremsweg separat |
+| SIA-03 | erstes positives 0x120 auf dem Bus | Sperrentscheidung im Fahrkern ohne ROS in < 20 ms |
+| SIA-12 | letzter Kantenframe nach Aktivierung | alle Motor-PWM null in <= 250 ms, auch rueckwaerts und bei Drehung |
+| SIA-13 | CAN-Notstopp ohne Pi und Agent | je Steuergeraet Aktoren gesperrt in <= 50 ms |
+| SIA-17, NFA-18 | letzter serieller Befehl gesendet, mit und ohne Bestaetigung von `/odom` | PWM null in <= 700 ms, Stillstand in <= 900 ms |
+| SIA-17, NFA-18 | letzter CAN-Befehl in CAN_PRIMARY | PWM null in <= 350 ms, Stillstand in <= 550 ms |
+| SIA-21 | letzter ROS-Befehl vor dem Gateway | Nullframe in <= 350 ms, PWM null in <= 400 ms, 600 ms bis Stillstand nur Rechenwert |
+
+Die Stillstandszeiten gelten aus 0,2 m/s, der Auslauf ab PWM null darf
+200 ms dauern. Beide Raeder beobachten. Taktlage variieren, Uhren abgleichen,
+Aufloesung hoechstens 10 ms waehlen und die Messunsicherheit einrechnen.
+0x220 meldet den PID-Ausgang vor der Totzone. Der physische Abschaltnachweis
+erfordert die PWM-Kanaele. Grobe Abtastung, fehlende Messwerte und
+abgebrochene Laeufe bleiben offen. OP-13 und die Fahrfreigabe sind separat
+zu pruefen.
+
+## Fahrbefehle im integrierten Pruefaufbau
+
+IT-02 (`rotation_test`), IT-03 (`straight_drive_test`), IT-06 (`nav_square_test`), `docking_test` und `aruco_docking` belegen standardmaessig den Eingang `/dashboard_cmd_vel` der Sicherheitslogik. Jeweils nur ein Werkzeug verwenden. Gleichzeitige Joystick- oder weitere Testbefehle auf diesem Eingang sind nicht unterscheidbar. Ein Nullbefehl beendet die Bewegung und behaelt den manuellen Vorrang. Details zur [Rueckgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2).
+
+Im integrierten Aufbau muss `ros2 topic info /cmd_vel --verbose` genau den `cliff_safety_node` als Publisher zeigen. Ein alleiniger Direktversuch oder eine Umleitung an der Sicherheitslogik vorbei zaehlt nicht als IT-18. Motor-, Kinematik- und PID-Einzelversuche sowie T-07 mit eigenem Notfallausgang sind getrennt zu bewerten.
+
 ## CAN-Bus Validierung
 
-`amr/scripts/can_validation_test.py` — Standalone (kein ROS2 noetig), nutzt `python-can` auf SocketCAN.
+**IT-08** prüft am Pi mit `python-can` auf SocketCAN den Empfang, die Nutzdatenlänge, die letzte dekodierte Stichprobe und die grobe Rate. Eine ausbleibende ID oder ein Dekodierfehler ergibt FAIL. Schon WARN liefert Rückgabecode 1. Die Funktionsprobe ersetzt weder die direkte Reaktionszeitmessung noch die zyklusgenaue Verlustprüfung.
 
 ```bash
-python3 amr/scripts/can_validation_test.py --duration 30
+python3 amr/scripts/can_validation_test.py --duration 30 --profile 4.3.0/3.4.1
 ```
 
-Prueft 12 CAN-IDs (5 Drive, 7 Sensor), Frame-Raten, Heartbeat-Dekodierung, Daten-Plausibilitaet. Ergebnis: `can_results.json`.
+`can_results.json` enthält ab `schema_version` 2 neben dem Profil die Rohschritte und SI-Werte von 0x130. In Altdateien entsprechen `ax_mg`, `ay_mg`, `az_mg` den vorzeichenbehafteten Rohschritten. Für `acceleration_x_mps2` zum Beispiel `ax_mg` durch 1000 teilen. `gz_001rads` geteilt durch 100 ergibt `yaw_rate_radps`. Die alte Bezeichnung mg war irreführend.
+
+**T-10** wertet einen vorhandenen Messordner mit `candump.log`, `meta.txt` und `stats_before` sowie `stats_after` als JSON oder Text aus. Das Profil nennt zuerst den Fahrkern und dann die Sensorbasis. Nur bei dokumentierter Ereignisfreiheit wie in K2b folgendes Beispiel verwenden.
+
+```bash
+.venv/bin/python -B validation/P-CAN2/s_a_analyse.py "$AMR_K2B" --t10 --profile 4.3.0/3.3.0 --no-events
+```
+
+Bei Sofortmeldungen die vollständige, unabhängig belegte Liste mit `--event-log DATEI` angeben. Jede Zeile muss mit Zeitstempel, ID und Nutzdaten einem eindeutigen Frame im selben `candump -L`-Format entsprechen. Ohne Beleg bleibt die Zuordnung für 0x120 und 0x141 offen. 0x150 hat keinen Periodensollwert.
+
+Ausgangspunkt ist der erste Empfang am Pi. Die zwei Heartbeats bestimmen getrennte Senderuhren mit maximal 100 ppm Drift. Ein Sollplatz nimmt höchstens einen Frame innerhalb von ±2 ms an. Fünf aufeinanderfolgende 120-s-Fenster prüfen jeweils höchstens 1 % Verlust (NFA-19). Über 600 s gelten für den CAN-Anteil von G1 strikt unter 0,1 % je ID und kein Zuwachs von `rx_over_errors` oder `bus_error`. Die Streuung der Empfangsabstände (NFA-15, Population) darf 20 % der jeweiligen Nominalperiode erreichen. Die Jitterbewertung steht getrennt im Bericht.
+
+Die Rückgabecodes 0, 1 und 2 stehen für PASS, FAIL und INCOMPLETE des CAN-Anteils im betrachteten Lauf. Über nur 120 s bleibt G1 offen. Ohne `--t10` entsteht eine reine Diagnose. Das Gesamtgate benötigt zusätzlich die Lastprofile und den Nachweis für NFA-21.
+
+## IT-10
+
+Mit `use_can:=True use_sensors:=True` arbeitet die CAN-Brücke passiv. Die fünf Sensorausgänge liegen unter `/can/imu`, `/can/range/front`, `/can/cliff`, `/can/battery` und `/can/battery_shutdown`. Die Standard-Topics gehören dem Sensor-Agenten. Die Brücke abonniert in diesem Modus kein `/servo_cmd` und sendet kein 0x150. Mit `use_sensors:=False` bleibt die bisherige aktive Brücke verfügbar. Beide Modi melden `/can/health`.
+
+Bei Einzelstart für den passiven Vergleich ausdrücklich `--ros-args -p passive:=true` verwenden. `/can/health` liefert bei laufender Brücke alle 500 ms JSON in `std_msgs/String`. `frame_age_ms` enthält für alle zwölf periodischen IDs das Alter seit dem letzten gültigen Empfang auf der monotonen Pi-Uhr. `null` steht für noch nie empfangen. `heartbeat` kennzeichnet Fahrkern und Sensorbasis getrennt mit WAITING, OK oder ECU_LOST. Drei Perioden ohne gültige Meldung sind eine vorläufige Diagnosegrenze. Die Veröffentlichung kann durch Timer und Auslastung später eintreffen.
+
+`bus_state` beschreibt die beobachteten SocketCAN-Fehler. `NO_ERROR_OBSERVED` beweist keine Fehlerfreiheit. `BUS_OFF` bleibt bis zur Neustartmeldung sichtbar. `error_frames`, `last_error_mask`, `last_error_age_ms`, `queue_drops`, `reader_failed` und `error_filter` machen fehlende oder eingeschränkte Evidenz sichtbar. Der Zustand UNKNOWN erfordert eine Prüfung des Empfangspfads.
+
+### Getrennte Aufzeichnungen auswerten
+
+Die Pflichtliste wird vor der Aufnahme gewählt. Das Offline-Programm benötigt zwei getrennte UTF-8-Dateien mit einem JSON-Objekt pro Signal und Zeile. Beispiel für eine Entfernung, zunächst die Referenz und darunter der CAN-Eingang. Jede Zeile gehört in ihre eigene Datei.
+
+```json
+{"run_id":"stand-01","boot_id":"sensor-01","clock_id":"pi-monotonic","source_cycle":17,"signal":"range_front","path":"reference","received_at_us":80000,"value":0.5}
+```
+
+```json
+{"run_id":"stand-01","boot_id":"sensor-01","clock_id":"pi-monotonic","source_cycle":17,"signal":"range_front","path":"can","received_at_us":100000,"value":0.5}
+```
+
+```bash
+.venv/bin/python -B amr/scripts/can_shadow_test.py reference.jsonl can.jsonl --signals range_front accel_x accel_y accel_z gyro_z cliff_detected
+```
+
+Der Aufruf ist ein Beispiel für eine Teilprüfung. Ein einzelnes Paar reicht nicht aus. Mit `--help` alle unterstützten Signalnamen anzeigen. Die Namen folgen der DBC. `value` enthält die dekodierte physikalische Größe in SI-Einheiten, PWM in Zählschritten, Zustände als 0 oder 1. Für `heading` und `odom_theta` auf dem Referenzpfad ein Objekt wie `{"source_rad":0.0,"quaternion_xyzw":[0,0,0,1]}` übergeben. Am CAN-Eingang steht der Winkel in rad.
+
+| Messpunkt | Schlüssel im optionalen Messbuild | Referenz |
+|---|---|---|
+| 0x110 | Laufende Nummer der abgeschlossenen Entfernungsmessung | `Range.range` |
+| 0x120 | Sensorschritt mit der Kantenprobe | `/cliff` |
+| 0x130, 0x131 | Erfassungszeit der IMU in ms | `Imu.linear_acceleration`, `angular_velocity.z` und Quellwinkel vor der Quaternionbildung |
+| 0x140, 0x141 | Zeit der zugrunde liegenden frischen Batterieprobe in ms | `BatteryState.voltage`, `current`, `/battery_shutdown`. Leistung fehlt im ROS-Standardtopic. |
+| 0x200, 0x201 | Regelzyklus des Odometriezustands | `Odometry.pose.pose.position`, Quellwinkel und `twist.twist.linear.x` |
+
+Der optionale Build mit `AMR_IT10_TRACE` hält pro ECU und Pfad die letzten 256 **Sendeversuche** im RAM. Die Schlüssel stammen direkt aus dem gemeinsamen Messwert. Nur bei angehaltenen Tasks auslesen. `sequence` erkennt überschriebenen Inhalt. Null ist kein gültiger Quellzyklus. Der Schlüssel darf erst nach unabhängig belegter Zuordnung zum tatsächlich empfangenen Wert in eine Auswertung eingehen. Bei verlorenem Versuch, Überlauf, Reset, mehrdeutiger Wiederholung oder fehlender Bindung bleibt die Zuordnung offen. Die normale Firmware ändert weder CAN-Layout noch ROS-Nachrichten. Ein alter Bag ohne Schlüssel, die Reihenfolge der Frames oder der nächstgelegene Zeitstempel allein reichen nicht aus.
+
+`received_at_us` bezeichnet auf beiden Pfaden den Eingang auf derselben monotonen Pi-Uhr vor der Auswertung. Die Referenz wird am ROS-Eingang erfasst, CAN beim Lesen vom Socket. Die vom CAN-Knoten publizierte IMU kann eine ältere Orientierung enthalten. 0x131 daher am eigenen Originalframe prüfen. Beim Wechsel der ECU oder einem Neustart `boot_id` wechseln. Unabhängige Läufe getrennt auswerten.
+
+### Lokale Kriterien
+
+- Jeder Schlüssel wird höchstens einmal verwendet. Bei mehrfach belegten Schlüsseln werden sämtliche betroffenen Zeilen verworfen. Fehlende Gegenstücke je Richtung und die Zuordnungsquote bezogen auf die Vereinigung der Schlüssel bleiben sichtbar. Unterschiedliche Raten können zu berechtigten Lücken führen. Ohne vollständige Pflichtzuordnung bleibt das lokale Urteil offen.
+- Mindestens 20 zeitlich verwendbare Paare je Signal als lokale Arbeitsregel. Median der absoluten Differenzen höchstens 25 ms und p95 höchstens 60 ms, empirischer Rang aufgerundet. Verzögerungen über 60 ms bleiben in der Zeitstatistik und werden getrennt aus der Werteprüfung ausgeschlossen. Batterie mit 2 Hz und Batteriesperre mit 1 Hz plus Ereignissen werden eigenständig bewertet. Auch eine Sofortmeldung braucht eine eindeutige Referenz.
+- Direkte Werte und Zustände verlangen Gleichheit, quantisierte Werte erlauben eine Stufe. Die Rückrechnung aus einer normierten Orientierung wird mit Winkelumlauf und lokal 10⁻⁶ rad Toleranz geprüft. Der direkte Quellwinkel bleibt Voraussetzung. Für Leistung, Raddrehzahlen und Stellgrößen ohne Referenz keinen Nullfehler eintragen.
+- Prozesscode 0 meldet PASS für den ausgewählten Signalsatz, 1 einen belegten Fehler, 2 unvollständige oder ungeeignete Daten. Kein Ergebnis erteilt eine Fahrfreigabe. Die Fahrzeugabnahme bleibt offen.
 
 ## Sensor-Validierung (Ultraschall + Cliff)
 
@@ -61,9 +149,10 @@ cd ~/amr-autonomy-lab/amr/docker
 | `imu_test` | IMU-Konnektivitaet, Gyro-Drift und Bias-Messung |
 | `rplidar_test` | RPLidar-Rate, Aufloesung, Noise und Scan-Qualitaet |
 | `slam_validation` | SLAM-Genauigkeit: Odom-Drift vs. SLAM-korrigierte Pose |
-| `nav_test` | Nav2-Wegplanung und Zielpunktanfahrt |
-| `nav_square_test` | Quadrat-Navigationstest (1 m x 1 m) via /cmd_vel mit Vektornavigation |
-| `docking_test` | ArUco-Marker-Erkennung und Docking-Anfahrt |
+| `nav_test` | IT-05 · Nav2-Zielanfahrt in `map` |
+| `nav_square_test` | IT-06 · Vektorfahrt über `/dashboard_cmd_vel`, Auswertung in `odom` |
+| `docking_test` | IT-07 · Andockquote und größter absoluter Versatz |
+| `dashboard_latency_test` | IT-09 · Befehlslatenz und vier weitere Dashboard-Prüfungen |
 | `sensor_test` | Ultraschall- und Cliff-Validierung (siehe oben) |
 | `cliff_latency_test` | Kantenstopp: Latenz auf dem Pi 5 von `/cliff` bis zum Nullbefehl auf `/cmd_vel`, Bremsweg aus `/odom` |
 | `can_validation_test` | CAN-Bus Frame-Raten und Plausibilitaet (Standalone) |
@@ -78,6 +167,8 @@ Jedes Validierungsskript erzeugt eine JSON-Datei (`<name>_results.json`). Der `v
 ```bash
 python3 amr/scripts/validation_report.py
 ```
+
+Für IT-05, IT-06, IT-07 und IT-09 gilt das jeweilige Gesamturteil des Prüfprogramms. Nur ein vollständiges PASS liefert Prozesscode 0. Der Sammelbericht übernimmt die Urteile aus dem als Argument angegebenen Ergebnisordner und speichert dort die Markdown-Datei. Er liefert Code 1, solange ein Kriterium offen oder durchgefallen ist. Bei alten Dateien ohne Vollständigkeitsbeleg oder abgebrochenen Messungen bleibt der Nachweis ausstehend. Für jede Messreihe einen eigenen Ergebnisordner verwenden.
 
 ## SLAM-Validierung (Phase 3)
 
@@ -96,37 +187,31 @@ Testanleitung: `planung/testanleitung_phase3.md`, Messprotokoll: `planung/messpr
 
 ## Navigationstest (Phase 4)
 
-Test 4.1 ist zweistufig: Zuerst wird per Quadrat-Test eine Karte aufgebaut, dann faehrt Nav2 die Wegpunkte in dieser Karte an. SLAM bleibt dabei eingeschaltet.
+Test 4.1 trennt die Vektorfahrt, das Speichern der Karte und die anschließende Nav2-Zielanfahrt. Für beide Fahrverfahren gilt FA-03 je Ziel. Alle vier Ziele müssen in der geplanten Reihenfolge vorliegen. Position und Betrag der kürzesten Gierabweichung müssen gleichzeitig höchstens 0,03 m und 0,05 rad betragen.
 
-### Quadrat-Test (Test 4.1, Schritt 1)
+### IT-06 · Quadratfahrt (Test 4.1, Schritt 1)
 
-`amr/scripts/nav_square_test.py` — ROS2-Knoten, faehrt ein 1 m x 1 m Quadrat via `/cmd_vel` mit Vektornavigation. Nutzt Odometrie als Regelgroesse, IMU-Gyro fuer PD-Daempfung und SLAM-Map-Pose fuer Heading-Korrektur (Schwelle 2 deg) vor/nach jedem Segment.
+`amr/scripts/nav_square_test.py` fährt ein Quadrat von 1 m × 1 m über `/dashboard_cmd_vel`. Die Sicherheitslogik entscheidet über die Ausgabe auf `/cmd_vel`. Die Bewertung nutzt die Pose in `odom` nach der Fahrt zum Ziel und vor der folgenden Drehung. Karte und IMU unterstützen die Regelung.
 
 ```bash
 ./run.sh ros2 run my_bot nav_square_test
 ```
 
-Akzeptanzkriterien:
-- Positionsfehler (xy): < 0.05 m
-- Orientierungsfehler (yaw): < 0.10 rad (~5.7 Grad)
+`nav_square_results.json` enthält die Messpunkte jedes Abschnitts und das Urteil.
 
-Ergebnis: Sensorfusion-Snapshots (Odom, IMU, Map-Pose) pro Segment. Export als `nav_square_results.json`.
+### IT-05 · Nav2-Zielanfahrt (Test 4.1, Schritt 3)
 
-### Nav2-Waypoint-Navigation (Test 4.1, Schritt 2)
-
-`amr/scripts/nav_test.py` — ROS2-Knoten, sendet Waypoints (1 m x 1 m Rechteck) ueber den Nav2 NavigateToPose Action-Server. Setzt laufendes SLAM und die Karte aus Schritt 1 voraus.
+`amr/scripts/nav_test.py` sendet die Ziele über die Nav2-Aktion `NavigateToPose`. Nav2 muss jedes Ziel als erreicht bestätigen. Je Ziel gehen drei gültige TF-Abfragen in `map` in die Auswertung ein. Der Winkelmittelwert berücksichtigt den Übergang bei ±π.
 
 ```bash
 ./run.sh ros2 run my_bot nav_test
 ```
 
-Akzeptanzkriterien:
-- Positionsfehler (xy): < 0.10 m
-- Orientierungsfehler (yaw): < 0.15 rad (~8.6 Grad)
+`nav_results.json` und `nav_test_report.md` enthalten dasselbe Urteil. Die Messungen in P4, Test 4.1, Schritt 3 vom 15.03.2026 gehören zu IT-05. Für IT-06 fehlen die Einzelwerte aus Schritt 1.
 
-## Docking-Test (Phase 4, Test 4.2)
+## IT-07 · Andocken (Phase 4, Test 4.2)
 
-`amr/scripts/docking_test.py` — ROS2-Knoten, fuehrt 10 Docking-Versuche mit ArUco-Marker durch.
+`amr/scripts/docking_test.py` plant standardmäßig zehn interaktive Versuche oder drei im Automatikmodus. Eine Kurzserie belegt nur ihren eigenen Umfang.
 
 ```bash
 ./run.sh ros2 run my_bot docking_test
@@ -143,9 +228,15 @@ Parameter:
 | Fehlausrichtungs-Recovery | 1,5 s Rueckwaertsfahrt + Neuausrichtung per Markersuche |
 | Timeout pro Versuch | 60 s |
 
-Ergebnis: Erfolgsquote, lateraler Versatz und Orientierungsfehler. Export als `docking_results.json`.
+Die 5 cm gehören zur Erkennung des Zustands `DOCKED`. Für FA-16 gelten mindestens 80 % Erfolg bezogen auf alle geplanten Versuche und **unter 2 cm absoluter Versatz je erfolgreicher Fahrt**. Ein einziger Betrag ab 2 cm verhindert das Bestehen. Ein Timeout zählt als Fehlschlag. Fehlende Versuche oder fehlende Versatzwerte bei Erfolg machen die Serie unvollständig. `docking_results.json` enthält die Einzelwerte, den größten Betrag und den Mittelwert der Beträge zur Diagnose.
 
 Testanleitung: `planung/testanleitung_phase4.md`, Messprotokoll: `planung/messprotokoll_phase4.md`.
+
+## IT-09 · Befehlslatenz (Phase 5, Test 5.1)
+
+`dashboard_latency_test` misst vom WebSocket-Versand bis zum Empfang auf `/cmd_vel`. Im isolierten Lauf mit genau einer Steuerquelle kennzeichnet ein eindeutiger Geschwindigkeitswert jeden der standardmäßig 100 Befehle. Die lokale Arbeitsregel zu FA-13 verlangt vollständige Zuordnung und ein Maximum **unter 300 ms**. Mittelwert und p95 dienen der Diagnose.
+
+Ab 500 ms zählt eine Antwort als verspätet. Fehlende und verspätete Antworten zählen als Zeitüberschreitungen. Doppelte und fremde Bewegungsbefehle werden gesondert ausgewiesen. Nur alle fünf bestandenen Teiltests ergeben ein positives Gesamturteil in `dashboard_results.json`. Eine lokale Messung ersetzt weder WLAN- noch Lastversuche.
 
 ## Testanleitungen (Uebersicht)
 

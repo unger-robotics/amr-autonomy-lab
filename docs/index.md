@@ -12,6 +12,13 @@ das im Rahmen einer Projektarbeit entsteht.
 Die Plattform dient als **Lernplattform fuer autonomes Fahren (Kfz)** und
 die Entwicklung folgt dem **VDI-2206-V-Modell** fuer mechatronische Systeme.
 
+Das Projekt untersucht das **autonome Fahren im Raum** nach Winner et al.
+(4. Auflage 2024, korrigierte Publikation 2025). Ein Kleinladungstraeger
+(KLT) dient als Beispiel aus der industriellen Intralogistik. Mit einer
+Station ohne Ladefunktion wird das Andocken wie bei einem Saugroboter
+untersucht. Die [Anforderungsliste](anforderungsliste-L1.md) beschreibt
+die Messgroessen und den jeweiligen Nachweisstand.
+
 ## Zwei-Ebenen-Architektur
 
 Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:

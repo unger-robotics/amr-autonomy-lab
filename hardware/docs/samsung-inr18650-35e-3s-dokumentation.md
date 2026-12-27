@@ -7,6 +7,10 @@
 
 ---
 
+> **AP03d · OP-13 offen.** Für den AMR fehlen fachlich bestätigte Schutzschwellen und der Nachweis der Lasttrennung. Das Zellendatenblatt nennt 2,65 V als Entladeschlussspannung und verlangt in den Sicherheitshinweisen eine Abschaltung oberhalb von 2,65 V je Zelle. [Samsung SDI, INR18650-35E, Version 1.1, § 3.9 und „Electrical misusage“](https://www.rotorama.com/assets/docs/ba29a66a1bcc15fbb46af8996fa3399d/30765-1/en-datasheet-18650-35e-2_690086b5cc535.pdf#page=3)
+>
+> Die folgenden Auslegungsbeispiele sind keine Freigabe. Die frühere Angabe 2,50 V je Zelle bzw. 7,50 V im Pack ist als Abschaltvorgabe für diesen AMR verworfen. Die Summe der Zellspannungen allein belegt keinen Einzelzellschutz. Siehe [Prüfplan AP03](../../docs/plan/pruefplan-ap03.md).
+
 ## 1 Übersicht
 
 Die Samsung INR18650-35E ist eine zylindrische Lithium-Ionen-Zelle im weit verbreiteten 18650-Format (18 mm Durchmesser, 65 mm Höhe). Die Zelle basiert auf einer NCA-Kathode (Nickel-Cobalt-Aluminium-Oxid) und gehört mit einer Minimalkapazität von 3.350 mAh zu den energiedichtesten 18650-Zellen auf dem Markt. Der maximale Dauerstrom von 8 A positioniert die 35E als Hochkapazitätszelle mit moderater Strombelastbarkeit – die Zelle eignet sich daher primär für Anwendungen, in denen Laufzeit gegenüber Spitzenleistung priorisiert wird.
@@ -28,7 +32,7 @@ Die Samsung INR18650-35E ist eine zylindrische Lithium-Ionen-Zelle im weit verbr
 |---|---|---|
 | Nennspannung | 3,60 V | Bei 0,2C Entladung |
 | Ladeschlussspannung | 4,20 V | CC-CV-Verfahren |
-| Entladeschlussspannung | 2,65 V | Laut Datenblatt; BMS-Empfehlung: 2,50 V |
+| Entladeschlussspannung | 2,65 V | Zellwert aus dem Datenblatt. Schutzschwelle siehe OP-13 |
 | Minimalkapazität | 3.350 mAh | Bei 0,2C (680 mA) Entladung, $23\,°\text{C}$ |
 | Typische Kapazität | 3.450 mAh … 3.500 mAh | Herstellerangabe (technischer Bericht) |
 | Nennkapazität bei 1C | ≥ 3.250 mAh | 97 % der Standardkapazität |
@@ -187,7 +191,7 @@ Drei Zellen in Reihe (3S1P) addieren ihre Spannungen bei gleicher Kapazität. Di
 | Nennspannung | 3,60 V | 10,80 V | $3 \times 3{,}60\,\text{V}$ |
 | Ladeschlussspannung | 4,20 V | 12,60 V | $3 \times 4{,}20\,\text{V}$ |
 | Entladeschlussspannung | 2,65 V | 7,95 V | $3 \times 2{,}65\,\text{V}$ |
-| Empf. BMS-Abschaltung | 3,00 V | 9,00 V | $3 \times 3{,}00\,\text{V}$ (konservativ) |
+| Früheres Rechenbeispiel | 3,00 V | 9,00 V | $3 \times 3{,}00\,\text{V}$ (konservativ) |
 | Nennkapazität | 3.350 mAh | 3.350 mAh | Unverändert bei Reihenschaltung |
 | Nennenergie | 12,06 Wh | 36,18 Wh | $10{,}80\,\text{V} \times 3{,}35\,\text{Ah}$ |
 | Max. Dauerstrom | 8 A | 8 A | Unverändert bei Reihenschaltung |
@@ -203,10 +207,10 @@ Drei Zellen in Reihe (3S1P) addieren ihre Spannungen bei gleicher Kapazität. Di
 | Nennspannung | 10,80 V | 3,60 V |
 | 20 % SoC | ≈ 10,44 V | ≈ 3,48 V |
 | 10 % SoC | ≈ 9,90 V | ≈ 3,30 V |
-| BMS-Abschaltung (empf.) | 9,00 V … 9,50 V | 3,00 V … 3,17 V |
+| Beispiel ohne Freigabe | 9,00 V … 9,50 V | 3,00 V … 3,17 V |
 | Entladeschlussspannung | 7,95 V | 2,65 V |
-| BMS-Tiefentladeschutz | 7,50 V | 2,50 V |
-| BMS-Shutdown | 6,00 V | 2,00 V |
+| BMS-Tiefentladeschutz | offen | Fachprüfung OP-13 |
+| BMS-Shutdown | offen | Fachprüfung OP-13 |
 
 ### 4.4 Laufzeitabschätzung
 
@@ -237,18 +241,18 @@ $$
 
 ### 5.1 Pflichtfunktionen
 
-Samsung SDI schreibt für Akkupacks ein BMS mit folgenden Schutzfunktionen vor:
+Die bisherigen Projektwerte sind auf ihre Eignung für das konkrete Pack zu prüfen. Die Tabelle enthält keine verbindlichen Herstellervorgaben für den AMR.
 
 | Schutzfunktion | Schwellwert (pro Zelle) | Bemerkung |
 |---|---|---|
 | Überspannung (OVP) | 4,25 V … 4,35 V | Je nach Anwendungskategorie |
-| Unterspannung (UVP) | 2,50 V | Harter Tiefentladeschutz |
+| Unterspannung (UVP) | offen | Je Zelle, mit Toleranzen und Reaktionszeiten prüfen |
 | Entlade-Endschwelle (soft) | 3,00 V | Abschalten der Last durch Steuerung |
 | Überstrom (OCP) | ≤ 8 A (Dauer) | Sicherung oder MOSFET-Abschaltung |
 | Kurzschlussschutz (SCP) | Sofortige Abschaltung | Reaktionszeit < 1 ms |
 | Übertemperatur (OTP) | ≥ 60 °C (Entladung), ≥ 45 °C (Ladung) | NTC-Sensor erforderlich |
 | Balancing | ΔV ≤ 50 mV zwischen Zellen | Passiv oder aktiv |
-| BMS-Shutdown-Spannung | 2,00 V pro Zelle | System vollständig abschalten |
+| BMS-Shutdown-Spannung | offen | Eigenverbrauch und Reststrom nach Trennung prüfen |
 
 ### 5.2 Samsung Pack Design Guidelines – Anwendungskategorien
 
@@ -259,7 +263,7 @@ Samsung differenziert die BMS-Auslegung nach Anwendungskategorie. Relevante Para
 | Standard-Ladespannung | 4,20 V | 4,10 V | 4,00 V (4,05 V) |
 | Wiederauflade-Schwelle | 4,10 V | 4,05 V | 4,00 V (4,05 V) |
 | Entlade-Endspannung | 3,00 V | 3,00 V | 3,00 V |
-| UVP-Schwelle | 2,50 V | 2,50 V | 2,50 V |
+| UVP für den AMR | offen | offen | offen |
 | Full-Charge Cut-off | 0,05C | 0,025C | 0,025C |
 
 **Konsequenz:** Für Robotikanwendungen (AMR) orientiert sich die BMS-Auslegung sinnvoll an der Kategorie „E-Bike/E-Scooter" mit reduzierter Ladeschlussspannung von 4,10 V pro Zelle (12,30 V für 3S). Dies verlängert die Zyklenlebensdauer erheblich auf Kosten von ca. 10 %–15 % nutzbarer Kapazität.
@@ -491,29 +495,18 @@ void battery_publish(
 
 ### 8.1 Mehrstufiges Schutzkonzept
 
-Ein robustes Batteriesystem sieht mehrere Schutzstufen vor (Empfehlung; Umsetzung im AMR siehe 8.2):
+Das Schutzkonzept ist ein Entwurf. Die früheren Werte 10,0 V für eine Warnung und 9,0 V für das Herunterfahren sind unbestätigt. Für die unabhängige Lasttrennung ist keine Schwelle festgelegt.
 
-```
-Stufe 1 – Soft-Warnung (Software):
-    Pack ≤ 10,0 V  →  Warnung an Operator / ROS-Topic
-    Maßnahme: Leistungsreduktion, Status-LED gelb
-
-Stufe 2 – Motor-Abschaltung (Software):
-    Pack ≤ 9,5 V   →  Motoren abschalten, Sensorik aktiv
-    Maßnahme: Graceful Shutdown einleiten
-
-Stufe 3 – System-Shutdown (Software):
-    Pack ≤ 9,0 V   →  Geordneter System-Shutdown
-    Maßnahme: Dateisystem sicher unmounten, Pi herunterfahren
-
-Stufe 4 – Hardware-Abschaltung (BMS):
-    Zelle ≤ 2,50 V →  BMS trennt Last (MOSFET öffnet)
-    Maßnahme: Letzte Schutzebene, rein hardwarebasiert
-```
+| Funktion | Nachweis für OP-13 |
+|---|---|
+| Warnung | Erkennung und Anzeige bei ungültigen oder veralteten Messdaten prüfen. |
+| Motorsperre | Motor- und Servoausgänge getrennt messen. Die Versorgung bleibt angeschlossen. |
+| System-Shutdown | Anforderung und Bestätigung des Pi protokollieren. Fehlerfall ohne Antwort prüfen. |
+| Unabhängige Lasttrennung | Zellüberwachung, Trennung auch bei ausgefallenem Pi, Reststrom und Wiederanlauf fachlich prüfen und nachweisen. |
 
 ### 8.2 Umsetzung im AMR
 
-Im AMR ist nur Stufe 2 umgesetzt: Der Sensor-Knoten schaltet unter 9,5 V Motoren und Servos ab (`/battery_shutdown`, CAN 0x141 an den Drive-Knoten) und gibt sie ab 9,8 V wieder frei (`threshold_motor_shutdown_v`, `threshold_hysteresis_v` in `config_sensors.h`). Stufe 1 (Warnung) und Stufe 3 (System-Shutdown) fehlen, ein BMS (Stufe 4) ist nicht verbaut (SIA-09, OP-13 in `docs/anforderungsliste-L1.md`). Unterhalb der Motorabschaltung trennt daher nichts den Akku: Nach der Motorabschaltung den Pi 5 von Hand herunterfahren und den Hauptschalter ausschalten.
+Der Sensorknoten fordert unter 9,5 V, bei ungültigen Werten oder ab 150 ms Messalter eine Sperre an. Er sperrt die Servos und meldet den Stopp über `/battery_shutdown` und CAN 0x141. Erst drei gültige Messungen hintereinander über 9,8 V erlauben die Freigabe. Der Fahrkern verlangt zusätzlich einen neuen Fahrbefehl. Warnung, automatisches Herunterfahren und unabhängige Lasttrennung fehlen. Ein BMS ist nicht verbaut. [SIA-09 und OP-13](../../docs/anforderungsliste-L1.md) bleiben offen.
 
 ---
 
@@ -633,10 +626,10 @@ Lithium-Ionen-Zellen und -Akkupacks unterliegen den Gefahrgutvorschriften gemä�
 │ Ladetemperatur          │ 0 °C … +45 °C                       │
 │ Entladetemperatur       │ −10 °C … +60 °C                     │
 │ Gewicht (3 Zellen)      │ ≤ 150 g                              │
-│ BMS-Abschaltung (empf.) │ 9,0 V (Pack) / 3,0 V (Zelle)       │
+│ BMS-Abschaltung        │ offen (OP-13)                      │
 └─────────────────────────┴──────────────────────────────────────┘
 ```
 
 ---
 
-*Dokumentversion: 1.1 | Datum: 2026-12-20 (Abschnitt 8 an den Aufbau ohne BMS angeglichen, Beispiel-Firmware entfernt) | Datenquelle: Samsung SDI Spec. INR18650-35E, Version 1.1 (Juli 2015)*
+*Dokumentversion 1.2 vom 27.12.2026 · AP03d kennzeichnet offene Abschaltwerte und Nachweise · Datenquelle Samsung SDI Spec. INR18650-35E, Version 1.1 (Juli 2015)*

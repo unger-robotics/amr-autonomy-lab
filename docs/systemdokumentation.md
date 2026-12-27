@@ -279,9 +279,9 @@ Drive-Knoten (Core 1, controlTask, non-blocking receive)
 
 **Eigenschaften des Redundanzpfads:**
 
-- **Latenz:** Gemessen hoechstens 73 ms bei der Kante (27.12.2026, Firmware 4.3.0 und 3.3.0) und 98 ms bei der Batteriesperre (25.12.2026, Firmware 4.2.0 und 3.2.0), jeweils aufgebockt. Beides sind obere Schranken, weil die Motor-PWM nur alle 100 ms gemeldet wurde, seit 4.3.0 alle 80 ms
-- **Ausfallueberwachung:** Fehlt 0x120 laenger als 200 ms, stoppt der Drive-Knoten (gemessen hoechstens 242 ms, 27.12.2026). Die Ueberwachung beginnt mit dem ersten empfangenen Kantenstatus
-- **Unabhaengigkeit:** Funktioniert ohne laufenden Pi 5, Docker-Container oder micro-ROS Agent
+- **Nullmeldung 0x220.** Bei der Kante nach 0,4 / 17,4 / 72,5 ms (27.12.2026, Firmware 4.3.0 und 3.3.0, Raster 80 ms) und bei der Batteriesperre nach hoechstens 98 ms (25.12.2026, Firmware 4.2.0 und 3.2.0, Raster 100 ms), jeweils aufgebockt. 0x220 meldet den PID-Stellwert vor der Totzone.
+- **Ausfallueberwachung.** Ab dem ersten 0x120 sperrt der Drive-Knoten bei einem Alter ab 200 ms alle Richtungen. Dreimal 242,4 ms bis zur Nullmeldung in gleicher Taktlage. Der [Nachweis an den Pins](validation.md#stoppzeiten-und-betriebsarten) steht aus.
+- **Unabhaengigkeit.** Der direkte Pfad auf Core 1 braucht zur Auswertung keinen Agenten. Im historischen Versuch liefen beide Agenten. Der eigenstaendige Notstopp beider Knoten nach SIA-13 steht aus.
 - **Nicht-latched:** Der Cliff-Stop folgt dem aktuellen Sensor-Zustand; zum Weiterfahren ist ein neuer Fahrbefehl noetig
 - **Non-blocking:** `twai_receive()` mit `pdMS_TO_TICKS(0)` blockiert die PID-Schleife nicht
 - **Redundanz:** Ergaenzt den bestehenden ROS2-Pfad (`/cliff` → `cliff_safety_node` → `/cmd_vel`)
@@ -474,10 +474,10 @@ Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die Ebenen 1–4 lieg
 
 | Ebene | Mechanismus | Ausloeser | Latenz | Abhaengigkeit |
 |---|---|---|---|---|
-| 1 | MCU Failsafe-Timer | Kein `/cmd_vel` > 500 ms | gemessen ≤ 521 ms | Keine (lokal auf Fahrkern) |
+| 1 | MCU Failsafe-Timer | Alter von `/cmd_vel` > 500 ms im Bestand, lokal ab 500 ms | 521 ms bis historische Nullmeldung, Raster 100 ms | Keine (lokal auf Fahrkern) |
 | 2 | Batterie-Unterspannung | < 9,5 V (Hysterese +0,3 V), Messfehler oder kein Batteriestatus fuer 1500 ms | gemessen ≤ 98 ms (Unterspannung) | Sensor- und Sicherheitsbasis, INA260 |
-| 3 | CAN-Notstopp | Cliff (0x120), Battery-Shutdown (0x141) oder 0x120 fehlt laenger als 200 ms | gemessen ≤ 73 ms (Cliff), ≤ 242 ms (Ausfall) | CAN-Bus, kein Pi 5 noetig |
-| 4 | Inter-Core-Watchdog | 50 Durchlaeufe von `loop()` ohne Fortschritt auf Core 1 | nicht gemessen | Lokal auf Fahrkern |
+| 3 | CAN-Direktpfad | Kante (0x120), Batteriesperre (0x141) oder 0x120 fehlt ab 200 ms nach Aktivierung | bis 0x220 null hoechstens 72,5 ms (Kante), 242,4 ms (Ausfall) | CAN-Bus |
+| 4 | Inter-Core-Watchdog | lokal ab dem 50. unveraenderten Vergleich, im Bestand ab dem 51. | Dauer je Schleife variabel, Wirkung am Ziel offen | Fahrknoten PWM null, Sensorknoten Warn-LED |
 | 5 | Cliff-Safety-Knoten (ROS2) | `/cliff` ODER `/range/front` < 100 mm ODER Sensorwert aelter als 0,5 s (beides nur Vorwaertsfahrt) | gemessen hoechstens 1,9 ms auf dem Pi 5 von `/cliff` bis Nullbefehl | Pi 5, Docker, micro-ROS |
 | 6 | Dashboard Deadman-Timer | Weder Heartbeat noch Fahrbefehl > 300 ms | gemessen hoechstens 348,2 ms bis Nullbefehl, ohne WLAN | Netzwerk, Browser |
 
@@ -491,9 +491,9 @@ Die Ebenen sind redundant ausgelegt: Faellt Ebene B (Pi 5, Docker, ROS2) vollsta
 
 ### 9.2 Cliff-Safety-Multiplexer
 
-Der Knoten `cliff_safety_node` fungiert als Befehlsmultiplexer zwischen Navigation, Dashboard-Steuerung und Fahrkern. Im Normalbetrieb leitet er Twist-Nachrichten von `/nav_cmd_vel` und `/dashboard_cmd_vel` an `/cmd_vel` weiter. Bei Cliff-Erkennung (`/cliff` = true) oder Not-Halt (`/emergency_stop`) blockiert der Multiplexer alle Fahrbefehle und sendet mit 20 Hz einen Stopp (v = 0 m/s, w = 0 rad/s). Bei einer Ultraschall-Distanz unter 100 mm sperrt er nur die Vorwaertsfahrt, die Freigabe folgt erst ueber 140 mm (Hysterese). Ebenso sperrt er die Vorwaertsfahrt, wenn `/cliff` oder `/range/front` aelter als 0,5 s ist oder noch nie eintraf; Rueckwaertsfahrt und Drehung bleiben moeglich. Fahrbefehle von `/nav_cmd_vel` gelten nur, solange in Nav2 ein Navigationsziel aktiv ist und die Rueckmeldung des Navigators dazu nicht laenger als 0,5 s ausbleibt. Eine Kante loest einmalig einen Audio-Alarm (`cliff_alarm`) aus.
+Der Knoten `cliff_safety_node` fungiert als Befehlsmultiplexer zwischen Navigation, Dashboard-Steuerung und Fahrkern. Der manuelle Eingang `/dashboard_cmd_vel` hat einschliesslich Null Vorrang vor `/nav_cmd_vel`. Erst die [ausdrueckliche Rueckgabe](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) und frische Navigationsbefehle lassen Nav2 wieder zu. Der Knoten gibt den geprueften Befehl auf `/cmd_vel` aus. Bei Cliff-Erkennung (`/cliff` = true) oder Not-Halt (`/emergency_stop`) blockiert der Multiplexer alle Fahrbefehle und sendet mit 20 Hz einen Stopp (v = 0 m/s, w = 0 rad/s). Bei einer Ultraschall-Distanz unter 100 mm sperrt er nur die Vorwaertsfahrt, die Freigabe folgt erst ueber 140 mm (Hysterese). Ebenso sperrt er die Vorwaertsfahrt, wenn `/cliff` oder `/range/front` aelter als 0,5 s ist oder noch nie eintraf; Rueckwaertsfahrt und Drehung bleiben moeglich. Fahrbefehle von `/nav_cmd_vel` gelten nur, solange in Nav2 ein Navigationsziel aktiv ist und die Rueckmeldung des Navigators dazu nicht laenger als 0,5 s ausbleibt. Eine Kante loest einmalig einen Audio-Alarm (`cliff_alarm`) aus.
 
-Der CAN-Bus liefert parallel ein redundantes Cliff-Signal direkt vom Sensor-Knoten an den Fahrkern. Der Sensor-Knoten sendet den Cliff-Status auf CAN-ID 0x120 (20 Hz und bei Aenderung, 1 Byte: 0x00=OK, 0x01=Cliff) und das Batterie-Shutdown-Signal auf CAN-ID 0x141 (1 Hz und bei Aenderung, 1 Byte). Der Fahrkern empfaengt diese Frames nicht blockierend in seinem Core-1-Task und setzt die Motoren bei positivem Signal direkt auf Null. Die Reaktionszeit des CAN-Pfads betraegt gemessen hoechstens 73 ms (Abschnitt 4.3). Dieser Pfad funktioniert ohne laufenden Pi 5, Docker-Container oder micro-ROS-Agent.
+Der CAN-Bus liefert parallel ein redundantes Cliff-Signal direkt vom Sensor-Knoten an den Fahrkern. Der Sensor-Knoten sendet den Cliff-Status auf CAN-ID 0x120 (20 Hz und bei Aenderung, 1 Byte: 0x00=OK, 0x01=Cliff) und das Batterie-Shutdown-Signal auf CAN-ID 0x141 (1 Hz und bei Aenderung, 1 Byte). Der Fahrkern empfaengt diese Frames nicht blockierend in seinem Core-1-Task und setzt die Motoren bei positivem Signal direkt auf Null. Die Nullmeldung 0x220 aus Abschnitt 4.3 belegt weder die direkte Sperrzeit unter 20 ms noch das Abschalten der PWM an den Pins.
 
 Beide Pfade (ROS2 und CAN) haben Vorrang vor Navigation und manueller Bedienung.
 
@@ -501,8 +501,8 @@ Beide Pfade (ROS2 und CAN) haben Vorrang vor Navigation und manueller Bedienung.
 
 Die Benutzeroberflaeche implementiert mehrere Sicherheitsmechanismen:
 
-- **Deadman-Timer:** Die Benutzeroberflaeche sendet alle 200 ms selbsttaetig einen Heartbeat. Die `dashboard_bridge` prueft alle 50 ms und stoppt den Roboter, wenn laenger als 300 ms weder Heartbeat noch Fahrbefehl eintrifft. Ueberwacht wird damit die Verbindung, nicht die Bedienung.
-- **Single-Controller:** Nur ein WebSocket-Client darf gleichzeitig Fahrbefehle senden.
+- **Deadman-Timer:** Die Benutzeroberflaeche sendet alle 200 ms einen Heartbeat. Die `dashboard_bridge` prueft alle 50 ms auf einer monotonen Uhr. Nach mehr als 300 ms ohne Heartbeat oder gueltigen Fahrbefehl der steuernden Verbindung sendet sie einen Nullbefehl. Die Ueberwachung erfasst die Verbindung. Ein weiterhin gesendeter Heartbeat belegt keine aktive Bedienung.
+- **Single-Controller:** Der erste gueltige WebSocket-Fahrbefehl bestimmt die steuernde Sitzung und aktiviert die Ueberwachung auch ohne vorherigen Heartbeat. Nachrichten anderer Clients erneuern ihre Frist nicht. Nach Trennung kann eine andere Verbindung mit einem eigenen gueltigen Fahrbefehl uebernehmen.
 - **Geschwindigkeitsbegrenzung:** 0,4 m/s linear, 1,0 rad/s angular — doppelt geprueft auf Client- und Server-Seite.
 - **E-Stop:** Sendet fuenfmal Zero-Velocity bei Betaetigung.
 - **Client-Disconnect:** Sofortiger Stopp bei Verbindungsverlust des steuernden Clients.

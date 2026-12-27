@@ -246,7 +246,9 @@ Die Benutzeroberflaeche ist danach erreichbar unter `https://amr.local:5173/`. D
 
 ### 4.4 Manuelles Fahren
 
-Geschwindigkeitskommando direkt an den Fahrkern senden:
+Im integrierten Betrieb den Dashboard-Joystick verwenden. Nach Loslassen oder Totmannstopp bleibt Nav2 gesperrt. Fuer die [Rueckgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) ist ein eigener ROS-Dienst vorgesehen.
+
+**Nur direkter Einzelversuch.** Das folgende Kommando umgeht die Sicherheitslogik. Es ist fuer die integrierte Abnahme ausgeschlossen.
 
 ```bash
 ./run.sh exec ros2 topic pub /cmd_vel geometry_msgs/msg/Twist \
@@ -264,7 +266,7 @@ cd amr/docker/
 ./run.sh ros2 launch my_bot full_stack.launch.py use_can:=True
 ```
 
-Bei aktiviertem Launch-Argument `use_can` empfaengt der Knoten `can_bridge_node` die Frames des Sensor-Knotens via SocketCAN (1 Mbit/s) und publiziert `/imu`, `/cliff`, `/range/front`, `/battery` und `/battery_shutdown`. Die micro-ROS-Verbindung publiziert dieselben Topics weiter. Fuer Messungen nur eine der beiden Quellen aktiv lassen, sonst ist die Herkunft der Werte nicht erkennbar.
+Mit `use_can:=True use_sensors:=True` arbeitet die CAN-Brücke passiv. Die fünf Sensorausgänge liegen unter `/can/imu`, `/can/range/front`, `/can/cliff`, `/can/battery` und `/can/battery_shutdown`. Die Standard-Topics gehören dem Sensor-Agenten. Die Brücke abonniert in diesem Modus kein `/servo_cmd` und sendet kein 0x150. Mit `use_sensors:=False` bleibt die bisherige aktive Brücke verfügbar. Beide Modi melden `/can/health`. [Messanleitung](validation.md#it-10).
 
 CAN-Status pruefen:
 
@@ -404,7 +406,7 @@ Der Raspberry Pi 5 uebernimmt Lokalisierung und Kartierung (SLAM), Navigation, d
 
 ### 7.2 Prioritaet der Sicherheitslogik
 
-Die Sicherheitslogik hat stets Vorrang vor Navigation und manueller Bedienung. Der Knoten `cliff_safety_node` multiplext alle eingehenden Fahrbefehle (`/nav_cmd_vel`, `/dashboard_cmd_vel`) und leitet sie an `/cmd_vel` weiter. Die Blockierung erfolgt in fuenf Faellen:
+Die Sicherheitslogik hat stets Vorrang vor Navigation und manueller Bedienung. Der Knoten `cliff_safety_node` waehlt zwischen `/nav_cmd_vel` und `/dashboard_cmd_vel` und sendet nur den geprueften Sollwert an `/cmd_vel`. Die Blockierung erfolgt in fuenf Faellen:
 
 * Der Kanten-Sensor meldet eine kritische Situation (`/cliff` = true).
 * Der Ultraschall-Sensor misst weniger als 100 mm (`/range/front`). Die Freigabe erfolgt erst bei mehr als 140 mm (Hysterese). Gesperrt ist nur die Vorwaertsfahrt.
@@ -416,7 +418,7 @@ Bei Blockierung wird ein Stop-Kommando mit Nullgeschwindigkeit erzeugt, bei eine
 
 ### 7.3 Freigabelogik
 
-Eine Sprachschnittstelle darf keine direkte Motoransteuerung ausloesen. Zulaessig ist nur die Kette aus Sprachbefehl, Intent, Freigabelogik und freigegebenem Missionskommando. Die Benutzeroberflaeche sendet Fahrbefehle ausschliesslich ueber die `dashboard_bridge`, die ihrerseits die Geschwindigkeitsbegrenzung (0,4 m/s linear, 1,0 rad/s angular) hart durchsetzt. Der Deadman-Timer stoppt den Roboter automatisch nach 300 ms ohne Heartbeat-Signal.
+Eine Sprachschnittstelle darf keine direkte Motoransteuerung ausloesen. Zulaessig ist nur die Kette aus Sprachbefehl, Intent, Freigabelogik und freigegebenem Missionskommando. Die Benutzeroberflaeche sendet Fahrbefehle ausschliesslich ueber die `dashboard_bridge`, die ihrerseits die Geschwindigkeitsbegrenzung (0,4 m/s linear, 1,0 rad/s angular) hart durchsetzt. Der Deadman-Timer der Bridge sendet nach mehr als 300 ms ohne Heartbeat oder Fahrbefehl der steuernden Verbindung einen Nullbefehl. Das Pruefraster betraegt 50 ms.
 
 ---
 

@@ -22,49 +22,47 @@ import statistics
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import rclpy
 from geometry_msgs.msg import Twist
 from rclpy.node import Node
 from std_msgs.msg import String
 
-try:
-    from amr_utils import (
-        ANSI_BOLD,
-        ANSI_CYAN,
-        ANSI_GREEN,
-        ANSI_RED,
-        ANSI_RESET,
-        save_json,
-    )
-except ImportError:
-    try:
-        from my_bot.amr_utils import (
-            ANSI_BOLD,
-            ANSI_CYAN,
-            ANSI_GREEN,
-            ANSI_RED,
-            ANSI_RESET,
-            save_json,
-        )
-    except ImportError:
-        ANSI_GREEN = "\033[32m"
-        ANSI_RED = "\033[31m"
-        ANSI_BOLD = "\033[1m"
-        ANSI_RESET = "\033[0m"
-        ANSI_CYAN = "\033[36m"
-        save_json = None  # type: ignore[assignment]
+# Dieselben Quellen laufen direkt im Skriptordner und über den ROS-Paketeinstieg.
+if TYPE_CHECKING or not __package__:
+    import validation_results as validation
+
+    import amr_utils as utils
+else:
+    from my_bot import amr_utils as utils
+    from my_bot import validation_results as validation
+
+ANSI_GREEN = utils.ANSI_GREEN
+ANSI_RED = utils.ANSI_RED
+ANSI_BOLD = utils.ANSI_BOLD
+ANSI_RESET = utils.ANSI_RESET
+ANSI_CYAN = utils.ANSI_CYAN
 
 try:
     import websockets
 except ImportError:
-    websockets = None  # type: ignore[assignment]
+    websockets = None
 
 # ---------------------------------------------------------------------------
 # Akzeptanzkriterien
 # ---------------------------------------------------------------------------
-LATENZ_P95_MAX_MS = 100.0
-LATENZ_AVG_MAX_MS = 50.0
+MAX_LATENCY_MS = 300
+RESPONSE_TIMEOUT_MS = 500
+PROBE_PERIOD_S = 0.1
+PHASE_TESTS = (
+    "cmd_vel_latenz",
+    "telemetrie_vollstaendigkeit",
+    "deadman_timer",
+    "audio_feedback",
+    "notaus",
+)
 DEADMAN_STOPP_MAX_MS = 500.0
 DEADMAN_LAEUFE = 10
 DEADMAN_FAHRT_S = 0.5  # Fahrzeit je Lauf
@@ -79,7 +77,7 @@ PFLICHT_BROADCASTS = {
     "audio_status": 1.0,
 }
 TELEMETRIE_DAUER_S = 30
-CMD_VEL_SPEED = 0.05  # m/s — kleiner Wert, sicher fuer Innenraum
+COMMAND_SPEED_MPS = 0.05
 
 
 class DashboardTestNode(Node):
@@ -87,7 +85,7 @@ class DashboardTestNode(Node):
 
     def __init__(self):
         super().__init__("dashboard_latency_test")
-        self.cmd_vel_queue = queue.Queue()
+        self.cmd_vel_queue: queue.Queue[tuple[float, float, float]] = queue.Queue()
         self.audio_received = []
         self.audio_lock = threading.Lock()
 
@@ -114,106 +112,147 @@ def _percentile(data, pct):
     return data[f] * (c - k) + data[c] * (k - f)
 
 
-async def test_cmd_vel_latenz(ws_url, node, samples=100):
-    """Test 5.1: cmd_vel End-to-End-Latenz."""
-    node.get_logger().info(f"Test 5.1: cmd_vel-Latenz ({samples} Samples)...")
+def evaluate_latency(
+    sent_at_ns: dict[float, int], replies: list[tuple[float, float, float]], samples: int
+) -> dict:
+    """Prüfe für FA-13 jede Anforderung und ihren ersten eindeutigen Empfang.
 
-    # Queue leeren
-    while not node.cmd_vel_queue.empty():
-        try:
-            node.cmd_vel_queue.get_nowait()
-        except queue.Empty:
-            break
+    Args:
+        sent_at_ns: Monotone Sendezeit je einmaligem Sollwert in m/s.
+        replies: Empfangszeit in monotonen Sekunden, Geschwindigkeit in m/s und Gierrate in rad/s.
+        samples: Vor dem Lauf festgelegte Zahl der Anforderungen.
 
-    latencies = []
-    async with websockets.connect(ws_url) as ws:
-        # Heartbeat senden, Controller-Registrierung
-        await ws.send(json.dumps({"op": "heartbeat"}))
-        await ws.send(json.dumps({"op": "cmd_vel", "linear_x": 0.0, "angular_z": 0.0}))
-        await asyncio.sleep(0.5)
-
-        # Queue nochmal leeren
-        while not node.cmd_vel_queue.empty():
-            try:
-                node.cmd_vel_queue.get_nowait()
-            except queue.Empty:
-                break
-
-        for i in range(samples):
-            t_send = time.monotonic()
-            await ws.send(
-                json.dumps(
-                    {
-                        "op": "cmd_vel",
-                        "linear_x": CMD_VEL_SPEED,
-                        "angular_z": 0.0,
-                    }
-                )
-            )
-            await ws.send(json.dumps({"op": "heartbeat"}))
-
-            # Warte auf passenden /cmd_vel mit linear_x > 0.01
-            deadline = t_send + 0.5
-            found = False
-            while time.monotonic() < deadline:
-                try:
-                    t_recv, lin_x, ang_z = node.cmd_vel_queue.get(timeout=0.01)
-                    if lin_x > 0.01 and t_recv >= t_send:
-                        latencies.append((t_recv - t_send) * 1000.0)
-                        found = True
-                        break
-                except queue.Empty:
-                    pass
-
-            if not found:
-                node.get_logger().warn(f"  Sample {i + 1}: Timeout (kein /cmd_vel empfangen)")
-
-            await asyncio.sleep(0.1)  # 10 Hz
-
-        # Stopp senden
-        await ws.send(json.dumps({"op": "cmd_vel", "linear_x": 0.0, "angular_z": 0.0}))
-
-    if not latencies:
-        return {
-            "name": "cmd_vel_latenz",
-            "result": "FAIL",
-            "metrics": {"samples": 0, "fehler": "Keine Antworten empfangen"},
-            "kriterien": {"p95_ms_max": LATENZ_P95_MAX_MS, "avg_ms_max": LATENZ_AVG_MAX_MS},
-        }
-
-    latencies.sort()
-    avg_ms = statistics.mean(latencies)
-    p95_ms = _percentile(latencies, 95)
-    max_ms = max(latencies)
-    min_ms = min(latencies)
-
-    passed = p95_ms < LATENZ_P95_MAX_MS and avg_ms < LATENZ_AVG_MAX_MS
-    result_str = "PASS" if passed else "FAIL"
-
-    node.get_logger().info(
-        f"  Latenz: avg={avg_ms:.1f} ms, p95={p95_ms:.1f} ms, "
-        f"max={max_ms:.1f} ms, min={min_ms:.1f} ms ({len(latencies)}/{samples}) -> {result_str}"
+    Returns:
+        Urteil, vollständige Zuordnungsdiagnose und Laufzeiten in Millisekunden.
+    """
+    received: dict[float, int] = {}
+    duplicates = unmatched = 0
+    for received_at_s, velocity_x_mps, yaw_rate_radps in replies:
+        # Sicherheitsstopps tragen keine Kennung und sind keine Antwort auf eine Fahrt.
+        if velocity_x_mps == 0.0 and yaw_rate_radps == 0.0:
+            continue
+        if (
+            velocity_x_mps not in sent_at_ns
+            or yaw_rate_radps != 0.0
+            or not math.isfinite(received_at_s)
+        ):
+            unmatched += 1
+            continue
+        latency_ns = round(received_at_s * 1_000_000_000) - sent_at_ns[velocity_x_mps]
+        if latency_ns < 0:
+            unmatched += 1
+        elif velocity_x_mps in received:
+            duplicates += 1
+        else:
+            received[velocity_x_mps] = latency_ns
+    missing = len(sent_at_ns) - len(received)
+    late = sum(value >= RESPONSE_TIMEOUT_MS * 1_000_000 for value in received.values())
+    latencies_ms = sorted(value / 1_000_000 for value in received.values())
+    max_latency_ms = max(latencies_ms, default=None)
+    complete = (
+        samples > 0
+        and len(sent_at_ns) == samples
+        and not (missing or duplicates or unmatched or late)
     )
-
+    passed = complete and max_latency_ms is not None and max_latency_ms < MAX_LATENCY_MS
     return {
         "name": "cmd_vel_latenz",
-        "result": result_str,
+        "result": "PASS" if passed else "FAIL",
+        "complete": complete,
         "metrics": {
-            "avg_ms": round(avg_ms, 1),
-            "p95_ms": round(p95_ms, 1),
-            "max_ms": round(max_ms, 1),
-            "min_ms": round(min_ms, 1),
-            "samples": len(latencies),
+            "samples": len(received),
+            "expected": samples,
+            "missing": missing,
+            "timeouts": missing + late,
+            "late": late,
+            "duplicates": duplicates,
+            "unmatched": unmatched,
+            "avg_ms": statistics.fmean(latencies_ms) if latencies_ms else None,
+            "p95_ms": _percentile(latencies_ms, 95) if latencies_ms else None,
+            "max_ms": max_latency_ms,
+            "min_ms": min(latencies_ms, default=None),
+            "measurements": [
+                {
+                    "velocity_x_mps": velocity_x_mps,
+                    "sent_at_ns": stamp_ns,
+                    "latency_ms": received[velocity_x_mps] / 1_000_000
+                    if velocity_x_mps in received
+                    else None,
+                }
+                for velocity_x_mps, stamp_ns in sent_at_ns.items()
+            ],
         },
-        "kriterien": {"p95_ms_max": LATENZ_P95_MAX_MS, "avg_ms_max": LATENZ_AVG_MAX_MS},
+        "kriterien": {
+            "max_ms_exclusive": MAX_LATENCY_MS,
+            "response_timeout_ms": RESPONSE_TIMEOUT_MS,
+        },
     }
+
+
+def _drain_commands(node: DashboardTestNode) -> list[tuple[float, float, float]]:
+    """Entnimm alle bis zum Beobachtungsende eingegangenen Befehle in Empfangsfolge."""
+    replies = []
+    while True:
+        try:
+            replies.append(node.cmd_vel_queue.get_nowait())
+        except queue.Empty:
+            return replies
+
+
+async def measure_command_latency(ws_url: str, node: DashboardTestNode, samples: int = 100) -> dict:
+    """Messe für IT-09 vom WebSocket-Versand bis zum zugehörigen Twist auf /cmd_vel.
+
+    Args:
+        ws_url: Adresse der zu prüfenden Dashboard-Bridge.
+        node: Beobachter am Ausgang der Sicherheitslogik.
+        samples: Anzahl eindeutig unterscheidbarer Fahrbefehle.
+
+    Returns:
+        Ergebnis von Test 5.1 einschließlich fehlender und verspäteter Antworten.
+    """
+    if samples <= 0:
+        return evaluate_latency({}, [], samples)
+    sent_at_ns: dict[float, int] = {}
+    stop = json.dumps({"op": "cmd_vel", "linear_x": 0.0, "angular_z": 0.0})
+    heartbeat = json.dumps({"op": "heartbeat"})
+    async with websockets.connect(ws_url) as ws:
+        await ws.send(stop)
+        await asyncio.sleep(0.5)
+        _drain_commands(node)
+        try:
+            for index in range(samples):
+                # Twist hat keine Sequenznummer. Der unverändert weitergereichte Sollwert
+                # identifiziert den Befehl im isolierten Prüflauf, ohne das Format zu ändern.
+                velocity_x_mps = COMMAND_SPEED_MPS * (0.8 + 0.2 * index / samples)
+                payload = json.dumps(
+                    {"op": "cmd_vel", "linear_x": velocity_x_mps, "angular_z": 0.0}
+                )
+                sent_at_ns[velocity_x_mps] = time.monotonic_ns()
+                await ws.send(payload)
+                await ws.send(heartbeat)
+                await asyncio.sleep(PROBE_PERIOD_S)
+        finally:
+            await ws.send(stop)
+        # Auch die letzte Antwort und Nachläufer erfassen, während der Stopp bereits gilt.
+        await asyncio.sleep(RESPONSE_TIMEOUT_MS / 1000)
+    outcome = evaluate_latency(sent_at_ns, _drain_commands(node), samples)
+    metrics = outcome["metrics"]
+    maximum = f"{metrics['max_ms']} ms" if metrics["max_ms"] is not None else "fehlt"
+    status = outcome["result"] if outcome["complete"] else "UNVOLLSTÄNDIG"
+    node.get_logger().info(
+        f"IT-09 5.1 · {status} · Maximum {maximum}, "
+        f"{metrics['samples']}/{samples} Antworten, {metrics['timeouts']} Zeitüberschreitungen, "
+        f"{metrics['missing']} fehlend, {metrics['late']} verspätet, "
+        f"{metrics['duplicates']} doppelt, {metrics['unmatched']} fremd"
+    )
+    return outcome
 
 
 async def test_telemetrie_vollstaendigkeit(ws_url, node):
     """Test 5.2: Telemetrie-Vollstaendigkeit (alle Pflicht-Broadcasts)."""
     node.get_logger().info(f"Test 5.2: Telemetrie-Vollstaendigkeit ({TELEMETRIE_DAUER_S} s)...")
 
-    op_counts = {}
+    op_counts: dict[str, int] = {}
     op_first_time = {}
 
     async with websockets.connect(ws_url) as ws:
@@ -285,7 +324,9 @@ async def _deadman_lauf(ws, node):
     t_letztes = time.monotonic()
     t_ende = t_letztes + DEADMAN_FAHRT_S
     while True:
-        await ws.send(json.dumps({"op": "cmd_vel", "linear_x": CMD_VEL_SPEED, "angular_z": 0.0}))
+        await ws.send(
+            json.dumps({"op": "cmd_vel", "linear_x": COMMAND_SPEED_MPS, "angular_z": 0.0})
+        )
         t_letztes = time.monotonic()
         await ws.send(json.dumps({"op": "heartbeat"}))
         if t_letztes >= t_ende:
@@ -417,7 +458,7 @@ async def test_notaus(ws_url, node):
                 json.dumps(
                     {
                         "op": "cmd_vel",
-                        "linear_x": CMD_VEL_SPEED,
+                        "linear_x": COMMAND_SPEED_MPS,
                         "angular_z": 0.0,
                     }
                 )
@@ -478,7 +519,7 @@ async def run_all_tests(ws_url, node, samples):
     """Fuehrt alle 5 Tests sequenziell aus."""
     tests = []
 
-    tests.append(await test_cmd_vel_latenz(ws_url, node, samples))
+    tests.append(await measure_command_latency(ws_url, node, samples))
     await asyncio.sleep(2.0)
 
     tests.append(await test_telemetrie_vollstaendigkeit(ws_url, node))
@@ -495,42 +536,73 @@ async def run_all_tests(ws_url, node, samples):
     return tests
 
 
-def print_summary(tests):
-    """Druckt Zusammenfassung aller Tests."""
-    all_passed = all(t["result"] == "PASS" for t in tests)
+def evaluate_dashboard(tests: list[dict]) -> dict:
+    """Verlange alle fünf Teiltests in der vorgesehenen Reihenfolge und die Zuordnung in 5.1."""
+    complete = tuple(test.get("name") for test in tests) == PHASE_TESTS and all(
+        test.get("complete", test["name"] != "cmd_vel_latenz") is True
+        and test.get("result") in ("PASS", "FAIL")
+        for test in tests
+    )
+    return {
+        "test_name": "dashboard_phase5",
+        "timestamp": datetime.now().isoformat(),
+        "tests": tests,
+        **validation.result_fields(complete, all(test.get("result") == "PASS" for test in tests)),
+    }
 
+
+def print_summary(report: dict) -> None:
+    """Zeige Teilurteile und Gesamturteil aus demselben IT-09-Bericht wie im JSON."""
     print()
     print("=" * 60)
     print(f"  {ANSI_BOLD}Phase 5: Bedien- und Leitstandsebene{ANSI_RESET}")
     print("=" * 60)
-    for t in tests:
-        name = t["name"]
-        result = t["result"]
+    for test in report["tests"]:
+        name = test["name"]
+        result = test["result"]
         color = ANSI_GREEN if result == "PASS" else ANSI_RED
         metrics_str = ""
-        m = t.get("metrics", {})
-        if "avg_ms" in m:
-            metrics_str = f"avg={m['avg_ms']} ms, p95={m['p95_ms']} ms"
-        elif "stopp_ms" in m:
-            metrics_str = f"{m['stopp_ms']} ms"
-        elif "empfangen" in m and "erwartet" in m:
-            metrics_str = f"{m['empfangen']}/{m['erwartet']}"
+        metrics = test.get("metrics", {})
+        if "avg_ms" in metrics:
+            metrics_str = (
+                f"max={metrics['max_ms']} ms, Mittel={metrics['avg_ms']} ms, p95={metrics['p95_ms']} ms, "
+                f"fehlend={metrics['missing']}, Timeout={metrics['timeouts']}, spät={metrics['late']}, "
+                f"doppelt={metrics['duplicates']}, fremd={metrics['unmatched']}"
+            )
+        elif "stopp_ms" in metrics:
+            metrics_str = f"{metrics['stopp_ms']} ms"
+        elif "empfangen" in metrics and "erwartet" in metrics:
+            metrics_str = f"{metrics['empfangen']}/{metrics['erwartet']}"
         print(f"  {name:30s} {color}{ANSI_BOLD}{result}{ANSI_RESET}  {metrics_str}")
     print("=" * 60)
-    if all_passed:
+    if report["all_passed"]:
         print(f"  {ANSI_GREEN}{ANSI_BOLD}PHASE 5: PASS{ANSI_RESET}")
     else:
-        print(f"  {ANSI_RED}{ANSI_BOLD}PHASE 5: FAIL{ANSI_RESET}")
+        reason = " (UNVOLLSTÄNDIG)" if not report["complete"] else ""
+        print(f"  {ANSI_RED}{ANSI_BOLD}PHASE 5: FAIL{reason}{ANSI_RESET}")
     print("=" * 60)
 
 
-def main():
-    if websockets is None:
-        print(
-            f"{ANSI_RED}Fehler: 'websockets' nicht installiert (pip install websockets){ANSI_RESET}"
-        )
-        return
+def write_results(tests: list[dict], output_dir: str | None) -> bool:
+    """Sichere das IT-09-Gesamturteil auch bei abgebrochener Messung.
 
+    Args:
+        tests: Vollständige oder abgebrochene Reihe der fünf Teiltests.
+        output_dir: Zielverzeichnis, standardmäßig der Skriptordner.
+
+    Returns:
+        Wahr genau dann, wenn die Gesamtausgabe PASS meldet.
+    """
+    report = evaluate_dashboard(tests)
+    print_summary(report)
+    path = Path(output_dir or os.path.dirname(os.path.abspath(__file__))) / "dashboard_results.json"
+    validation.write_report(path, report)
+    print(f"Ergebnisse in {path}")
+    return bool(report["all_passed"])
+
+
+def main() -> None:
+    """Starte IT-09 und signalisiere jeden fehlenden Nachweis mit einem Fehlercode."""
     parser = argparse.ArgumentParser(
         description="Phase-5-Validierung: Dashboard-Latenz und Telemetrie"
     )
@@ -538,6 +610,10 @@ def main():
     parser.add_argument("--ws-url", default="ws://localhost:9090", help="WebSocket-URL")
     parser.add_argument("--samples", type=int, default=100, help="Anzahl Latenz-Messungen")
     args = parser.parse_args()
+    if args.samples <= 0 or websockets is None:
+        print("Positive Stichprobengröße und WebSocket-Modul erforderlich.")
+        write_results([], args.output)
+        raise SystemExit(1)
 
     print()
     print("*" * 60)
@@ -559,9 +635,7 @@ def main():
     time.sleep(1.0)
 
     try:
-        loop = asyncio.new_event_loop()
-        tests = loop.run_until_complete(run_all_tests(args.ws_url, node, args.samples))
-        loop.close()
+        tests = asyncio.run(run_all_tests(args.ws_url, node, args.samples))
     except KeyboardInterrupt:
         node.get_logger().warn("Abgebrochen.")
         tests = []
@@ -571,31 +645,7 @@ def main():
     finally:
         rclpy.try_shutdown()
 
-    if not tests:
-        print(f"\n{ANSI_RED}Keine Testergebnisse.{ANSI_RESET}")
-        return
-
-    print_summary(tests)
-
-    # JSON speichern
-    all_passed = all(t["result"] == "PASS" for t in tests)
-    report = {
-        "test_name": "dashboard_phase5",
-        "timestamp": datetime.now().isoformat(),
-        "tests": tests,
-        "all_passed": all_passed,
-    }
-
-    if save_json is not None:
-        pfad = save_json(report, "dashboard_results.json", args.output)
-        print(f"\n  Ergebnisse: {pfad}")
-    else:
-        # Fallback ohne amr_utils
-        out_dir = args.output or os.path.dirname(os.path.abspath(__file__))
-        pfad = os.path.join(out_dir, "dashboard_results.json")
-        with open(pfad, "w", encoding="utf-8") as f:
-            json.dump(report, f, indent=2, ensure_ascii=False)
-        print(f"\n  Ergebnisse: {pfad}")
+    raise SystemExit(0 if write_results(tests, args.output) else 1)
 
 
 if __name__ == "__main__":

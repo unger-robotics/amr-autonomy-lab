@@ -5,18 +5,16 @@ Gesamt-Validierungsbericht-Generator fuer den AMR-Roboter.
 Liest JSON-Ergebnisdateien aus dem scripts/-Verzeichnis und generiert
 einen Markdown-Report mit Pass/Fail-Bewertung aller Testbereiche.
 
-Standalone-Skript ohne ROS2-Abhaengigkeit (nur json, math, datetime, os, pathlib).
+Standalone-Skript ohne ROS2-Abhaengigkeit (nur json, datetime, sys, pathlib).
 
 Verwendung:
     python3 validation_report.py
     python3 validation_report.py /pfad/zu/ergebnissen/
 
-Ergebnis: validation_report_YYYYMMDD.md im Skript-Verzeichnis.
+Ergebnis: validation_report_YYYYMMDD.md im gewählten Ergebnisverzeichnis.
 """
 
 import json
-import math
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -34,6 +32,7 @@ ERGEBNIS_DATEIEN = {
     "kinematic": "kinematic_results.json",
     "slam": "slam_results.json",
     "nav": "nav_results.json",
+    "nav_square": "nav_square_results.json",
     "docking": "docking_results.json",
     "rplidar": "rplidar_results.json",
     "sensor": "sensor_results.json",
@@ -179,39 +178,27 @@ KRITERIEN: list[dict[str, Any]] = [
         "pfad": "topic_rate_imu_hz",
         "pruef": lambda v: v >= 25.0 if v is not None else None,
     },
-    # --- Navigation ---
+    # Keine zweite Bewertung mit veralteten Grenzwerten im Sammelbericht.
     {
         "bereich": "Navigation",
-        "kriterium": "xy-Genauigkeit",
-        "anforderung": "< 0.10 m",
+        "kriterium": "IT-05 Nav2 (map)",
+        "anforderung": "4 Ziele, je ≤ 0,03 m und ≤ 0,05 rad, Nav2 erfolgreich",
         "datei": "nav",
-        "pfad": None,
-        "pruef_fn": lambda daten: _nav_xy_check(daten),
+        "pruef_fn": lambda data: _program_result(data, "nav2"),
     },
     {
         "bereich": "Navigation",
-        "kriterium": "Gier-Genauigkeit",
-        "anforderung": "< 0.15 rad",
-        "datei": "nav",
-        "pfad": None,
-        "pruef_fn": lambda daten: _nav_yaw_check(daten),
-    },
-    # --- Docking ---
-    {
-        "bereich": "Docking",
-        "kriterium": "Erfolgsquote",
-        "anforderung": ">= 80%",
-        "datei": "docking",
-        "pfad": "statistik.erfolgsquote_pct",
-        "pruef": lambda v: v >= 80.0 if v is not None else None,
+        "kriterium": "IT-06 Vektorfahrt (odom)",
+        "anforderung": "4 Ziele, je ≤ 0,03 m und ≤ 0,05 rad",
+        "datei": "nav_square",
+        "pruef_fn": lambda data: _program_result(data, "nav_square_cmd_vel"),
     },
     {
         "bereich": "Docking",
-        "kriterium": "Lat. Versatz",
-        "anforderung": "<= 2 cm",
+        "kriterium": "IT-07 Quote und größter Versatzbetrag",
+        "anforderung": "≥ 80 %, jeder Erfolg < 2 cm",
         "datei": "docking",
-        "pfad": None,
-        "pruef_fn": lambda daten: _docking_versatz_check(daten),
+        "pruef_fn": lambda data: _program_result(data, "docking"),
     },
     # --- RPLIDAR ---
     {
@@ -282,11 +269,10 @@ KRITERIEN: list[dict[str, Any]] = [
     # --- Dashboard ---
     {
         "bereich": "Dashboard",
-        "kriterium": "cmd_vel-Latenz (p95)",
-        "anforderung": "< 100 ms",
+        "kriterium": "IT-09 Gesamturteil mit maximaler cmd_vel-Latenz",
+        "anforderung": "5 Teiltests, vollständige Zuordnung, Maximum < 300 ms",
         "datei": "dashboard",
-        "pfad": None,
-        "pruef_fn": lambda daten: _dashboard_latenz_check(daten),
+        "pruef_fn": lambda data: _program_result(data, "dashboard_phase5"),
     },
     {
         "bereich": "Dashboard",
@@ -401,40 +387,76 @@ def _finde_kinematic_test(daten, testname):
     return None
 
 
-def _nav_xy_check(daten):
-    """Max. xy_error ueber alle Waypoints, pruefe < 0.10 m."""
-    if not isinstance(daten, dict):
-        return (None, None)
-    waypoints = daten.get("waypoints")
-    if not waypoints or not isinstance(waypoints, list):
-        return (None, None)
-    errors = [
-        w["xy_error"]
-        for w in waypoints
-        if isinstance(w, dict) and "xy_error" in w and not math.isnan(w["xy_error"])
-    ]
-    if not errors:
-        return (None, None)
-    max_err = max(errors)
-    return (f"{max_err:.4f} m", max_err < 0.10)
+def _program_result(report: dict, program: str) -> tuple[str, bool | None]:
+    """Übernimm ausschließlich das vollständige Urteil des zuständigen Prüfprogramms.
 
+    Args:
+        report: Geladener Ergebnisdatensatz. Altbestände haben keinen Vollständigkeitsbeleg.
+        program: Erwartete Kennung, damit die beiden Fahrverfahren getrennt bleiben.
 
-def _nav_yaw_check(daten):
-    """Max. abs(yaw_error) ueber alle Waypoints, pruefe < 0.15 rad."""
-    if not isinstance(daten, dict):
-        return (None, None)
-    waypoints = daten.get("waypoints")
-    if not waypoints or not isinstance(waypoints, list):
-        return (None, None)
-    errors = [
-        abs(w["yaw_error"])
-        for w in waypoints
-        if isinstance(w, dict) and "yaw_error" in w and not math.isnan(w["yaw_error"])
-    ]
-    if not errors:
-        return (None, None)
-    max_err = max(errors)
-    return (f"{max_err:.4f} rad", max_err < 0.15)
+    Returns:
+        Messwert und Urteil. Ohne konsistenten Nachweis bleibt das Kriterium ausstehend.
+    """
+    incomplete = ("UNVOLLSTÄNDIG", None)
+    if not isinstance(report, dict) or report.get("complete") is not True:
+        return incomplete
+    if report.get("test", report.get("test_name")) != program:
+        return incomplete
+    passed = report.get("all_passed")
+    if not isinstance(passed, bool) or report.get("result") != ("PASS" if passed else "FAIL"):
+        return incomplete
+
+    if program == "docking":
+        stats = report.get("statistik")
+        trials = report.get("versuche")
+        if (
+            not isinstance(stats, dict)
+            or not isinstance(trials, list)
+            or not trials
+            or len(trials) != report.get("planned_trials")
+            or stats.get("erfolge") is None
+            or stats.get("valid_offsets") != stats["erfolge"]
+        ):
+            return incomplete
+        peak_cm = stats.get("max_abs_offset_cm")
+        if peak_cm is None and stats["erfolge"] != 0:
+            return incomplete
+        offset = f"{peak_cm} cm" if peak_cm is not None else "kein Erfolg"
+        return f"{stats['erfolge']}/{len(trials)}, {offset}", passed
+
+    if program == "dashboard_phase5":
+        latency = _dashboard_find_test(report, "cmd_vel_latenz")
+        if not latency or latency.get("complete") is not True:
+            return incomplete
+        metrics = latency.get("metrics")
+        if not isinstance(metrics, dict) or len(report["tests"]) != 5:
+            return incomplete
+        measurements = metrics.get("measurements")
+        if (
+            not isinstance(measurements, list)
+            or not measurements
+            or metrics.get("max_ms") is None
+            or len(measurements) != metrics.get("samples")
+            or len(measurements) != metrics.get("expected")
+        ):
+            return incomplete
+        return f"{metrics['samples']}/{metrics['expected']}, {metrics['max_ms']} ms", passed
+
+    rows = report.get("waypoints")
+    if (
+        not isinstance(rows, list)
+        or len(rows) != 4
+        or not all(
+            isinstance(row, dict)
+            and row.get("xy_error") is not None
+            and row.get("yaw_error") is not None
+            and row.get("waypoint")
+            for row in rows
+        )
+    ):
+        return incomplete
+    count = sum(row.get("passed") is True for row in rows)
+    return (f"{count}/4 Ziele", passed) if passed == (count == 4) else incomplete
 
 
 def _dashboard_find_test(daten, test_name):
@@ -448,18 +470,6 @@ def _dashboard_find_test(daten, test_name):
         if isinstance(t, dict) and t.get("name") == test_name:
             return t
     return None
-
-
-def _dashboard_latenz_check(daten):
-    """cmd_vel-Latenz p95, pruefe < 100 ms."""
-    t = _dashboard_find_test(daten, "cmd_vel_latenz")
-    if t is None:
-        return (None, None)
-    m = t.get("metrics", {})
-    val = m.get("p95_ms")
-    if val is None:
-        return (None, None)
-    return (f"{val} ms", val < 100.0)
 
 
 def _dashboard_telemetrie_check(daten):
@@ -509,24 +519,6 @@ def _dashboard_notaus_check(daten):
     if val is None:
         return (None, None)
     return (f"{val} ms", val < 100.0)
-
-
-def _docking_versatz_check(daten):
-    """Lateraler Versatz: pruefe mittlerer_versatz_cm oder mittlerer_versatz_px <= 2."""
-    if not isinstance(daten, dict):
-        return (None, None)
-    stat = daten.get("statistik")
-    if not isinstance(stat, dict):
-        return (None, None)
-    # Bevorzuge cm-Key (nach Fix in docking_test.py), Fallback auf px-Key
-    val = stat.get("mittlerer_versatz_cm")
-    einheit = "cm"
-    if val is None:
-        val = stat.get("mittlerer_versatz_px")
-        einheit = "px"
-    if val is None:
-        return (None, None)
-    return (f"{val:.1f} {einheit}", val <= 2.0)
 
 
 # ===========================================================================
@@ -617,11 +609,23 @@ def bewerte_kriterium(kriterium, alle_daten):
 
 
 def generiere_report(ergebnis_verzeichnis):
-    """Generiert den vollstaendigen Validierungsbericht als Markdown-String."""
+    """Liefere den Markdown-Text für bisherige Aufrufer."""
+    return build_report(ergebnis_verzeichnis)[0]
+
+
+def build_report(result_dir: Path) -> tuple[str, bool]:
+    """Erzeuge Text und Prozessurteil gemeinsam aus den vorhandenen Prüfdateien.
+
+    Args:
+        result_dir: Verzeichnis der JSON-Dateien einer Messreihe.
+
+    Returns:
+        Markdown und die Aussage, ob sämtliche Kriterien belegt und bestanden sind.
+    """
     # Alle JSON-Dateien laden
     alle_daten = {}
     for key, dateiname in ERGEBNIS_DATEIEN.items():
-        pfad = ergebnis_verzeichnis / dateiname
+        pfad = result_dir / dateiname
         alle_daten[key] = lade_json(pfad)
 
     # Zeitstempel
@@ -719,7 +723,8 @@ def generiere_report(ergebnis_verzeichnis):
     zeilen.append("")
 
     # Gesamtbewertung
-    if fehlgeschlagen == 0 and ausstehend == 0:
+    all_passed = gesamt > 0 and fehlgeschlagen == 0 and ausstehend == 0
+    if all_passed:
         zeilen.append("## Gesamtbewertung: BESTANDEN")
     elif fehlgeschlagen > 0:
         zeilen.append("## Gesamtbewertung: NICHT BESTANDEN")
@@ -727,7 +732,7 @@ def generiere_report(ergebnis_verzeichnis):
         zeilen.append("## Gesamtbewertung: UNVOLLSTAENDIG")
     zeilen.append("")
 
-    return "\n".join(zeilen)
+    return "\n".join(zeilen), all_passed
 
 
 # ===========================================================================
@@ -735,46 +740,24 @@ def generiere_report(ergebnis_verzeichnis):
 # ===========================================================================
 
 
-def main():
-    """Hauptprogramm: Report generieren und speichern."""
-    # Ergebnis-Verzeichnis bestimmen
-    skript_verzeichnis = Path(os.path.dirname(os.path.abspath(__file__)))
+def main() -> None:
+    """Schreibe den Bericht neben die Messdaten und melde offene Kriterien per Rückgabecode."""
+    result_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+    if not result_dir.is_dir():
+        raise SystemExit(f'Ergebnisverzeichnis "{result_dir}" fehlt.')
 
-    if len(sys.argv) > 1:
-        ergebnis_verzeichnis = Path(sys.argv[1])
-        if not ergebnis_verzeichnis.is_dir():
-            print(f'Fehler: Verzeichnis "{sys.argv[1]}" nicht gefunden.')
-            sys.exit(1)
-    else:
-        ergebnis_verzeichnis = skript_verzeichnis
+    print(f"Ergebnisverzeichnis {result_dir}")
+    for filename in ERGEBNIS_DATEIEN.values():
+        status = "gefunden" if (result_dir / filename).exists() else "FEHLT"
+        print(f"  {filename:30s} {status}")
 
-    print(f"Ergebnis-Verzeichnis: {ergebnis_verzeichnis}")
-    print("Suche JSON-Dateien...")
-    print()
-
-    # Status der Dateien anzeigen
-    for _key, dateiname in ERGEBNIS_DATEIEN.items():
-        pfad = ergebnis_verzeichnis / dateiname
-        status = "gefunden" if pfad.exists() else "FEHLT"
-        print(f"  {dateiname:30s} {status}")
-
-    print()
-
-    # Report generieren
-    report = generiere_report(ergebnis_verzeichnis)
-
-    # Ausgabe auf stdout
+    report, passed = build_report(result_dir)
     print(report)
-
-    # Als Datei speichern
-    datum = datetime.now().strftime("%Y%m%d")
-    dateiname = f"validation_report_{datum}.md"
-    ausgabe_pfad = skript_verzeichnis / dateiname
-
-    with open(ausgabe_pfad, "w", encoding="utf-8") as f:
-        f.write(report)
-
-    print(f"Report gespeichert: {ausgabe_pfad}")
+    # Der Skriptordner ist im Container nur lesbar eingebunden.
+    output_path = result_dir / f"validation_report_{datetime.now():%Y%m%d}.md"
+    output_path.write_text(report, encoding="utf-8")
+    print(f"Bericht gespeichert in {output_path}")
+    raise SystemExit(0 if passed else 1)
 
 
 if __name__ == "__main__":

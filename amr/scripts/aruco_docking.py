@@ -9,7 +9,7 @@ States: SEARCHING -> APPROACHING -> DOCKED / TIMEOUT
 
 Topics:
   - Subscribes: /camera/image_raw (sensor_msgs/Image)
-  - Publishes:  /cmd_vel (geometry_msgs/Twist)
+  - Publiziert auf /dashboard_cmd_vel (geometry_msgs/Twist)
 """
 
 import signal
@@ -38,7 +38,7 @@ class DockingNode(Node):
         super().__init__("aruco_docking")
 
         # Publisher / Subscriber
-        self.cmd_pub = self.create_publisher(Twist, "cmd_vel", 10)
+        self.cmd_pub = self.create_publisher(Twist, "/dashboard_cmd_vel", 10)
         self.image_sub = self.create_subscription(
             Image, "/camera/image_raw", self.image_callback, 10
         )
@@ -186,10 +186,11 @@ class DockingNode(Node):
         }
 
 
-def main(args=None):
+def main(args: list[str] | None = None):
+    """Starte die Markersuche mit Ausgabe über die Sicherheitslogik."""
     # Eigene Signalbehandlung: Mit den Handlern von rclpy wird der Kontext bei
     # SIGINT/SIGTERM schon vor dem finally-Block geschlossen, und der
-    # Stopp-Befehl auf /cmd_vel scheitert ("publisher's context is invalid").
+    # Stopp-Befehl auf /dashboard_cmd_vel scheitert ("publisher's context is invalid").
     # SIGINT ausdruecklich setzen: Als Hintergrundprozess einer Shell erbt der
     # Knoten sonst SIGINT als ignoriert.
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)

@@ -59,16 +59,20 @@ nicht im Rahmen des Ausbaus korrigiert.
 
 ## 4 Navigation (Quelle: messprotokoll_phase4.md)
 
+**Einordnung vom 27.12.2026 nach AP04 und AP05.** Die Mittelwerte und Maxima stammen aus P4 Schritt 3 (IT-05, Nav2). Die Zuordnung zu IT-06 war falsch. Die historischen Toleranzen in der Tabelle gelten nur fuer K0. Fuer FA-03 gelten je Ziel <= 0,03 m und <= 0,05 rad absolut. IT-06 erfordert eine eigene Messung. Bei IT-07 liegt der mittlere Betrag bei 0,726 cm. Versuch 9 verfehlt mit -3,18 cm die Einzelgrenze < 2 cm. Massgeblich ist [L1](../docs/anforderungsliste-L1.md).
+
 | Kenngroesse | Ist-Wert | Akzeptanz | Test |
 |---|---|---|---|
-| Mittlerer xy-Fehler ueber 4 Wegpunkte | 0,0101 m | < 0,10 m | IT-06 `nav_square_test` |
-| Maximaler xy-Fehler | 0,0217 m | < 0,10 m | IT-06 |
-| Mittlerer Gier-Fehler | 0,0339 rad | < 0,15 rad | IT-06 |
-| Maximaler Gier-Fehler | 0,0366 rad | < 0,15 rad | IT-06 |
+| Mittlerer xy-Fehler ueber 4 Wegpunkte | 0,0101 m | < 0,10 m | IT-05 `nav_test` |
+| Maximaler xy-Fehler | 0,0217 m | < 0,10 m | IT-05 |
+| Mittlerer Gier-Fehler | 0,0339 rad | < 0,15 rad | IT-05 |
+| Maximaler Gier-Fehler | 0,0366 rad | < 0,15 rad | IT-05 |
 | ArUco-Docking Erfolgsquote | 100 % | >= 80 % | IT-07 `docking_test` |
-| ArUco-Docking lateraler Versatz | 0,73 cm | < 2 cm | IT-07 |
+| ArUco-Docking mittlerer Betrag | 0,73 cm | < 2 cm | IT-07 |
 
 ## 5 Bedien- und Leitstandsebene (Quelle: messprotokoll_phase5.md)
+
+**Historische Werte.** Fuer FA-13 nach AP04c gilt lokal ein Maximum < 300 ms mit vollstaendiger Zuordnung. Der alte Hoechstwert 435,0 ms liegt darueber. Beim spaeteren P5-Lauf vom 26.12.2026 mit maximal 251,6 ms fehlen die Einzelpaare. OP-12 ist offen.
 
 | Kenngroesse | Ist-Wert | Akzeptanz | Test |
 |---|---|---|---|
@@ -379,11 +383,13 @@ angelastet werden.
 
 ### 11.2 Freigabe-Gate vor K4
 
+**Einordnung am 27.12.2026.** Dieser Abschnitt dokumentiert die frueheren Kriterien von K0. Fuer G1 gelten inzwischen die Abschnitte 4 und 7 des [Phasenplans](../docs/plan/phasenplan-v2.md) und [L1, OP-10](../docs/anforderungsliste-L1.md). Die 120 s aus K0 reichen zur Freigabe nicht aus. T-10 verlangt fuer G1 unter 0,1 % Verlust je ID ueber 600 s ohne Zuwachs der Ueberlauf- und Busfehlerzaehler. Hinzu kommt NFA-21 mit dem erweiterten IT-09.
+
 K1 und K2 sind Anforderungs-, Architektur- und Entwurfsarbeit und werden durch
 die offenen Befunde nicht blockiert. K3 bindet die Sensor- und
 Sicherheitsbasis Pi-seitig an und aendert den Fahrbefehlspfad nicht.
 
-Vor K4 gilt ein verbindliches Gate:
+K0 sah vor K4 folgendes Gate vor.
 
 ```
 K1 Anforderungen und Architektur
@@ -403,7 +409,7 @@ K4 Drive-CAN Shadow Mode
 K5 Drive-CAN aktiv (CAN uebernimmt Fahrbefehle)
 ```
 
-**Gate-Kriterien**
+**Historische Gate-Kriterien aus K0**
 
 | Nr. | Kriterium | Nachweis |
 |---|---|---|

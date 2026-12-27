@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Quadrat-Navigationstest (1 m x 1 m) via /cmd_vel mit Vektornavigation.
+Quadrat-Navigationstest (1 m x 1 m) via /dashboard_cmd_vel mit Vektornavigation.
 
 Vektorbasierte Steuerung: Vor jedem Segment wird der Soll-Vektor (Laenge +
 Richtung) vom aktuellen Standort zum Ziel berechnet. Dadurch werden
@@ -14,16 +14,16 @@ Sensorfusion:
 Bewertung: Odom-Frame (Soll vs. Ist), Segment-Vektoren (Odom vs. Map).
 """
 
-# HINWEIS: Publiziert direkt auf /cmd_vel (umgeht cliff_safety_node).
-# Nur fuer Laborbedingungen (Roboter auf Bloecken/geschlossenes Testfeld).
+# SIA-15: Im Prüfmodus belegt genau ein Werkzeug den manuellen Eingang.
+# Ein direkt auf /cmd_vel umgeleiteter Einzelversuch zählt nicht als Systemnachweis.
 
 import argparse
-import json
 import math
 import os
 import signal
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import rclpy
 from geometry_msgs.msg import Twist
@@ -31,19 +31,25 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.signals import SignalHandlerOptions
+from rclpy.utilities import remove_ros_args
 from sensor_msgs.msg import Imu
 from tf2_ros import Buffer, TransformListener
 
-try:
+# Dieselben Quellen laufen direkt im Skriptordner und über den ROS-Paketeinstieg.
+if TYPE_CHECKING or not __package__:
+    import validation_results as validation
+
     from amr_utils import normalize_angle, quaternion_to_yaw
-except ImportError:
+else:
+    from my_bot import validation_results as validation
     from my_bot.amr_utils import normalize_angle, quaternion_to_yaw
 
-XY_TOLERANCE = 0.05
-YAW_TOLERANCE = 0.10
+SQUARE_TARGETS = ("WP1", "WP2", "WP3", "WP4")
 
 
 class NavSquareTestNode(Node):
+    """Erfasse die Pose an den vier Ecken der Teststrecke."""
+
     def __init__(self, output_dir, linear_vel=0.10, angular_vel=0.3):
         super().__init__("nav_square_test")
         self.output_dir = Path(output_dir)
@@ -51,7 +57,7 @@ class NavSquareTestNode(Node):
         self.linear_vel = linear_vel
         self.angular_vel = angular_vel
 
-        self.cmd_pub = self.create_publisher(Twist, "cmd_vel", 10)
+        self.cmd_pub = self.create_publisher(Twist, "/dashboard_cmd_vel", 10)
         self.odom_sub = self.create_subscription(Odometry, "/odom", self._odom_cb, 10)
         imu_qos = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -77,13 +83,19 @@ class NavSquareTestNode(Node):
         )
 
     def _odom_cb(self, msg):
+        """Verwerfe ungültige Posen vor der Vektorberechnung."""
         self.odom_x = msg.pose.pose.position.x
         self.odom_y = msg.pose.pose.position.y
         self.odom_yaw = quaternion_to_yaw(msg.pose.pose.orientation)
+        if not all(math.isfinite(value) for value in (self.odom_x, self.odom_y, self.odom_yaw)):
+            raise ValueError("Ungültige Odometrie")
         self.odom_received = True
 
     def _imu_cb(self, msg):
+        """Verhindere ungültige Gierraten im Winkelintegral."""
         self.imu_gyro_z = msg.angular_velocity.z
+        if not math.isfinite(self.imu_gyro_z):
+            raise ValueError("Ungültige Gierrate")
         now = time.time()
         if self._imu_active and self._imu_t is not None:
             dt = now - self._imu_t
@@ -96,11 +108,13 @@ class NavSquareTestNode(Node):
         self.imu_received = True
 
     def reset_imu_heading(self):
+        """Setze das Gyrointegral für den nächsten Abschnitt zurück."""
         self.imu_heading = 0.0
         self._imu_active = True
         self._imu_t = time.time()
 
     def stop_robot(self):
+        """Fordere den Stillstand über den manuellen Eingang an."""
         cmd = Twist()
         for _ in range(5):
             self.cmd_pub.publish(cmd)
@@ -108,11 +122,13 @@ class NavSquareTestNode(Node):
         time.sleep(0.5)
 
     def spin_ms(self, duration=0.5):
+        """Verarbeite ROS-Nachrichten für die angegebene Dauer in Sekunden."""
         t_end = time.time() + duration
         while time.time() < t_end:
             rclpy.spin_once(self, timeout_sec=0.05)
 
     def get_map_pose(self):
+        """Lies die Pose in der Karte oder liefere None bei fehlender Transformation."""
         for _ in range(10):
             rclpy.spin_once(self, timeout_sec=0.1)
             try:
@@ -122,16 +138,19 @@ class NavSquareTestNode(Node):
                     rclpy.time.Time(),
                     timeout=rclpy.duration.Duration(seconds=0.5),
                 )
-                return (
+                pose = (
                     t.transform.translation.x,
                     t.transform.translation.y,
                     quaternion_to_yaw(t.transform.rotation),
                 )
+                if all(math.isfinite(value) for value in pose):
+                    return pose
             except Exception:
                 pass
         return None
 
     def take_snapshot(self, label):
+        """Erfasse Odometrie, IMU und Kartenpose für den Messpunkt."""
         self.spin_ms(0.5)
         odom = {"x": self.odom_x, "y": self.odom_y, "yaw": self.odom_yaw}
         imu = {"heading": self.imu_heading, "gyro_z": self.imu_gyro_z}
@@ -310,80 +329,107 @@ class NavSquareTestNode(Node):
             self.get_logger().error("Kein TF!")
         return False
 
-    def _print_summary(self, total_duration):
-        """Gibt die Ergebnis-Tabellen auf dem Logger aus."""
+    def _print_summary(self, report: dict) -> None:
+        """Protokolliere dasselbe IT-06-Urteil wie im JSON-Export."""
         self.get_logger().info("")
         self.get_logger().info("=" * 75)
         self.get_logger().info("ERGEBNIS")
         self.get_logger().info("=" * 75)
         self.get_logger().info("")
         self.get_logger().info(
-            "| WP   | xy-Err  | yaw-Err  | Soll |d| | Odom |d| | Map |d|  | Pass |"
+            "| WP   | xy-Err  | yaw-Err  | Soll (m) | Odom (m) | Karte (m)  | Pass |"
         )
         self.get_logger().info(
             "|------|---------|----------|---------|---------|----------|------|"
         )
-        for r in self.waypoint_results:
-            sv = r["soll_vector"]
-            ov = r["odom_vector"]
-            mv = r["map_vector"]
+        for row in report["waypoints"]:
+            target_vector = row["soll_vector"]
+            odom_vector = row["odom_vector"]
+            map_vector = row["map_vector"]
             self.get_logger().info(
-                f"| {r['waypoint']:<4} | {r['xy_error']:>5.3f} m | "
-                f"{r['yaw_error']:>6.4f} r | {sv['dist']:>5.3f} m | "
-                f"{ov['dist']:>5.3f} m | {mv['dist']:>6.3f} m | "
-                f"{'Ja' if r['passed'] else 'NEIN':>4} |"
+                f"| {row['waypoint']:<4} | {row['xy_error']:>5.3f} m | "
+                f"{row['yaw_error']:>6.4f} rad | {target_vector['dist']:>5.3f} m | "
+                f"{odom_vector['dist']:>5.3f} m | {map_vector['dist']:>6.3f} m | "
+                f"{'Ja' if row['passed'] else 'NEIN':>4} |"
             )
 
         self.get_logger().info("")
         self.get_logger().info("| WP   | Soll dir | Odom dir | Map dir  | IMU hdg  |")
         self.get_logger().info("|------|----------|----------|----------|----------|")
-        for r in self.waypoint_results:
-            sv = r["soll_vector"]
-            ov = r["odom_vector"]
-            mv = r["map_vector"]
+        for row in report["waypoints"]:
+            target_vector = row["soll_vector"]
+            odom_vector = row["odom_vector"]
+            map_vector = row["map_vector"]
             self.get_logger().info(
-                f"| {r['waypoint']:<4} | {math.degrees(sv['dir']):>6.1f} d | "
-                f"{math.degrees(ov['dir']):>6.1f} d | {math.degrees(mv['dir']):>6.1f} d | "
-                f"{math.degrees(r['imu_heading']):>6.1f} d |"
+                f"| {row['waypoint']:<4} | {math.degrees(target_vector['dir']):>6.1f} d | "
+                f"{math.degrees(odom_vector['dir']):>6.1f} d | {math.degrees(map_vector['dir']):>6.1f} d | "
+                f"{math.degrees(row['imu_heading']):>6.1f} d |"
             )
 
         self.get_logger().info("")
         self.get_logger().info("Drehungs-Analyse (Soll-Heading aus WP-Koordinaten):")
         self.get_logger().info("| WP   | Dreh-Soll | Odom vor | Odom nach | Dreh-Err | Map-Ref  |")
         self.get_logger().info("|------|-----------|----------|-----------|----------|----------|")
-        for r in self.waypoint_results:
-            tr = r["turn_ref"]
-            dreh_err = normalize_angle(tr["target"] - tr["odom_after"])
+        for row in report["waypoints"]:
+            turn = row["turn_ref"]
+            turn_error_rad = normalize_angle(turn["target"] - turn["odom_after"])
             self.get_logger().info(
-                f"| {r['waypoint']:<4} | {math.degrees(tr['target']):>7.1f} d | "
-                f"{math.degrees(tr['odom_before']):>6.1f} d | "
-                f"{math.degrees(tr['odom_after']):>7.1f} d | "
-                f"{math.degrees(dreh_err):>+6.1f} d | "
-                f"{math.degrees(tr['map_ref']):>6.1f} d |"
+                f"| {row['waypoint']:<4} | {math.degrees(turn['target']):>7.1f} d | "
+                f"{math.degrees(turn['odom_before']):>6.1f} d | "
+                f"{math.degrees(turn['odom_after']):>7.1f} d | "
+                f"{math.degrees(turn_error_rad):>+6.1f} d | "
+                f"{math.degrees(turn['map_ref']):>6.1f} d |"
             )
 
-        all_passed = all(r["passed"] for r in self.waypoint_results)
-        n_pass = sum(1 for r in self.waypoint_results if r["passed"])
-        self.get_logger().info("")
+        passed_count = sum(row["passed"] for row in report["waypoints"])
         self.get_logger().info(
-            f"ERGEBNIS: {'BESTANDEN' if all_passed else 'NICHT BESTANDEN'} "
-            f"({n_pass}/{len(self.waypoint_results)} WP)"
+            f"IT-06 Odometrie · {report['result']} · {passed_count}/{len(SQUARE_TARGETS)} Ziele "
+            f"bestanden in {report['total_duration_s']:.1f} s"
         )
-        self.get_logger().info(f"Gesamtdauer: {total_duration:.1f} s")
-        return all_passed
 
-    def run_test(self):
-        if not self._wait_for_sensors():
-            return
+    def run_test(self) -> bool:
+        """Prüfe für IT-06 jede Ecke in Odometrie und sichere auch abgebrochene Läufe."""
+        self.waypoint_results.clear()
+        started_at_s = time.monotonic()
+        context: dict = {}
+        interrupted = False
+        try:
+            if self._wait_for_sensors():
+                self._drive_square(context)
+        except (KeyboardInterrupt, ValueError) as error:
+            interrupted = True
+            self.stop_robot()
+            self.get_logger().error(f"Test abgebrochen. {error}")
 
+        report = validation.evaluate_waypoints(
+            self.waypoint_results, list(SQUARE_TARGETS), require_nav2=False, interrupted=interrupted
+        )
+        self.waypoint_results = report["waypoints"]
+        report.update(
+            context,
+            timestamp=time.strftime("%Y-%m-%dT%H:%M:%S"),
+            test="nav_square_cmd_vel",
+            evaluation_frame="odom",
+            total_duration_s=round(time.monotonic() - started_at_s, 1),
+            linear_vel=self.linear_vel,
+            angular_vel=self.angular_vel,
+        )
+        validation.write_report(self.output_dir / "nav_square_results.json", report)
+        self._print_summary(report)
+        return bool(report["all_passed"])
+
+    def _drive_square(self, context: dict) -> None:
+        """Erfasse Startpose und vier Zielmessungen vor der jeweiligen Folgedrehung."""
         # --- Referenz ---
-        sx, sy, syaw = self.odom_x, self.odom_y, self.odom_yaw
-        cos_s, sin_s = math.cos(syaw), math.sin(syaw)
+        start_x_m, start_y_m, start_yaw_rad = self.odom_x, self.odom_y, self.odom_yaw
+        cos_yaw, sin_yaw = math.cos(start_yaw_rad), math.sin(start_yaw_rad)
         start_map = self.get_map_pose()
-        if not start_map:
+        if not start_map or not all(
+            math.isfinite(value) for value in (start_x_m, start_y_m, start_yaw_rad, *start_map)
+        ):
             self.get_logger().error("Keine Map-Pose!")
             return
-        start_map_yaw = start_map[2]
+        start_map_yaw_rad = start_map[2]
         self.reset_imu_heading()
 
         self.get_logger().info("=" * 60)
@@ -391,172 +437,153 @@ class NavSquareTestNode(Node):
         start_snap = self.take_snapshot("Start")
 
         # Soll-Positionen (Odom-Frame)
-        rel_wps = [
+        relative_targets = [
             (1, 0, 0, "WP1"),
             (1, 1, math.pi / 2, "WP2"),
             (0, 1, math.pi, "WP3"),
             (0, 0, -math.pi / 2, "WP4"),
         ]
-        soll_poses = []
-        for rx, ry, ryaw, name in rel_wps:
-            soll_poses.append(
+        targets = []
+        for offset_x_m, offset_y_m, relative_yaw_rad, name in relative_targets:
+            targets.append(
                 {
                     "name": name,
-                    "x": sx + cos_s * rx - sin_s * ry,
-                    "y": sy + sin_s * rx + cos_s * ry,
-                    "yaw": normalize_angle(syaw + ryaw),
+                    "x": start_x_m + cos_yaw * offset_x_m - sin_yaw * offset_y_m,
+                    "y": start_y_m + sin_yaw * offset_x_m + cos_yaw * offset_y_m,
+                    "yaw": normalize_angle(start_yaw_rad + relative_yaw_rad),
                 }
             )
 
-        t_start = time.time()
+        context.update(
+            start_odom={"x": start_x_m, "y": start_y_m, "yaw": start_yaw_rad},
+            start_map={"x": start_map[0], "y": start_map[1], "yaw": start_map[2]},
+            start=start_snap,
+        )
         prev_odom = start_snap["odom"]
         prev_map = start_snap["map"]
 
-        for i, soll in enumerate(soll_poses):
+        for index, target in enumerate(targets):
             self.get_logger().info("")
-            self.get_logger().info(f"{'=' * 35} {soll['name']} {'=' * 35}")
+            self.get_logger().info(f"{'=' * 35} {target['name']} {'=' * 35}")
 
             # --- Soll-Vektor: vom aktuellen Standort zum Ziel ---
-            soll_dist, soll_dir = self.compute_vector(
-                self.odom_x, self.odom_y, soll["x"], soll["y"]
+            target_distance_m, target_direction_rad = self.compute_vector(
+                self.odom_x, self.odom_y, target["x"], target["y"]
             )
             self.get_logger().info(
-                f"  Soll-Vektor: {soll_dist:.3f} m @ {math.degrees(soll_dir):.1f} deg (Odom)"
+                f"  Soll-Vektor: {target_distance_m:.3f} m @ {math.degrees(target_direction_rad):.1f} deg (Odom)"
             )
 
             # --- Heading-Korrektur: Odom-Richtung drehen, optional Map feinjustieren ---
-            self.turn_to_heading(soll_dir)
+            self.turn_to_heading(target_direction_rad)
             if self.use_map_correction:
-                seg_heading_map = normalize_angle(start_map_yaw + i * math.pi / 2)
-                self.correct_heading_map(seg_heading_map)
+                map_heading_rad = normalize_angle(start_map_yaw_rad + index * math.pi / 2)
+                self.correct_heading_map(map_heading_rad)
 
             # --- Fahrt mit berechneter Distanz ---
-            self.drive_straight(soll_dist)
+            self.drive_straight(target_distance_m)
 
             # --- Snapshot ---
-            snap = self.take_snapshot(f"{soll['name']} nach Fahrt")
+            drive_snapshot = self.take_snapshot(f"{target['name']} nach Fahrt")
 
             # --- Ist-Vektoren berechnen ---
-            odom_dist, odom_dir = self.compute_vector(
-                prev_odom["x"], prev_odom["y"], snap["odom"]["x"], snap["odom"]["y"]
+            odom_distance_m, odom_direction_rad = self.compute_vector(
+                prev_odom["x"],
+                prev_odom["y"],
+                drive_snapshot["odom"]["x"],
+                drive_snapshot["odom"]["y"],
             )
-            map_dist, map_dir = self.compute_vector(
-                prev_map["x"], prev_map["y"], snap["map"]["x"], snap["map"]["y"]
+            map_distance_m, map_direction_rad = self.compute_vector(
+                prev_map["x"], prev_map["y"], drive_snapshot["map"]["x"], drive_snapshot["map"]["y"]
             )
 
-            # --- Odom-Fehler (PASS/FAIL) ---
-            dx = soll["x"] - snap["odom"]["x"]
-            dy = soll["y"] - snap["odom"]["y"]
-            xy_err = math.sqrt(dx * dx + dy * dy)
-            yaw_err = abs(normalize_angle(soll["yaw"] - snap["odom"]["yaw"]))
-            xy_ok = xy_err < XY_TOLERANCE
-            yaw_ok = yaw_err < YAW_TOLERANCE
-            passed = xy_ok and yaw_ok
+            position_error_m, yaw_error_rad = validation.pose_errors(target, drive_snapshot["odom"])
+            if not math.isfinite(position_error_m) or not math.isfinite(yaw_error_rad):
+                raise ValueError(f"Ungültige Messung an {target['name']}")
 
             # --- Log: Vektorvergleich ---
             self.get_logger().info(
-                f"  Soll-Vektor:  |d|={soll_dist:.3f} m  dir={math.degrees(soll_dir):.1f} deg"
+                f"  Soll-Vektor:  |d|={target_distance_m:.3f} m  dir={math.degrees(target_direction_rad):.1f} deg"
             )
             self.get_logger().info(
-                f"  Odom-Vektor:  |d|={odom_dist:.3f} m  dir={math.degrees(odom_dir):.1f} deg  "
-                f"(d_err={abs(odom_dist - soll_dist):.3f} m  "
-                f"a_err={math.degrees(abs(normalize_angle(odom_dir - soll_dir))):.1f} deg)"
+                f"  Odom-Vektor:  |d|={odom_distance_m:.3f} m  dir={math.degrees(odom_direction_rad):.1f} deg  "
+                f"(d_err={abs(odom_distance_m - target_distance_m):.3f} m  "
+                f"a_err={math.degrees(abs(normalize_angle(odom_direction_rad - target_direction_rad))):.1f} deg)"
             )
             self.get_logger().info(
-                f"  Map-Vektor:   |d|={map_dist:.3f} m  dir={math.degrees(map_dir):.1f} deg  "
-                f"(d_err={abs(map_dist - soll_dist):.3f} m  "
-                f"a_err={math.degrees(abs(normalize_angle(map_dir - soll_dir))):.1f} deg)"
+                f"  Map-Vektor:   |d|={map_distance_m:.3f} m  dir={math.degrees(map_direction_rad):.1f} deg  "
+                f"(d_err={abs(map_distance_m - target_distance_m):.3f} m  "
+                f"a_err={math.degrees(abs(normalize_angle(map_direction_rad - target_direction_rad))):.1f} deg)"
             )
             self.get_logger().info(f"  IMU-Heading:  {math.degrees(self.imu_heading):.1f} deg")
             self.get_logger().info(
-                f"  Positions-Fehler: xy={xy_err:.4f} m ({'OK' if xy_ok else 'FAIL'}) | "
-                f"yaw={yaw_err:.4f} rad ({'OK' if yaw_ok else 'FAIL'})"
+                f"  Abstand {position_error_m:.5f} m, Gierfehler {yaw_error_rad:.5f} rad"
             )
 
             # --- Soll-Heading aus WP-Koordinaten berechnen ---
             self.get_logger().info("")
-            if i < len(soll_poses) - 1:
-                next_wp = soll_poses[i + 1]
-                turn_target = math.atan2(next_wp["y"] - self.odom_y, next_wp["x"] - self.odom_x)
+            if index < len(targets) - 1:
+                next_target = targets[index + 1]
+                turn_target_rad = math.atan2(
+                    next_target["y"] - self.odom_y, next_target["x"] - self.odom_x
+                )
                 self.get_logger().info(
-                    f"  Dreh-Referenz: Richtung WP{i + 2} aus Ist-Position "
-                    f"-> {math.degrees(turn_target):.1f} deg"
+                    f"  Dreh-Referenz: Richtung WP{index + 2} aus Ist-Position "
+                    f"-> {math.degrees(turn_target_rad):.1f} deg"
                 )
             else:
-                turn_target = syaw
+                turn_target_rad = start_yaw_rad
                 self.get_logger().info(
-                    f"  Dreh-Referenz: Start-Heading -> {math.degrees(turn_target):.1f} deg"
+                    f"  Dreh-Referenz: Start-Heading -> {math.degrees(turn_target_rad):.1f} deg"
                 )
 
-            mp_pre = self.get_map_pose()
+            map_before_turn = self.get_map_pose()
             self.get_logger().info(
                 f"  Istwerte VOR Drehung: Odom={math.degrees(self.odom_yaw):.1f}, "
                 f"IMU={math.degrees(self.imu_heading):.1f}"
-                + (f", Map={math.degrees(mp_pre[2]):.1f}" if mp_pre else "")
+                + (f", Map={math.degrees(map_before_turn[2]):.1f}" if map_before_turn else "")
             )
 
-            self.turn_to_heading(turn_target)
-            next_h = normalize_angle(start_map_yaw + (i + 1) * math.pi / 2)
+            self.turn_to_heading(turn_target_rad)
+            next_map_yaw_rad = normalize_angle(start_map_yaw_rad + (index + 1) * math.pi / 2)
             if self.use_map_correction:
-                self.correct_heading_map(next_h)
+                self.correct_heading_map(next_map_yaw_rad)
 
-            snap_turn = self.take_snapshot(f"{soll['name']} nach Drehung")
+            turn_snapshot = self.take_snapshot(f"{target['name']} nach Drehung")
 
-            turn_err = normalize_angle(turn_target - snap_turn["odom"]["yaw"])
+            turn_error_rad = normalize_angle(turn_target_rad - turn_snapshot["odom"]["yaw"])
             self.get_logger().info(
-                f"  Dreh-Ergebnis: Soll={math.degrees(turn_target):.1f} "
-                f"Ist={math.degrees(snap_turn['odom']['yaw']):.1f} "
-                f"Fehler={math.degrees(turn_err):+.1f} deg"
+                f"  Dreh-Ergebnis: Soll={math.degrees(turn_target_rad):.1f} "
+                f"Ist={math.degrees(turn_snapshot['odom']['yaw']):.1f} "
+                f"Fehler={math.degrees(turn_error_rad):+.1f} deg"
             )
 
             self.waypoint_results.append(
                 {
-                    "waypoint": soll["name"],
-                    "soll": soll,
-                    "soll_vector": {"dist": soll_dist, "dir": soll_dir},
-                    "odom_vector": {"dist": odom_dist, "dir": odom_dir},
-                    "map_vector": {"dist": map_dist, "dir": map_dir},
+                    "waypoint": target["name"],
+                    "soll": target,
+                    "soll_vector": {"dist": target_distance_m, "dir": target_direction_rad},
+                    "odom_vector": {"dist": odom_distance_m, "dir": odom_direction_rad},
+                    "map_vector": {"dist": map_distance_m, "dir": map_direction_rad},
                     "imu_heading": self.imu_heading,
                     "turn_ref": {
-                        "target": turn_target,
-                        "odom_before": snap["odom"]["yaw"],
-                        "odom_after": snap_turn["odom"]["yaw"],
-                        "map_ref": next_h,
+                        "target": turn_target_rad,
+                        "odom_before": drive_snapshot["odom"]["yaw"],
+                        "odom_after": turn_snapshot["odom"]["yaw"],
+                        "map_ref": next_map_yaw_rad,
                     },
-                    "after_drive": snap,
-                    "after_turn": snap_turn,
-                    "xy_error": xy_err,
-                    "yaw_error": yaw_err,
-                    "passed": passed,
+                    "after_drive": drive_snapshot,
+                    "after_turn": turn_snapshot,
+                    "xy_error": position_error_m,
+                    "yaw_error": yaw_error_rad,
                 }
             )
-            prev_odom = snap["odom"]
-            prev_map = snap["map"]
-
-        total_duration = time.time() - t_start
-        all_passed = self._print_summary(total_duration)
-
-        export = {
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
-            "test": "nav_square_cmd_vel",
-            "evaluation_frame": "odom",
-            "all_passed": all_passed,
-            "total_duration_s": round(total_duration, 1),
-            "linear_vel": self.linear_vel,
-            "angular_vel": self.angular_vel,
-            "start_odom": {"x": sx, "y": sy, "yaw": syaw},
-            "start_map": {"x": start_map[0], "y": start_map[1], "yaw": start_map[2]},
-            "start": start_snap,
-            "waypoints": self.waypoint_results,
-        }
-        json_pfad = self.output_dir / "nav_square_results.json"
-        with open(json_pfad, "w") as f:
-            json.dump(export, f, indent=2, default=str)
-        self.get_logger().info(f"Ergebnisse: {json_pfad}")
-        self.get_logger().info("=" * 75)
+            prev_odom = drive_snapshot["odom"]
+            prev_map = drive_snapshot["map"]
 
 
-def main(args=None):
+def main(args: list[str] | None = None) -> None:
+    """Prüfe die Quadratfahrt über den Eingang der Sicherheitslogik."""
     parser = argparse.ArgumentParser(description="Quadrat-Navigationstest mit Vektornavigation")
     parser.add_argument("--output", default=os.path.dirname(os.path.abspath(__file__)))
     parser.add_argument("--speed", type=float, default=0.10)
@@ -565,24 +592,23 @@ def main(args=None):
         action="store_true",
         help="Map-Heading-Korrektur deaktivieren (nur Odom+IMU)",
     )
-    parsed = parser.parse_args()
+    parsed = parser.parse_args(remove_ros_args(args=args)[1:])
 
     # Eigene Signalbehandlung (wie dashboard_bridge): Mit den Handlern von rclpy
     # ist der Kontext nach Strg+C schon geschlossen, der Stopp-Befehl auf
-    # /cmd_vel scheitert dann. SIGTERM wie SIGINT behandeln.
+    # /dashboard_cmd_vel scheitert dann. SIGTERM wie SIGINT behandeln.
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     signal.signal(signal.SIGINT, signal.default_int_handler)
     signal.signal(signal.SIGTERM, signal.default_int_handler)
     node = NavSquareTestNode(output_dir=parsed.output, linear_vel=parsed.speed)
     node.use_map_correction = not parsed.no_map_correction
     try:
-        node.run_test()
-    except KeyboardInterrupt:
-        node.get_logger().info("Test abgebrochen.")
+        passed = node.run_test()
     finally:
         node.stop_robot()
         node.destroy_node()
         rclpy.try_shutdown()
+    raise SystemExit(0 if passed else 1)
 
 
 if __name__ == "__main__":

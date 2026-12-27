@@ -1,80 +1,66 @@
 #!/usr/bin/env python3
-"""S-A Auswertung: Verlust je ID, Zwischenankunftszeiten, Burst-Fenster, Zaehler-Deltas.
+"""Werte eine passive candump-Aufnahme als S-A-Diagnose oder T-10 aus.
 
-Aufruf:  python3 s_a_analyse.py validation/P-CAN2/<datum>_<Label> [--window-us 1000] [--fw42]
-         --fw42 fuer Aufnahmen mit Drive-Firmware bis 4.2.0 (andere Sendetakte)
-Eingabe: candump.log (candump -L, inkl. Error-Frames), stats_before.{json,txt},
-         stats_after.{json,txt}, meta.txt
-Ausgabe: Markdown-Tabellen auf stdout (in P-CAN2-A.md uebernehmen).
-Nur Standardbibliothek, Python >= 3.10.
-
-Error-Frames (SocketCAN CAN_ERR_FLAG 0x20000000) werden aus der ID-Statistik
-ausgeschlossen und getrennt gezaehlt. Ein RX-Pufferueberlauf des MCP2515 erscheint
-als Error-Frame mit CAN_ERR_CRTL (0x04 in der Kennung) und Datenbyte 1 mit gesetztem
-CAN_ERR_CRTL_RX_OVERFLOW (0x01); der Treiber erhoeht dabei rx_over_errors und rx_errors.
-
-Zeitstempel im candump-Log sind Host-Zeiten beim Auslesen des MCP2515 ueber SPI, nicht
-Buszeiten: Aufeinanderfolgende Frames liegen dadurch mindestens ca. 140 us auseinander
-(Probelauf 03.09.2026: min 141 us, p10 196 us). Ein 300-us-Fenster erfasst daher keine
-Bursts; Standard ist 1000 us, die Zaehlung wird fuer mehrere Fenster ausgegeben.
+Die Host-Zeitstempel des Pi entstehen beim Empfang über SPI. Sie belegen
+weder den Sendezeitpunkt noch den internen Reglertakt. --t10 erfordert
+das tatsächlich geflashte Versionspaar und den vollständigen Messordner.
 """
 
+import argparse
 import bisect
 import json
 import re
 import sys
+from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 from statistics import median
 
-# Soll-Raten des Bestands [Hz]. Quellen: amr/mcu_firmware/*/include/config_*.h und
-# src/main.cpp (Sendetakte), identisch mit EXPECTED in amr/scripts/can_validation_test.py.
-# Event-Nachrichten (0x141 Battery-Shutdown, 0x150 Servo-Kommando Pi -> Sensor) und
-# unbekannte IDs bekommen keine Verlustangabe.
-EXPECTED_HZ = {
-    0x110: 10,
-    0x120: 20,
-    0x130: 50,
-    0x131: 50,
-    0x140: 2,
-    0x1F0: 1,
-    0x200: 25,
-    0x201: 25,
-    0x210: 12.5,
-    0x220: 12.5,
-    0x2F0: 1,
-}
-# Drive-Firmware bis 4.2.0. Mit zu kleiner Soll-Rate bliebe ein Verlust unsichtbar.
-EXPECTED_HZ_FW42 = {0x200: 20, 0x201: 20, 0x210: 10, 0x220: 10}
+ROOT = Path(__file__).resolve().parents[2]
+if __name__ == "__main__":
+    sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "amr/scripts")]
+
+import can_telemetry as telemetry  # noqa: E402
+import can_timing as timing  # noqa: E402
+
 CAN_ERR_FLAG = 0x20000000
 CAN_ERR_CRTL = 0x00000004
 CAN_ERR_CRTL_RX_OVERFLOW = 0x01
-LINE = re.compile(r"^\((\d+)\.(\d+)\)\s+(\S+)\s+([0-9A-Fa-f]+)#([0-9A-Fa-f]*)")
+LINE = re.compile(
+    r"^\((\d+)\.(\d{1,6})\)\s+(\S+)\s+([0-9A-Fa-f]{3}|[0-9A-Fa-f]{8})#([0-9A-Fa-f]{0,16})$"
+)
 
 
-def read_log(path):
-    """Liefert (Datenframes, Error-Frames); je Eintrag (t_us, id, dlc, data)."""
-    frames, errors = [], []
-    with open(path) as f:
-        for line in f:
-            m = LINE.match(line)
-            if not m:
-                continue
-            t_us = int(m.group(1)) * 1_000_000 + int(m.group(2).ljust(6, "0")[:6])
-            can_id = int(m.group(4), 16)
-            data = bytes.fromhex(m.group(5))
-            entry = (t_us, can_id, len(data), data)
-            if can_id & CAN_ERR_FLAG:
-                errors.append(entry)
-            else:
-                frames.append(entry)
-    frames.sort()
-    errors.sort()
+def read_log(
+    path: Path, interface: str | None = None
+) -> tuple[list[timing.Frame], list[timing.Frame]]:
+    """Lies das klassische CAN-Format strikt, ohne Lücken oder Zeitrücksprünge zu verdecken."""
+    frames: list[timing.Frame] = []
+    errors: list[timing.Frame] = []
+    previous_us = -1
+    with path.open(encoding="ascii") as source:
+        for number, line in enumerate(source, 1):
+            match = LINE.fullmatch(line.strip())
+            if not match:
+                raise ValueError(f"{path.name} Zeile {number} ist kein klassischer CAN-Frame")
+            seconds, fraction, device, identifier, payload = match.groups()
+            interface = interface or device
+            received_at_us = int(seconds) * 1_000_000 + int(fraction.ljust(6, "0"))
+            if device != interface or received_at_us < previous_us:
+                raise ValueError(f"Falsche Schnittstelle oder Zeitfolge in Zeile {number}")
+            previous_us = received_at_us
+            frame_id = int(identifier, 16)
+            if not frame_id & CAN_ERR_FLAG and (len(identifier) != 3 or frame_id > 0x7FF):
+                raise ValueError(f"Keine Standardkennung in Zeile {number}")
+            data = bytes.fromhex(payload)
+            target = errors if frame_id & CAN_ERR_FLAG else frames
+            target.append((received_at_us, frame_id, len(data), data))
     return frames, errors
 
 
-def read_stats(base):
+def read_stats(base: Path) -> dict[str, int]:
     """Zaehler aus <base>.json (bevorzugt) oder <base>.txt lesen."""
-    stats = {}
+    stats: dict[str, int] = {}
     json_path = Path(f"{base}.json")
     txt_path = Path(f"{base}.txt")
     if json_path.exists():
@@ -94,6 +80,7 @@ def read_stats(base):
             "bus_off",
         ):
             stats[k] = xstats.get(k)
+    stats = {key: value for key, value in stats.items() if type(value) is int and value >= 0}
     if txt_path.exists():
         txt = txt_path.read_text()
         for k, v in re.findall(r"^(\w+)=(\d+)$", txt, re.M):
@@ -118,24 +105,23 @@ def read_stats(base):
                 strict=True,
             ):
                 stats.setdefault(k, int(v))
-    if not stats:
-        raise FileNotFoundError(base)
     return stats
 
 
-def percentile(values, p):
+def percentile(values: list[float], percent: int) -> float:
+    """Bestimme die empirische Quantilposition für die Diagnose."""
     if not values:
-        return None
+        raise ValueError("Keine Empfangsabstände")
     s = sorted(values)
-    k = min(len(s) - 1, max(0, int(round(p / 100 * (len(s) - 1)))))
+    k = min(len(s) - 1, max(0, int(round(percent / 100 * (len(s) - 1)))))
     return s[k]
 
 
-def print_counter_deltas(out):
-    try:
-        b = read_stats(out / "stats_before")
-        a = read_stats(out / "stats_after")
-    except FileNotFoundError:
+def print_counter_deltas(out: Path) -> None:
+    """Zeige die Rohzähler neben ihren Differenzen."""
+    before = read_stats(out / "stats_before")
+    after = read_stats(out / "stats_after")
+    if not before or not after:
         print("(stats_before/after fehlen: Zaehler-Deltas uebersprungen)\n")
         return
     print("## Zaehler-Deltas (nachher - vorher)\n")
@@ -155,44 +141,41 @@ def print_counter_deltas(out):
         "restarts",
     )
     for k in keys:
-        if b.get(k) is None or a.get(k) is None:
+        if k not in before or k not in after:
             continue
-        print(f"| {k} | {b[k]} | {a[k]} | {a[k] - b[k]} |")
+        print(f"| {k} | {before[k]} | {after[k]} | {after[k] - before[k]} |")
     print()
 
 
-def print_per_id(frames, dur_s):
-    per_id = {}
-    dlc_of = {}
-    for t, cid, dlc, _data in frames:
-        per_id.setdefault(cid, []).append(t)
-        dlc_of.setdefault(cid, dlc)
-    print("## Je ID: Empfang, Verlust, Zwischenankunftszeit\n")
-    print(
-        "| ID | Soll [Hz] | erwartet | empfangen | Verlust [%] | dt Median [ms] "
-        "| dt p99 [ms] | dt max [ms] |"
-    )
-    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
-    bits_total = 0.0
-    for cid in sorted(per_id):
-        ts = per_id[cid]
-        dts = [(ts[i] - ts[i - 1]) / 1000 for i in range(1, len(ts))]
-        hz = EXPECTED_HZ.get(cid)
-        exp = round(hz * dur_s) if hz else None
-        # < 0 waere Rundung der Messdauer, daher auf 0 begrenzt
-        loss = f"{max(0.0, (1 - len(ts) / exp) * 100):.2f}" if exp else "-"
-        bits_total += (47 + 8 * dlc_of[cid]) * len(ts) / dur_s
-        if dts:
-            dt_cols = f"{median(dts):.1f} | {percentile(dts, 99):.1f} | {max(dts):.1f}"
-        else:
-            dt_cols = "- | - | -"
-        print(f"| 0x{cid:03X} | {hz or '-'} | {exp or '-'} | {len(ts)} | {loss} | {dt_cols} |")
-    print(f"\nRechnerische Buslast (ohne Stuffing): {bits_total / 1e6 * 100:.2f} % bei 1 Mbit/s\n")
+def print_per_id(frames: list[timing.Frame], duration_s: float, profile: str) -> None:
+    """Beschreibe die Raten auch bei fehlenden IDs. Nur T-10 bewertet den Zyklusverlust."""
+    specs = telemetry.frame_specs(profile)
+    per_id: dict[int, list[int]] = defaultdict(list)
+    for received_at_us, frame_id, _, _ in frames:
+        per_id[frame_id].append(received_at_us)
+    print("## Empfang am Pi einschließlich Ereignissen und Randframes\n")
+    print("| ID | Soll [Hz] | Sollzyklen | Empfang | Median [ms] | p99 [ms] | Maximum [ms] |")
+    print("|---|---|---|---|---|---|---|")
+    for frame_id in sorted(per_id.keys() | specs.keys()):
+        times = per_id[frame_id]
+        gaps_ms = [(right - left) / 1000 for left, right in zip(times, times[1:], strict=False)]
+        spec = specs.get(frame_id)
+        rate_hz = 1000 / spec.period_ms if spec else 0
+        count = round(rate_hz * duration_s) if spec else "-"
+        details = (
+            f"{median(gaps_ms):.1f} | {percentile(gaps_ms, 99):.1f} | {max(gaps_ms):.1f}"
+            if gaps_ms
+            else "– | – | –"
+        )
+        print(f"| 0x{frame_id:03X} | {rate_hz or '-'} | {count} | {len(times)} | {details} |")
+    bits = sum(47 + 8 * frame[2] for frame in frames)
+    print(f"\nBuslast ohne Bitstopfen bei 1 Mbit/s {bits / duration_s / 10000:.2f} %\n")
 
 
-def count_bursts(frames, window_us):
+def count_bursts(frames: list[timing.Frame], window_us: int) -> tuple[int, dict[int, int]]:
     """Zaehlt Fenster mit >= 3 Frames innerhalb window_us; liefert (Anzahl, IDs ab 3. Frame)."""
-    bursts, third = 0, {}
+    bursts = 0
+    third: dict[int, int] = {}
     i = 0
     while i < len(frames):
         j = i
@@ -208,7 +191,7 @@ def count_bursts(frames, window_us):
     return bursts, third
 
 
-def print_bursts(frames, window_us):
+def print_bursts(frames: list[timing.Frame], window_us: int) -> None:
     """Burst-Fenster (Kandidaten fuer den 2-Puffer-Ueberlauf des MCP2515)."""
     print("## Burst-Fenster (>= 3 Frames innerhalb Fenster)\n")
     print("| Fenster [us] | Anzahl |\n| --- | --- |")
@@ -225,7 +208,7 @@ def print_bursts(frames, window_us):
         print()
 
 
-def print_error_frames(frames, errors):
+def print_error_frames(frames: list[timing.Frame], errors: list[timing.Frame]) -> None:
     """Error-Frames zaehlen; bei RX-Ueberlauf die zuletzt empfangene Daten-ID zuordnen."""
     overflow = [
         e
@@ -238,7 +221,7 @@ def print_error_frames(frames, errors):
     if not overflow:
         return
     # Fuer jeden Ueberlauf: welche Daten-ID kam unmittelbar davor am Pi an
-    prev = {}
+    prev: dict[int, int] = {}
     times = [f[0] for f in frames]
     for t, _cid, _dlc, _data in overflow:
         k = bisect.bisect_right(times, t) - 1
@@ -251,36 +234,164 @@ def print_error_frames(frames, errors):
     print()
 
 
-def main():
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    out = Path(sys.argv[1])
-    window_us = 1000
-    if "--window-us" in sys.argv:
-        window_us = int(sys.argv[sys.argv.index("--window-us") + 1])
-    if "--fw42" in sys.argv:
-        EXPECTED_HZ.update(EXPECTED_HZ_FW42)
+def metadata(path: Path) -> dict[str, str]:
+    """Lies die Vorgaben des Aufnahmeskripts, falls sie vorliegen."""
+    if not path.exists():
+        return {}
+    return dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
 
-    frames, errors = read_log(out / "candump.log")
-    if not frames:
-        sys.exit("candump.log leer oder Format nicht erkannt (candump -L erwartet)")
-    t0, t1 = frames[0][0], frames[-1][0]
-    dur_s = (t1 - t0) / 1e6
-    print(f"# S-A Auswertung: {out.name}\n")
-    print(
-        f"Datenframes gesamt: {len(frames)}, Messdauer aus Log: {dur_s:.1f} s, "
-        f"mittlere Rate: {len(frames) / dur_s:.1f} Frames/s\n"
+
+def evaluate_capture(
+    path: Path,
+    frames: list[timing.Frame],
+    errors: list[timing.Frame],
+    profile: str,
+    events: set[timing.Frame] | None,
+) -> timing.Report:
+    """Prüfe T-10 mit den echten Zeitgrenzen und den beiden Zählerständen.
+
+    Args:
+        path: Messordner mit meta.txt und Zählerpaar.
+        frames: Klassische CAN-Datenframes aus dem Log.
+        errors: Getrennt erfasste CAN-Fehlerframes.
+        profile: Im Messprotokoll bestätigtes Firmwarepaar.
+        events: Separat belegte Sofortmeldungen oder None bei unbekannter Herkunft.
+
+    Returns:
+        Einzelurteile für den angegebenen Messlauf.
+    """
+    meta = metadata(path / "meta.txt")
+    duration_s = int(meta.get("duration_s", "0"))
+    complete = False
+    if frames and meta.get("start") and meta.get("end"):
+        start = datetime.fromisoformat(meta["start"])
+        end = datetime.fromisoformat(meta["end"])
+        # date -Is rundet auf Sekunden ab. Das Log grenzt die Messzeit zusätzlich ein.
+        complete = (
+            start.tzinfo is not None
+            and end.tzinfo is not None
+            and duration_s <= (end - start).total_seconds() <= duration_s + 1
+            and 0 <= frames[0][0] / 1e6 - start.timestamp() < 1
+            and abs(frames[-1][0] / 1e6 - end.timestamp()) < 1
+        )
+    before = read_stats(path / "stats_before")
+    after = read_stats(path / "stats_after")
+    deltas = {key: after[key] - before[key] for key in before.keys() & after.keys()}
+    return timing.analyze(
+        frames,
+        duration_s,
+        deltas,
+        profile,
+        events=events,
+        error_count=len(errors),
+        complete=complete,
     )
-    print_counter_deltas(out)
-    print_per_id(frames, dur_s)
-    print_bursts(frames, window_us)
+
+
+def print_timing(report: timing.Report, profile: str) -> None:
+    """Gib das Ergebnis als kopierbare Markdown-Tabellen aus."""
+    print("## T-10 · Empfang am Pi mit candump -L\n")
+    print(
+        "Je Sollplatz ±2 ms. Doppelte, zusätzliche und verspätete Frames ersetzen keinen Verlust.\n"
+    )
+    for node, clock in report.clocks.items():
+        state = (
+            f"Phase {clock.origin_us:.1f} µs, Drift {(clock.scale - 1) * 1e6:.2f} ppm"
+            if clock.valid
+            else "Taktlage offen"
+        )
+        print(f"- {node} · {state}")
+    print(
+        "\n| ID | Soll | Belegt | Fehlend je 120 s | Verlust [%] | G1-Verlust | NFA-19 | σ [µs] | σ [%] | NFA-15 | Doppelt | Außer Takt | Rand | Ereignisse | DLC-Fehler |"
+    )
+    print("|---" * 15 + "|")
+    specs = telemetry.frame_specs(profile)
+    for frame_id, row in report.rows.items():
+        missing = " / ".join(map(str, row.missing))
+        deviation = row.deviation_us
+        jitter_columns = (
+            "– | –"
+            if deviation is None
+            else f"{deviation:.3f} | {deviation / (10 * specs[frame_id].period_ms):.4f}"
+        )
+        loss_percent = 100 * sum(row.missing) / row.expected
+        events = "unklar" if row.ambiguous else str(row.events)
+        print(
+            f"| 0x{frame_id:03X} | {row.expected} | {row.matched} | {missing} | {loss_percent:.5f} | "
+            f"{row.loss} | {row.nfa19} | {jitter_columns} | {row.nfa15} | {row.duplicates} | "
+            f"{row.off_grid} | {row.outside} | {events} | {row.invalid} |"
+        )
+    print(
+        f"\n**G1-CAN für diesen Lauf · {report.g1_can}**. Das Gesamtgate bleibt separat zu prüfen.\n"
+    )
+    for frame_id, count in sorted(report.other.items()):
+        print(f"- 0x{frame_id:03X} außerhalb des periodischen Profils · {count} Frames")
+    for issue in report.issues:
+        print(f"- {issue}")
+
+
+def main() -> int:
+    """Trenne beschreibende S-A-Diagnose und T-10 mit verbindlichem Rückgabecode."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path)
+    parser.add_argument("--window-us", type=int, default=1000)
+    parser.add_argument("--t10", action="store_true", help="T-10 mit Messprotokoll auswerten")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--fw42", action="store_true", help="Historischer Stand 4.2.0/3.2.0")
+    versions.add_argument("--profile", choices=telemetry.PROFILES)
+    evidence = parser.add_mutually_exclusive_group()
+    evidence.add_argument(
+        "--no-events", action="store_true", help="Ereignisfreiheit ist im Versuch belegt"
+    )
+    evidence.add_argument(
+        "--event-log", type=Path, help="Unabhängig identifizierte Sofortmeldungen im candump-Format"
+    )
+    args = parser.parse_args()
+    if args.window_us <= 0:
+        parser.error("Die Fensterbreite muss positiv sein")
+    if args.t10 and not (args.profile or args.fw42):
+        parser.error("T-10 erfordert das geflashte Versionspaar mit --profile")
+    profile = telemetry.FW42 if args.fw42 else args.profile or telemetry.CURRENT
+    meta = metadata(args.path / "meta.txt")
+    frames, errors = read_log(args.path / "candump.log", meta.get("interface"))
+    duration_s = float(meta.get("duration_s", 0))
+    if duration_s <= 0 and not args.t10 and len(frames) > 1:
+        duration_s = (frames[-1][0] - frames[0][0]) / 1e6
+    if duration_s <= 0:
+        raise ValueError("Messdauer fehlt")
+    print(f"# S-A Auswertung · {args.path.name} · Firmware {profile}\n")
+    print(
+        f"{len(frames)} Datenframes in {duration_s:g} s. Quelle sind Empfangszeitstempel am Pi.\n"
+    )
+    print_counter_deltas(args.path)
+    print_per_id(frames, duration_s, profile)
+    print_bursts(frames, args.window_us)
     print_error_frames(frames, errors)
-    print(
-        "Lesart: Faellt der Verlust genau auf die IDs, die im Burst als 3. Frame ankommen, "
-        "und steigt rx_over_errors (Ueberlauf-Error-Frames im Log), ist es Fall 1 (MCP2515). "
-        "Steigt bus_error, Fall 2. Beides 0 bei Verlust > 0,1 %: Fall 3."
-    )
+    if not args.t10:
+        print("Nur Diagnose. Zyklusprüfung mit --t10 und --profile starten.")
+        return 0
+    events: set[timing.Frame] | None = set() if args.no_events else None
+    if args.event_log:
+        extra, invalid = read_log(args.event_log, meta.get("interface"))
+        if not extra or invalid or len(set(extra)) != len(extra):
+            raise ValueError("Ereignisnachweis leer oder mehrdeutig")
+        events = set(extra)
+    report = evaluate_capture(args.path, frames, errors, profile, events)
+    print_timing(report, profile)
+    return {"PASS": 0, "FAIL": 1, "INCOMPLETE": 2}[report.g1_can]
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except (
+        ValueError,
+        OSError,
+        KeyError,
+        IndexError,
+        TypeError,
+        AttributeError,
+        OverflowError,
+    ) as error:
+        print(f"INCOMPLETE · {error}", file=sys.stderr)
+        sys.exit(2)

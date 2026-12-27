@@ -4,6 +4,7 @@
 #   hardware/can-bus/amr_vehicle.dbc   (Quelle, handgepflegt)
 #     -> amr/mcu_firmware/common/can/amr_vehicle.{h,c}   (C-Code fuer die ESP32-S3)
 #     -> docs/architecture/can-signalkatalog.md          (Signalkatalog fuer MkDocs)
+#     -> amr/scripts/can_layout.py                       (IT-08 und T-10)
 #
 # Aufruf:
 #   ./scripts/can_generate.sh           Artefakte neu erzeugen und schreiben
@@ -23,6 +24,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dbc="${repo_root}/hardware/can-bus/amr_vehicle.dbc"
 c_dir="${repo_root}/amr/mcu_firmware/common/can"
 katalog="${repo_root}/docs/architecture/can-signalkatalog.md"
+layout="${repo_root}/amr/scripts/can_layout.py"
 
 python_bin="${PYTHON:-${repo_root}/.venv/bin/python}"
 if [[ ! -x "${python_bin}" ]]; then
@@ -57,9 +59,11 @@ case "${mode}" in
         tmp_dir="$(mktemp -d)"
         trap 'rm -rf "${tmp_dir}"' EXIT
         generate_c "${tmp_dir}/can"
+        "${python_bin}" "${repo_root}/scripts/can_generate_profile.py" > "${tmp_dir}/can_layout.py"
         "${python_bin}" "${repo_root}/scripts/can_signalkatalog.py" \
             --dbc "${dbc}" --output "${tmp_dir}/can-signalkatalog.md"
         rc=0
+        diff -u "${layout}" "${tmp_dir}/can_layout.py" || rc=1
         diff -u "${c_dir}/amr_vehicle.h" "${tmp_dir}/can/amr_vehicle.h" || rc=1
         diff -u "${c_dir}/amr_vehicle.c" "${tmp_dir}/can/amr_vehicle.c" || rc=1
         diff -u "${katalog}" "${tmp_dir}/can-signalkatalog.md" || rc=1
@@ -72,10 +76,12 @@ case "${mode}" in
         ;;
     write)
         generate_c "${c_dir}"
+        "${python_bin}" "${repo_root}/scripts/can_generate_profile.py" > "${layout}"
         "${python_bin}" "${repo_root}/scripts/can_signalkatalog.py" \
             --dbc "${dbc}" --output "${katalog}"
         echo "erzeugt: ${c_dir}/amr_vehicle.{h,c}"
         echo "erzeugt: ${katalog}"
+        echo "erzeugt: ${layout}"
         ;;
     *)
         echo "Aufruf: $0 [--check]" >&2

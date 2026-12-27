@@ -378,7 +378,7 @@ struct amr_vehicle_sensor_range_t {
 /**
  * Signals in message SENSOR_CLIFF.
  *
- * S-01 Kantenerkennung. Wird zusaetzlich vom Fahrkern empfangen (Sicherheitspfad ohne Zentralrechner, id_cliff_rx).
+ * S-01 Kantenerkennung. Zyklisch und bei Aenderung. Wird zusaetzlich vom Fahrkern empfangen (Sicherheitspfad ohne Zentralrechner, id_cliff_rx).
  *
  * All signal values are as on the CAN bus.
  */

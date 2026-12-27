@@ -1,4 +1,4 @@
-# Phasenplan v2.8 – Ausbau nach VDI 2206 in zwei Makrozyklen
+# Phasenplan v2.10 – Ausbau nach VDI 2206 in zwei Makrozyklen
 
 ## Kopfbereich
 
@@ -6,16 +6,20 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Phasenplan (Ausbauplan) nach VDI 2206, zwei Makrozyklen |
-| Version | 2.8 (Entwurf) |
+| Version | 2.10 (AP05 bis AP07, Arbeitsentwurf) |
 | Datum | 2026-12-27 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent, Freigabe offen) |
-| Ersetzt | Phasenplan v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
-| Bezugsdokumente | Anforderungsliste L1 v1.15 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
+| Ersetzt | Phasenplan v2.9 und v2.8 (beide 2026-12-27), v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
+| Bezugsdokumente | Anforderungsliste L1 v1.17 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
 | Projektfragen | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Bedien- und Leitstandsebene, intelligente Interaktion); Zuordnung fuer Makrozyklus 2 offen (D-04) |
 
 ## 1 Ziel und Abgrenzung
 
-Der Plan dient zwei gleichrangigen Zielen:
+**Leitfrage.** Wie kann ein AMR seine Umgebung erfassen, sich lokalisieren, sein Verhalten planen und autonom im Raum fahren? Grundlage ist das Handbuch von Winner et al. (4. Auflage 2024, korrigierte Publikation 2025). Die zwoelf englischen Stufen in Z2 sind die Gliederung dieses Projekts. Ihre genaue Herkunft bleibt in VZ-8 offen.
+
+Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Eine Lastfahrt ist kein Abnahmekriterium fuer Z1 oder Z2. Die Dockingstation dient ausschliesslich der Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
+
+Z1 stellt die Fahrzeugbasis bereit. Z2 bildet das autonome Fahren im Raum ab.
 
 - **Z1 – Realistische Fahrzeug-E/E-Architektur.** Raspberry Pi 5 als ADAS-Zentralrechner, Fahrkern (Drive-ECU) und Sensor- und Sicherheitsbasis (Sensor-ECU) als ECUs am CAN-Bus (1 Mbit/s). CAN wird Runtime-Pfad, micro-ROS/UART bleibt Service-Pfad (Flash, Debug).
 - **Z2 – Lernplattform autonomes Fahren mit Winner-Funktionskette.** Environment → Sensors → Sensor Preprocessing → Perception → Localization → Environment Model → Prediction → Behavior → Trajectory Planning → Trajectory Control → Actuators → Vehicle (Rueckkopplung).
@@ -169,6 +173,16 @@ Kein Paket, kein Gate, keine Entscheidung und kein Schwellwert geaendert.
 | 2 | Kein Stand je Paket | Abschnitt 3.1 mit Stand und offenen Punkten je Paket | Der Stand war nur aus mehreren Unterlagen zu erschliessen |
 | 3 | Bezug auf L1 v1.14 | Bezug auf L1 v1.15 | Versionsstand nachgezogen; L1 nennt jetzt die Anzahl je Status |
 
+### 1.10 Aenderungen v2.8 → v2.9 (AP03, lokaler Entwurf vom 27.12.2026)
+
+Die [Pruefplanung](pruefplan-ap03.md) trennt Betriebsmodus, Ausfall der
+Befehlsquelle, Core-Watchdog und Abschaltung. K4 und K5 folgen L1 v1.16
+Abschnitt 13. Paketstand und Freigaben bleiben unveraendert. OP-13 ist offen.
+
+### 1.11 Aenderungen v2.9 → v2.10 (AP05, lokaler Entwurf vom 27.12.2026)
+
+L1 v1.17 fuehrt die Kennungen und die Einzelurteile. Abschnitt 6.2 uebernimmt alle Ausbauzuordnungen einschliesslich der Teilpakete. Abschnitt 7 trennt geltende Bedingungen und Vorschlaege. Der [Pruefbericht](bericht-ap05.md) ordnet Messstaende, Belegluecken und Literatur ein. Kein neues Gate ist freigegeben.
+
 ## 2 Begriffe, Annahmen, Randbedingungen
 
 ### 2.1 Begriffe
@@ -203,8 +217,9 @@ Kein Paket, kein Gate, keine Entscheidung und kein Schwellwert geaendert.
 - NFA-10: Datenverlust auf micro-ROS-Strecke < 0,1 % — Schwellwert gilt fuer CAN als Kriterium von G1 (zu NFA-19).
 - SA-03: CAN 1 Mbit/s, ISO 11898, SN65HVD230.
 - SIA-03: CAN-Direktpfad Cliff < 20 ms ohne ROS 2 — bleibt in allen Paketen unangetastet.
-- SIA-04: Failsafe-Timeout 500 ms → Motorenstopp — bleibt uebergeordneter Failsafe.
-- SIA-05: Watchdog-Alive-Counter, 50 Zyklen → Verbindungsverlust.
+- SIA-04 gilt bei aktiver serieller Quelle. Ab 500 ms sperrt der Fahrkern beim naechsten faelligen Grundtakt. SIA-17 und NFA-18 bewerten Abschaltung und Auslauf getrennt.
+- SIA-05 prueft den internen Core-Heartbeat bei jedem Schleifendurchlauf auf Core 0. Der 50. unveraenderte Vergleich loest aus. CAN-Heartbeats werden separat bewertet.
+- SIA-07 begrenzt je Rad den PWM-Stellwert. Geschwindigkeits- und Drehratengrenzen sind damit nicht nachgewiesen.
 - Keine Fahrbewegung in K2 und in allen Spikes.
 - Alle vier USB-Ports des Pi 5 sind belegt (RPLIDAR A1, ReSpeaker, 2x XIAO). Kein weiterer USB-Knoten.
 - Hailo-8L belegt M.2/PCIe; HAT-Formfaktor am Pi 5 nicht nutzbar. CAN-Controller als Breakout an SPI0 (Jumper-Leitungen), wie bisher der MCP2515.
@@ -274,15 +289,15 @@ MZ2 laeuft bis zum Umschaltpunkt ueber den bestehenden micro-ROS-Pfad; der Kette
 
 ### 3.1 Stand der Umsetzung (2026-12-27)
 
-Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). Von den 91 Anforderungen der L1 sind 41 erfuellt (`docs/anforderungsliste-L1.md`, "Stand der Umsetzung"). K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist nur der Sendeplan der Signaldatenbank.
+Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 meldet 33 von 91 erfuellt, davon 27 von 70 MUSS. Die 41 von 91 aus Git `86cebc8` sind der Stand vor den lokalen Korrekturen. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist nur der Sendeplan der Signaldatenbank.
 
 | Paket | Stand | Vorhanden | Offen |
 | --- | --- | --- | --- |
 | K0 | abgeschlossen | Baseline, Tag `k0-complete` | — |
 | K1 | abgeschlossen | Anforderungen, Zielarchitektur, Signalbedarf | — |
-| K2, G0 | abgeschlossen | DBC, T-09, P-CAN2 Teil A, Tag `k2-dbc-v1` | D-07 (Schnitt der Kommandoframes); Firmware und `can_bridge_node` nutzen noch eigene Definitionen (SA-10) |
-| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in der Firmware 4.3.0 und 3.3.0 (SA-20); 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19) | Knoten `vehicle_can_gateway`, IT-10, Heartbeat-Ueberwachung (SIA-18), Vorrang der Kommandoquellen (IT-18), BA-04 am Boden, BA-05; Controllertausch nach D-01 |
-| G1 | offen | NFA-19 mit < 0,1 % ueber 10 min in Profil A1 | Profil A2 (mit Objekterkennung), NFA-21 |
+| K2, G0 | abgeschlossen | T-09, P-CAN2 Teil A, Tag `k2-dbc-v1` mit 28 Nachrichten und 116 Signalen. Heute 118 Signale einschliesslich zweier Resetgruende. | D-07 (LED und Befehlsaufteilung) offen. Firmware und `can_bridge_node` nutzen noch eigene Definitionen (SA-10) |
+| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), BA-04 am Boden, BA-05 und Controllertausch nach D-01 |
+| G1 | offen | NFA-19 mit < 0,1 % ueber 10 min in Profil A1 | Profil A2 (mit Objekterkennung), NFA-21. Die USB-Pufferkorrektur BA-05 belegt keine Latenz unter Volllast. |
 | K4, G2 | nicht begonnen | — | wartet auf G1 und IT-18 |
 | K5, G3 | nicht begonnen | — | wartet auf G2; braucht die Freigabe der Fahrversuche am Boden |
 | K6 | nicht begonnen | — | wartet auf G3; SV-04 schliesst Makrozyklus 1 |
@@ -387,7 +402,7 @@ Behebung je Befund: blockierender Callback (z. B. synchroner Gemini-Aufruf) → 
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NFA-19 | PF1 | MUSS | CAN-Frameverlust am Pi 5 bei Volllast aller Sender bleibt begrenzt | Frameverlustrate je ID, rx_errors-Zuwachs | <= 1 % je ID ueber 120 s (L1); fuer G1 strenger: < 0,1 % je ID ueber 10 min (Wert wie NFA-10), rx_over_errors und Bus-Error-Zaehler Delta = 0 ueber 10 min | CAN-Frameverlust | BA-01, BA-02, S-A (P-CAN2) | T-10 (can_bus_load_test) |
+| NFA-19 | PF1 | MUSS | CAN-Frameverlust am Pi 5 bei Volllast aller Sender bleibt begrenzt | Frameverlustrate je ID, rx_errors-Zuwachs | <= 1 % je ID ueber 120 s (L1); fuer G1 strenger: < 0,1 % je ID ueber 10 min (Wert wie NFA-10), rx_over_errors und Bus-Error-Zaehler Delta = 0 ueber 10 min | CAN-Frameverlust | BA-01, BA-02, S-A (P-CAN2) | T-10 (s_a_analyse.py --t10) |
 
 G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3): Ein Shadow Mode gegen ein Referenzsystem, das unter Last zeitweise nicht steuert, ist kein Nachweis. Konsequenz bei Nichtbestehen: K4 blockiert, MZ2 laeuft weiter (ueber micro-ROS).
 
@@ -404,7 +419,7 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | NFA-16, NFA-20 | PF1 | MUSS | CAN-Kommandopfad liefert im Shadow Mode dieselben Sollwerte wie der micro-ROS-Pfad | Sollwertabweichung nach Skalierung, Versatz | NFA-16: <= 1 Quantisierungsstufe; NFA-20: Zeitversatz Median <= 25 ms, 95-Prozent-Quantil <= 60 ms; zusaetzlich im Paket: 0 Quantisierungsschritte in >= 99,9 % der Ticks, Frameverlust < 0,1 % | Schattenbetrieb neuer Funktion vor Freigabe | L1 Abschnitt 12 (der Fahrbefehl fehlt dort noch als Signal, in K4 nachzutragen), amr_vehicle.dbc, NFA-01; Hardware-Zeitstempel des MCP2518FD nutzen (Treiberstand mcp251xfd pruefen) | IT-10 (can_shadow_test) |
 | SIA-19 | PF1 | MUSS | E2E-Fehler (CRC, Counter-Sprung, Wiederholung) werden erkannt; im Shadow Mode nur gezaehlt, keine Fahrreaktion | Erkennungsrate bei Fehlerinjektion | 100/100 injizierte Fehler erkannt; 0 Fahrreaktionen | E2E-Fehlererkennung | SA-19 | T-14 (can_e2e_test) |
-| SIA-17 | PF1 | MUSS | Kommando-Timeout auf CAN: kein gueltiges VCU_DRIVE_COMMAND fuer t_timeout → Degraded Mode (v=0, omega=0, Motor-PWM 0 ohne Rampe) | t_timeout, Reaktionszeit | t_timeout = 300 ms (15 ausbleibende Nachrichten bei 50 Hz; D-05, entschieden am 2026-09-03); Abschaltzeit und Stillstandszeit nach L1 Abschnitt 13.5; SIA-04 (500 ms) bleibt uebergeordnet | Steuergeraete-Notlauf / E2E-Timeout | NFA-01, SIA-04, SIA-05 | T-15 (can_cmd_timeout_test); IT-11 in K5 |
+| SIA-17 | PF1 | MUSS | In CAN_SHADOW wird der Ausfall des CAN-Fahrbefehls nur protokolliert. Nur in CAN_PRIMARY fuehrt er zu FAILSAFE mit PWM null ohne Rampe. | Alter des aktiven Befehls, Zeit bis zur Abschaltung | CAN_PRIMARY 300 ms (D-05), SERIAL_REFERENCE und CAN_SHADOW seriell 500 ms. Endpunkte nach L1 Abschnitt 13.5 | Sollwertueberwachung | SIA-04, SIA-11, SIA-17 | T-15 im Schattenbetrieb, IT-11 in K5 |
 | SIA-20 | PF1 | MUSS | alive_counter und crc8 der Kommandoframes werden ausschliesslich im Gateway-Prozess (vehicle_can_gateway, erhoehte Prioritaet) erzeugt; die Bedien- und Leitstandsebene liefert nur Sollwerte | Herkunft des Zaehlers; Verhalten bei blockierter Bridge | Bei kuenstlich blockierter dashboard_bridge (5 s) laeuft der alive_counter lueckenlos weiter; keine SIA-04-Ausloesung durch UI-Last. Inhalt der Frames waehrend der Blockade nach SIA-21 | Gateway-/VCU-Alive-Counter statt Infotainment | BA-05, SA-19, SA-21, SIA-21 | T-14, IT-10 |
 | SIA-21 | PF1 | MUSS | Das Gateway ueberwacht das Alter des letzten Fahrbefehls aus ROS 2 und sendet nach Ablauf der Frist den Nullbefehl (v=0, omega=0) mit 50 Hz, bis ein neuer Fahrbefehl eintrifft | Zeit vom letzten Fahrbefehl bis zum ersten Nullbefehl auf dem Bus (K4) und bis Motor-PWM 0 (K5) | Frist 300 ms (D-11); Nullbefehl nach hoechstens 350 ms, Motor-PWM 0 nach hoechstens 400 ms (L1 Abschnitt 13.5); in K4 mit den Ankunftsluecken am Eingang des Gateways zu bestaetigen | Ersatzwert bei Signalausfall im Gateway | SA-11, SIA-17, SIA-20, VZ-18 | T-15 (can_cmd_timeout_test, zusaetzlicher Fall: Quelle in ROS 2 faellt aus); IT-11 in K5 |
 
@@ -413,7 +428,8 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 | Feld | Inhalt |
 | --- | --- |
 | Eingangsbedingung | G2 bestanden |
-| Liefergegenstand | Fahrkern nimmt Fahrbefehle aus VCU_DRIVE_COMMAND; micro-ROS-/cmd_vel nur in Betriebsart SERVICE (Werte gemaess K1-Betriebsmodi); Umschaltung per Parameter mit Rueckfall auf micro-ROS; Umschaltpunkt fuer MZ2 |
+| Liefergegenstand | SERIAL_REFERENCE und CAN_SHADOW verwenden ausschliesslich micro-ROS. CAN_PRIMARY verwendet ausschliesslich VCU_DRIVE_COMMAND und verlangt vor Fahrt eine frische Kantenfreimeldung. SERVICE und FAILSAFE sperren den Antrieb. Wechsel nach L1 Abschnitt 13.2, kein automatischer Rueckfall. |
+| Pruefplanung | IT-11 im Stand vor K5-Fahrten nach AP03. Die Erweiterung von G3 um IT-11 einschliesslich Bodenanteilen bleibt ein Vorschlag. |
 | Ausgangsbedingung | G3: IT-02, IT-03, IT-06 ueber CAN bestanden mit unveraenderten L1-Schwellwerten |
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
@@ -458,7 +474,7 @@ Kapitel und Seiten im Winner-Handbuch sowie die Anforderungen aus L1 je Stufe st
 
 ### K7 – Ketten-Skelett (Anforderungen, Schnittstellen, Durchstich)
 
-K7 ist fuer MZ2, was K1 fuer MZ1 war: linke Seite des V.
+K7 spezifiziert die Schnittstellen fuer Makrozyklus 2. Neben T-16 prueft T-12 den Simulator nach SA-13 und SA-18. FA-23 ist eine KANN-Anforderung. Platzhalter belegen keine echte Fusion. Vor der Bewertung der Wahrnehmung sind die Zeitbasis, die Referenzaufnahmen und die vorgeschlagenen Schwellwerte zu klaeren.
 
 | Feld | Inhalt |
 | --- | --- |
@@ -480,11 +496,15 @@ K7 ist fuer MZ2, was K1 fuer MZ1 war: linke Seite des V.
 
 ### K8a – Perception
 
+Mit den Referenzdaten aus K7 und gepruefter Zeitbasis liefert K8a die Objektliste. IT-19 bewertet FA-32 und die vorverarbeiteten Zeitstempel nach FA-18.
+
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FA-32 | PF2 | MUSS | LiDAR (und Radar-Simulator) → Objektliste (Position, Ausdehnung, Klasse statisch/dynamisch) | Erkennungsrate, Falschalarme | >= 95 % Erkennung statischer Hindernisse >= 0,1 m in 2 m Abstand ueber 100 Frames; <= 1 Falschalarm je 100 Frames *(Vorschlag)* | Umfeldsensorik-Objekterkennung | K7-Schnittstellen | IT-19 (perception_test) |
 
 ### K8b – Environment Model
+
+IT-12 prueft anhand der Objektliste aus K8a die Kennungen, den Versatz nach FA-18 und die Rate nach SA-14. Die zusaetzliche Fusion nach FA-23 kann hier erstmals mit belegten Eingaben untersucht werden.
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -492,11 +512,15 @@ K7 ist fuer MZ2, was K1 fuer MZ1 war: linke Seite des V.
 
 ### K9a – Prediction
 
+IT-15 vergleicht die Prognose aus dem Umfeldmodell mit einer unabhaengigen Referenztrajektorie.
+
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FA-20 | PF2 | SOLL | Bewegungspraediktion dynamischer Objekte (CV- oder CTRV-Modell) | Prognosehorizont, Positionsfehler nach 1 s (Mittelwert und 95-Prozent-Quantil ueber mindestens 30 Vorhersagen) | Horizont >= 2 s, Fehler <= 0,25 m | Objektpraediktion (ACC/AEB) | FA-19 | IT-15 (prediction_test) |
 
 ### K9b – Behavior
+
+IT-13 prueft Manoeverwahl und Vorrang der Sicherheitslogik mit dem Umfeldmodell und der Prognose aus K9a. Den erwarteten Rueckfall bei fehlender Prognose vor dem Test definieren.
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -504,9 +528,11 @@ K7 ist fuer MZ2, was K1 fuer MZ1 war: linke Seite des V.
 
 ### K9c – Trajectory Planning und Trajectory Control
 
+Aus dem Manoever aus K9b entsteht eine Solltrajektorie. IT-14 prueft zusaetzlich NFA-17 und den Vorrang nach SIA-15. SV-05 dokumentiert hier die Grenze des Simulationsstands. Der Nachweis der realen Kette gehoert zu K10.
+
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FA-22 | PF2 | MUSS | Nav2 Planner und RPP-Controller als Trajectory Planning/Control der Kette; keine Verschlechterung gegenueber L1 | Kollisionsereignisse, Planungsrate; ATE, Zielanfahrt | 0 Kollisionen bei 10 Zielanfahrten, >= 2 Hz; zusaetzlich im Paket: NFA-11 < 0,20 m und FA-03 <= 0,03 m / <= 0,05 rad bleiben erfuellt bei aktiver Kette | Trajektorienregelung | NFA-11, FA-03 | IT-14 (trajectory_test); IT-04, IT-06 (Wiederholung mit aktiver Kette) |
+| FA-22 | PF2 | MUSS | Nav2 Planner und RPP-Controller als Trajectory Planning/Control der Kette; keine Verschlechterung gegenueber L1 | Kollisionsereignisse, Planungsrate; ATE, Zielanfahrt | 0 Kollisionen bei 10 Zielanfahrten, >= 2 Hz; zusaetzlich im Paket: NFA-11 < 0,20 m und FA-03 <= 0,03 m / <= 0,05 rad bei aktiver Kette nachweisen | Trajektorienregelung | NFA-11, FA-03 | IT-14 (trajectory_test); IT-04, IT-06 (Wiederholung mit aktiver Kette) |
 
 ### K10 – Radar-ECU als dritter CAN-Knoten
 
@@ -515,79 +541,103 @@ K7 ist fuer MZ2, was K1 fuer MZ1 war: linke Seite des V.
 | Eingangsbedingung | G4: T-13 bestanden, K8a und K6 abgeschlossen (CAN = Runtime) |
 | Liefergegenstand | XIAO ESP32-S3 Nr. 3 als RADAR_ECU: BGT60TR13C an SPI (SCK, MISO, MOSI, CS, IRQ), TWAI an SN65HVD230, Versorgung 5-V-Rail, Flashen am Laptop oder ueber Service-Kabel, optional Debug-UART an die GPIO-UART des Pi 5 (Pin 8/10, D-08); Sensor Preprocessing auf der ECU: Fenster → Range-FFT → Doppler-FFT → CFAR → Winkel aus RX-Phasendifferenz → Objektliste (ESP-DSP); Objektframes 0x300 ff. und Heartbeat 0x3F0 gemaess DBC; Simulator aus K7 durch reale Objektliste ersetzt; Buslast gegen NFA-13 gemessen |
 | Bekannte Grenze | 1 TX / 3 RX schaetzt den Winkel eines dominanten Ziels je Range-Doppler-Zelle, trennt aber keine zwei Ziele gleicher Entfernung und Geschwindigkeit; Indoor-Mehrwege erzeugen Geisterziele. Konsequenz: Radar liefert Geschwindigkeit und Bestaetigung, LiDAR die laterale Position — die Fusion in K8b ist Pflicht, nicht Kuer |
-| Ausgangsbedingung | IT-17 bestanden; FA-28 erfuellt |
+| Ausgangsbedingung | T-13 fuer SA-17 und SA-18 nach VZ-3 auswerten. FA-23 nach K8b mit realer Objektliste wiederholen. SV-05 fuer Z2 mit realer Kette dokumentieren. |
 
-| ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FA-28 (bis VZ-3) | D-04 | MUSS | Reales Radar liefert Objektliste an Perception; Ergebnisse von FA-32 bleiben mit realem Radar erfuellt | Erkennungsrate, Latenz Sensor → Objektliste | FA-32-Schwellwerte; Latenz < 50 ms *(Vorschlag)* | Radar-Steuergeraet mit Objektliste | S-B, D-02 | T-13, IT-17 (radar_test) |
+FA-28 und IT-17 bleiben bis VZ-3 reserviert. Sie zaehlen weder als aktive Anforderung noch als Test. Die Lieferbeschreibung folgt der Variante D-02 unter Vorbehalt der Entscheidung zu SA-17.
 
 ## 6 Rueckverfolgbarkeitsmatrix
 
-### 6.1 Neue Testfaelle
+### 6.1 Testfaelle fuer den Ausbau
+
+L1 Abschnitt 8.1 fuehrt 38 Testfaelle. Hier stehen die im Ausbau neuen oder erneut verwendeten Verfahren. Die Namen geplanter Skripte belegen keine Implementierung.
 
 | Testfall-ID | Skript (geplant) | V-Modell | Kfz-Testkategorie | Paket |
 | --- | --- | --- | --- | --- |
-| T-09 | can_dbc_check | R1 (Komponente) | Pruefstandtest | K2 |
-| T-10 | can_bus_load_test | R1 (Komponente) | Pruefstandtest | K3, G1 |
-| T-13 | radar_hardware_test | R1 (Komponente) | Pruefstandtest | S-B, K10 |
+| T-09 | `tests/test_can_dbc_check.py` (pytest, kein Entry-Point) | R1 (Komponente) | Pruefstandtest | K2 |
+| T-10 | `validation/P-CAN2/s_a_analyse.py --t10` | R1 (Komponente) | Pruefstandtest | K3, K6 |
+| T-11 | can_cmd_latency_test | R1 (Komponente) | Pruefstandtest | K4, K5 |
+| T-12 | radar_sim_test | R1 (Komponente) | Pruefstandtest | K7 |
+| T-13 | radar_hardware_test | R1 (Komponente) | Pruefstandtest | K10 |
 | T-14 | can_e2e_test | R1 (Komponente) | Pruefstandtest | K4 |
 | T-15 | can_cmd_timeout_test | R1 (Komponente) | Pruefstandtest | K4 |
-| T-16 | chain_latency_test | R1 (Komponente, Simulator) | Pruefstandtest | K7 |
-| IT-08 (erw.) | can_validation_test | R2 (Integration) | Fahrversuch | K2 |
-| IT-09 (erw.) | dashboard_latency_test | R2 (Integration) | Fahrversuch | K3 (Lastprofil Objekterkennung), K6 (ueber CAN) |
+| T-16 | chain_latency_test | R1 (Komponente) | Pruefstandtest | K7 |
+| IT-08 | can_validation_test | R2 (Integration) | Fahrversuch | K2 |
+| IT-09 | dashboard_latency_test | R2 (Integration) | Fahrversuch | K3 (Lastprofil Objekterkennung), K6 (ueber CAN) |
 | IT-10 | can_shadow_test | R2 (Integration) | Fahrversuch | K3, K4 |
-| IT-11 | can_mode_test | R2 (Integration) | Fahrversuch | K5 |
+| IT-11 | can_mode_test | R2 (Integration) | Pruefstand vor Fahrversuch | K5 |
 | IT-12 | environment_model_test | R2 (Integration) | Fahrversuch | K8b |
 | IT-13 | behavior_test | R2 (Integration) | Fahrversuch | K9b |
 | IT-14 | trajectory_test | R2 (Integration) | Fahrversuch | K9c |
 | IT-15 | prediction_test | R2 (Integration) | Fahrversuch | K9a |
-| IT-17 (bis VZ-3) | radar_test | R2 (Integration) | Fahrversuch | K10 |
 | IT-18 | cmd_source_test | R2 (Integration) | Fahrversuch | K3 |
 | IT-19 | perception_test | R2 (Integration) | Fahrversuch | K8a |
-| SV-04 | Gesamtsystem ueber CAN | R3 (System) | Typgenehmigung | K6 |
+| SV-04 | Gesamtsystem im CAN-Betriebsmodus | R3 (System) | Typgenehmigung | K6 |
+| SV-05 | Gesamtsystem mit vollstaendiger Funktionskette | R3 (System) | Typgenehmigung | K9c, K10 |
 
 ### 6.2 Kreuztabelle Anforderung → Testfall → Paket
 
-| Anforderung | Testfall-IDs | PF | Kfz-Testkategorie | Paket | Messprotokoll |
-| --- | --- | --- | --- | --- | --- |
-| SA-10 | T-09 | PF1 | Pruefstandtest | K2 | — |
-| SA-19 | T-09, T-14 | PF1 | Pruefstandtest | K2, K4 | — |
-| SA-21 | T-09 | PF1 | Pruefstandtest | K2 | — |
-| SA-20 | T-09, IT-08 | PF1 | Fahrversuch | K2 | P-CAN2 |
-| NFA-13 | T-09, T-10 | PF1 | Pruefstandtest | K2, K3 | P-CAN2 |
-| NFA-16, NFA-20 (Sensorsignale) | IT-10 | PF1 | Fahrversuch | K3 | P-CAN2 |
-| SIA-15 | IT-18 | PF2 | Fahrversuch | K3 | — |
-| SIA-18 | IT-10 | PF1 | Fahrversuch | K3 | P-CAN2 |
-| NFA-21 | IT-09 (erw.) | PF1 | Fahrversuch | K3, G1 | — |
-| NFA-19 | T-10 | PF1 | Pruefstandtest | G1 | P-CAN2 |
-| NFA-16, NFA-20 (Fahrbefehl) | IT-10 | PF1 | Fahrversuch | K4 | P-CAN3 (A2) |
-| SIA-19 | T-14 | PF1 | Pruefstandtest | K4 | — |
-| SIA-17 | T-15, IT-11 | PF1 | Fahrversuch | K4, K5 | P-CAN3 |
-| SIA-20 | T-14, IT-10 | PF1 | Fahrversuch | K4 | — |
-| SIA-21 | T-15, IT-11 | PF1 | Fahrversuch | K4, K5 | P-CAN3 |
-| FA-30 | IT-02, IT-03, IT-06 | PF1 | Fahrversuch | K5 | P1/P2, P4 (Wiederholung) |
-| SIA-16 | SV-04 | PF1 | Typgenehmigung | K5, K6 | P-CAN3 |
-| SA-16 | SV-04 | PF1 | Typgenehmigung | K6 | — |
-| FA-10 (Wdh.) | SV-04 | PF2 | Typgenehmigung | K6 | P4 (Wiederholung) |
-| FA-29 | IT-09 (Wdh. ueber CAN) | PF3 | Fahrversuch | K6 | P5 (Wiederholung) |
-| SA-22 | T-16 | PF2 | Pruefstandtest | K7 | — |
-| FA-31 | T-16 | PF2 | Pruefstandtest | K7 | — |
-| FA-32 | IT-19 | PF2 | Fahrversuch | K8a | — |
-| FA-19, SA-14 | IT-12 | PF2 | Fahrversuch | K8b | — |
-| FA-20 | IT-15 | PF2 | Fahrversuch | K9a | — |
-| FA-21 | IT-13 | PF2 | Fahrversuch | K9b | — |
-| FA-22 | IT-14, IT-04, IT-06 | PF2 | Fahrversuch | K9c | P3, P4 (Wiederholung) |
-| FA-28 | T-13, IT-17 | D-04 | Fahrversuch | K10 | — |
+Die 43 Ausbauanforderungen aus L1 1.17, Abschnitt 8.2, haben je eine Zeile. Die Reihenfolge der Abschluesse entspricht der Paketfolge der jeweiligen Zeile. Die Zuordnung zu einem Gate benennt den Pruefzeitpunkt im Arbeitsablauf. Ausschliesslich Abschnitt 7 legt die verbindlichen Gate-Bedingungen fest. Die Belege gelten jeweils fuer die dort bezeichnete Version. Freigaben werden daraus nicht automatisch abgeleitet.
+
+K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungskette. G4 ist die Voraussetzung fuer K10. Z2 umfasst die dortige Systempruefung. Der Stand mit Simulator ist gesondert auszuweisen. Den historischen Abschluss G0 und die verbliebene Arbeit an SA-10 getrennt behandeln.
+
+| Anforderung | Testfall-IDs | PF | Paket | Abschluss | Protokoll oder Quelle | Beleg oder offener Auftrag |
+|---|---|---|---|---|---|---|
+| NFA-13 | T-09, T-10 | PF1 | K2, K3, K6 | G0, G1, Z1 | P-CAN2, P-CAN3 | Offen · DBC-Budget, gemessene Buslast im Ausbau und <= 30 % im Betriebsmodus nachweisen. |
+| SA-10 | T-09 | PF1 | K2 | G0 | P-CAN2, DBC | Offen · G0 historisch abgeschlossen. [118 Signale geprüft](can-signale-ap06.md). Eigene Laufzeitdefinitionen vereinheitlichen und Abweichungen ausschliessen. |
+| SA-19 | T-09, T-14 | PF1 | K2, K4 | G0, G2 | DBC, P-CAN3 | Offen · DBC vorhanden. Zaehler und Pruefsumme im Schattenpfad mit Fehlerfaellen pruefen. |
+| SA-20 | T-09, IT-08 | PF1 | K2, K3 | G0, G1 | P-CAN2 | Beleg · T-09 und K2b, 27.12.2026, maximal zwei Frames je Sender und Tick. IT-08 am neuen Stand offen. |
+| SA-21 | T-09, SV-04 | PF1 | K2, K6 | G0, Z1 | DBC, P-CAN3 | Offen · Telegramm spezifiziert. Senden und Empfang mit Zaehler und Pruefsumme im System belegen. |
+| NFA-15 | T-10 | PF1 | K3 | G1 | P-CAN2 | Offen · A1 nach [AP06](bericht-ap06.md) maximal 0,2566 % auf 0x131. In A2 und mit aktueller Firmware die 20 % je ID prüfen. |
+| NFA-16 | IT-10 | PF1 | K3, K4 | G1, G2 | P-CAN2, P-CAN3 | Offen · [IT-10](bericht-ap07.md) mit getrennten Spuren und identischen Quellzyklen am Pi nachweisen. |
+| NFA-19 | T-10 | PF1 | K3 | G1 | P-CAN2 | Beleg · K2b, 27.12.2026, Profil A1, 0 % je ID. G1 wartet auf A2 und NFA-21. |
+| NFA-20 | IT-10 | PF1 | K3, K4 | G1, G2 | P-CAN2, P-CAN3 | Offen · Zeitversatz desselben Messzyklus mit Median und p95 nach Abschnitt 12.4 auswerten. |
+| NFA-21 | IT-09 | PF1 | K3 | G1 | P5, Lastprofil | Offen · Bedienung unter Volllast mit Heartbeat, Totmann und 6000 zugeordneten Servo-Sollwerten pruefen. |
+| SA-15 | T-10 | PF1 | K3 | G1 | P-CAN2 | Offen · `/can/health` lokal mit 2 Hz. Busfehler und Alter je ID mit mindestens 1 Hz am Fahrzeug prüfen. |
+| SIA-15 | IT-18, IT-13, IT-14 | PF2 | K3, K9b, K9c | G1, K9b, K9c | IT-18, P-AD2 | Offen · AP02 lokal geprueft. Einen Publisher und 100/100 Vorrangfaelle am Zielsystem sowie bei aktiver Kette pruefen. |
+| SIA-18 | IT-10 | PF1 | K3 | G1 | P-CAN2 | Offen · Ausfall und Wiederkehr beider ECUs lokal geprüft. Meldefrist bestätigen und am Fahrzeug nachweisen. |
+| NFA-14 | T-11 | PF1 | K4, K5 | G2, G3 | P-CAN3 | Offen · K4 nur berechnete Stellgroesse. Wirksame Stellgroesse erst K5 mit p95 <= 40 ms. |
+| SA-11 | T-11, IT-11 | PF1 | K4, K5 | G2, G3 | P-CAN3 | Offen · Gateway mit 50 Hz +/- 10 % und 8 Byte pruefen, Modus und Eingangsausfall am Fahrkern bestaetigen. |
+| SIA-17 | T-01, T-15, IT-11 | PF1 | K4, K5 | G2, G3 | P1/P2, P-CAN3 | Offen · Serielle Referenz und Schattenpfad trennen. Abschaltung per PWM je aktiver Quelle nach Abschnitt 13.5 pruefen. |
+| SIA-19 | T-14 | PF1 | K4 | G2 | P-CAN3 | Offen · 100 von 100 Fehlern erkennen und jede Wirkung des Schattenpfads ausschliessen. |
+| SIA-20 | T-14, IT-10 | PF1 | K4 | G2 | P-CAN3 | Offen · Gateway bei 5 s blockierter Bridge auf lueckenlosen Zaehler und Pruefsumme pruefen. |
+| SIA-21 | T-15, IT-11 | PF1 | K4, K5 | G2, G3 | P-CAN3 | Offen · Ausbleibenden ROS-Eingang und Gateway-Ausfall getrennt pruefen. Frist 300 ms in K4 bestaetigen. |
+| FA-30 | IT-02, IT-03, IT-06 | PF1 | K5 | G3 | P1/P2, P4 mit CAN | Offen · Rotation, Geradeausfahrt und vier Vektorziele nach FA-07/06/03 erneut messen. |
+| NFA-18 | IT-11 | PF1 | K5 | G3 | P-CAN3 | Offen · Stillstand v und omega null nach Abschnitt 13.5 erst nach Bodenfreigabe belegen. |
+| SIA-11 | IT-11 | PF1 | K5 | G3 | P-CAN3 | Offen · Uebergaenge aller fuenf Modi und Verriegelung der Quelle am Pruefstand nachweisen. |
+| SIA-12 | IT-11 | PF1 | K5 | G3 | P-CAN3 | Offen · Ausfall nach erster Meldung und Verhalten vor erstem Frame getrennt messen. 0x220 allein reicht nicht. |
+| SIA-13 | IT-11 | PF1 | K5 | G3 | P-CAN3 | Offen · CAN-Notstopp ohne Pi-Anwendung bis zu beiden Ausgaengen innerhalb 50 ms nachweisen. |
+| SIA-14 | IT-11 | PF1 | K5 | G3 | P-CAN3, PR1 | Beleg · Frame ohne Agent am 25.12.2026 mit Sensor 3.2.0 gemessen. Wiederholung im Betriebsmodus offen. |
+| SIA-16 | SV-04 | PF1 | K5, K6 | G3, Z1 | P-CAN3 | Offen · Rueckkehr im Stand bestaetigen, ohne Flashen im System wiederholen. |
+| FA-29 | IT-09 | PF3 | K6 | Z1 | P5, CAN-Wiederholung | Offen · Befehlslatenz je Achse getrennt von der Bewegungsdauer belegen. Messende und Regel der zweiten Achse vorab festlegen. |
+| SA-12 | SV-04 | PF1 | K6 | Z1 | P-CAN3 | Offen · Ein Gateway fuer SocketCAN in beiden Richtungen einschliesslich Fahrbefehl belegen. |
+| SA-16 | SV-04 | PF1 | K6 | Z1 | P-CAN3 | Offen · USB nur fuer Service, keine Betriebsdaten beider Steuergeraete im CAN-Betrieb. |
+| FA-23 | T-12, IT-12, T-13 | PF3 | K7, K8b, K10 | K7, K8b, Z2 | P-AD1, P-AD3 | Offen · Simulationsdaten in K7, gemeinsame Radar-/LiDAR-Kennung erst mit Fusion in K8b, reale Wiederholung in K10. |
+| FA-31 | T-16 | PF2 | K7 | K7 | Kettenprotokoll T-16 | Offen · Simuliertes Ereignis bis Fahrbefehl messen. Vorschlagswert vor Bewertung entscheiden. |
+| SA-13 | T-12 | PF3 | K7 | K7 | P-AD1 | Offen · Simulator mit Transformation und mindestens 10 Hz auf `/radar/targets`. |
+| SA-14 | IT-12 | PF2 | K7, K8b | K7, K8b | P-AD1 | Offen · Nachrichtenvertrag in K7 versionieren und in K8b mindestens 5 Hz messen. |
+| SA-18 | T-12, T-13 | PF1 | K7, K10 | K7, Z2 | P-AD1, P-AD3 | Offen · Simulator und realen Bus auf null Rohdaten-Nachrichten pruefen, VZ-3 beachten. |
+| SA-22 | T-16 | PF2 | K7 | K7 | Kettenprotokoll T-16 | Offen · Zeitmarken und Schnittstellen aller Kettenglieder mit Simulator pruefen. |
+| FA-18 | IT-19, IT-12 | PF2 | K8a, K8b | K8a, K8b | P-AD1 | Offen · Zeitstempelversatz bis zur Wahrnehmung und bei der Fusion <= 50 ms. |
+| FA-32 | IT-19 | PF2 | K8a | K8a | P-AD1 | Offen · Erkennung und Fehlalarme ueber 100 Referenzbilder nach Entscheidung der Vorschlagswerte pruefen. |
+| FA-19 | IT-12 | PF2 | K8b | K8b | P-AD1 | Offen · Statisches Ziel mit mindestens 90 % Kennungskonstanz ueber 5 s. |
+| FA-20 | IT-15 | PF2 | K9a | K9a | P-AD2 | Offen · Prognose nach 1 s gegen vermessene Referenztrajektorie pruefen. |
+| FA-21 | IT-13 | PF2 | K9b | K9b | P-AD2 | Offen · Mindestens fuenf Zustaende, Umschaltung <= 200 ms und Verhalten bei fehlender Prognose. |
+| FA-22 | IT-14, IT-04, IT-06, SV-05 | PF2 | K9c | K9c | P-AD2 | Offen · Zehn kollisionsfreie Ziele bei mindestens 2 Hz. IT-04/06 unter aktiver Kette wiederholen. |
+| NFA-17 | IT-14 | PF2 | K9c | K9c | P-AD2 | Offen · Sensorzeitmarke bis Solltrajektorie, p95 <= 200 ms. |
+| SA-17 | T-13 | PF3 | K10 | Z2 | P-AD3 | Offen · Vor Beschaffung SPI3 gegen Radar-ECU klaeren (VZ-3), dann Rate und Entfernungsfehler messen. |
 
 ### 6.3 Von v2 beruehrte Bestandsanforderungen
 
 | Anforderung (L1) | Aenderung | Ab Paket |
 | --- | --- | --- |
+| FA-03 | IT-05 belegt die vier Nav2-Zielposen. Zur Vektorfahrt fehlen Messwerte. IT-06 mit Position und Winkel je Versuch nach AP04 pruefen. | K5 |
+| FA-10 | Bestand. Vier Wegpunkte in P4. Zehn kollisionsfreie Zielanfahrten gesondert fuer SV-04 belegen. | K6 |
+| FA-16 | IT-07 mit mindestens 80 % Erfolg und absolutem Versatz unter 2 cm bei jeder erfolgreichen Fahrt wiederholen. Keine Ladepruefung. | Bestand, Wiederholung vor Systemabnahme |
 | SA-01, SA-02 | Status "ersetzt durch SA-16" (micro-ROS/UART nur noch SERVICE) | K6 |
 | SA-03 | CAN wird von "redundanter Pfad" zu Runtime-Pfad; Prio SOLL → MUSS | K5 |
 | SA-04 | Kfz-Pendant "Signalliste CAN-DB" wird durch SA-10 konkret erfuellt | K2 |
 | NFA-10 | Schwellwert < 0,1 % gilt fuer CAN als Kriterium von G1; NFA-19 selbst fordert <= 1 % | G1 |
-| SIA-04, SIA-05 | Bleiben gueltig; SIA-17 ergaenzt schnelleren CAN-Kommando-Timeout | K4 |
+| SIA-04, SIA-05 | SIA-04 ueberwacht die serielle Befehlsquelle. SIA-05 bleibt unabhaengig vom CAN-Pfad. Bei CAN_PRIMARY gilt die CAN-Frist aus SIA-17. | K4, K5 |
 | FA-13, NFA-09 | Werden unter Volllast der Bedien- und Leitstandsebene pruefpflichtig (NFA-21, BA-05) | K3 |
 | SA-09 | micro-ROS-MTU-Grenze verliert nach K6 die Runtime-Relevanz (nur SERVICE) | K6 |
 
@@ -598,10 +648,19 @@ K7 ist fuer MZ2, was K1 fuer MZ1 war: linke Seite des V.
 | G0 | K2-Freeze | T-09 bestanden; S-A-Vorher-Messung im P-CAN2 | DBC bleibt Entwurf ohne Tag; MZ2 startet trotzdem gegen den Entwurf |
 | G1 | K4 | NFA-19 mit < 0,1 % ueber 10 min (T-10) und NFA-21 (IT-09 erweitert) erfuellt | K4 blockiert; K3-Ergebnisse und MZ2 unberuehrt |
 | G2 | K5 | IT-10, T-14, T-15 bestanden; SIA-15 in K3 nachgewiesen (IT-18) | K5 blockiert; Shadow Mode bleibt aktiv zur Datensammlung |
-| G3 | K6 | IT-02, IT-03, IT-06 ueber CAN mit L1-Schwellwerten | Rueckfall auf micro-ROS (SIA-16); Ursachenanalyse |
+| G3 | K6 | IT-02, IT-03, IT-06 ueber CAN mit L1-Schwellwerten | Betrieb sperren, Ursache untersuchen, bewusste Rueckkehr nach L1 Abschnitt 13 (SIA-16) |
 | G4 | K10 | T-13 bestanden; K8a und K6 abgeschlossen | K10 verschoben; Kette laeuft weiter mit Simulator |
 
-Verteidigbare Zwischenstaende (jeder mit geschlossenem Nachweis):
+**Verbindlich ist die vorstehende Tabelle zusammen mit den zugehoerigen Pruefbedingungen in Abschnitt 4.** Die folgenden Ergaenzungen aus dem Arbeitsplan sind Vorschlaege. Die Entscheidung ueber jede Erweiterung steht aus. Eine Gate-Pruefung ersetzt keine Fahrfreigabe.
+
+| Bezug | Vorschlag fuer den naechsten Uebergang |
+|---|---|
+| G1 / AP08 | K3 vor K4 vollstaendig nachweisen. Das bestehende Verlust- und Fehlerkriterium aus Abschnitt 4 fuer A1 und A2 jeweils 600 s anwenden. IT-10, IT-18, BA-04, BA-05 unter Last und D-01 dokumentieren. |
+| G2 / AP09 | T-11 im Schattenbetrieb ergaenzen. 50 Hz +/- 10 %, 8 Byte und keine Stellwirkung pruefen. Berechnete Stellgroesse nur als Vorpruefung werten. |
+| G3 / AP10 | IT-11 fuer alle Modi vor Bewegung am Pruefstand, Bodenanteile erst nach eigener Freigabe. SIA-11 bis SIA-14, SIA-17, SIA-21, Stillstand nach NFA-18 und p95 <= 40 ms bis zur wirksamen Stellgroesse nach NFA-14 belegen. |
+| G4 / AP11 | VZ-3 vor Beschaffung klaeren. Fuer reale Fusion zusaetzlich K8b nachweisen. SV-05 mit realen Daten vom Ergebnis mit Simulator trennen. |
+
+**Verteidigbare Zwischenstaende** (jeweils mit geschlossenem Nachweis)
 
 1. Nach K2: CAN-Signalkatalog als DBC (Kfz-Pendant: OEM-Signaldatenbank), T-09.
 2. Nach K6: MZ1 geschlossen — Fahrzeug faehrt ueber CAN, micro-ROS ist Diagnosepfad, SV-04.
@@ -609,6 +668,8 @@ Verteidigbare Zwischenstaende (jeder mit geschlossenem Nachweis):
 4. Nach jedem weiteren Paket: eine Winner-Stufe real, Rest Simulator/Stub.
 
 ## 8 Entscheidungen
+
+**Einordnung D-01.** Der Tausch ist beschlossen und noch nicht vollzogen. K2b ersetzt die Brueckenmessung `A1-B2`. Profil A1 wurde am 27.12.2026 auf dem MCP2515 mit 4.3.0 und 3.3.0 gemessen. Ein A2-Lauf auf dem vorhandenen Controller vor dem Umbau ist ein Vorschlag. Er hebt D-01 nicht auf. Ein A1-Ergebnis gilt nur fuer seinen Messstand.
 
 ### 8.1 Entschieden (D-01, D-02 und D-05 am 2026-09-03, D-06 und D-11 am 2026-12-26)
 
@@ -618,7 +679,7 @@ Verteidigbare Zwischenstaende (jeder mit geschlossenem Nachweis):
 | D-02 | Dritter XIAO ESP32-S3 als Radar-ECU, reiner CAN-Knoten, Objektliste ueber CAN | Drive-ECU 11/11 Pins, Sensor-ECU >= 7/11; Radar braucht 5. Alle USB-Ports belegt → Knoten ohne USB, Versorgung aus 5-V-Rail, Flashen am Laptop. Entspricht dem Kfz-Muster Radarsteuergeraet mit Objektliste | K2 (Node RADAR_ECU, 0x300 ff.), S-B, K10 |
 | D-05 | Timeout des CAN-Kommandos im Modus `CAN_PRIMARY`: 300 ms. Entschieden in K1 am 2026-09-03 (Arbeitsplan K0–K2, K1.4), hier nachgetragen am 2026-12-25 | Der Fahrbefehl kommt zyklisch mit 50 Hz; 15 ausbleibende Nachrichten in Folge gelten als Ausfall der Quelle. Der Wert liegt unter dem Failsafe-Timeout von 500 ms, damit der schnellere Pfad schneller abgesichert ist (L1 Abschnitt 13.3) → 300 ms. Bestaetigung mit den Ankunftsluecken von 0x400 aus dem Modus `CAN_SHADOW` in K4 | Abschnitt 4; L1 SIA-17 und NFA-18 mit Abschnitt 13.5 |
 | D-06 | ID-Vergabe: Es gelten die Kennungen der Anforderungsliste L1. Die doppelt belegten Kennungen dieses Plans sind zusammengelegt oder neu nummeriert (Abschnitt 1.7). Neue Kennungen vergibt nur noch L1 | L1 und dieser Plan hatten ab FA-18, NFA-13, SA-11, SIA-11, T-10 und IT-11 dieselben Nummern verschieden belegt; nach Annahme A3 gelten die Kennungen aus K1 → Plan umbenannt, neue Anforderungen und Testfaelle in L1 v1.10 aufgenommen. Freigegeben am 2026-12-26 (VZ-2) | Alle Tabellen |
-| D-11 | Bleibt der Fahrbefehl aus ROS 2 am Gateway 300 ms aus, sendet das Gateway den Nullbefehl mit 50 Hz weiter. Kommt wieder ein Fahrbefehl, faehrt der Roboter ohne Moduswechsel weiter. Die Nummer D-10 ist fuer die Vorrangregel aus K3 vorgesehen | Der Joystick sendet alle 100 ms, Nav2 alle 50 ms; ein ausgefallener Joystick-Befehl (Luecke 200 ms) loest keinen Stopp aus, zwei in Folge (300 ms) liegen an der Grenze. Eine Sendepause statt des Nullbefehls wuerde den CAN-Timeout anhaengen: rund 650 statt hoechstens 400 ms bis Motor-PWM 0 → Nullbefehl nach 300 ms. Freigegeben am 2026-12-26 (VZ-18), Bestaetigung der Frist in K4 | K4, K5; L1 SA-11, SIA-20, SIA-21, Abschnitte 13.3 und 13.5 |
+| D-11 | Bleibt der Fahrbefehl aus ROS 2 am Gateway 300 ms aus, sendet das Gateway den Nullbefehl mit 50 Hz weiter. Kommt wieder ein Fahrbefehl, faehrt der Roboter ohne Moduswechsel weiter. D-10 ist als lokale Arbeitsregel in Abschnitt 8.2 dokumentiert | Der Joystick sendet alle 100 ms, Nav2 alle 50 ms; ein ausgefallener Joystick-Befehl (Luecke 200 ms) loest keinen Stopp aus, zwei in Folge (300 ms) liegen an der Grenze. Eine Sendepause statt des Nullbefehls wuerde den CAN-Timeout anhaengen: rund 650 statt hoechstens 400 ms bis Motor-PWM 0 → Nullbefehl nach 300 ms. Freigegeben am 2026-12-26 (VZ-18), Bestaetigung der Frist in K4 | K4, K5; L1 SA-11, SIA-20, SIA-21, Abschnitte 13.3 und 13.5 |
 
 ### 8.2 Offen
 
@@ -626,16 +687,17 @@ Verteidigbare Zwischenstaende (jeder mit geschlossenem Nachweis):
 | --- | --- | --- | --- | --- |
 | D-03 | Ebene der Winner-Kette in der Anforderungsliste | (a) neue Ebene D "Automatisiertes Fahren"; (b) Erweiterung Ebene A und C | K7 | Anforderungsliste, Terminologie-Norm |
 | D-04 | Projektfrage fuer MZ2 | (a) Zuordnung zu PF1–PF3; (b) neue Projektfrage. L1 fuehrt die Funktionskette bis dahin unter PF2, die Radaranforderungen unter PF3 | K7 | Abdeckungstabelle 8.3 der L1 |
-| D-07 | Schnitt der Kommandoframes | (a) VCU_DRIVE_COMMAND + VCU_SENSOR_COMMAND wie hier; (b) zusaetzlich VCU_HARDWARE_COMMAND fuer LED-PWM und Motor-Limit (heute /hardware_cmd an beide Knoten) | K2 | DBC, SA-19, SA-21 |
+| D-07 | Schnitt der Kommandoframes | `motor_limit_percent` steht bereits in 0x400. LED-PWM und Aufteilung der Hardwarebefehle vor der Integration entscheiden und mit der DBC abgleichen. | Restpunkt K2 vor K4 | DBC, SA-19, SA-21 |
 | D-08 | Debug-UART der Radar-ECU an die GPIO-UART des Pi 5 | (a) ja (9/11 Pins); (b) nein, Diagnose nur ueber 0x3F0 | S-B | K10 |
 | D-09 | Ursache BA-05 | (a) blockierender Callback (Gemini synchron); (b) Scheduling/CPU-Last; (c) Browser/WebSocket | Diagnoseleiter in K3 | NFA-21, Behebung in K3 |
+| D-10 | Wie wird die manuelle Fuehrung in K3 zurueckgegeben? | [AP02, lokale Arbeitsregel](bericht-ap02.md#d10) vom 27.12.2026. Joystick einschliesslich Null hat Vorrang bis zur ausdruecklichen Rueckgabe. Nur ein gueltiges Ziel mit frischer Rueckmeldung und ein neuer Befehl erlauben Wiederanfahrt. | Bestaetigung in K3 vor K4 offen | SIA-15, IT-18, IT-09 |
 | ID offen | Anbindung des Radars BGT60TR13C: D-02 (8.1) und SA-17 (L1) widersprechen sich (`docs/plan/verzahnung-leitbuch-winner.md`, VZ-3) | (a) Radar-ECU als dritter CAN-Knoten nach D-02; (b) SPI3 am Pi 5 nach SA-17 | vor der Beschaffung des Radars, spaetestens vor S-B und K10; zurueckgestellt am 2026-12-25 | SA-17, SA-18, Zielarchitektur, DBC (RADAR_ECU), S-B, K10 |
 
 ## 9 Bezugsdokumente und Quellen
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
-| L1 | Anforderungsliste L1 v1.15, 2026-12-27 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
+| L1 | Anforderungsliste L1 v1.17, 2026-12-27 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
 | COMM | docs/architecture/communication.md | Dual-Path-Bestand, CAN-Notstopp 0x120/0x141, Latenz < 20 ms |
 | K1 | docs/architecture/signalbedarf.md | Signalbedarf, Betriebsmodi, Safety-Regeln (A1) |
 | PLAN-v1 | Ausbauplan K0–K10, Gesamtueberblick nach K0 und K1 | Paketinhalte, Befunde BA-01–BA-04, T-09, P-CAN2 |

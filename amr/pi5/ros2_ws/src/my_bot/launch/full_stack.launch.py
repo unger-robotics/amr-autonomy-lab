@@ -22,13 +22,15 @@ Verwendung:
 
 import os
 import signal
+from typing import TypedDict
 
-from launch import LaunchDescription
+from launch import LaunchContext, LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
     EmitEvent,
     ExecuteProcess,
     IncludeLaunchDescription,
+    OpaqueFunction,
     RegisterEventHandler,
     SetEnvironmentVariable,
 )
@@ -39,11 +41,31 @@ from launch.events.process import SignalProcess
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import LifecycleNode, Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import ExecutableInPackage, FindPackageShare
 from my_bot.lifecycle_start import activate_on_start
 
 
-def generate_launch_description():
+class StopOrder(TypedDict):
+    """Halte beim Herunterfahren die Reihenfolge von Sendern und Agenten fest."""
+
+    shutdown: bool
+    senders: list[Node]
+    agents: list[ExecuteProcess]
+
+
+def _validate_command_sources(context: LaunchContext) -> None:
+    """Verhindere zwei direkte Fahrquellen vor dem Start des ersten Prozesses."""
+
+    def enabled(argument: str) -> bool:
+        return IfCondition(LaunchConfiguration(argument)).evaluate(context)
+
+    if not enabled("use_cliff_safety") and enabled("use_dashboard") and enabled("use_nav"):
+        raise RuntimeError("SIA-15 verlangt die Sicherheitslogik für Dashboard und Nav2 zusammen.")
+
+
+def generate_launch_description() -> LaunchDescription:
+    """Starte die gewählten Knoten mit getrennten Eingängen für die Sicherheitslogik."""
     # --- Paket-Pfade ---
     my_bot_share = FindPackageShare("my_bot")
     nav2_bringup_share = FindPackageShare("nav2_bringup")
@@ -119,7 +141,7 @@ def generate_launch_description():
     declare_use_cliff_safety = DeclareLaunchArgument(
         "use_cliff_safety",
         default_value="True",
-        description="Cliff-Safety cmd_vel-Multiplexer",
+        description="Sicherheitslogik mit D-10. False nur für getrennte Einzelversuche.",
     )
     declare_use_audio = DeclareLaunchArgument(
         "use_audio",
@@ -129,8 +151,8 @@ def generate_launch_description():
     declare_use_can = DeclareLaunchArgument(
         "use_can",
         default_value="False",
-        description="CAN-to-ROS2 Bridge: Sensor-Topics via SocketCAN statt micro-ROS "
-        "(IMU 50 Hz, kein XRCE-DDS Overhead). Erfordert Sensor-Node CAN-Transceiver.",
+        description="CAN-Brücke. Mit Sensor-Agent passiv auf /can/* ohne Servosendung. "
+        "Ohne Sensor-Agent auf den bisherigen Sensor-Topics.",
     )
     declare_use_respeaker = DeclareLaunchArgument(
         "use_respeaker",
@@ -493,7 +515,7 @@ def generate_launch_description():
     # sigterm_timeout (5 s) selbst zu SIGTERM, nach weiteren 5 s zu SIGKILL.
     agents = [micro_ros_agent_drive, micro_ros_agent_sensor]
     stop_senders = [cliff_safety_node, dashboard_node_without_remap]
-    stop_order = {"shutdown": False, "senders": [], "agents": []}
+    stop_order: StopOrder = {"shutdown": False, "senders": [], "agents": []}
 
     def terminate(running):
         return [
@@ -561,14 +583,14 @@ def generate_launch_description():
     )
 
     # --- 11. CAN-to-ROS2 Bridge (SocketCAN, optional) ---
-    # Publiziert Sensor-Topics (/imu, /cliff, /range/front, /battery,
-    # /battery_shutdown) via CAN statt micro-ROS Serial.
-    # micro-ROS Sensor-Agent bleibt aktiv fuer Subscriber
-    # (/servo_cmd, /hardware_cmd, /odom).
+    # Mit Sensor-Agent ausschließlich passive Ausgänge unter /can/, ohne Servo-Rückkanal.
     can_bridge_node = Node(
         package="my_bot",
         executable="can_bridge_node",
         name="can_bridge_node",
+        parameters=[
+            {"passive": ParameterValue(LaunchConfiguration("use_sensors"), value_type=bool)}
+        ],
         output="screen",
         condition=IfCondition(LaunchConfiguration("use_can")),
     )
@@ -632,6 +654,7 @@ def generate_launch_description():
             declare_use_tts,
             declare_use_respeaker,
             declare_use_voice,
+            OpaqueFunction(function=_validate_command_sources),
             # Nodes / Prozesse
             mark_processes,
             launch_guard,

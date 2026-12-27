@@ -11,10 +11,14 @@
 #include "cliff_sensor.hpp"
 #include "sensor_bus.hpp"
 #include "stop_event.hpp"
+#ifdef AMR_IT10_TRACE
+#include "source_trace.hpp"
+#endif
 #include "twai_can.hpp"
 #include "ros_topics.hpp"
 #include "usb_transport.hpp"
 #include "xrce_heartbeat.hpp"
+#include "sensor_status_led.hpp"
 #include <algorithm>
 #include <cmath>
 #include <micro_ros_platformio.h>
@@ -68,6 +72,9 @@ portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 struct Shared {
     BusState data;
     Command cmd;
+#ifdef AMR_IT10_TRACE
+    uint32_t range_cycle = 0;
+#endif
     float encoder_heading = 0, distance_m = 0;
     bool cliff = true;
     uint32_t heartbeat = 0;
@@ -180,6 +187,9 @@ void busTask(void *) {
 void sensorTask(void *) {
     TickType_t wake = xTaskGetTickCount();
     Event edge, shutdown;
+#ifdef AMR_IT10_TRACE
+    uint32_t range_cycle = 0;
+#endif
     bool range_new = false;
     for (uint32_t step = 0;; ++step) { // Schritte zu 5 ms fuer den CAN-Sendeplan
         const bool cliff = cliff_sensor.isCliffDetected();
@@ -195,10 +205,21 @@ void sensorTask(void *) {
                 edge.lost();
                 shutdown.lost();
             }
-            edge.publish(cliff, amr::can::slot_cliff.due(step),
-                         [](bool flag) { return can.sendCliff(flag); });
-            shutdown.publish(stop, amr::can::slot_battery_shutdown.due(step),
-                             [](bool flag) { return can.sendBatteryShutdown(flag); });
+            edge.publish(cliff, amr::can::slot_cliff.due(step), [&](bool flag) {
+#ifdef AMR_IT10_TRACE
+                // Ein nachgeholter Stopp darf nicht den aktuellen Messschlüssel erhalten.
+                amr::trace::can_path.record(amr::can::id_cliff, flag == cliff ? step + 1U : 0U);
+#endif
+                return can.send_cliff(flag);
+            });
+            shutdown.publish(stop, amr::can::slot_battery_shutdown.due(step), [&](bool flag) {
+#ifdef AMR_IT10_TRACE
+                amr::trace::can_path.record(amr::can::id_battery_shutdown,
+                                            data.power.fresh(now) && flag == stop ? data.power.stamp
+                                                                                  : 0U);
+#endif
+                return can.send_battery_shutdown(flag);
+            });
         }
         if (amr::can::slot_range_trigger.due(step))
             sonar.trigger();
@@ -206,6 +227,9 @@ void sensorTask(void *) {
         if (sonar.tryRead(amr::sensor::us_to_meters_factor, amr::sensor::us_max_range_m,
                           amr::timing::us_timeout_us, dist)) {
             portENTER_CRITICAL(&mux);
+#ifdef AMR_IT10_TRACE
+            shared.range_cycle = ++range_cycle;
+#endif
             shared.distance_m = dist;
             portEXIT_CRITICAL(&mux);
             range_new = true;
@@ -213,21 +237,36 @@ void sensorTask(void *) {
         if (can_ok) {
             const auto &m = data.motion;
             bool current = m.valid && now - m.stamp < amr::timing::imu_publish_period_ms;
-            if (amr::can::slot_imu_accel.due(step) && current)
-                can.sendImuAccel(m.ax, m.ay, m.az, m.gz);
-            if (amr::can::slot_imu_heading.due(step) && current)
-                can.sendImuHeading(m.heading);
+            if (amr::can::slot_imu_accel.due(step) && current) {
+#ifdef AMR_IT10_TRACE
+                amr::trace::can_path.record(amr::can::id_imu_accel, m.stamp);
+#endif
+                can.send_imu_acceleration(m.ax, m.ay, m.az, m.gz);
+            }
+            if (amr::can::slot_imu_heading.due(step) && current) {
+#ifdef AMR_IT10_TRACE
+                amr::trace::can_path.record(amr::can::id_imu_heading, m.stamp, m.heading);
+#endif
+                can.send_imu_heading(m.heading);
+            }
             if (amr::can::slot_range.due(step) && range_new) {
                 range_new = false;
-                can.sendRange(sonar.lastDistance());
+#ifdef AMR_IT10_TRACE
+                amr::trace::can_path.record(amr::can::id_range, range_cycle);
+#endif
+                can.send_range(sonar.lastDistance());
             }
-            if (amr::can::slot_battery.due(step) && data.power.fresh(now))
-                can.sendBattery(data.power.voltage, data.power.current, data.power.watts);
+            if (amr::can::slot_battery.due(step) && data.power.fresh(now)) {
+#ifdef AMR_IT10_TRACE
+                amr::trace::can_path.record(amr::can::id_battery, data.power.stamp);
+#endif
+                can.send_battery(data.power.voltage, data.power.current, data.power.watts);
+            }
             if (amr::can::slot_heartbeat.due(step))
-                can.sendHeartbeat(current, data.power.fresh(now), data.servo_ok, stop, true,
-                                  data.read_errors, data.servo_errors, data.servo_writes);
+                can.send_heartbeat(current, data.power.fresh(now), data.servo_ok, stop, true,
+                                   data.read_errors, data.servo_errors, data.servo_writes);
             twai_message_t rx{};
-            for (int count = 0; count < 16 && can.receiveMessage(rx); ++count) {
+            for (int count = 0; count < 16 && can.receive_message(rx); ++count) {
                 if (!rx.rtr && !rx.extd && rx.identifier == amr::can::id_servo_cmd_rx &&
                     rx.data_length_code == 4) {
                     int16_t pan, tilt;
@@ -401,19 +440,8 @@ template <class Msg> rcl_ret_t publish(rcl_publisher_t &pub, const Msg &msg) {
 
 // Core 0 kommuniziert ausschliesslich ueber RAM.
 void loop() {
-    // Inter-Core Watchdog: Core 1 Heartbeat pruefen
-    static uint32_t last_hb = 0;
-    static uint32_t hb_miss_count = 0;
-    uint32_t hb = snapshot().heartbeat;
-    if (hb == last_hb) {
-        if (++hb_miss_count > amr::timing::watchdog_miss_limit) {
-            // Core 1 blockiert — LED Dauer-An als Warnung
-            digitalWrite(amr::hal::pin_led_internal, LOW);
-        }
-    } else {
-        hb_miss_count = 0;
-    }
-    last_hb = hb;
+    static amr::sensors::SensorStatusLed status_led;
+    status_led.update(snapshot().heartbeat);
 
     rclc_executor_spin_some(&executor, RCL_MS_TO_NS(10));
     delay(1);
@@ -425,23 +453,20 @@ void loop() {
         rmw_uros_sync_session(amr::timing::time_sync_timeout_ms);
     }
 
-    // LED-Heartbeat
-    static uint32_t hb_counter = 0;
-    static bool hb_on = false;
-    if (++hb_counter > 20) {
-        hb_counter = 0;
-        hb_on = !hb_on;
-        digitalWrite(amr::hal::pin_led_internal, hb_on ? LOW : HIGH);
-    }
-
     const auto sample = snapshot();
     const auto &power = sample.data.power;
     static Event shutdown;
     const auto now = millis();
-    shutdown.publish(now, power.stop(now), amr::timing::battery_publish_period_ms, [](bool active) {
-        msg_bat_shutdown.data = active;
-        return publish(pub_battery_shutdown, msg_bat_shutdown) == RCL_RET_OK;
-    });
+    shutdown.publish(now, power.stop(now), amr::timing::battery_publish_period_ms,
+                     [&](bool active) {
+#ifdef AMR_IT10_TRACE
+                         amr::trace::reference_path.record(
+                             amr::can::id_battery_shutdown,
+                             power.fresh(now) && active == power.stop(now) ? power.stamp : 0U);
+#endif
+                         msg_bat_shutdown.data = active;
+                         return publish(pub_battery_shutdown, msg_bat_shutdown) == RCL_RET_OK;
+                     });
     // --- 1. Cliff publizieren (20 Hz) ---
     static unsigned long last_pub_cliff = 0;
     if (millis() - last_pub_cliff >= amr::timing::cliff_publish_period_ms) {
@@ -450,6 +475,9 @@ void loop() {
             last_pub_cliff = millis();
 
         msg_cliff.data = sample.cliff;
+#ifdef AMR_IT10_TRACE
+        amr::trace::reference_path.record(amr::can::id_cliff, sample.heartbeat);
+#endif
         rcl_ret_t rc = publish(pub_cliff, msg_cliff);
         if (rc != RCL_RET_OK) {
             digitalWrite(amr::hal::pin_led_internal, LOW);
@@ -471,6 +499,9 @@ void loop() {
         msg_range.header.stamp.nanosec = (uint32_t)(t % 1000000000LL);
         msg_range.range = dist;
 
+#ifdef AMR_IT10_TRACE
+        amr::trace::reference_path.record(amr::can::id_range, sample.range_cycle);
+#endif
         rcl_ret_t rc = publish(pub_range, msg_range);
         if (rc != RCL_RET_OK) {
             digitalWrite(amr::hal::pin_led_internal, LOW);
@@ -511,6 +542,10 @@ void loop() {
             msg_imu.linear_acceleration_covariance[0] = 0.1;
             msg_imu.linear_acceleration_covariance[4] = 0.1;
             msg_imu.linear_acceleration_covariance[8] = 0.1;
+#ifdef AMR_IT10_TRACE
+            amr::trace::reference_path.record(amr::can::id_imu_accel, m.stamp);
+            amr::trace::reference_path.record(amr::can::id_imu_heading, m.stamp, m.heading);
+#endif
             rcl_ret_t imu_rc = publish(pub_imu, msg_imu);
             if (imu_rc != RCL_RET_OK) {
                 digitalWrite(amr::hal::pin_led_internal, LOW);
@@ -537,6 +572,9 @@ void loop() {
         msg_bat.power_supply_technology =
             sensor_msgs__msg__BatteryState__POWER_SUPPLY_TECHNOLOGY_LION;
         msg_bat.present = true;
+#ifdef AMR_IT10_TRACE
+        amr::trace::reference_path.record(amr::can::id_battery, power.stamp);
+#endif
         rcl_ret_t bat_rc = publish(pub_battery, msg_bat);
         if (bat_rc != RCL_RET_OK) {
             digitalWrite(amr::hal::pin_led_internal, LOW);

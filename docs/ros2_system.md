@@ -82,7 +82,7 @@ Alle Knoten werden ueber `full_stack.launch.py` orchestriert. Optionale Knoten s
 | `/vision/enable` | `std_msgs/Bool` | — | Reliable | dashboard_bridge (Pub), gemini_semantic_node und tts_speak_node (Sub) | AI-Schalter |
 | `/vision/detections` | `std_msgs/String` | ~5 Hz | Reliable | hailo_udp_receiver (Pub) | Hailo-8L YOLOv8 (JSON) |
 | `/vision/semantics` | `std_msgs/String` | — | Reliable | gemini_semantic_node (Pub) | Gemini Szenenbeschreibung (JSON) |
-| `/diagnostics/can` | `diagnostic_msgs/DiagnosticArray` | — | Reliable | can_bridge_node (Pub) | CAN-Bus Diagnostik |
+| `/can/health` | `std_msgs/String` (JSON) | 2 Hz | Reliable | can_bridge_node (Pub) | Empfangsalter, ECU-Status und beobachtete Busfehler |
 | `/audio/play` | `std_msgs/String` | — | Reliable | cliff_safety_node (Pub), dashboard_bridge (Pub), audio_feedback_node (Sub) | WAV-Dateiname |
 | `/audio/volume` | `std_msgs/Int32` | — | Reliable | dashboard_bridge (Pub), audio_feedback_node (Sub) | Lautstaerke 0–100% |
 | `/camera/image_raw` | `sensor_msgs/Image` | — | Reliable | v4l2_camera_node (Pub) | Kamerabild 640x480 bgr8 |
@@ -132,7 +132,7 @@ Alle Parameter fuer `full_stack.launch.py`:
 | `use_vision` | `False` | Vision-Pipeline (Hailo + Gemini) |
 | `use_cliff_safety` | `True` | Cliff-Safety cmd_vel-Multiplexer |
 | `use_audio` | `False` | Audio-Feedback (MAX98357A I2S) |
-| `use_can` | `False` | CAN-to-ROS2-Bridge (SocketCAN) |
+| `use_can` | `False` | Bei `use_sensors:=True` passiv auf `/can/*`, sonst aktive CAN-Brücke |
 | `use_tts` | `False` | TTS-Sprachausgabe (gTTS, Deutsch) |
 | `use_respeaker` | `False` | ReSpeaker DoA/VAD (USB, pyusb) |
 | `use_voice` | `False` | Sprachsteuerung (erfordert `use_respeaker:=True`, Gemini Audio-STT primaer / faster-whisper Fallback) |
@@ -243,7 +243,7 @@ cliff_safety_node ──→ /audio/play ──→ audio_feedback_node (einmalige
 ```
 
 **Funktionsweise:**
-- Normalbetrieb: Twist-Nachrichten werden an `/cmd_vel` weitergeleitet
+- Der Joystick behaelt ab dem ersten Befehl einschliesslich Null den Vorrang bis zur [Rueckgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2). Der Knoten prueft den neuen Reglereingang `/cmd_vel_nav` und leitet ausschliesslich den ausgewaehlten und geprueften Sollwert an `/cmd_vel` weiter.
 - Cliff (`/cliff` = true): Blockiert alle Fahrbefehle, sendet Null-Twist (20 Hz)
 - Ultraschall < 100 mm: Blockiert Vorwaertsfahrt, Freigabe > 140 mm (Hysterese)
 - `/cliff` oder `/range/front` aelter als 0,5 s oder noch nie empfangen: Blockiert Vorwaertsfahrt, Rueckwaerts und Drehung bleiben frei. Eine laufende Vorwaertsfahrt endet mit einem Null-Twist. Nach der Rueckkehr der Werte faehrt der Roboter erst mit einem neuen Fahrbefehl weiter
@@ -256,6 +256,8 @@ cliff_safety_node ──→ /audio/play ──→ audio_feedback_node (einmalige
 - Nav2: separat konfiguriert auf `/nav_cmd_vel`
 
 ### Datenfluss ohne Cliff-Safety
+
+Nur als getrennter Einzelversuch. Der Launch verweigert Dashboard und Nav2 zusammen, wenn die Sicherheitslogik deaktiviert ist.
 
 ```
 Nav2 / Dashboard ──→ /cmd_vel ──→ Drive-Node

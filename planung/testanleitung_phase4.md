@@ -119,6 +119,8 @@ cd amr/docker/
 5. SLAM baut waehrenddessen die Karte auf
 6. Ergebnisse (Odometrie-Genauigkeit) werden als JSON gespeichert
 
+**Abnahme von IT-06 nach FA-03.** Die Vektorfahrt steuert über `/dashboard_cmd_vel`. Alle vier Ziele müssen nach der jeweiligen Fahrt vor der Folgedrehung in `odom` gemessen sein. Je Ziel gelten gleichzeitig höchstens 0,03 m Positionsfehler und 0,05 rad absoluter Gierfehler. Ein fehlender oder ungültiger Messpunkt verhindert das Bestehen.
+
 #### Schritt 2: Karte speichern
 
 Nach dem cmd_vel-Durchlauf die aktuelle SLAM-Karte sichern:
@@ -160,10 +162,10 @@ cd amr/docker/
 6. Bei blockiertem Pfad: Recovery-Verhalten beobachten (Spin/Backup/Wait)
 7. Ergebnisse werden als JSON + Markdown-Report gespeichert
 
-**Akzeptanzkriterien (Schritt 3 — Nav2):**
-- Alle 4 Waypoints erreicht (Status: ERREICHT)
-- xy-Fehler < 0,10 m pro Waypoint
-- Gier-Fehler < 0,15 rad (~8,6 Grad) pro Waypoint
+**Abnahme von IT-05 nach FA-03**
+
+- Alle vier Ziele mit Nav2-Status `ERREICHT` und je drei gültigen TF-Abfragen in `map`
+- Pro Ziel höchstens 0,03 m Positionsfehler und 0,05 rad absoluter Gierfehler
 - Keine physische Kollision (visuell, manuell)
 - Cliff-Safety aktiv (kein Kantensturz)
 
@@ -228,7 +230,8 @@ docker compose down
 
 **Akzeptanzkriterien:**
 - Erfolgsquote >= 80 % (mindestens 8 von 10 Versuchen)
-- Mittlerer lateraler Versatz < 2 cm (nur erfolgreiche Versuche)
+- IT-07 verlangt bei **jeder** erfolgreichen Fahrt einen absoluten lateralen Versatz unter 2 cm. Ein Ausreißer ab 2 cm verhindert das Bestehen. Die 5 cm der Andockerkennung bleiben ein separates Kriterium für den Fahrablauf.
+- Ein Timeout ab 60 s zählt als Fehlschlag. Die geplante Anzahl bleibt der Nenner. Bei einem fehlenden Versuch oder Versatzwert einer erfolgreichen Fahrt bleibt das Urteil unvollständig. Die automatische Kurzserie mit drei Versuchen ersetzt die Zehnerserie nicht.
 
 ---
 
@@ -251,9 +254,12 @@ Die JSON-Dateien werden im Container gespeichert:
 
 ```bash
 cd amr/docker/
+./run.sh bash -c "cat /ros2_ws/build/my_bot/my_bot/nav_square_results.json"
 ./run.sh bash -c "cat /ros2_ws/build/my_bot/my_bot/nav_results.json"
 ./run.sh bash -c "cat /ros2_ws/build/my_bot/my_bot/docking_results.json"
 ```
+
+Alle drei Dateien enthalten `complete`, `all_passed` und `result`. `nav_square_results.json` dokumentiert die Vektorfahrt in `odom`, `nav_results.json` die Nav2-Zielanfahrt in `map`.
 
 **nav_results.json** — Enthaltene Felder: `timestamp`, `all_passed`, `total_duration_s`,
 `waypoints[]` mit `waypoint` (Name), `status`, `soll`/`ist` (Pose), `xy_error`,
@@ -261,11 +267,13 @@ cd amr/docker/
 
 **docking_results.json** — Enthaltene Felder: `versuche[]` mit `erfolg`, `dauer_s`,
 `lat_versatz_cm`, `orient_fehler_deg`, `ultraschall_m`; `statistik` mit `erfolgsquote_pct`,
-`mittlerer_versatz_cm`.
+`mittlerer_versatz_cm` und `max_abs_offset_cm`. Nur der größte Betrag entscheidet über die Versatzgrenze.
 
 ## Gesamtbericht generieren
 
 ```bash
 cd amr/docker/
-./run.sh ros2 run my_bot validation_report
+./run.sh python3 /amr_scripts/validation_report.py /ros2_ws/build/my_bot/my_bot/
 ```
+
+Der eigenständige Bericht wird neben den JSON-Dateien gespeichert. Bei fehlenden oder durchgefallenen Kriterien liefert das Programm Code 1, auch wenn das Schreiben erfolgreich war.

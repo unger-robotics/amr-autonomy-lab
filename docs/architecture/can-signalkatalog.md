@@ -11,9 +11,9 @@ description: Aus der Signaldatenbank amr_vehicle.dbc erzeugte Uebersicht aller C
     Signaldatenbank, nicht in dieser Datei. Der Abgleich wird mit Testfall
     T-09 (`tests/test_can_dbc_check.py`, Schritt 5) geprueft.
 
-Die Signaldatenbank ist die alleinige Quelle fuer Kennungen, Nutzdatenlaengen,
-Bitlagen, Skalierungen und Zykluszeiten (SA-10). Byte-Order ist durchgehend
-Intel (Little Endian); float32-Signale entsprechen dem `memcpy` der Firmware.
+Die DBC definiert Kennungen, Nutzdatenlaengen, Bitlagen, Skalierungen und
+Zykluszeiten. Eigene Laufzeitdefinitionen bleiben offen (SA-10). Byte-Order ist
+Intel (Little Endian). float32-Signale entsprechen dem `memcpy` der Firmware.
 
 | Kennwert | Wert |
 | --- | --- |
@@ -27,7 +27,7 @@ Intel (Little Endian); float32-Signale entsprechen dem `memcpy` der Firmware.
 | Kennung | Name | Sender | Empfaenger | DLC | Zyklus [ms] | Offset [ms] | Sendeart |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0x110 | SENSOR_RANGE | SENSOR_ECU | PI_VCU | 4 | 100 | 15 | cyclic |
-| 0x120 | SENSOR_CLIFF | SENSOR_ECU | DRIVE_ECU, PI_VCU | 1 | 50 | 5 | cyclic |
+| 0x120 | SENSOR_CLIFF | SENSOR_ECU | DRIVE_ECU, PI_VCU | 1 | 50 | 5 | cyclicAndEvent |
 | 0x130 | SENSOR_IMU_ACC | SENSOR_ECU | PI_VCU | 8 | 20 | 0 | cyclic |
 | 0x131 | SENSOR_IMU_HEADING | SENSOR_ECU | PI_VCU | 4 | 20 | 10 | cyclic |
 | 0x140 | SENSOR_BATTERY | SENSOR_ECU | PI_VCU | 6 | 500 | 25 | cyclic |
@@ -121,7 +121,7 @@ S-03 Abstand voraus. Sendebedingung: jede erfolgreiche Ultraschallmessung im 100
 
 ### 0x120 SENSOR_CLIFF
 
-S-01 Kantenerkennung. Wird zusaetzlich vom Fahrkern empfangen (Sicherheitspfad ohne Zentralrechner, id_cliff_rx).
+S-01 Kantenerkennung. Zyklisch und bei Aenderung. Wird zusaetzlich vom Fahrkern empfangen (Sicherheitspfad ohne Zentralrechner, id_cliff_rx).
 
 | Signal | Startbit | Laenge | Typ | Faktor | Offset | Bereich | Einheit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -453,9 +453,9 @@ Wortlaut des datenbankweiten Kommentars in `amr_vehicle.dbc`:
 
 ```text
 Signaldatenbank des AMR (Ausbaupaket K2, Phasenplan v2.1).
-Alleinige Quelle fuer Kennungen, Nutzdatenlaengen, Bitlagen, Skalierungen und
-Zykluszeiten (SA-10). Firmware-Konstanten und die Pi-seitige Dekodierung werden
-hieraus abgeleitet, nicht parallel gepflegt.
+SA-10 fordert die DBC als alleinige Quelle fuer Kennungen, Nutzdatenlaengen,
+Bitlagen, Skalierungen und Zykluszeiten. Eigene Definitionen in Firmware und
+Pi-Dekodierung bestehen weiterhin.
 
 Byte-Order durchgehend Intel (Little Endian). Die float32-Signale sind ueber
 SIG_VALTYPE_ als IEEE-754-Gleitkomma gekennzeichnet und entsprechen dem memcpy

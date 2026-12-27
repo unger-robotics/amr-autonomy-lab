@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """CAN-to-ROS2 Bridge: Empfaengt SocketCAN-Frames und publiziert Sensor-Topics.
 
-Ersetzt die micro-ROS Publisher des Sensor-Nodes durch CAN-basierte
+Im passiven Vergleich laufen Sensor-Topics unter /can/ ohne Servosendung.
+Die aktive Brücke ersetzt die micro-ROS Publisher des Sensor-Nodes durch CAN-basierte
 Publikation. Vorteile gegenueber micro-ROS Serial:
 - Kein XRCE-DDS Overhead (Fragmentierung, ACK)
 - Separater physischer Kanal (1 Mbit/s CAN vs. 921600 Baud Serial)
@@ -10,12 +11,12 @@ Publikation. Vorteile gegenueber micro-ROS Serial:
 
 CAN-ID Layout (Sensor-Node 0x110-0x1F0):
   0x110: Range [float32 m]                     10 Hz
-  0x120: Cliff [uint8]                          20 Hz
+  0x120: Cliff [uint8]                          20 Hz + Event
   0x130: IMU Accel ax,ay,az + GyroZ [4x int16]  50 Hz
   0x131: IMU Heading [float32 rad]              50 Hz
   0x140: Battery V/I/P [uint16+int16+uint16]     2 Hz
   0x141: Battery Shutdown [uint8]                1 Hz + Event
-  0x1F0: Heartbeat [uint8+uint8]                 1 Hz
+  0x1F0: Heartbeat und Diagnose [8 Byte]                 1 Hz
 
 CAN-ID Layout (Pi 5 → Sensor-Node, Steuerung):
   0x150: Servo Cmd [2x int16 0.1°]             Event (max 10 Hz)
@@ -30,7 +31,7 @@ Blocking-Architektur: Eigener Thread liest CAN via select() (kein Polling,
 in den Executor-Thread dispatcht (thread-safe).
 """
 
-import contextlib
+import json
 import math
 import queue
 import select
@@ -39,6 +40,7 @@ import struct
 import threading
 import time
 from collections import deque
+from typing import TYPE_CHECKING
 
 import rclpy
 from geometry_msgs.msg import Point
@@ -46,7 +48,15 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import BatteryState, Imu, Range
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, String
+
+if TYPE_CHECKING or not __package__:
+    from can_health import PUBLISH_PERIOD_S, CanHealth
+    from can_telemetry import decode_imu
+else:
+    from .can_health import PUBLISH_PERIOD_S, CanHealth
+    from .can_telemetry import decode_imu
+
 
 # SocketCAN Frame-Format: CAN-ID (4B) + DLC (1B) + Padding (3B) + Data (8B)
 CAN_FRAME_FMT = "=IB3x8s"
@@ -65,31 +75,53 @@ ID_DRIVE_HB = 0x2F0
 
 
 class CanBridgeNode(Node):
-    def __init__(self):
+    """Übertrage Sensorwerte aus CAN auf die bestehenden ROS-Topics."""
+
+    def __init__(self) -> None:
+        """Öffne den CAN-Empfang und trenne die Ausgänge im passiven Betrieb."""
         super().__init__("can_bridge_node")
 
+        self.passive = bool(self.declare_parameter("passive", False).value)
+        self._dropped_frames = 0
+        self._reader_failed = False
+        self._error_filter = False
         # --- SocketCAN oeffnen ---
         try:
             self.sock = socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
             self.sock.bind(("can0",))
+            # Linux can/raw.h. Nicht jede Python-Version exportiert die beiden Konstanten.
+            try:
+                self.sock.setsockopt(
+                    getattr(socket, "SOL_CAN_RAW", 101),
+                    getattr(socket, "CAN_RAW_ERR_FILTER", 2),
+                    struct.pack("=I", 0x1FFFFFFF),
+                )
+                self._error_filter = True
+            except OSError as error:
+                self.get_logger().warn(f"CAN-Fehlerfilter fehlt: {error}")
             # Blocking-Modus fuer select() im Reader-Thread
             self.sock.setblocking(True)
         except OSError as e:
             self.get_logger().error(f"CAN-Bus nicht verfuegbar: {e}")
             raise SystemExit(1) from e
 
-        # --- Publisher (gleiche Topics wie micro-ROS Sensor-Node) ---
+        self._health = CanHealth(time.monotonic_ns())
+        prefix = "/can/" if self.passive else ""
         reliable_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
         best_effort_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT)
 
-        self.pub_imu = self.create_publisher(Imu, "imu", reliable_qos)
-        self.pub_range = self.create_publisher(Range, "range/front", reliable_qos)
-        self.pub_cliff = self.create_publisher(Bool, "cliff", best_effort_qos)
-        self.pub_battery = self.create_publisher(BatteryState, "battery", reliable_qos)
-        self.pub_bat_shutdown = self.create_publisher(Bool, "battery_shutdown", reliable_qos)
+        self.pub_imu = self.create_publisher(Imu, prefix + "imu", reliable_qos)
+        self.pub_range = self.create_publisher(Range, prefix + "range/front", reliable_qos)
+        self.pub_cliff = self.create_publisher(Bool, prefix + "cliff", best_effort_qos)
+        self.pub_battery = self.create_publisher(BatteryState, prefix + "battery", reliable_qos)
+        self.pub_bat_shutdown = self.create_publisher(
+            Bool, prefix + "battery_shutdown", reliable_qos
+        )
 
-        # --- Subscriber: ROS2 → CAN (Servo-Kommandos, Redundanzpfad) ---
-        self.create_subscription(Point, "servo_cmd", self._servo_cmd_callback, 10)
+        self.pub_health = self.create_publisher(String, "/can/health", reliable_qos)
+        self.create_timer(PUBLISH_PERIOD_S, self._publish_health)
+        if not self.passive:
+            self.create_subscription(Point, "servo_cmd", self._servo_cmd_callback, 10)
 
         # --- IMU-State: Heading kommt in separatem Frame (0x131) ---
         self._imu_heading = 0.0
@@ -103,7 +135,7 @@ class CanBridgeNode(Node):
         self._range_msg.max_range = 4.0
 
         # --- Thread-safe Queue fuer CAN-Frames ---
-        self._frame_queue: queue.Queue[bytes] = queue.Queue(maxsize=512)
+        self._frame_queue: queue.Queue[tuple[int, bytes]] = queue.Queue(maxsize=512)
         self._running = True
 
         # --- Statistik ---
@@ -129,7 +161,7 @@ class CanBridgeNode(Node):
             "CAN-Bridge gestartet: Sensor-Topics via SocketCAN (can0, 1 Mbit/s, select-basiert)"
         )
 
-    def _can_reader(self):
+    def _can_reader(self) -> None:
         """Liest CAN-Frames blockierend via select() (eigener Thread)."""
         while self._running:
             try:
@@ -137,24 +169,41 @@ class CanBridgeNode(Node):
                 if not ready:
                     continue
                 frame = self.sock.recv(CAN_FRAME_SIZE)
-                with contextlib.suppress(queue.Full):
-                    self._frame_queue.put_nowait(frame)
+                try:
+                    self._frame_queue.put_nowait((time.monotonic_ns(), frame))
+                except queue.Full:
+                    self._dropped_frames += 1
             except OSError:
+                self._reader_failed = True
                 break
 
-    def _dispatch_frames(self):
+    def _publish_health(self) -> None:
+        """Veröffentliche die Empfangsdiagnose nach SA-15 unabhängig von Sensordaten."""
+        report = self._health.snapshot(time.monotonic_ns())
+        report.update(
+            queue_drops=self._dropped_frames,
+            reader_failed=self._reader_failed,
+            error_filter=self._error_filter,
+            passive=self.passive,
+        )
+        if self._reader_failed or not self._error_filter:
+            report["bus_state"] = "UNKNOWN"
+        self.pub_health.publish(String(data=json.dumps(report, allow_nan=False)))
+
+    def _dispatch_frames(self) -> None:
         """Verarbeitet alle gepufferten CAN-Frames im ROS2-Executor-Thread."""
         processed = 0
         while processed < 64:  # Max. 64 Frames pro Dispatch-Zyklus
             try:
-                frame = self._frame_queue.get_nowait()
+                received_at_ns, frame = self._frame_queue.get_nowait()
             except queue.Empty:
                 break
             processed += 1
 
             can_id, dlc, data = struct.unpack(CAN_FRAME_FMT, frame)
-            can_id &= 0x1FFFFFFF  # Extended-ID Maske
             self.frame_count += 1
+            if not self._health.observe(can_id, dlc, received_at_ns):
+                continue
 
             if can_id == ID_IMU_ACCEL and dlc >= 8:
                 self._handle_imu_accel(data)
@@ -176,22 +225,16 @@ class CanBridgeNode(Node):
                 self.drive_hb_count += 1
                 self._drive_hb_times.append(time.monotonic())
 
-    def _handle_imu_accel(self, data: bytes):
-        """0x130: ax,ay,az [int16 milli-m/s^2] + gz [int16 0.01 rad/s]."""
-        ax_raw, ay_raw, az_raw, gz_crad = struct.unpack_from("<hhhh", data)
-
+    def _handle_imu_accel(self, data: bytes) -> None:
+        """Publiziere 0x130 in m/s² und rad/s mit derselben Skalierung wie IT-08."""
+        sample = decode_imu(data)
         msg = Imu()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = "base_link"
-
-        # Firmware kodiert: int16_t iax = (int16_t)(ax * 1000.0f)
-        # wobei ax in m/s^2 → Division durch 1000 ergibt m/s^2
-        msg.linear_acceleration.x = ax_raw / 1000.0
-        msg.linear_acceleration.y = ay_raw / 1000.0
-        msg.linear_acceleration.z = az_raw / 1000.0
-
-        # int16 0.01 rad/s -> float rad/s
-        msg.angular_velocity.z = gz_crad / 100.0
+        msg.linear_acceleration.x = sample["acceleration_x_mps2"]
+        msg.linear_acceleration.y = sample["acceleration_y_mps2"]
+        msg.linear_acceleration.z = sample["acceleration_z_mps2"]
+        msg.angular_velocity.z = sample["yaw_rate_radps"]
 
         # Heading aus letztem 0x131 Frame
         msg.orientation.z = math.sin(self._imu_heading / 2.0)
@@ -276,8 +319,10 @@ class CanBridgeNode(Node):
                     f"i2c_err={i2c_err}, servo_err={servo_err}, servo_ok={servo_ok}"
                 )
 
-    def _servo_cmd_callback(self, msg: Point):
-        """Servo-Kommando via CAN an Sensor-Node senden (0x150)."""
+    def _servo_cmd_callback(self, msg: Point) -> None:
+        """Sende 0x150 ausschließlich bei aktiver Brücke."""
+        if self.passive:
+            return
         pan_raw = int(max(-1800, min(1800, msg.x * 10)))
         tilt_raw = int(max(-1800, min(1800, msg.y * 10)))
         data = struct.pack("<hh", pan_raw, tilt_raw)
@@ -332,13 +377,15 @@ class CanBridgeNode(Node):
                 )
 
     def destroy_node(self):
+        """Beende zuerst den Empfangsthread und dann den ROS-Knoten."""
         self._running = False
         if self._reader_thread.is_alive():
             self._reader_thread.join(timeout=2.0)
         super().destroy_node()
 
 
-def main(args=None):
+def main(args=None) -> None:
+    """Starte die CAN-Brücke und schließe den Socket beim Beenden."""
     rclpy.init(args=args)
     node = CanBridgeNode()
     try:

@@ -313,7 +313,7 @@ Ein Wartungsskript fuer das Host-System gibt es nicht mehr (`rover_wartung.sh` e
 
 - **Python**: Zeilenlaenge 100, Python 3.12, Double Quotes, isort-Import-Sortierung (ruff.toml)
 - **C++**: Zeilenlaenge 100, 4 Spaces, LLVM-basiert, Braces Attach, C++17 (.clang-format)
-- **C++ Benennung** (.clang-tidy): `CamelCase` Klassen, `camelBack` Methoden/Funktionen, `lower_case` Variablen/Parameter
+- **Eigener Code**: Englische Bezeichner in `snake_case` fuer Funktionen, Methoden und Variablen, Klassen in `CamelCase`, Einheiten wie `distance_mm`. Private C++-Felder enden auf `_`. Deutsche Python-Docstrings und Doxygen-Kommentare. Einzelpruefung mit `make konventionen SRC=Datei` (siehe `docs/quality_checks.md`).
 - **TypeScript**: ESLint Flat Config (neues Format, kein `.eslintrc`), React Hooks Plugin (dashboard/eslint.config.js). React 19, TypeScript 5.9, Vite 7, Tailwind CSS 4
 
 ## Relevante Projektpfade

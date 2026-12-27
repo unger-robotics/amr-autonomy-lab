@@ -211,9 +211,9 @@ BO_ 1040 VCU_SENSOR_COMMAND: 8 PI_VCU
  SG_ sensor_cmd_crc8 : 56|8@1+ (1,0) [0|255] ""  SENSOR_ECU
 
 CM_ "Signaldatenbank des AMR (Ausbaupaket K2, Phasenplan v2.1).
-Alleinige Quelle fuer Kennungen, Nutzdatenlaengen, Bitlagen, Skalierungen und
-Zykluszeiten (SA-10). Firmware-Konstanten und die Pi-seitige Dekodierung werden
-hieraus abgeleitet, nicht parallel gepflegt.
+SA-10 fordert die DBC als alleinige Quelle fuer Kennungen, Nutzdatenlaengen,
+Bitlagen, Skalierungen und Zykluszeiten. Eigene Definitionen in Firmware und
+Pi-Dekodierung bestehen weiterhin.
 
 Byte-Order durchgehend Intel (Little Endian). Die float32-Signale sind ueber
 SIG_VALTYPE_ als IEEE-754-Gleitkomma gekennzeichnet und entsprechen dem memcpy
@@ -256,7 +256,7 @@ Die Zykluszeiten und Sendeoffsets der Bestandsnachrichten sind seit 2026-12-27 i
 der Firmware umgesetzt (Fahrkern 4.3.0, Sensorbasis 3.3.0). Die fuenf neuen
 Nachrichten sind weiterhin nur spezifiziert, keine Firmware sendet sie.";
 CM_ BO_ 272 "S-03 Abstand voraus. Sendebedingung: jede erfolgreiche Ultraschallmessung im 100-ms-Raster.";
-CM_ BO_ 288 "S-01 Kantenerkennung. Wird zusaetzlich vom Fahrkern empfangen (Sicherheitspfad ohne Zentralrechner, id_cliff_rx).";
+CM_ BO_ 288 "S-01 Kantenerkennung. Zyklisch und bei Aenderung. Wird zusaetzlich vom Fahrkern empfangen (Sicherheitspfad ohne Zentralrechner, id_cliff_rx).";
 CM_ BO_ 304 "S-04 Beschleunigung und Gierrate. Skalierung nach Firmware: Beschleunigung Faktor 0,001, Gierrate Faktor 0,01.";
 CM_ BO_ 305 "S-05 Gierwinkel aus dem Komplementaerfilter der Sensorbasis.";
 CM_ BO_ 320 "S-06 Batteriespannung, Strom und Leistung. Die Leistung saettigt bei 65,535 W, der Betriebspunkt liegt bei rund 60 W; die Erweiterung des Wertebereichs erfordert eine Layoutaenderung und ist fuer K3 vorgemerkt.";
@@ -296,7 +296,7 @@ BA_ "GenMsgStartDelayTime" BO_ 272 15;
 BA_ "GenMsgSendType" BO_ 272 0;
 BA_ "GenMsgCycleTime" BO_ 288 50;
 BA_ "GenMsgStartDelayTime" BO_ 288 5;
-BA_ "GenMsgSendType" BO_ 288 0;
+BA_ "GenMsgSendType" BO_ 288 2;
 BA_ "GenMsgCycleTime" BO_ 304 20;
 BA_ "GenMsgStartDelayTime" BO_ 304 0;
 BA_ "GenMsgSendType" BO_ 304 0;

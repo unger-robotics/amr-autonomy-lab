@@ -55,10 +55,10 @@ Die [Zeitplanung](../../../docs/firmware/freertos.md) beschreibt beide Knoten.
 
 | Mechanismus | Beschreibung |
 |---|---|
-| **Failsafe-Timeout** | Motoren stoppen nach 500 ms ohne `/cmd_vel` |
+| **Failsafe-Timeout** | Ab 500 ms seit dem lokalen Empfang von `/cmd_vel` sperrt der erste faellige Grundtakt den Antrieb. Abschaltung und Auslauf separat messen. |
 | **Batterie-Shutdown** | Mindestens eine Freigabe ueber `/battery_shutdown` oder CAN 0x141 juenger als 1 500 ms erforderlich. Jeder Stopp bleibt bis zur Freigabe auf demselben Pfad aktiv. Nach einem Stopp ist ein neuer Fahrbefehl noetig. |
-| **CAN-Notstopp** | Cliff (0x120) und Battery-Shutdown (0x141) via CAN als Hardware-Redundanzpfad |
-| **Inter-Core Watchdog** | Core 0 ueberwacht `shared.heartbeat`, Stopp nach mehr als 50 Schleifendurchlaeufen ohne Fortschritt |
+| **CAN-Direktpfad** | Kante (0x120) und Batteriesperre (0x141). Vor dem ersten Kantenframe keine Ausfallueberwachung fuer 0x120. Danach ab 200 ms ohne Meldung alle Richtungen gesperrt. Der allgemeine Notstopp SIA-13 steht aus. |
+| **Inter-Core Watchdog** | Ab dem 50. unveraenderten Vergleich von `shared.heartbeat` schreibt Core 0 beide Motoren auf null. Jede Aenderung setzt den Zaehler zurueck. Keine feste Zeitdauer. |
 | **Beschleunigungsrampe** | Max. 5.0 rad/s^2, Hard-Stop-Bypass bei Ziel Null |
 | **Motor-Limit** | 0-100% Skalierung via `/hardware_cmd` (x-Feld) |
 | **PID-Stillstand** | PID-Reset bei Sollwert < 0.01 rad/s (verhindert Integral-Drift) |
@@ -114,12 +114,12 @@ Alle Hardware-Parameter sind zentral in `include/config_drive.h` definiert (Sing
 | `motor_freq_hz` | `amr::pwm` | 20 kHz | Motor-PWM-Frequenz |
 | `control_loop_hz` | `amr::timing` | 50 Hz | PID-Regelfrequenz |
 | `odom_publish_hz` | `amr::timing` | 20 Hz | Odometrie-Publikationsrate |
-| `failsafe_timeout_ms` | `amr::timing` | 500 ms | Timeout bis Motorstopp |
+| `failsafe_timeout_ms` | `amr::timing` | 500 ms | Gueltigkeitsdauer des seriellen Fahrbefehls |
 
 ### Signalverarbeitung
 
 - **EMA-Filter** (alpha=0.3) auf Encoder-Geschwindigkeit fuer PID-Eingang
-- **Deadzone** (0.08) in `driveMotor()` unterdrueckt PID-Rauschen nahe Null
+- **Stellgroesse** in `motor_pwm_counts()` aus `motor_pwm.hpp` (SIA-07). Nicht endliche Werte und Betraege unter 0,08 ergeben null. Sonst betraegt der Betrag 35 bis 255 PWM-Schritte. Die Richtung folgt dem Vorzeichen.
 - **Stillstand-Bypass** mit PID-Reset wenn beide Sollwerte < 0.01
 
 ## CAN-Bus (TWAI, parallel zu micro-ROS)
@@ -133,7 +133,7 @@ Antriebs-Daten werden zusaetzlich via CAN 2.0B (1 Mbit/s, SN65HVD230) gesendet. 
 | `0x200` | 8 B | Odom Position: x, y [2x float32 LE, m] | 25 Hz |
 | `0x201` | 8 B | Odom Heading+Speed: theta, v [2x float32 LE] | 25 Hz |
 | `0x210` | 8 B | Encoder: left, right [2x float32 LE, rad/s] | 12,5 Hz |
-| `0x220` | 4 B | Motor-PWM: left, right [2x int16 LE, -255..+255] | 12,5 Hz |
+| `0x220` | 4 B | PID-Stellwerte vor Totzone und Anlaufschwelle, links und rechts [2x int16 LE, -255..+255]. Kein Messwert am Pin. | 12,5 Hz |
 | `0x2F0` | 2 B | Heartbeat: Flags [uint8, Bit 6-7: Neustartgrund] + Uptime [uint8 s%256] | 1 Hz |
 
 ### Empfangen (Sensor-Node --> Drive-Node, Notstopp-Redundanzpfad)
