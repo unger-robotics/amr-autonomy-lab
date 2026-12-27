@@ -107,7 +107,7 @@ def _sendeplan(db) -> list[str]:
         "",
         "Die Offsets gelten innerhalb eines Senders; die Takte der Steuergeraete sind",
         "nicht synchronisiert. Zykluszeiten sind ganzzahlige Vielfache des Sendertakts",
-        "(Fahrkern 20 ms, Sensorbasis 10 ms).",
+        "(Fahrkern 20 ms, Sensorbasis 5 ms).",
         "",
     ]
     for node in db.nodes:

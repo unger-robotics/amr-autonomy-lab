@@ -61,7 +61,7 @@ Ausgang der Eingangspruefung: eine kurze Liste "aus K1 uebernommen" / "in K2 vor
 | K2.2 | 13 Bestandsnachrichten exakt nach Firmware (Abschnitt 3.2); Byte-Order Intel (LE); float32 als SIG_VALTYPE_ | Roundtrip je Nachricht | T-09 Schritt 2–3 |
 | K2.3 | Kommandoframes VCU_DRIVE_COMMAND, VCU_SENSOR_COMMAND (Abschnitt 3.3) mit alive_counter und crc8; Semantik als Kommentar (Einheit, Timeout, Degraded) | Vertrag fuer MZ2 | T-09 Schritt 2–3, Review |
 | K2.3a | Restlicher Signalbedarf aus K1 (Vorrang vor Abschnitt 3.3): Notstopp P-05, Gateway-Lebenszeichen P-06, Pfadstatus D-05, zyklische Wiederholung der Batterieabschaltung S-02, Stellgroessenbegrenzung P-04 | jede Zeile des Signalbedarfs abgedeckt (SA-10) | T-09 Schritt 10 |
-| K2.4 | Zykluszeit und Sendeoffset je zyklischer Nachricht (Abschnitt 3.4) — **nur Spezifikation**, Firmware setzt sie erst in K3/K4 um | Sendeplan in der DBC | T-09 Schritt 4 |
+| K2.4 | Zykluszeit und Sendeoffset je zyklischer Nachricht (Abschnitt 3.4) — **nur Spezifikation**, Firmware setzt sie erst in K3/K4 um. Nachtrag 2026-12-27: vorgezogen umgesetzt in Firmware 4.3.0 und 3.3.0, Sendeschritt der Sensorbasis 5 ms | Sendeplan in der DBC | T-09 Schritt 4 |
 | K2.5 | Radar-Reservierung 0x300–0x3F0 als Platzhalter (Abschnitt 3.5) | Bereich belegt, keine Ueberlappung | T-09 Schritt 2 |
 | K2.6 | cantools-Integration: Python-Zugriff (Pi), C-Codegenerierung (ESP32) in mcu_firmware/common/can/ — generierte Dateien nicht handeditieren | Header/Sourcen aus DBC | T-09 Schritt 5 |
 | K2.7 | T-09 can_dbc_check als pytest (Abschnitt 3.6) | gruener Lauf in CI/lokal | — |

@@ -6,7 +6,7 @@ Profilen A1 und A2 wie Teil A (`P-CAN2-A.md`). Keine Fahrbewegung, kein CAN-TX d
 Messwerkzeuge.
 
 Status: **Vorlage**, angelegt am 2026-12-20. Teil B ist noch nicht gemessen; am Pi ist
-weiterhin der MCP2515 eingebaut.
+weiterhin der MCP2515 eingebaut. Brueckenmessung K2b vom 2026-12-27 eingetragen.
 
 ## Systemstand Teil A gegenueber heute
 
@@ -25,6 +25,10 @@ Controllertausch.
 | Firmware-Build auf den Knoten | Build vom 03.04.2026 (Gleichheit mit dem Geflashten nicht belegt) | Jazzy-Firmware mit Zeitabgleich (Quelltext `d33818d`, `board_microros_distro = jazzy`, `espressif32@6.13.0`, `micro_ros_platformio#cfee17f`), auf dem Pi gebaut und am 20.12.2026 um 18:37 geflasht (aufgebockt, Hash-Pruefung; Drive `e2993fc8…`, Sensor `a616b528…`; Sensor nach `servo_test` um 19:43 mit demselben Build zurueckgeflasht). `e318324` und `8a2e516` aendern kein Verhalten und sind nicht geflasht | `sha256sum firmware.bin`, Flash-Protokoll |
 | Plattform ROS 2 | Humble | Jazzy seit 20.12.2026 (E-J6), Humble entfernt; Rueckweg nur per Neubau ab `b45ada5` | `docs/plan/arbeitspaket-jazzy-migration.md`, E-J2 |
 
+Nachtrag 2026-12-27: Auf den Knoten laeuft Firmware 4.3.0 (Drive, `707be75b…`) und 3.3.0 (Sensor,
+`7376d53d…`), beide am 27.12.2026 geflasht. Sie halten den Sendeplan der Signaldatenbank ein. Controller,
+Overlay-Zeile, Kernel und ROS-Image sind gegenueber dem 2026-12-20 unveraendert.
+
 ## Brueckenmessungen (Profil A1 auf dem MCP2515)
 
 Gleicher Ablauf wie Teil A, Profil A1 (`full_stack.launch.py use_dashboard:=True
@@ -33,10 +37,13 @@ use_rviz:=False`, aufgebockt, kein `/cmd_vel`), 600 s.
 | Lauf | Zeitpunkt | Systemstand | Ergebnisordner | rx_packets / rx_over_errors / bus_error (Delta) | Verlust 0x200 [%] | Bewertung gegen Teil A1 |
 | --- | --- | --- | --- | --- | --- | --- |
 | A1-B1 | nach dem Flashen der Firmware vom 19.12.2026 | entfaellt: Humble-Firmware und Image `0cac5ef5bf59` seit 20.12.2026 ersetzt bzw. geloescht (E-J6) | | | | entfaellt |
-| A1-B2 | nach Abschluss WP-J | Kernel 6.18.65, Image `4d362f8bcb0a` (Jazzy), Jazzy-Firmware vom 20.12.2026 (Drive `e2993fc8…`, Sensor `a616b528…`) | | | | |
+| A1-B2 | nach Abschluss WP-J | Kernel 6.18.65, Image `4d362f8bcb0a` (Jazzy), Jazzy-Firmware vom 20.12.2026 (Drive `e2993fc8…`, Sensor `a616b528…`) | | | | entfaellt: Firmware am 25.12.2026 ersetzt, an ihre Stelle tritt K2b |
+| K2b | 2026-12-27 16:05 | Kernel 6.18.65, Image `4d362f8bcb0a` (Jazzy), Firmware 4.3.0 und 3.3.0 mit Sendeplan | `20261227_1605_K2b` | 126008 / 0 / 0 | 0,00 (alle IDs 0,00) | Verlust und Ueberlauf verschwunden (Teil A1: 21,51 %, 6674) |
 
 Teil B wird gegen die letzte Brueckenmessung bewertet; der Vergleich mit Teil A1 zeigt
-zusaetzlich die Summe aller Aenderungen.
+zusaetzlich die Summe aller Aenderungen. Weil K2b schon 0 % Verlust zeigt, kann Teil B in Profil A1
+keine Verbesserung durch den Controllertausch mehr nachweisen, nur den Gleichstand. Profil A2 (mit
+Objekterkennung) ist mit dem Sendeplan noch nicht gemessen.
 
 ## Protokoll Teil B
 

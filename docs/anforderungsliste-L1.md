@@ -12,17 +12,17 @@ description: >-
 |---------------------|---------------------------------------------------------------------|
 | Projekt             | Autonomer Mobiler Roboter (AMR) fuer Intralogistik mit KLT-Transport |
 | Dokumenttyp         | Anforderungsliste nach VDI 2206, Stufe L1 (Lastenheft)             |
-| Version             | 1.12 (OP-13: Geltung fuer Akku- und Netzteilbetrieb, Abschnitt 9)   |
-| Datum               | 2026-12-26 (Erstfassung 2026-03-22)                                 |
+| Version             | 1.13 (NFA-19 und SA-20 nachgewiesen, Abschnitt 11.2)                |
+| Datum               | 2026-12-27 (Erstfassung 2026-03-22)                                 |
 | Autor               | Jan                                                                 |
 | VDI-2206-Stufe      | L1 – Anforderungen definieren                                      |
 | Projektfragen       | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Navigation und Bedien- und Leitstandsebene) |
-| Firmware-Versionen  | config_drive.h v4.2.0, config_sensors.h v3.2.0                     |
+| Firmware-Versionen  | config_drive.h v4.3.0, config_sensors.h v3.3.0                     |
 | Nav2-Konfiguration  | nav2_params.yaml, mapper_params_online_async.yaml                   |
 
 ### Stand der Umsetzung
 
-Stand 25.12.2026: ROS 2 Jazzy, Firmware 4.2.0 (Fahrkern) und 3.2.0 (Sensor- und
+Stand 27.12.2026: ROS 2 Jazzy, Firmware 4.3.0 (Fahrkern) und 3.3.0 (Sensor- und
 Sicherheitsbasis). Die Liste enthaelt auch Anforderungen an Funktionen, die es
 noch nicht gibt. Massgeblich ist die Spalte Status:
 
@@ -36,12 +36,15 @@ noch nicht gibt. Massgeblich ist die Spalte Status:
 | Nicht erfuellt | gemessen, Schwellwert verfehlt |
 | Nicht umgesetzt | Funktion ist nicht vorhanden |
 
-Mit dem aktuellen Stand gemessen sind NFA-03, NFA-04, SIA-04, SIA-08 und SIA-14
-(25.12.2026, Roboter aufgebockt, `planung/testanleitung_pr1_100hz.md`), dazu
+Mit dem aktuellen Stand gemessen sind NFA-19 und SA-20 (27.12.2026, Roboter
+aufgebockt, `validation/P-CAN2/20261227_1605_K2b/README.md`). Vor dem Wechsel auf
+diese Firmware, aber schon unter Jazzy gemessen und seitdem nicht wiederholt sind
+NFA-03, NFA-04, SIA-04, SIA-08 und SIA-14 (25.12.2026, Firmware 4.2.0 und 3.2.0,
+Roboter aufgebockt, `planung/testanleitung_pr1_100hz.md`), dazu
 NFA-02 unter Jazzy (20.12.2026) und FA-13 (26.12.2026, Roboter aufgebockt,
 `planung/messprotokoll_phase5.md`), dazu die Latenz zu SIA-01 (26.12.2026,
-Roboter aufgebockt, `planung/messprotokoll_phase1_phase2.md`). SIA-04 wurde mit der direkten Vorversion der
-Firmware gemessen (`6b39d14`). Die uebrigen Messwerte mit Status "Erfuellt"
+Roboter aufgebockt, `planung/messprotokoll_phase1_phase2.md`). SIA-04 wurde mit dem
+Firmware-Stand `6b39d14` gemessen. Die uebrigen Messwerte mit Status "Erfuellt"
 stammen aus frueheren Pruefungen mit ROS 2 Humble und Firmware 4.0.0 und 3.0.0;
 sie sind mit dem aktuellen Stand nicht wiederholt. Versionen und Nachweise:
 [Hardware und Software](reference/hardware-software.md).
@@ -132,7 +135,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| FA-29 | PF3 | MUSS | Pan/Tilt-Steuerung ueber CAN erfuellt die Latenzanforderung der Bedien- und Leitstandsebene | Befehlslatenz vom Kommando bis zum Servo | < 300 ms (wie FA-13) | Karosserie-Funktion ueber Fahrzeugbus | Ausbaupaket K6, SA-21, FA-13 | IT-09 | Umgesetzt, Nachweis offen (Servobefehl 0x150 in `can_bridge_node` und Firmware 3.2.0 vorhanden, nur mit `use_can:=True` und ohne Pruefsumme; Latenz ueber CAN nicht gemessen) |
+| FA-29 | PF3 | MUSS | Pan/Tilt-Steuerung ueber CAN erfuellt die Latenzanforderung der Bedien- und Leitstandsebene | Befehlslatenz vom Kommando bis zum Servo | < 300 ms (wie FA-13) | Karosserie-Funktion ueber Fahrzeugbus | Ausbaupaket K6, SA-21, FA-13 | IT-09 | Umgesetzt, Nachweis offen (Servobefehl 0x150 in `can_bridge_node` und Firmware 3.3.0 vorhanden, nur mit `use_can:=True` und ohne Pruefsumme; Latenz ueber CAN nicht gemessen) |
 | FA-30 | PF1 | MUSS | Fahrbetrieb ueber CAN erfuellt die Anforderungen an Fahrkern und Navigation unveraendert | Ergebnisse von IT-02, IT-03 und IT-06 ueber CAN | Schwellwerte von FA-03, FA-06 und FA-07 | Regressionsnachweis nach Steuergeraete-Update | Ausbaupaket K5 | IT-02, IT-03, IT-06 | Nicht umgesetzt (kein CAN-Fahrbefehl) |
 | FA-31 | PF2 | MUSS | Durchstich der Funktionskette vom Ereignis im Radar-Simulator bis zum Fahrbefehl | Ende-zu-Ende-Latenz | < 100 ms *(Vorschlag)* | Reaktionszeit ADAS-Funktionskette | Ausbaupaket K7, NFA-17 | T-16 | Nicht umgesetzt |
 | FA-32 | PF2 | MUSS | Wahrnehmung erzeugt aus LiDAR-Daten eine Objektliste mit Position, Ausdehnung und Klasse (statisch oder dynamisch) | Erkennungsrate, Falschalarme | >= 95 % statischer Hindernisse ab 0,1 m in 2 m Abstand ueber 100 Frames, <= 1 Falschalarm je 100 Frames *(Vorschlag)* | Umfeldsensorik-Objekterkennung | Ausbaupaket K8 | IT-19 | Nicht umgesetzt |
@@ -166,7 +169,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 | NFA-16 | PF1 | MUSS | Transportgleichheit: ein ueber CAN uebertragener Messwert entspricht dem ueber den Referenzpfad uebertragenen Wert desselben Quellzyklus im Rahmen des jeweiligen Encodings | Wertabweichung je Signalklasse (siehe Abschnitt 12) | float32-Signale: 0; quantisierte Signale: <= 1 Quantisierungsstufe | Signalgleichheit redundanter Buspfade | Ausbaupakete K3 und K4, Abschnitt 12 | IT-10 | Nicht nachgewiesen (IT-10 fehlt) |
 | NFA-17 | PF2 | SOLL | Ende-zu-Ende-Latenz der Funktionskette von der Sensorzeitmarke bis zur Solltrajektorie | Latenz, p95 | <= 200 ms | ADAS-Verarbeitungskette | Ausbaupaket K9 | IT-14 | Nicht umgesetzt |
 | NFA-18 | PF1 | MUSS | Zeit vom Senden des letzten gueltigen Fahrbefehls der aktiven Quelle bis zum sicheren Stillstand; ein selbsttaetiger Quellenwechsel findet dabei nicht statt | Stillstandszeit bis v = 0 und omega = 0 aus Geradeausfahrt mit 0,2 m/s | <= Abschaltzeit nach Abschnitt 13.5 + 200 ms: SERIAL_REFERENCE und CAN_SHADOW <= 900 ms, CAN_PRIMARY <= 550 ms | Anhalteweg aus Reaktionsweg und Bremsweg | Abschnitt 13.5, Ausbaupaket K5, SIA-11 | IT-11 | Nicht umgesetzt (Ist: Firmware-Stopp nach 500 ms ohne Fahrbefehl; Stillstandszeit am Boden nicht gemessen) |
-| NFA-19 | PF1 | MUSS | Frameverlust je periodischer CAN-Nachricht bleibt begrenzt | Anteil fehlender Frames je CAN-ID ueber 120 s | <= 1 % je ID | Uebertragungsguete CAN | Ausbaupaket K3, Gate vor K4 | T-10 | Nicht erfuellt (P-CAN2-A, 03.09.2026: 21,5 % und 27,4 % auf 0x200, OP-10) |
+| NFA-19 | PF1 | MUSS | Frameverlust je periodischer CAN-Nachricht bleibt begrenzt | Anteil fehlender Frames je CAN-ID ueber 120 s | <= 1 % je ID | Uebertragungsguete CAN | Ausbaupaket K3, Gate vor K4 | T-10 | Erfuellt (27.12.2026, Firmware 4.3.0 und 3.3.0, aufgebockt, Gesamtstack ohne Objekterkennung: 0 % auf allen 12 IDs in 600 s und in jedem 120-s-Fenster, `validation/P-CAN2/20261227_1605_K2b`; am 03.09.2026 noch 21,5 % und 27,4 % auf 0x200; Gate vor K4 noch offen, OP-10) |
 | NFA-20 | PF1 | MUSS | Zeitversatz zwischen der CAN-Uebertragung und dem Referenzpfad fuer dasselbe Messsignal | Median und 95-Prozent-Quantil des Zeitversatzes zugeordneter Wertepaare | Median <= 25 ms, 95-Prozent-Quantil <= 60 ms (Herleitung in Abschnitt 12.4) | Signallaufzeitunterschied redundanter Buspfade | Ausbaupakete K3 und K4, Abschnitt 12 | IT-10 | Nicht nachgewiesen (IT-10 fehlt) |
 
 ### 5.2 Nicht-funktionale Anforderung aus dem Phasenplan (Version 1.10)
@@ -210,7 +213,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | SA-19 | PF1 | MUSS | Die Nachricht `VCU_DRIVE_COMMAND` traegt Sollgeschwindigkeit, Solldrehrate, Freigabe, Betriebsmodus, Zaehler und Pruefsumme | Signalliste, Wertebereiche | m/s und rad/s mit Skalierung nach Signalbedarf; Zaehler 4 Bit; CRC-8 ueber Nutzdaten und Data-ID | E2E-Protection (AUTOSAR E2E Profil 1) | Ausbaupakete K2 und K4 | T-09, T-14 | Teilweise umgesetzt (in der Signaldatenbank festgelegt, T-09 bestanden; wird nicht gesendet) |
-| SA-20 | PF1 | SOLL | Jede zyklische CAN-Nachricht hat Zykluszeit und Sendeoffset in der Signaldatenbank | Frames je Sender und Zeitfenster | hoechstens 2 Frames direkt hintereinander je Sender und Tick *(Vorschlag)* | Netzwerkauslegung (Sendeplan) | Ausbaupakete K2 und K3 | T-09, IT-08 | Teilweise umgesetzt (Zykluszeit und Sendeoffset in der Signaldatenbank, T-09 bestanden; Frames je Tick nicht nachgewiesen) |
+| SA-20 | PF1 | SOLL | Jede zyklische CAN-Nachricht hat Zykluszeit und Sendeoffset in der Signaldatenbank | Frames je Sender und Zeitfenster | hoechstens 2 Frames direkt hintereinander je Sender und Tick *(Vorschlag)* | Netzwerkauslegung (Sendeplan) | Ausbaupakete K2 und K3 | T-09, IT-08 | Erfuellt (T-09 bestanden; beide Knoten halten den Sendeplan ein, Firmware 4.3.0 und 3.3.0: hoechstens 2 Frames direkt hintereinander je Sender, aus der Aufzeichnung K2b vom 27.12.2026; IT-08 mit diesem Stand nicht wiederholt) |
 | SA-21 | PF1 | MUSS | Die Nachricht `VCU_SENSOR_COMMAND` traegt Schwenk- und Neigewinkel, Servogeschwindigkeit, Zaehler und Pruefsumme | Signalliste, Wertebereiche | 0 bis 180 Grad in Schritten von 0,1 Grad; Zaehler und Pruefsumme wie SA-19 | Karosserie-Steuergeraete-Kommando | Ausbaupakete K2 und K6 | T-09 | Teilweise umgesetzt (in der Signaldatenbank festgelegt, T-09 bestanden; wird nicht gesendet) |
 | SA-22 | PF2 | MUSS | Jede Stufe der Funktionskette ist ein Knoten mit festgelegter Eingangs- und Ausgangsnachricht, Zeitstempel und Quellenkennung | Schnittstellenliste | 1 Eingang und 1 Ausgang je Stufe; Zeitstempel = Sensorzeit | Funktionsarchitektur ADAS (Signalschnittstellen) | Ausbaupaket K7 | T-16 | Nicht umgesetzt |
 
@@ -548,8 +551,14 @@ Untersuchung in K3, Nachweis ueber NFA-19 und T-10. Das Freigabe-Gate vor K4
 ist in `planung/baseline_k0_referenzwerte.md` Abschnitt 11.2 festgelegt.
 **Stand 03.09.2026** (`validation/P-CAN2/P-CAN2-A.md`): Ursache ist ein
 Empfangsueberlauf des MCP2515 am Pi 5, ohne Fehler auf dem Bus. Der Verlust auf
-0x200 betrug 21,5 % und 27,4 %; NFA-19 ist damit nicht erfuellt. Der MCP2515 ist
-weiterhin eingebaut.
+0x200 betrug 21,5 % und 27,4 %; NFA-19 war damit nicht erfuellt.
+**Stand 27.12.2026** (`validation/P-CAN2/20261227_1605_K2b/README.md`): Der MCP2515 ist
+weiterhin eingebaut. Beide Knoten halten seit Firmware 4.3.0 und 3.3.0 den
+Sendeplan der Signaldatenbank ein und senden hoechstens zwei Frames direkt
+hintereinander. In 600 s mit Gesamtstack ohne Objekterkennung ging kein Frame
+verloren, kein Empfangsueberlauf, kein Fehler auf dem Bus. NFA-19 ist damit
+erfuellt. Der Befund bleibt offen, bis das strengere Gate vor K4 geprueft ist:
+Es fehlen der Lauf mit Objekterkennung (Profil A2) und NFA-21.
 
 ### OP-11: Kantensignal waehrend der Baseline-Aufnahme dauerhaft aktiv
 
@@ -646,7 +655,7 @@ Aenderung ist in Abschnitt 11 mit Begruendung nachzuweisen.
 | Batterie-Rate `/battery` | keine eigene Anforderung; Firmware-Sollwert 2 Hz | 2,00 Hz | je Paket im Messprotokoll | >= 1,5 Hz |
 | Fahrbefehls-Rate auf dem Fahrkern-Topic | keine eigene Anforderung | 20,0 Hz, ausschliesslich Nullvektoren infolge BA-04 | je Paket im Messprotokoll | **kein Regressionsmassstab, solange OP-11 offen ist** |
 | CAN-Buslast | NFA-13: <= 30 % | 193,1 Frames/s (rechnerisch rund 2,5 %) | T-10 je Paket | <= 30 % |
-| CAN-Frameverlust je ID | NFA-19: <= 1 % je ID | 0,00 % auf zehn IDs, 4,58 % auf der Odometrie-Positionsnachricht | T-10 je Paket | <= 1 % je ID; die Baseline verletzt die Anforderung bereits (BA-01, OP-10) |
+| CAN-Frameverlust je ID | NFA-19: <= 1 % je ID | 0,00 % auf zehn IDs, 4,58 % auf der Odometrie-Positionsnachricht | T-10 je Paket | <= 1 % je ID; die Baseline verletzt die Anforderung (BA-01, OP-10), seit Firmware 4.3.0 und 3.3.0 sind es 0 % (27.12.2026) |
 | CAN-Fehlerzustand | keine eigene Anforderung; Betriebszustand ERROR-ACTIVE | ERROR-ACTIVE, alle Protokollzaehler 0 | T-10 je Paket | ERROR-ACTIVE, Protokollzaehler bleiben 0 |
 | Cliff-Latenz auf dem Pi 5 (`/cliff` bis Nullbefehl) | SIA-01: < 50 ms | 2,0 ms (Phase 2, nicht in K0 wiederholt; am 26.12.2026 mit geaendertem Messprogramm hoechstens 1,9 ms) | je Paket im Messprotokoll | < 50 ms und nicht mehr als Faktor 2 ueber dem Phase-2-Wert |
 | Publisher auf dem Fahrkern-Topic | SIA-15: genau 1 | 2 (BA-03) | IT-18 in K3, IT-13 in K9 | Anforderung im Ausgangszustand nicht erfuellt; Nachweis in K3 und K9 |
@@ -713,6 +722,9 @@ Versionsnummer im Kopfbereich wird erhoeht.
 | 12 | SIA-20 | Status mit dem Zusatz "Verhalten bei ausbleibendem Sollwert aus ROS 2 noch festzulegen" | Zusatz gestrichen, Referenz um SIA-21 ergaenzt. Beschreibung und Schwellwert bleiben | Das Verhalten legt jetzt SIA-21 fest (VZ-18) | 2026-12-26 | K4 |
 | — | — | — | — | Version 1.11: SIA-21 aufgenommen (Abschnitt 11.5), Abschnitte 13.3 und 13.5 um den Eingang des Gateways ergaenzt, zwei Anforderungen angepasst (Nr. 11 und 12). Kein bestehender Schwellwert geaendert. | 2026-12-26 | — |
 | — | — | — | — | Version 1.12: keine Anforderung, kein Schwellwert und kein Status geaendert. OP-13 haelt fest, dass vorerst kein BMS eingebaut wird und dass der Befund nur den Betrieb am Akku betrifft, nicht den am Labornetzteil. | 2026-12-26 | — |
+| 13 | NFA-19 | Status "Nicht erfuellt" | Status "Erfuellt" mit Messwert. Der Schwellwert 1 % bleibt | Der Sendeplan der Signaldatenbank ist in der Firmware umgesetzt (4.3.0 und 3.3.0). Messung K2b ueber 600 s mit Gesamtstack ohne Objekterkennung: 0 % Verlust, kein Empfangsueberlauf (OP-10) | 2026-12-27 | K3 |
+| 14 | SA-20 | Status "Teilweise umgesetzt" | Status "Erfuellt". Beschreibung und Schwellwert bleiben | In der Aufzeichnung K2b folgen je Sender hoechstens zwei Frames direkt aufeinander | 2026-12-27 | K3 |
+| — | — | — | — | Version 1.13: zwei Status geaendert (Nr. 13 und 14), kein Schwellwert geaendert. Firmware-Versionen und Anhang auf 4.3.0 und 3.3.0 nachgefuehrt. Die Stoppzeiten vom 25.12.2026 sind mit dieser Firmware nicht wiederholt. | 2026-12-27 | — |
 
 ### 11.3 Aufnahmen in der Erweiterung K1
 
@@ -769,7 +781,7 @@ IT-11 decken die Anforderung mit ab.
 Grundlage von NFA-16 und NFA-20. Die Schwellen sind **nicht** geschaetzt, sondern
 aus dem tatsaechlich implementierten Encoding abgeleitet
 (`mcu_firmware/*/include/twai_can.hpp`). Die Kodierung dieser Signale ist in
-Firmware 4.2.0 und 3.2.0 dieselbe wie in 4.0.0 und 3.0.0. Gemessen ist die
+Firmware 4.3.0 und 3.3.0 dieselbe wie in 4.0.0 und 3.0.0. Gemessen ist die
 Transportgleichheit nicht, das Pruefmittel IT-10 fehlt.
 
 ### 12.1 Klasse A: unveraendert uebertragene Gleitkommazahl
@@ -854,8 +866,8 @@ Encoding-Bewertung ausgeschlossen und gesondert gezaehlt.
 
 ## 13 Betriebsmodi des Fahrbefehlspfads
 
-**Nicht umgesetzt (Stand 25.12.2026).** Dieser Abschnitt ist eine Spezifikation.
-Firmware 4.2.0 kennt keine Betriebsmodi und keinen Fahrbefehl ueber CAN;
+**Nicht umgesetzt (Stand 27.12.2026).** Dieser Abschnitt ist eine Spezifikation.
+Firmware 4.3.0 kennt keine Betriebsmodi und keinen Fahrbefehl ueber CAN;
 Fahrbefehle kommen nur ueber micro-ROS. Vorhanden sind der Stopp nach 500 ms ohne
 Fahrbefehl und die Sperre nach 200 ms ohne Kantensignal ueber CAN.
 
@@ -1044,8 +1056,8 @@ und am Eingang des Gateways fuer SIA-21.
 
 **Nachweis.** Die Abschaltzeit braucht eine Messaufloesung von hoechstens
 10 ms, zum Beispiel ein Oszilloskop am PWM-Ausgang des Fahrkerns. Die
-Nachricht Motor-PWM (0x220) kommt nur alle 100 ms und liefert deshalb nur
-eine obere Schranke. Die Stillstandszeit ist aus `/odom` oder aus der
+Nachricht Motor-PWM (0x220) kommt nur alle 80 ms (bis Firmware 4.2.0 alle
+100 ms) und liefert deshalb nur eine obere Schranke. Die Stillstandszeit ist aus `/odom` oder aus der
 Nachricht 0x201 zu lesen. Die Raddrehzahlen in 0x210 sind gefiltert und
 klingen nach PWM 0 rechnerisch rund 0,3 s nach, auch wenn die Raeder schon
 stehen.
@@ -1056,7 +1068,7 @@ stehen.
 
 Die folgenden kanonischen Parameter stammen aus den Firmware-Konfigurationsdateien und bilden die Grundlage fuer die quantitativen Schwellwerte dieser Anforderungsliste.
 
-### A.1 Fahrkern (config_drive.h v4.2.0)
+### A.1 Fahrkern (config_drive.h v4.3.0)
 
 | Parameter | Wert | Einheit | Kfz-Pendant |
 |---|---|---|---|
@@ -1066,7 +1078,8 @@ Die folgenden kanonischen Parameter stammen aus den Firmware-Konfigurationsdatei
 | ticks_per_rev_right | 747,2 | Ticks/U | Inkrementalgeber-Aufloesung |
 | base_hz | 100 | Hz | Grundtakt Steuergeraet |
 | control_loop_hz | 50 | Hz | ECU-Regelfrequenz |
-| odom_publish_hz | 20 | Hz | CAN-Zykluszeit Radsensor |
+| odom_publish_hz | 20 | Hz | Zykluszeit Radsensor (`/odom`) |
+| slot_odom | 40 | ms | CAN-Zykluszeit Radsensor (0x200, 0x201) |
 | kp / ki / kd | 0,4 / 0,1 / 0,0 | PID-Koeffizienten | Motorsteller-Regelung |
 | ema_alpha | 0,3 | Filterkoeffizient | Signalglaettung |
 | max_accel_rad_s2 | 5,0 | rad/s^2 | Beschleunigungsbegrenzung |
@@ -1077,10 +1090,11 @@ Die folgenden kanonischen Parameter stammen aus den Firmware-Konfigurationsdatei
 | battery_status_timeout_ms | 1500 | ms | Signal-Timeout Batteriestatus |
 | watchdog_miss_limit | 50 | Zyklen | Alive-Counter CAN |
 
-### A.2 Sensor- und Sicherheitsbasis (config_sensors.h v3.2.0)
+### A.2 Sensor- und Sicherheitsbasis (config_sensors.h v3.3.0)
 
 | Parameter | Wert | Einheit | Kfz-Pendant |
 |---|---|---|---|
+| send_step_ms | 5 | ms | Sendetakt CAN |
 | imu_sample_hz | 100 | Hz | Abtastrate Beschleunigungssensor |
 | imu_publish_period_ms | 20 (gemessen 48,9 Hz) | ms | Zykluszeit Inertialdaten |
 | cliff_publish_hz | 20 | Hz | Zykluszeit Kantenerkennung |
@@ -1094,4 +1108,4 @@ Die folgenden kanonischen Parameter stammen aus den Firmware-Konfigurationsdatei
 
 ---
 
-*Erstellt nach VDI 2206, Stufe L1 (Lastenheft). Anhang am 25.12.2026 mit config_drive.h v4.2.0 und config_sensors.h v3.2.0 abgeglichen. Kfz-Analogien dienen der didaktischen Einordnung und ersetzen keine formale ASIL-Einstufung nach ISO 26262.*
+*Erstellt nach VDI 2206, Stufe L1 (Lastenheft). Anhang am 27.12.2026 mit config_drive.h v4.3.0 und config_sensors.h v3.3.0 abgeglichen. Kfz-Analogien dienen der didaktischen Einordnung und ersetzen keine formale ASIL-Einstufung nach ISO 26262.*

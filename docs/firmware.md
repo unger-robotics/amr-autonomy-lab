@@ -13,12 +13,12 @@ Die MCU-Firmware laeuft auf zwei Seeed Studio XIAO ESP32-S3 (Dual-Core Xtensa LX
 | Knoten | Verzeichnis | Funktion | Grundtakt |
 |--------|-------------|----------|---------------|
 | **Drive-Knoten** | `amr/mcu_firmware/drive_node/` | Antrieb, PID, Encoder, Odometrie, LED | 100 Hz (PID 50 Hz) |
-| **Sensor-Knoten** | `amr/mcu_firmware/sensor_node/` | IMU, Ultraschall, Cliff, Batterie, Servo | 100 Hz |
+| **Sensor-Knoten** | `amr/mcu_firmware/sensor_node/` | IMU, Ultraschall, Cliff, Batterie, Servo | 100 Hz (Kante und CAN 200 Hz) |
 
 ## Dual-Core-Pattern (FreeRTOS)
 
 Core 0 fuehrt micro-ROS und die LED-Anzeige aus. Core 1 uebernimmt CAN und die
-zeitkritischen Aufgaben im 10-ms-Raster. Auf dem Sensor-Knoten ist `busTask`
+zeitkritischen Aufgaben im 10-ms-Raster, `sensorTask` im 5-ms-Raster. Auf dem Sensor-Knoten ist `busTask`
 nach dem Start allein fuer I²C zustaendig. `sensorTask` prueft mit hoeherer Prioritaet
 Kante und Alter der Batteriespannung. Auf dem Drive-Knoten prueft `controlTask`
 die Freigabe vor jeder Ausgabe und regelt jeden zweiten Takt.

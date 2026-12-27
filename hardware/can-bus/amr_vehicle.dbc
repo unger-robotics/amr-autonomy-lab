@@ -252,15 +252,15 @@ IN K2 VORGESCHLAGEN (nicht aus K1 uebernommen)
 - Radar-Reservierung 0x300 bis 0x3F0; Layout in Spike S-B zu bestaetigen
 
 WIRKSAMKEIT
-Die fuenf neuen Nachrichten und die geaenderten Zykluszeiten sind in K2
-ausschliesslich spezifiziert. Die Firmware sendet weiterhin nach dem Ist-Zustand;
-die Umsetzung erfolgt fuer die Sensorbasis in K3 und fuer den Fahrkern in K4.";
+Die Zykluszeiten und Sendeoffsets der Bestandsnachrichten sind seit 2026-12-27 in
+der Firmware umgesetzt (Fahrkern 4.3.0, Sensorbasis 3.3.0). Die fuenf neuen
+Nachrichten sind weiterhin nur spezifiziert, keine Firmware sendet sie.";
 CM_ BO_ 272 "S-03 Abstand voraus. Sendebedingung: jede erfolgreiche Ultraschallmessung im 100-ms-Raster.";
 CM_ BO_ 288 "S-01 Kantenerkennung. Wird zusaetzlich vom Fahrkern empfangen (Sicherheitspfad ohne Zentralrechner, id_cliff_rx).";
 CM_ BO_ 304 "S-04 Beschleunigung und Gierrate. Skalierung nach Firmware: Beschleunigung Faktor 0,001, Gierrate Faktor 0,01.";
 CM_ BO_ 305 "S-05 Gierwinkel aus dem Komplementaerfilter der Sensorbasis.";
 CM_ BO_ 320 "S-06 Batteriespannung, Strom und Leistung. Die Leistung saettigt bei 65,535 W, der Betriebspunkt liegt bei rund 60 W; die Erweiterung des Wertebereichs erfordert eine Layoutaenderung und ist fuer K3 vorgemerkt.";
-CM_ BO_ 321 "S-02 Batterie-Abschaltanforderung. Wird zusaetzlich vom Fahrkern empfangen (id_battery_shutdown_rx). K1 fordert zusaetzlich zur Ereignismeldung eine zyklische Wiederholung mit 1 Hz; die Firmware sendet heute nur ereignisgesteuert, die Umsetzung erfolgt in K3.";
+CM_ BO_ 321 "S-02 Batterie-Abschaltanforderung. Wird zusaetzlich vom Fahrkern empfangen (id_battery_shutdown_rx). K1 fordert zusaetzlich zur Ereignismeldung eine zyklische Wiederholung mit 1 Hz; die Firmware sendet zyklisch und zusaetzlich bei jeder Aenderung.";
 CM_ BO_ 336 "P-07 Servosollwert im Ist-Zustand. Bestehendes Kommando des Zentralrechners an die Sensorbasis, ohne E2E-Absicherung. Bleibt unveraendert bestehen, damit aeltere Firmware betriebsfaehig bleibt; die Ablloesung durch VCU_SENSOR_COMMAND erfolgt in K5.";
 CM_ BO_ 352 "P-05 Notstopp-Anforderung an beide Steuergeraete. Kennung unterhalb der Diagnosebereiche, damit die Anforderung die Arbitrierung gegen Diagnoseverkehr gewinnt; Kantenerkennung und Batterieabschaltung bleiben hoeher priorisiert.";
 CM_ BO_ 368 "P-06 Lebenszeichen des Gateways. Erlaubt den Steuergeraeten, den Ausfall des Zentralrechners zu erkennen, ohne auf das Ausbleiben von Fahrbefehlen zu warten.";

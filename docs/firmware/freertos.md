@@ -5,23 +5,31 @@ description: Dual-Core Task-Verteilung auf den ESP32-S3-Knoten mit FreeRTOS.
 
 # FreeRTOS-Architektur
 
-## Welche Aufgaben laufen alle 10 ms?
+## Welche Aufgaben laufen in welchem Takt?
 
-Beide XIAO ESP32-S3 verwenden `vTaskDelayUntil` mit einer Sollperiode von 10 ms.
+Beide XIAO ESP32-S3 verwenden `vTaskDelayUntil` mit einer Sollperiode
+von 10 ms, im `sensorTask` seit Firmware 3.3.0 von 5 ms.
 Core 0 fuehrt die Arduino-Schleife fuer micro-ROS und die LED-Anzeige aus.
 `platformio.ini` entfernt die abweichende Board-Vorgabe und setzt `ARDUINO_RUNNING_CORE=0`.
-Der Grundtakt gilt fuer die folgenden Tasks auf Core 1.
+Die folgenden Tasks laufen auf Core 1.
 
-| Knoten | Task | Prioritaet | Aufgaben je 10 ms | Langsamere Aufgaben |
-|---|---|---|---|---|
-| Antrieb | `controlTask` | 3 | CAN empfangen, Freigabe pruefen, bei Stopp PWM null setzen und Regler zuruecksetzen | alle 20 ms Encoder, Regler, Rampe, Odometrie |
-| Sensorik | `sensorTask` | 3 | Kante lesen, Alter der Messung pruefen, CAN senden und empfangen | Ultraschall 10 Hz, Heartbeat 1 Hz |
-| Sensorik | `busTask` | 2 | MPU6050 abfragen und Richtung berechnen | INA260 alle 50 ms, Servos alle 20 ms |
+| Knoten | Task | Prioritaet | Takt | Aufgaben je Takt | Langsamere Aufgaben |
+|---|---|---|---|---|---|
+| Antrieb | `controlTask` | 3 | 10 ms | CAN empfangen, Freigabe pruefen, bei Stopp PWM null setzen und Regler zuruecksetzen | alle 20 ms Encoder, Regler, Rampe, Odometrie; CAN nach Sendeplan |
+| Sensorik | `sensorTask` | 3 | 5 ms | Kante lesen, Alter der Messung pruefen, CAN nach Sendeplan senden, CAN empfangen | Ultraschall 10 Hz, Heartbeat 1 Hz |
+| Sensorik | `busTask` | 2 | 10 ms | MPU6050 abfragen und Richtung berechnen | INA260 alle 50 ms, Servos alle 20 ms |
 
 Encoderflanken und Echozeiten werden per Interrupt erfasst. Die Motor-PWM laeuft
 in Hardware mit 20 kHz. Die Regler behalten ihr 20-ms-Fenster und rechnen
 mit der gemessenen Zeitdifferenz. Beim Gyro entspricht das Filtergewicht pro
 10 ms der Quadratwurzel des bisherigen Wertes 0,98 pro 20 ms.
+
+**CAN-Sendeplan.** Jede zyklische Nachricht hat eine Zykluszeit und einen Versatz aus der
+CAN-Signaldatenbank. Die Firmware zaehlt dafuer Taktschritte, nicht die Zeit seit der letzten
+Sendung. Die Abstaende innerhalb eines Knotens bleiben so fest. Der Antrieb sendet hoechstens
+zwei Frames je Regelzyklus, die Sensorik hoechstens einen je Schritt. Kante und Batteriesperre
+sendet die Sensorik bei einer Aenderung zusaetzlich sofort. Verpasste Schritte holt `sensorTask`
+nicht nach. Umgesetzt in den Firmware-Versionen 4.3.0 und 3.3.0.
 
 Beide Knoten starten die Tasks vor der Suche nach dem micro-ROS-Agenten.
 Kritische Abschnitte schuetzen nur kurze Kopien im RAM. Ein belegter CAN-Sendepuffer
@@ -54,7 +62,7 @@ und gilt, wo nicht anders genannt, auf beiden Knoten.
 
 | Fall | Reaktion |
 |---|---|
-| CAN-Controller im Zustand bus-off | Wiederanlauf im 10-ms-Takt anfordern, bei anhaltender Stoerung hoechstens alle 100 ms. Der Antrieb bleibt ab 200 ms ohne `0x120` gesperrt und verlangt danach einen neuen Fahrbefehl. Der Sensor-Knoten sendet Kante und Batteriesperre sofort neu, einen eventuell verlorenen Stopp mindestens einmal |
+| CAN-Controller im Zustand bus-off | Wiederanlauf in jedem Takt des Tasks anfordern, bei anhaltender Stoerung hoechstens alle 100 ms. Der Antrieb bleibt ab 200 ms ohne `0x120` gesperrt und verlangt danach einen neuen Fahrbefehl. Der Sensor-Knoten sendet Kante und Batteriesperre sofort neu, einen eventuell verlorenen Stopp mindestens einmal |
 | micro-ROS-Agent antwortet nicht | Jede Sendung wartet hoechstens 150 ms (Vorgabe der Bibliothek: 1 s). Der Sensor-Knoten legt nach jeder blockierten Sendung 2 ms Pause ein, damit der Task-Watchdog von Core 0 nicht ausloest |
 | Nachricht oder Bestaetigung geht verloren | Nach 100 ms fragt der Knoten beim Agenten nach und sendet die fehlende Nachricht erneut, auch wenn laufend andere Nachrichten eintreffen |
 | Befehle treffen ein, waehrend der Knoten auf eine Bestaetigung wartet | Je Topic bleibt nur der neueste Wert gespeichert. Drei Abos brauchen so hoechstens drei der vier Empfangspuffer, kein Topic verdraengt ein anderes |

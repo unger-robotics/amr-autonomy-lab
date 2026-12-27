@@ -8,7 +8,7 @@ description: >-
 
 ## Zweck
 
-Zentrale Ablage fachlich relevanter Parameter. Alle Werte stammen aus `config_drive.h` (v4.2.0) und `config_sensors.h` (v3.2.0).
+Zentrale Ablage fachlich relevanter Parameter. Alle Werte stammen aus `config_drive.h` (v4.3.0) und `config_sensors.h` (v3.3.0).
 
 ## Kinematik (amr::kinematics)
 
@@ -60,6 +60,8 @@ Encoder: Hall-Encoder JGA25-370 (11 CPR, Uebersetzung 1:34).
 | Batterie-Status-Timeout | 1 500 ms |
 | CAN-Kanten-Timeout ab erstem Empfang | 200 ms |
 | Odometrie-Publish | 20 Hz (50 ms) |
+| Odometrie ueber CAN (0x200, 0x201) | 25 Hz (40 ms) |
+| Raddrehzahl und Motor-PWM ueber CAN (0x210, 0x220) | 12,5 Hz (80 ms) |
 | Failsafe-Timeout | 500 ms |
 | Zeitabgleich mit dem Agenten | alle 10 s, Zeitgrenze 10 ms (beide Knoten) |
 | Watchdog-Limit | 50 Durchlaeufe von `loop()`, keine feste Zeitbasis |
@@ -70,7 +72,8 @@ Encoder: Hall-Encoder JGA25-370 (11 CPR, Uebersetzung 1:34).
 |---|---|
 | Ultraschall-Publish | 10 Hz (100 ms) |
 | Cliff-Publish | 20 Hz (50 ms) |
-| Grundtakt, Kanten- und IMU-Abtastung | 100 Hz (10 ms) |
+| Kanten-Abtastung, CAN-Sendeschritt | 200 Hz (5 ms) |
+| IMU-Abtastung | 100 Hz (10 ms) |
 | IMU-Ausgabe und Servo-Rampe | 50 Hz (20 ms) |
 | Batterie-Abtastung | 20 Hz (50 ms) |
 | Sperre bei Messalter | ab 150 ms |

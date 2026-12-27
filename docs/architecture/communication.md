@@ -12,7 +12,7 @@ Die MCU-Knoten kommunizieren ueber zwei parallele Kanaele mit dem Pi 5:
 - **micro-ROS/UART** (primaer): ROS2-Topics via Serial Transport, 921600 Baud
 - **CAN-Bus** (sekundaer): 1 Mbit/s, MCP2515/SocketCAN auf Pi 5, TWAI auf ESP32-S3
 
-CAN-Sends laufen in den Core-1-Tasks (`controlTask`/`sensorTask`), damit sie unabhaengig vom micro-ROS Agent funktionieren.
+CAN-Sends laufen in den Core-1-Tasks (`controlTask`/`sensorTask`), damit sie unabhaengig vom micro-ROS Agent funktionieren. Jede Nachricht hat einen festen Sendeplatz aus der CAN-Signaldatenbank, damit der MCP2515 mit seinen zwei Empfangspuffern keine Frames verliert (0 % Verlust in 600 s, 27.12.2026, Firmware 4.3.0 und 3.3.0, aufgebockt, ohne Objekterkennung).
 
 ## CAN-Notstopp-Redundanzpfad
 
@@ -31,7 +31,7 @@ graph TD
 
 | Eigenschaft | Wert |
 |-------------|------|
-| Latenz | gemessen ≤ 48 ms bei der Kante (25.12.2026, aufgebockt, Firmware 4.2.0 und 3.2.0, obere Schranke) |
+| Latenz | gemessen ≤ 48 ms bei der Kante (25.12.2026, aufgebockt, Firmware 4.2.0 und 3.2.0, obere Schranke; mit 4.3.0 und 3.3.0 nicht wiederholt) |
 | Ausfall von 0x120 | Stopp nach 200 ms, gemessen ≤ 278 ms; scharf ab dem ersten empfangenen Kantenstatus |
 | Weiterfahrt | erst mit einem neuen Fahrbefehl |
 | Unabhaengigkeit | Funktioniert ohne Pi 5, Docker oder micro-ROS |

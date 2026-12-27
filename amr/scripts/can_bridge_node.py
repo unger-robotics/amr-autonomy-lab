@@ -14,15 +14,15 @@ CAN-ID Layout (Sensor-Node 0x110-0x1F0):
   0x130: IMU Accel ax,ay,az + GyroZ [4x int16]  50 Hz
   0x131: IMU Heading [float32 rad]              50 Hz
   0x140: Battery V/I/P [uint16+int16+uint16]     2 Hz
-  0x141: Battery Shutdown [uint8]               Event
+  0x141: Battery Shutdown [uint8]                1 Hz + Event
   0x1F0: Heartbeat [uint8+uint8]                 1 Hz
 
 CAN-ID Layout (Pi 5 → Sensor-Node, Steuerung):
   0x150: Servo Cmd [2x int16 0.1°]             Event (max 10 Hz)
 
 CAN-ID Layout (Drive-Node 0x200-0x2F0, wenn CAN angeschlossen):
-  0x200: Odom Position x,y [2x float32]         20 Hz
-  0x201: Odom Heading+Speed [2x float32]        20 Hz
+  0x200: Odom Position x,y [2x float32]         25 Hz
+  0x201: Odom Heading+Speed [2x float32]        25 Hz
   0x2F0: Heartbeat [uint8+uint8]                 1 Hz
 
 Blocking-Architektur: Eigener Thread liest CAN via select() (kein Polling,

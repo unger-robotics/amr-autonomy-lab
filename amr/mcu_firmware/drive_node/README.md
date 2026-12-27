@@ -124,16 +124,16 @@ Alle Hardware-Parameter sind zentral in `include/config_drive.h` definiert (Sing
 
 ## CAN-Bus (TWAI, parallel zu micro-ROS)
 
-Antriebs-Daten werden zusaetzlich via CAN 2.0B (1 Mbit/s, SN65HVD230) gesendet. CAN-Init-Fehler sind nicht fatal — die Firmware laeuft ohne Transceiver weiter. Alle CAN-Sends laufen auf Core 1 (`controlTask`), damit sie unabhaengig vom micro-ROS-Verbindungsstatus arbeiten.
+Antriebs-Daten werden zusaetzlich via CAN 2.0B (1 Mbit/s, SN65HVD230) gesendet. CAN-Init-Fehler sind nicht fatal — die Firmware laeuft ohne Transceiver weiter. Alle CAN-Sends laufen auf Core 1 (`controlTask`), damit sie unabhaengig vom micro-ROS-Verbindungsstatus arbeiten. Zykluszeit und Versatz gibt die Signaldatenbank vor (`amr::can::slot_*` in `config_drive.h`); je Regelzyklus gehen hoechstens zwei Frames hinaus.
 
 ### Senden (Drive-Node --> Pi 5, 0x200-0x2FF)
 
 | CAN-ID | Laenge | Inhalt | Rate |
 |---|---|---|---|
-| `0x200` | 8 B | Odom Position: x, y [2x float32 LE, m] | 20 Hz |
-| `0x201` | 8 B | Odom Heading+Speed: theta, v [2x float32 LE] | 20 Hz |
-| `0x210` | 8 B | Encoder: left, right [2x float32 LE, rad/s] | 10 Hz |
-| `0x220` | 4 B | Motor-PWM: left, right [2x int16 LE, -255..+255] | 10 Hz |
+| `0x200` | 8 B | Odom Position: x, y [2x float32 LE, m] | 25 Hz |
+| `0x201` | 8 B | Odom Heading+Speed: theta, v [2x float32 LE] | 25 Hz |
+| `0x210` | 8 B | Encoder: left, right [2x float32 LE, rad/s] | 12,5 Hz |
+| `0x220` | 4 B | Motor-PWM: left, right [2x int16 LE, -255..+255] | 12,5 Hz |
 | `0x2F0` | 2 B | Heartbeat: Flags [uint8, Bit 6-7: Neustartgrund] + Uptime [uint8 s%256] | 1 Hz |
 
 ### Empfangen (Sensor-Node --> Drive-Node, Notstopp-Redundanzpfad)

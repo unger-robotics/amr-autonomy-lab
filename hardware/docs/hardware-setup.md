@@ -372,7 +372,7 @@ Die GPIO-Leiste ist laut Schaltplan ueber einen Adafruit T-Cobbler Plus herausge
 - SBC-CAN01 mit MCP2515 (Controller, Quarz 16 MHz) und MCP2562 (Transceiver) an SPI0; Interface `can0` mit 1 Mbit/s, eingerichtet durch `can0.service` beim Booten (am 20.12.2026: UP, ERROR-ACTIVE).
 - Getrennte Versorgung: VCC = 3,3 V (SPI-Pegel), VCC1 = 5 V (Transceiver).
 - Topologie Linie: Pi 5 - 30 cm - Drive-Knoten - 30 cm - Sensor-Knoten (ca. 0,6 m). Abschluss 120 Ω nur an den Busenden: Jumper P1 am SBC-CAN01 auf ON und am SN65HVD230 des Sensor-Knotens; am SN65HVD230 des Drive-Knotens ist der Abschlusswiderstand entfernt. Stromlos misst der Bus ca. 59 Ω zwischen CANH und CANL.
-- Der MCP2515 verliert im Burst Frames (Empfangsueberlauf, `rx_over_errors`); Befund in `validation/P-CAN2/P-CAN2-A.md`.
+- Der MCP2515 hat nur zwei Empfangspuffer und verliert Frames, wenn mehr direkt hintereinander kommen (`rx_over_errors`, Befund in `validation/P-CAN2/P-CAN2-A.md`). Seit Firmware 4.3.0 und 3.3.0 verteilen beide Knoten ihre Frames: 0 % Verlust in 600 s mit Gesamtstack ohne Objekterkennung (27.12.2026, `validation/P-CAN2/20261227_1605_K2b/README.md`).
 - Details, Telegramme und Fehlersuche: `hardware/can-bus/CAN-Bus.md`; Signaldatenbank: `hardware/can-bus/amr_vehicle.dbc`.
 
 ### 9.8 Audio
@@ -432,7 +432,7 @@ Aktorik-Tests (Raeder drehen, Servos bewegen) nur nach ausdruecklicher Freigabe;
 
 ## 11) Firmware-relevante Hardware-Parameter (aus `config_drive.h`, `config_sensors.h` und `platformio.ini`)
 
-Diese Werte definieren indirekt Hardware-Annahmen (Tuning/Mechanik). Quelle: `config_drive.h` (v4.2.0) und `config_sensors.h` (v3.2.0); die vollstaendige Liste steht in `docs/robot_parameters.md`.
+Diese Werte definieren indirekt Hardware-Annahmen (Tuning/Mechanik). Quelle: `config_drive.h` (v4.3.0) und `config_sensors.h` (v3.3.0); die vollstaendige Liste steht in `docs/robot_parameters.md`.
 
 ### 11.1 Kinematik und Odometrie (`amr::kinematics`)
 
@@ -549,8 +549,8 @@ Seit 20.12.2026 nur noch Jazzy (Arbeitspaket WP-J, Abschnitt 4.2). Das Humble-Im
 
 | Komponente | Version | Hinweis |
 |---|---|---|
-| Drive-Node (`config_drive.h`) | 4.2.0 | Arduino-Core 2.0.17 (GCC 8.4.0) auf `espressif32@6.13.0`, Board `seeed_xiao_esp32s3`, micro-ROS ueber UART mit `micro_ros_platformio#cfee17f`; seit 20.12.2026 Jazzy-Build (`board_microros_distro = jazzy`, Arbeitspaket WP-J, Abschnitt 4.3), seit 25.12.2026 ist die 100-Hz-Firmware geflasht (12.5) |
-| Sensor-Node (`config_sensors.h`) | 3.2.0 | wie Drive-Node |
+| Drive-Node (`config_drive.h`) | 4.3.0 | Arduino-Core 2.0.17 (GCC 8.4.0) auf `espressif32@6.13.0`, Board `seeed_xiao_esp32s3`, micro-ROS ueber UART mit `micro_ros_platformio#cfee17f`; seit 20.12.2026 Jazzy-Build (`board_microros_distro = jazzy`, Arbeitspaket WP-J, Abschnitt 4.3), seit 25.12.2026 mit 100-Hz-Grundtakt, seit 27.12.2026 mit CAN-Sendeplan (12.5) |
+| Sensor-Node (`config_sensors.h`) | 3.3.0 | wie Drive-Node |
 | React / Vite | 19.3.1 / 7.3.8 | installierter Stand auf dem Pi (Minor-Updates vom 20.12.2026, `npm audit` ohne Befund) |
 | TypeScript / Tailwind CSS / ESLint | 5.9.3 / 4.3.5 / 9.39.5 | installierter Stand auf dem Pi; Hauptversionen (Vite 8, ESLint 10, TypeScript 7) bewusst nicht eingespielt |
 
@@ -568,7 +568,15 @@ Seit 20.12.2026 nur noch Jazzy (Arbeitspaket WP-J, Abschnitt 4.2). Das Humble-Im
 ### 12.5 Relevante Abweichungen
 
 - PlatformIO, Plattform und micro-ROS-Werkzeug sind seit 19.12.2026 auf Mac und Pi gleich und in `platformio.ini` festgelegt (Schicht 4). Am 20.12.2026 wurde zunaechst der Humble-Build vom 19.12.2026 geflasht (Stackpruefung F2 ohne Nav2), am Abend desselben Tages der Jazzy-Build (J2/J4, Drive-Knoten 4.0.0 und Sensor-Knoten 3.0.0). Der Jazzy-Build vom Pi wich vom Mac-Build nur durch die eingebetteten Quellpfade ab (sha256 verschieden, 192 B bzw. 256 B kleiner).
-- **Geflashter Stand seit 25.12.2026:** 100-Hz-Firmware aus Pull Request #1 (`d8dfd09`, in `main` mit `85657f0`), Drive-Knoten 4.2.0 und Sensor-Knoten 3.2.0. Beide Knoten nur zusammen tauschen (`docs/firmware/freertos.md`). Auf dem Mac gebaut, nach dem Flashen `Hash of data verified`. Die Pruefsumme haengt vom Bauverzeichnis ab, ein Neubau ergibt deshalb andere Werte:
+- **Geflashter Stand seit 27.12.2026:** Firmware mit CAN-Sendeplan, Drive-Knoten 4.3.0 (`3502628`) und Sensor-Knoten 3.3.0 (`f03aa97`). Auf dem Pi gebaut, nach dem Flashen `Hash of data verified`. Geaendert sind nur die Sendezeitpunkte auf dem CAN-Bus und der Takt von `sensorTask` (5 ms statt 10 ms). Die Pruefsumme haengt vom Bauverzeichnis ab, ein Neubau ergibt deshalb andere Werte:
+
+  | Knoten | Groesse `firmware.bin` | sha256 |
+  |---|---|---|
+  | Drive-Knoten | 366 688 B | `707be75b…` |
+  | Sensor-Knoten | 404 832 B | `7376d53d…` |
+
+  Messung mit diesem Stand (aufgebockt, 600 s, Gesamtstack ohne Objekterkennung): kein CAN-Frame verloren (`validation/P-CAN2/20261227_1605_K2b/README.md`). Die Stoppzeiten unten sind mit diesem Stand nicht wiederholt.
+- **Geflashter Stand vom 25.12.2026 bis 27.12.2026:** 100-Hz-Firmware aus Pull Request #1 (`d8dfd09`, in `main` mit `85657f0`), Drive-Knoten 4.2.0 und Sensor-Knoten 3.2.0. Beide Knoten nur zusammen tauschen (`docs/firmware/freertos.md`). Auf dem Mac gebaut, nach dem Flashen `Hash of data verified`:
 
   | Knoten | Groesse `firmware.bin` | sha256 |
   |---|---|---|
@@ -585,7 +593,7 @@ Seit 20.12.2026 nur noch Jazzy (Arbeitspaket WP-J, Abschnitt 4.2). Das Humble-Im
   | Fahrbefehl endet | 521 ms | 700 ms |
   | `docker stop` | 80 ms | 150 ms |
 
-  Der Fahrkern meldet die Motor-PWM (0x220) nur alle 100 ms, die Werte sind deshalb obere Schranken. -2 ms: Die Sperre laeuft auch ueber micro-ROS und wirkte vor der CAN-Meldung. Die Laeufe zu Fahrbefehlsende und ein Lauf zum Ausfall des Sensor-Knotens (275 ms) fanden mit der Vorversion `6b39d14` statt. Zeiten unter 100 ms genau zu messen, erfordert ein Oszilloskop; Fahrversuche auf dem Boden stehen aus.
+  Der Fahrkern meldete die Motor-PWM (0x220) dabei nur alle 100 ms (seit 4.3.0 alle 80 ms), die Werte sind deshalb obere Schranken. -2 ms: Die Sperre laeuft auch ueber micro-ROS und wirkte vor der CAN-Meldung. Die Laeufe zu Fahrbefehlsende und ein Lauf zum Ausfall des Sensor-Knotens (275 ms) fanden mit der Vorversion `6b39d14` statt. Zeiten unter 100 ms genau zu messen, erfordert ein Oszilloskop; Fahrversuche auf dem Boden stehen aus.
 - Stackpruefung J4 (20.12.2026, vor der 100-Hz-Firmware, aufgebockt, Jazzy-Image und Jazzy-Firmware, SLAM, Nav2 und Benutzeroberflaeche, ohne Fahrbefehl, `baseline_snapshot --mode ros`, 120 s): beide micro-ROS-Sitzungen nach ca. 12 s, Nav2 aktiv, dieselben 4 TF-Kanten wie K0; `/odom` 19,9 Hz, `/imu` 37,0 Hz, `/scan` 7,4 Hz, `/range/front` 8,9 Hz (mit Feld `variance` lesbar), `/cliff` 15,5 Hz. Ohne Roboter geprueft: Nav2 mit einer Referenzaufnahme im dev-Container, ArUco-Erkennung mit einem synthetischen Marker, Build der Benutzeroberflaeche, Aufrufsignaturen von google-genai. Zurueckgestellt (Entscheidung 20.12.2026, Vorrang hat das Update von Pi 5 und AMR): Fahrversuche gegen Kapitel 6 (J5), Brueckenmessung A1-B2 und ein echter Aufruf der Gemini-API (Schicht 3).
 - Zeitabgleich und Abschaltung (20.12.2026 abends, aufgebockt): Beide Knoten gleichen ihre Uhr jetzt alle 10 s mit dem Agenten ab (`docs/firmware.md`, Abschnitt Zeitstempel und Zeitabgleich); auf dem Pi gebaut und geflasht (Hash-Pruefung bestanden). Anlass: In J4 drifteten die ESP32-Uhren gegen die Pi-Uhr, die Nav2-Range-Layer staute sich auf, und `controller_server` liess sich nur per SIGKILL beenden. Danach blieb der Versatz ueber 24 min zwischen -4 und -7 ms, der Stack endet nach Strg+C in etwa 2 s ohne Eskalation. Die Python-Knoten beenden sich ohne `RCLError` (`rclpy.try_shutdown()`); Fahrtests und `cliff_safety_node` senden ihren Stopp nach Strg+C wieder tatsaechlich. Kurzpruefung der Motorsteuerung ueber den Pfad der Benutzeroberflaeche (`/dashboard_cmd_vel` -> `cliff_safety_node` -> `/cmd_vel`, 0,05 m/s fuer 2 s, Cliff-Sensor mit Karton abgedeckt): Fahrkern folgt, Stopp wirkt.
 - Servofehler (behoben am 24.12.2026, `4f773e8`): Mit der Firmware `sensor_node` bewegten sich die Servos nicht, mit `servo_test` schon; der Fehler bestand bereits vor dem Update auf Jazzy. Ursache: Der USB-Empfangspuffer des Sensor-Knotens fasste 256 Byte und verwarf bei Ueberlauf ohne Meldung. `/odom` (724 Byte) kam deshalb nicht an und blockierte den gemeinsamen zuverlaessigen Empfangsstrom, `/servo_cmd` blieb dahinter stehen. Der Puffer fasst jetzt 2048 Byte (`Serial.setRxBufferSize(2048)` vor `Serial.begin()`). Nachweis mit dem Sensor-Agenten allein und kuenstlichem `/odom` (20 Hz): vorher 0 von 4 Bewegungen, danach 4 von 4; im vollen Stack 12 von 12 Stellungen (24.12.2026), mit der 100-Hz-Firmware `d8dfd09` 9 von 9 (25.12.2026). Zuvor fehlte dem Sensor-Knoten auch die Odometrie fuer den Gierwinkel in `/imu`.

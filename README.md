@@ -83,14 +83,18 @@ Die uebrigen CAN-Frames (Odometrie, Encoder, Motor-PWM, IMU, Batterie, Heartbeat
 ## Dual-Core-Architektur (Kfz: ECU-Partitionierung)
 
 Beide ESP32-S3 verwenden auf Core 1 einen **Grundtakt von 100 Hz (10 ms)**.
+Kante und CAN bearbeitet der Sensor-Knoten seit Firmware 3.3.0 alle 5 ms.
 Auf Core 0 laeuft micro-ROS unabhaengig davon. Die Angaben sind Sollwerte.
 
 | Aufgabe | Drive-Knoten | Sensor-Knoten |
 |---|---|---|
-| 100 Hz | CAN-Empfang, Fahrfreigabe, Stopp | Kante, CAN, MPU6050 |
+| 200 Hz | – | Kante, CAN |
+| 100 Hz | CAN-Empfang, Fahrfreigabe, Stopp | MPU6050 |
 | 50 Hz | Encoderfenster, PID, Rampe, Odometrie-Berechnung | Servo-Rampe und PCA9685 mit Ruecklesen, IMU-Ausgabe |
-| 20 Hz | Odometrie-Ausgabe | INA260, Kantenausgabe |
-| 10 Hz | Encoder- und Motor-Telemetrie | Ultraschall |
+| 25 Hz | Odometrie ueber CAN | – |
+| 20 Hz | Odometrie-Ausgabe `/odom` | INA260, Kantenausgabe |
+| 12,5 Hz | Encoder- und Motor-Telemetrie ueber CAN | – |
+| 10 Hz | – | Ultraschall |
 | 2 Hz | Empfang des Batteriestatus ueber ROS | Batterieausgabe |
 | 1 Hz | Heartbeat | Heartbeat und CAN 0x141 |
 
@@ -122,7 +126,7 @@ Raddurchmesser: 65,67 mm · Spurbreite: 178,0 mm · PID: Kp=0,4 Ki=0,1 Kd=0,0
 
 ## Validierungsergebnisse (Kfz: Pruefstandergebnisse)
 
-Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweils mit ROS 2 Humble und Firmware 4.0.0/3.0.0. Mit dem aktuellen Stand (Jazzy, Firmware 4.2.0/3.2.0) sind sie nicht wiederholt:
+Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweils mit ROS 2 Humble und Firmware 4.0.0/3.0.0. Mit dem aktuellen Stand (Jazzy, Firmware 4.3.0/3.3.0) ist davon nur der CAN-Frameverlust neu gemessen (siehe unten):
 
 | Messung                  | Ergebnis                                 | Kfz-Pendant            | Status |
 |--------------------------|------------------------------------------|------------------------|--------|
@@ -139,7 +143,7 @@ Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweil
 
 Messprotokolle: `planung/messprotokoll_phase*.md`, Regressionsschwellen: `planung/baseline_k0_referenzwerte.md`.
 
-Stoppfaelle mit dem aktuellen Stand (ROS 2 Jazzy, Firmware 4.2.0/3.2.0, 25.12.2026, aufgebockt mit drehenden Raedern, Zeit bis Motor-PWM 0):
+Stoppfaelle mit der Vorversion der Firmware (4.2.0/3.2.0, ROS 2 Jazzy, 25.12.2026, aufgebockt mit drehenden Raedern, Zeit bis Motor-PWM 0). Mit 4.3.0/3.3.0 sind sie nicht wiederholt:
 
 | Ausloeser                               | Gemessen (hoechster Wert) | Grenze im Test | Status |
 |-----------------------------------------|---------------------------|----------------|--------|
@@ -153,8 +157,8 @@ Ablauf und Protokoll: `planung/testanleitung_pr1_100hz.md`.
 
 - Cliff-Latenz des Sicherheitsknotens (26.12.2026, aufgebockt, 3 Laeufe): hoechstens 1,9 ms, Grenze 50 ms. Gemessen auf dem Pi 5 vom Empfang von `/cliff` bis zum Null-Sollwert auf `/cmd_vel`, nicht bis zum Motorstillstand (`planung/messprotokoll_phase1_phase2.md`).
 - Ausfall des Navigators (26.12.2026, aufgebockt, 4 Versuche): Null-Sollwert auf `/cmd_vel` nach hoechstens 545 ms (`validation/VZ-21/`). Ohne Navigationsziel kam in 3 von 3 Versuchen kein Nav2-Fahrbefehl durch (`validation/VZ-20/`).
-- Die Stoppzeiten sind obere Schranken, weil der Fahrkern die Motor-PWM nur alle 100 ms meldet. Der Wert fuer das Ende des Fahrbefehls entstand mit der direkten Vorversion der Firmware (`6b39d14`). Fahrversuche auf dem Boden stehen mit dieser Firmware aus.
-- Offener Befund: Der CAN-Controller MCP2515 am Pi 5 verliert Frames im Burst (Empfangsueberlauf, bis 27 % auf 0x200 in `validation/P-CAN2/`).
+- Die Stoppzeiten sind obere Schranken, weil der Fahrkern die Motor-PWM dabei nur alle 100 ms meldete (seit 4.3.0 alle 80 ms). Der Wert fuer das Ende des Fahrbefehls entstand mit dem Stand `6b39d14`. Fahrversuche auf dem Boden stehen mit Jazzy-Firmware aus.
+- CAN-Frameverlust am Pi 5 (27.12.2026, Firmware 4.3.0/3.3.0, aufgebockt, Gesamtstack ohne Objekterkennung, 600 s): 0 % auf allen 12 Kennungen, kein Empfangsueberlauf. Vorher gingen auf 0x200 bis zu 30 % verloren, weil die Knoten bis zu vier Frames direkt hintereinander sendeten und der MCP2515 nur zwei Empfangspuffer hat. Beide Knoten halten jetzt den Sendeplan der Signaldatenbank ein (`validation/P-CAN2/20261227_1605_K2b/README.md`).
 
 ## Architekturvergleich AMR vs. Kfz
 
@@ -169,15 +173,15 @@ Ablauf und Protokoll: `planung/testanleitung_pr1_100hz.md`.
 
 ## Projektstand
 
-Stand 26.12.2026. Versionen und Testnachweise im Einzelnen: `docs/reference/hardware-software.md`.
+Stand 27.12.2026. Versionen und Testnachweise im Einzelnen: `docs/reference/hardware-software.md`.
 
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).
-- **Firmware:** Drive-Knoten 4.2.0 und Sensor-Knoten 3.2.0, geflasht am 25.12.2026: 100-Hz-Grundtakt, gepruefte I2C-Zugriffe, Unterspannungssperre (`docs/firmware/freertos.md`). Aufgebockt abgenommen.
+- **Firmware:** Drive-Knoten 4.3.0 und Sensor-Knoten 3.3.0, geflasht am 27.12.2026. Neu ist der CAN-Sendeplan. 100-Hz-Grundtakt, gepruefte I2C-Zugriffe und Unterspannungssperre (`docs/firmware/freertos.md`) sind mit der Vorversion 4.2.0/3.2.0 aufgebockt abgenommen.
 - **Sicherheitslogik:** Nav2-Fahrbefehle nur mit Navigationsziel und laufendem Navigator (seit 26.12.2026). Faellt `ros2 launch` weg, beendet `launch_guard` den Stack geordnet (`amr/docker/README.md`).
-- **CAN:** Telemetrie und Stopp ueber CAN laufen. Die Signaldatenbank `hardware/can-bus/amr_vehicle.dbc` wird per CI geprueft.
+- **CAN:** Telemetrie und Stopp ueber CAN laufen, Telemetrie am Pi 5 ohne Frameverlust (27.12.2026). Die Signaldatenbank `hardware/can-bus/amr_vehicle.dbc` wird per CI geprueft.
 - **Referenzaufnahmen:** Entwicklungsumgebung ohne Roboter und `bag_check` liegen vor (`docs/ros2/referenz-bags.md`).
-- **Nicht wiederholt mit dem aktuellen Stand:** Fahrversuche auf dem Boden, Navigation, Docking.
+- **Nicht wiederholt mit dem aktuellen Stand:** Stoppzeiten, Fahrversuche auf dem Boden, Navigation, Docking.
 
 ## Sicherheitshinweise
 

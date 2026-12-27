@@ -113,7 +113,7 @@ Der Container laeuft mit `network_mode: host` und `privileged: true`, um Zugriff
 Beispiel: Cliff-Erkennung bis Dashboard-Anzeige und Motorstopp:
 
 ```
-1. Sensor-Knoten Core 1 (sensorTask, 100 Hz)
+1. Sensor-Knoten Core 1 (sensorTask, 200 Hz)
    IR-Sensor → cliff_detected = true
         │
         ├──► Kopie im RAM (Spinlock) → Core 0 micro-ROS Pub /cliff

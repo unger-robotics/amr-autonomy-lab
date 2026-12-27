@@ -10,7 +10,7 @@
 | Datum | 2026-12-26 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent, Freigabe offen) |
 | Ersetzt | Phasenplan v2.6 (2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
-| Bezugsdokumente | Anforderungsliste L1 v1.12 (2026-12-26), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03) |
+| Bezugsdokumente | Anforderungsliste L1 v1.13 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
 | Projektfragen | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Bedien- und Leitstandsebene, intelligente Interaktion); Zuordnung fuer Makrozyklus 2 offen (D-04) |
 
 ## 1 Ziel und Abgrenzung
@@ -154,6 +154,8 @@ Kein Paket hinzugefuegt oder entfernt. Offen aus Abschnitt 1.7, Nr. 6, war das V
 | 3 | Bezug auf L1 v1.10 | Bezug auf L1 v1.11 | Versionsstand nachgezogen |
 
 Nachtrag 2026-12-26: Der Bezug nennt jetzt L1 v1.12. Diese Version ergaenzt nur OP-13 (Akku- und Netzteilbetrieb); Anforderungen, Schwellwerte und Status sind unveraendert.
+
+Nachtrag 2026-12-27: Der Bezug nennt jetzt L1 v1.13. Diese Version aendert nur den Status von NFA-19 und SA-20, beide stehen auf "Erfuellt". Der Sendeplan der Signaldatenbank war fuer die Sensorbasis in K3 und fuer den Fahrkern in K4 vorgesehen und ist vorgezogen umgesetzt (Firmware 3.3.0 und 4.3.0). Mit dem MCP2515 ging danach in 600 s mit Gesamtstack kein Frame verloren (Profil A1, `validation/P-CAN2/20261227_1605_K2b/README.md`). Fuer G1 fehlen Profil A2 und NFA-21. Die Entscheidung D-01 und die Inhalte von K3 und K4 sind nicht geaendert.
 
 ## 2 Begriffe, Annahmen, Randbedingungen
 
@@ -602,7 +604,7 @@ Verteidigbare Zwischenstaende (jeder mit geschlossenem Nachweis):
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
-| L1 | Anforderungsliste L1 v1.12, 2026-12-26 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
+| L1 | Anforderungsliste L1 v1.13, 2026-12-27 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
 | COMM | docs/architecture/communication.md | Dual-Path-Bestand, CAN-Notstopp 0x120/0x141, Latenz < 20 ms |
 | K1 | docs/architecture/signalbedarf.md | Signalbedarf, Betriebsmodi, Safety-Regeln (A1) |
 | PLAN-v1 | Ausbauplan K0–K10, Gesamtueberblick nach K0 und K1 | Paketinhalte, Befunde BA-01–BA-04, T-09, P-CAN2 |

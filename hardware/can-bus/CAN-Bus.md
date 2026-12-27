@@ -169,8 +169,8 @@ void can_init(void)
 
 > **Quelle:** `hardware/can-bus/amr_vehicle.dbc` legt Kennungen,
 > Nutzdatenlaengen, Bitlagen, Skalierungen und Zykluszeiten fest (SA-10). Die
-> Tabellen hier beschreiben den **Ist-Zustand der Firmware** (Drive-Knoten 4.2.0,
-> Sensor-Knoten 3.2.0). Die DBC enthaelt weitere Nachrichten, die keine Firmware
+> Tabellen hier beschreiben den **Ist-Zustand der Firmware** (Drive-Knoten 4.3.0,
+> Sensor-Knoten 3.3.0). Die DBC enthaelt weitere Nachrichten, die keine Firmware
 > sendet oder auswertet.
 
 **Sensor-Node, gesendet (0x110-0x1F0):**
@@ -199,10 +199,10 @@ mechanischen Grenzen aus `config_sensors.h`.
 
 | CAN-ID  | DLC    | Inhalt                               | Frequenz | Empfaenger |
 |:--------|:-------|:-------------------------------------|:---------|:-----------|
-| `0x200` | 8 Byte | Odom Position x,y (2x float32)       | 20 Hz    | Pi 5       |
-| `0x201` | 8 Byte | Odom Heading+Speed (2x float32)      | 20 Hz    | Pi 5       |
-| `0x210` | 8 Byte | Encoder L/R (2x float32, rad/s)      | 10 Hz    | Pi 5       |
-| `0x220` | 4 Byte | Motor-PWM L/R (2x int16, -255..+255) | 10 Hz    | Pi 5       |
+| `0x200` | 8 Byte | Odom Position x,y (2x float32)       | 25 Hz    | Pi 5       |
+| `0x201` | 8 Byte | Odom Heading+Speed (2x float32)      | 25 Hz    | Pi 5       |
+| `0x210` | 8 Byte | Encoder L/R (2x float32, rad/s)      | 12,5 Hz  | Pi 5       |
+| `0x220` | 4 Byte | Motor-PWM L/R (2x int16, -255..+255) | 12,5 Hz  | Pi 5       |
 | `0x2F0` | 2 Byte | Heartbeat (Flags + Uptime mod 256)   | 1 Hz     | Pi 5       |
 
 **Drive-Node, empfangen (Sicherheitspfad ohne Zentralrechner):**
@@ -297,7 +297,9 @@ Ergebnis: `can_results.json` mit Frame-Raten, Heartbeat-Dekodierung, Sample-Wert
 | Sensor 0x1F0 Heartbeat   | PASS     | 1.0 Hz, alle Flags korrekt        |
 | Gesamt (30s)             | **PASS** | 5559 Frames, 11/12 IDs            |
 
-Odom-Rate (~16 Hz statt 20 Hz, Stand 07.03.2026): CAN-Sends liefen in `controlTask` (50 Hz), der Odom-Timer (50 ms) wurde dadurch gedehnt. Inzwischen sendet die Firmware beide Frames im Mittel mit 20 Hz. Am Pi 5 fehlt weiterhin rund ein Viertel der `0x200`-Frames, weil der MCP2515 sie im Burst verliert (`validation/P-CAN2/P-CAN2-A.md`).
+Odom-Rate (~16 Hz statt 20 Hz, Stand 07.03.2026): CAN-Sends liefen in `controlTask` (50 Hz), der Odom-Timer (50 ms) wurde dadurch gedehnt. Seit Firmware 4.3.0 sendet der Drive-Knoten beide Frames mit 25 Hz.
+
+Frameverlust am Pi 5: Bis Firmware 4.2.0 fehlte rund ein Viertel der `0x200`-Frames. Der Drive-Knoten sendete bis zu vier Frames direkt hintereinander, der MCP2515 hat aber nur zwei Empfangspuffer (`validation/P-CAN2/P-CAN2-A.md`). Seit Firmware 4.3.0 und 3.3.0 halten beide Knoten den Sendeplan der DBC ein: In 600 s mit Gesamtstack ohne Objekterkennung kamen alle Frames an, ohne Empfangsueberlauf (27.12.2026, `validation/P-CAN2/20261227_1605_K2b/README.md`).
 
 ## Troubleshooting-Checkliste
 

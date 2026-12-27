@@ -144,7 +144,7 @@ Die Firmware besteht aus zwei getrennten PlatformIO-Projekten. Jeder ESP32-S3 er
 | Eigenschaft | Drive-Knoten (Fahrkern) | Sensor-Knoten (Sensor- und Sicherheitsbasis) |
 |---|---|---|
 | Verzeichnis | `amr/mcu_firmware/drive_node/` | `amr/mcu_firmware/sensor_node/` |
-| Konfiguration | `include/config_drive.h` (v4.2.0) | `include/config_sensors.h` (v3.2.0) |
+| Konfiguration | `include/config_drive.h` (v4.3.0) | `include/config_sensors.h` (v3.3.0) |
 | udev-Symlink | `/dev/amr_drive` | `/dev/amr_sensor` |
 | Baudrate | 921600 (micro-ROS UART) | 921600 (micro-ROS UART) |
 | Funktion | Motoren, PID, Encoder, Odometrie, LED | IMU, Ultraschall, Cliff, Batterie, Servo |
@@ -161,9 +161,9 @@ Beide Knoten verwenden dasselbe Dual-Core-Pattern mit fester Core-Zuordnung:
 - LED-Anzeige und Inter-Core-Watchdog
 - keine feste Zykluszeit
 
-**Core 1 (FreeRTOS-Tasks, Grundtakt 10 ms):**
-- Drive-Knoten: `controlTask` mit CAN-Empfang und Freigabepruefung (100 Hz), Encoder, PID, Odometrie und CAN-Send (50 Hz)
-- Sensor-Knoten: `sensorTask` mit Kante (100 Hz), Ultraschall (10 Hz) und CAN; `busTask` mit IMU (100 Hz), INA260 (20 Hz) und Servos (50 Hz)
+**Core 1 (FreeRTOS-Tasks):**
+- Drive-Knoten: `controlTask` mit CAN-Empfang und Freigabepruefung (100 Hz), Encoder, PID und Odometrie (50 Hz), CAN-Send nach Sendeplan (25 und 12,5 Hz)
+- Sensor-Knoten: `sensorTask` mit Kante und CAN (alle 5 ms) und Ultraschall (10 Hz); `busTask` mit IMU (100 Hz), INA260 (20 Hz) und Servos (50 Hz)
 
 **Synchronisation:** Core 0 und Core 1 tauschen Daten ueber kurze Kopien im RAM aus, geschuetzt durch einen Spinlock (`portMUX_TYPE`); im geschuetzten Abschnitt laeuft keine Ein- oder Ausgabe. Der I2C-Bus braucht keinen Mutex: Nach dem Start greift nur `busTask` darauf zu, lesend und schreibend, mit 3 ms Zeitgrenze je Transfer.
 
@@ -238,10 +238,10 @@ Der CAN-Bus verbindet die beiden ESP32-S3-Knoten direkt miteinander. Optional em
 
 | ID | Inhalt | Rate | Bytes |
 |---|---|---|---|
-| 0x200 | Odom Position (x, y als 2x float32 LE) | 20 Hz | 8 |
-| 0x201 | Odom Heading + Speed (yaw, v_linear als 2x float32 LE) | 20 Hz | 8 |
-| 0x210 | Rad-Geschwindigkeit (L, R als 2x float32 rad/s) | 10 Hz | 8 |
-| 0x220 | Motor-PWM (L, R als int16) | 10 Hz | 4 |
+| 0x200 | Odom Position (x, y als 2x float32 LE) | 25 Hz | 8 |
+| 0x201 | Odom Heading + Speed (yaw, v_linear als 2x float32 LE) | 25 Hz | 8 |
+| 0x210 | Rad-Geschwindigkeit (L, R als 2x float32 rad/s) | 12,5 Hz | 8 |
+| 0x220 | Motor-PWM (L, R als int16) | 12,5 Hz | 4 |
 | 0x2F0 | Heartbeat (flags uint8 + uptime_mod256 uint8) | 1 Hz | 2 |
 
 **Sensor-Knoten CAN-Frames (0x110–0x1F0):**
@@ -257,6 +257,8 @@ Der CAN-Bus verbindet die beiden ESP32-S3-Knoten direkt miteinander. Optional em
 | 0x1F0 | Heartbeat (Flags, Uptime, I2C/Servo-Diagnostik) | 1 Hz | 8 |
 
 Reservierter ID-Bereich: 0x110–0x1F0.
+
+Zykluszeit und Versatz jeder Nachricht stehen in der CAN-Signaldatenbank, beide Knoten halten sie ein (Firmware 4.3.0 und 3.3.0). In 600 s mit Gesamtstack kamen am Pi 5 alle Frames an (27.12.2026, aufgebockt, ohne Objekterkennung).
 
 ### 4.3 CAN-Notstopp-Redundanzpfad
 
@@ -277,7 +279,7 @@ Drive-Knoten (Core 1, controlTask, non-blocking receive)
 
 **Eigenschaften des Redundanzpfads:**
 
-- **Latenz:** Gemessen hoechstens 48 ms bei der Kante und 98 ms bei der Batteriesperre (25.12.2026, aufgebockt; obere Schranken, weil die Motor-PWM nur alle 100 ms gemeldet wird)
+- **Latenz:** Gemessen hoechstens 48 ms bei der Kante und 98 ms bei der Batteriesperre (25.12.2026, aufgebockt, Firmware 4.2.0 und 3.2.0; obere Schranken, weil die Motor-PWM dabei nur alle 100 ms gemeldet wurde; mit 4.3.0 und 3.3.0 nicht wiederholt)
 - **Ausfallueberwachung:** Fehlt 0x120 laenger als 200 ms, stoppt der Drive-Knoten (gemessen hoechstens 278 ms). Die Ueberwachung beginnt mit dem ersten empfangenen Kantenstatus
 - **Unabhaengigkeit:** Funktioniert ohne laufenden Pi 5, Docker-Container oder micro-ROS Agent
 - **Nicht-latched:** Der Cliff-Stop folgt dem aktuellen Sensor-Zustand; zum Weiterfahren ist ein neuer Fahrbefehl noetig
@@ -468,7 +470,7 @@ Der Knoten `respeaker_doa_node` pollt Direction-of-Arrival und Voice Activity De
 
 ### 9.1 Gestaffelte Sicherheitsebenen
 
-Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die Ebenen 1–4 liegen auf Ebene A (MCU), Ebene 5 auf Ebene B (ROS2) und Ebene 6 auf Ebene B (Benutzeroberflaeche). Die Redundanz stellt sicher, dass bei Ausfall von Ebene B die MCU-eigenen Mechanismen den Roboter schuetzen. Die Messwerte der Ebenen 1 bis 3 stammen vom 25.12.2026 (aufgebockt, Firmware 4.2.0 und 3.2.0) und sind obere Schranken, der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt.
+Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die Ebenen 1–4 liegen auf Ebene A (MCU), Ebene 5 auf Ebene B (ROS2) und Ebene 6 auf Ebene B (Benutzeroberflaeche). Die Redundanz stellt sicher, dass bei Ausfall von Ebene B die MCU-eigenen Mechanismen den Roboter schuetzen. Die Messwerte der Ebenen 1 bis 3 stammen vom 25.12.2026 (aufgebockt, Firmware 4.2.0 und 3.2.0, mit 4.3.0 und 3.3.0 nicht wiederholt) und sind obere Schranken, der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt.
 
 | Ebene | Mechanismus | Ausloeser | Latenz | Abhaengigkeit |
 |---|---|---|---|---|

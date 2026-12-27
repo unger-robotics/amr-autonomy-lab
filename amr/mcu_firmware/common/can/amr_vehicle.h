@@ -479,7 +479,7 @@ struct amr_vehicle_sensor_battery_t {
 /**
  * Signals in message SENSOR_BATTERY_SHUTDOWN.
  *
- * S-02 Batterie-Abschaltanforderung. Wird zusaetzlich vom Fahrkern empfangen (id_battery_shutdown_rx). K1 fordert zusaetzlich zur Ereignismeldung eine zyklische Wiederholung mit 1 Hz; die Firmware sendet heute nur ereignisgesteuert, die Umsetzung erfolgt in K3.
+ * S-02 Batterie-Abschaltanforderung. Wird zusaetzlich vom Fahrkern empfangen (id_battery_shutdown_rx). K1 fordert zusaetzlich zur Ereignismeldung eine zyklische Wiederholung mit 1 Hz; die Firmware sendet zyklisch und zusaetzlich bei jeder Aenderung.
  *
  * All signal values are as on the CAN bus.
  */

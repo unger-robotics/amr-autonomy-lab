@@ -114,7 +114,7 @@ Das Symlink-Pattern erfordert vier Schritte:
 Beide Nodes (Drive + Sensor) nutzen dasselbe Dual-Core-Pattern:
 
 - **Core 0** (`loop()`): micro-ROS Executor (Publisher/Subscriber), LED-Anzeige
-- **Core 1** (FreeRTOS-Tasks, Grundtakt 100 Hz): Drive `controlTask` (CAN und Freigabe 100 Hz, Encoder und PID 50 Hz), Sensor `sensorTask` (Kante, Ultraschall, CAN) und `busTask` (I2C). Raten und Sperren: `docs/firmware/freertos.md`
+- **Core 1** (FreeRTOS-Tasks, Grundtakt 100 Hz): Drive `controlTask` (CAN und Freigabe 100 Hz, Encoder und PID 50 Hz), Sensor `sensorTask` (Kante, Ultraschall, CAN; alle 5 ms) und `busTask` (I2C). Raten und Sperren: `docs/firmware/freertos.md`
 - CAN-Sends laufen in Core 1, damit sie unabhaengig vom micro-ROS Agent funktionieren (`setup()` blockiert bis Agent verbunden)
 - I2C im Sensor-Node: Nach dem Start greift nur `busTask` auf den Bus zu, lesend und schreibend; Zeitgrenze 3 ms je Transfer, kein Mutex
 - Austausch zwischen den Kernen: Kopien unter dem Spinlock `mux`, keine I/O im Lock
@@ -145,8 +145,8 @@ UDP-Bruecke noetig weil hailort nur mit Host-Python 3.13 kompatibel, ROS2-Contai
 
 Jeder Node hat seine eigene Config im lokalen `include/`-Ordner (eingebunden via `-I include`):
 
-- `mcu_firmware/drive_node/include/config_drive.h` (v4.2.0): Antrieb, PID, Kinematik, LED — Namespaces `amr::pid::`, `amr::pwm::`, `amr::kinematics::`, `amr::timing::` (kein I2C, keine Batterie/Servo/IMU)
-- `mcu_firmware/sensor_node/include/config_sensors.h` (v3.2.0): Ultraschall-Timing, Cliff, Sensorphysik, IMU, Batterie, Servo, I2C — Namespaces `amr::sensor::`, `amr::imu::`, `amr::battery::`, `amr::servo::`, `amr::i2c::`, `amr::ina260::`
+- `mcu_firmware/drive_node/include/config_drive.h` (v4.3.0): Antrieb, PID, Kinematik, LED, CAN-Sendeplan — Namespaces `amr::pid::`, `amr::pwm::`, `amr::kinematics::`, `amr::timing::` (kein I2C, keine Batterie/Servo/IMU)
+- `mcu_firmware/sensor_node/include/config_sensors.h` (v3.3.0): Ultraschall-Timing, Cliff, Sensorphysik, IMU, Batterie, Servo, I2C, CAN-Sendeplan — Namespaces `amr::sensor::`, `amr::imu::`, `amr::battery::`, `amr::servo::`, `amr::i2c::`, `amr::ina260::`
 
 Beide Configs verwenden `inline constexpr` in `amr::`-Namespaces mit `static_assert` Compile-Time-Validierung.
 

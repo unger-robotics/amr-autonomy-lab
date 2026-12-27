@@ -6,11 +6,11 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Verzahnungsdokument (Planung): ordnet Leitbuch, Anforderungsliste, Phasenplan, Entwicklungsumgebung und Weiterbildungsplan einander zu |
-| Version | 1.17 (Entwurf) |
-| Datum | 2026-12-26 |
+| Version | 1.18 (Entwurf) |
+| Datum | 2026-12-27 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent; Abschnitt 3 freigegeben am 2026-12-25, Freigabe des uebrigen Dokuments offen) |
-| Projektstand | `main` = `f67ccd8` (2026-12-25): ROS 2 Jazzy, Firmware 4.2.0 (Fahrkern) und 3.2.0 (Sensor- und Sicherheitsbasis) |
-| Bezug | `docs/anforderungsliste-L1.md` (v1.12), `docs/plan/phasenplan-v2.md` (v2.7), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.7), Orientierung zum Winner-Handbuch in der Fachbibliothek |
+| Projektstand | `main` = `f03aa97` (2026-12-27): ROS 2 Jazzy, Firmware 4.3.0 (Fahrkern) und 3.3.0 (Sensor- und Sicherheitsbasis) |
+| Bezug | `docs/anforderungsliste-L1.md` (v1.13), `docs/plan/phasenplan-v2.md` (v2.7), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.7), Orientierung zum Winner-Handbuch in der Fachbibliothek |
 | Abgrenzung | Neues Dokument. Der Lernplan `Verzahnung-Winner-AMR.md` mit den Transferpaketen, den `transfer/auftrag-k7v.md` und `docs/plan/bericht-k7v-phase0.md` zitieren, liegt nicht im Repository und lag bei der Erstellung nicht vor. Seine Kennungen (O6, A1/A3/A4, T1) werden hier weder verwendet noch neu vergeben |
 | Zweck | Eine Stelle, an der steht, welche Unterlage wofuer gilt, welches Winner-Kapitel zu welcher Stufe der Funktionskette, welchem Ausbaupaket und welcher Anforderung gehoert und in welcher Reihenfolge gelesen wird. Liefert die Kapitelzuordnung, auf die Annahme A4 des Phasenplans verweist |
 
@@ -27,7 +27,7 @@ Jede Unterlage hat genau eine Aufgabe:
 
 | Unterlage | Ort | Aufgabe | Stand |
 | --- | --- | --- | --- |
-| Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.12 vom 2026-12-26: 91 Anforderungen, davon 39 "Erfuellt" und 29 "Nicht umgesetzt" |
+| Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.13 vom 2026-12-27: 91 Anforderungen, davon 41 "Erfuellt" und 29 "Nicht umgesetzt" |
 | Phasenplan v2 | `docs/plan/phasenplan-v2.md` | Reihenfolge der Ausbaupakete K0–K10 in zwei Makrozyklen, Gates G0–G4 | v2.7 vom 2026-12-26: Kennungen an L1 angeglichen, Fahrbefehl am Gateway ueberwacht (SIA-21); K0 und K1 abgeschlossen; zu K2 liegen DBC, T-09 und der Tag `k2-dbc-v1` vor; Vorarbeiten K7-V umgesetzt, Referenzaufnahmen und Tag `k7v-refbags-v1` offen; K3 bis K10 seit dem 21.12.2026 zurueckgestellt (To-do-Liste 1.6) |
 | Hardware, Software und Nachweise | `docs/reference/hardware-software.md` | Verbauter Stand, Versionen, aktuelle und fruehere Messwerte | 2026-12-25 |
 | ARM64-Dokument | `amr-fahrzeuglabor/amr-simulation/AMR-Mac-Lyrical-Start/`, lokal neben dem Repository | Entwicklungsumgebung, Umstieg auf Lyrical, Wartungsfristen bis 2031 | Stand 25.12.2026 |
@@ -110,7 +110,7 @@ Die deutschen Begriffe aus Abb. 20.1 entsprechen weitgehend denen in L1, Abschni
 
 ### 4.2 Zuordnung Stufe → Kapitel → Plattform → Paket → Anforderung
 
-Kennungen nach L1 v1.12. Der Phasenplan verwendet seit v2.6 dieselben (Abschnitt 6, VZ-2). SA-22 und FA-31 gelten fuer die ganze Kette und stehen deshalb bei keiner einzelnen Stufe. Die Pakete K8a bis K9c nennt der Phasenplan, L1 nennt nur K8 und K9.
+Kennungen nach L1 v1.13. Der Phasenplan verwendet seit v2.6 dieselben (Abschnitt 6, VZ-2). SA-22 und FA-31 gelten fuer die ganze Kette und stehen deshalb bei keiner einzelnen Stufe. Die Pakete K8a bis K9c nennt der Phasenplan, L1 nennt nur K8 und K9.
 
 | Stufe (Phasenplan Z2) | In Abb. 20.1 | Winner: Kapitel und Seiten | AMR: Ort und Bestand | Paket | L1 |
 | --- | --- | --- | --- | --- | --- |
@@ -148,7 +148,7 @@ Die Orientierung zum Winner-Handbuch ordnet ihre 46 Lernbloecke (LB) nach der Wi
 | Nr. | Anlass im Projekt | Winner: Lernblock, Kapitel, Seiten | Weiterbildungsplan | Ergebnis im Projekt |
 | --- | --- | --- | --- | --- |
 | 1 | Rahmen festlegen; geht sofort und ohne Roboter | LB 3: Kap. 04, Abschnitte 4.1 (S. 56–57) und 4.3 (S. 60–64); LB 1: Kap. 02 (S. 25–35) | — | Abschnitt 3 geprueft und freigegeben (v1.4, 2026-12-25); Einordnung des Einsatzszenarios in L1 v1.5 (VZ-13) |
-| 2 | Fahrgenauigkeit mit dem aktuellen Stand nachweisen (VZ-4); braucht die Freigabe der Fahrversuche J5 | LB 24: Kap. 34, Abschnitte 34.2 bis 34.5 (S. 889–907); LB 13 und 14: Kap. 21 (S. 511–566) | Etappen 06 und 10, Abschlussprojekt | Messprotokoll zu IT-03 und IT-02 mit Firmware 4.2.0 und 3.2.0 |
+| 2 | Fahrgenauigkeit mit dem aktuellen Stand nachweisen (VZ-4); braucht die Freigabe der Fahrversuche J5 | LB 24: Kap. 34, Abschnitte 34.2 bis 34.5 (S. 889–907); LB 13 und 14: Kap. 21 (S. 511–566) | Etappen 06 und 10, Abschlussprojekt | Messprotokoll zu IT-03 und IT-02 mit Firmware 4.3.0 und 3.3.0 |
 | 3 | Stoppfunktionen: Nachweis offen bei SIA-03, SIA-12 und SIA-17 | LB 29: Kap. 06, Abschnitt 6.2 (S. 95–113); LB 5: Kap. 14 (liegt vor) | Etappen 05 und 09 | Stoppzeit je Pfad mit eigener Messstelle statt oberer Schranke |
 | 4 | Umstieg von Jazzy auf Lyrical, Referenz sichern | LB 35: Kap. 47 (S. 1289–1308), besonders 47.3.1 (S. 1297); LB 39: Kap. 07 (S. 131–152) | Etappe 10, Datenwege unter ROS 2 | Abnahmeschritte 1 und 3 des ARM64-Dokuments |
 | 5 | K3 bis K6: CAN wird Betriebspfad | LB 33: Kap. 39 (S. 1035–1076); LB 34: Kap. 45 (S. 1229–1251) | Etappe 09 | Kennungen bereinigt (VZ-2, 2026-12-26), Fahrbefehl am Gateway ueberwacht (SIA-21, VZ-18), Betriebsmodi nach L1 Abschnitt 13, Gates G1 bis G3 |
@@ -223,13 +223,15 @@ Version 1.16 (2026-12-26): VZ-21 am aufgebockten Roboter nachgewiesen und erledi
 
 Version 1.17 (2026-12-26): Bezug auf L1 v1.12, Abschnitt 7 an die Festlegung zu OP-13 angeglichen.
 
+Version 1.18 (2026-12-27): Bezug auf L1 v1.13 (NFA-19 und SA-20 erfuellt), Projektstand mit Firmware 4.3.0 und 3.3.0.
+
 ## 8 Bezugsdokumente und Quellen
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
-| L1 | Anforderungsliste L1 v1.12, 2026-12-26 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
+| L1 | Anforderungsliste L1 v1.13, 2026-12-27 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
 | PLAN | Phasenplan v2.7, 2026-12-26 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
-| IST | `docs/reference/hardware-software.md`, 2026-12-25 | Aktueller und frueherer Nachweisstand, 145 Host-Tests (26.12.2026) |
+| IST | `docs/reference/hardware-software.md`, 2026-12-27 | Aktueller und frueherer Nachweisstand, 197 Host-Tests (27.12.2026) |
 | PR1 | `planung/testanleitung_pr1_100hz.md` | Messwerte vom 24. und 25.12.2026 |
 | K7-V | `transfer/auftrag-k7v.md`, `docs/plan/bericht-k7v-phase0.md` | Bezug auf den Lernplan, Befund B-V8, Winner 20.2.5 und 47.3.1 |
 | ZIEL | `docs/architecture/zielarchitektur.md`, `planung/roadmap.md`, `planung/DoD-checkliste-phasen.md` | Radaranbindung ueber SPI3 |

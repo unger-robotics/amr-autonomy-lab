@@ -56,8 +56,8 @@ Die Adafruit-Libraries sind als PlatformIO-Abhaengigkeiten deklariert, die eigen
 
 ## Architektur
 
-Auf Core 1 laufen zwei Tasks im 10-ms-Raster. `sensorTask` prueft mit hoeherer
-Prioritaet Kante und Messalter, bedient Ultraschall und CAN. `busTask` uebernimmt
+Auf Core 1 laufen zwei Tasks. `sensorTask` prueft mit hoeherer Prioritaet alle 5 ms
+Kante und Messalter, bedient Ultraschall und CAN. `busTask` uebernimmt alle 10 ms
 I²C und die lokale Abschaltlogik. Core 0 bearbeitet micro-ROS und die LED.
 Kurze kritische Abschnitte schuetzen die RAM-Kopien der Daten.
 
@@ -206,6 +206,8 @@ Bei blockiertem I²C ist die PWM-Abschaltung unbestaetigt.
 ## CAN-Bus (TWAI, parallel zu micro-ROS)
 
 Alle Sensor-Daten werden zusaetzlich via CAN 2.0B (1 Mbit/s, SN65HVD230) gesendet. CAN-Init-Fehler sind nicht fatal — die Firmware laeuft ohne Transceiver weiter. Alle CAN-Sends laufen auf Core 1 (`sensorTask`), damit sie unabhaengig vom micro-ROS-Verbindungsstatus arbeiten.
+
+Zykluszeit und Versatz gibt die Signaldatenbank vor (`amr::can::slot_*` in `config_sensors.h`). In jedem 5-ms-Schritt geht hoechstens ein zyklischer Frame hinaus. Aendert sich die Kante oder die Batteriesperre, sendet der Knoten `0x120` bzw. `0x141` sofort, zusaetzlich zum festen Sendeplatz. Der Ultraschall misst 25 ms vor dem Sendeplatz von `0x110`.
 
 | CAN-ID | Laenge | Inhalt | Soll-Rate | Messung vor Umbau |
 |---|---|---|---|---|

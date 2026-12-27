@@ -7,7 +7,7 @@ description: >-
 
 # AMR – Hardware, Software, Versionen, Tests und Normen
 
-Stand 26.12.2026
+Stand 27.12.2026
 
 Diese Seite nennt nur verbaute Hardware und umgesetzte Software mit ihrer Version. Was geprueft ist und mit welchem Stand, zeigt Abschnitt 3.
 
@@ -32,7 +32,7 @@ Der Akku hat diese Schwellen: Motorabschaltung bei 9,5 V (Rueckkehr ab 9,8 V), E
 
 ## 2 Software und Versionen
 
-Umgesetzter Stand auf dem Roboter, am 25.12.2026 auf dem Pi 5 ausgelesen.
+Umgesetzter Stand auf dem Roboter, am 25.12.2026 auf dem Pi 5 ausgelesen. Die Firmware ist auf dem Stand vom 27.12.2026.
 
 | Ebene | Stand |
 |---|---|
@@ -40,7 +40,7 @@ Umgesetzter Stand auf dem Roboter, am 25.12.2026 auf dem Pi 5 ausgelesen.
 | ROS 2 | Jazzy Jalisco im Image `amr-ros2-jazzy` (gebaut 20.12.2026, Basis `ros:jazzy-ros-base` per Digest festgelegt), Ubuntu 24.04, Python 3.12.3, rclpy 7.1.13, Fast DDS (rmw_fastrtps 8.4.5) |
 | ROS-Pakete | Nav2 1.3.14, SLAM Toolbox 2.8.5, rplidar_ros 2.1.0, v4l2_camera 0.7.3, cv_bridge 4.1.0, RViz2 14.1.24 |
 | Eigenes ROS-Paket | `my_bot` 0.1.0 mit 31 Programmen |
-| Firmware | Drive-Knoten 4.2.0, Sensor-Knoten 3.2.0 (Commit `d8dfd09`, geflasht am 25.12.2026) |
+| Firmware | Drive-Knoten 4.3.0 (Commit `3502628`), Sensor-Knoten 3.3.0 (Commit `f03aa97`), beide geflasht am 27.12.2026 |
 | Firmware-Werkzeuge | PlatformIO Core 6.2.0, `espressif32@6.13.0`, Arduino-Core 2.0.17, C++17, `micro_ros_platformio` Commit `cfee17f` |
 | micro-ROS | Agent und Firmware aus dem Zweig `jazzy`, seriell mit 921600 Baud |
 | Python im Container | NumPy 1.26.4, OpenCV 4.6.0, python-can 4.7.0, websockets 17.4, pyusb 1.3.1, google-genai 3.12.0, gTTS 2.5.4, faster-whisper 1.2.1, openwakeword 0.6.0 |
@@ -53,10 +53,13 @@ Umgesetzter Stand auf dem Roboter, am 25.12.2026 auf dem Pi 5 ausgelesen.
 
 ### 3.1 Aktueller Stand
 
-ROS 2 Jazzy, Firmware 4.2.0 und 3.2.0, 25.12.2026, Roboter aufgebockt am Labornetzteil. Protokoll: `planung/testanleitung_pr1_100hz.md`. Die Zeilen zur Benutzeroberflaeche und zur Audio-Ausgabe stammen vom 26.12.2026 (Protokoll: `planung/messprotokoll_phase5.md`), die Zeile zum Sicherheitsknoten vom selben Tag (Protokoll: `planung/messprotokoll_phase1_phase2.md`); diese Zeiten zaehlen bis zum Fahr- oder Nullbefehl auf `/cmd_vel`. Die uebrigen Stoppzeiten zaehlen bis Motor-PWM 0 und sind obere Schranken, weil der Drive-Knoten die PWM nur alle 100 ms meldet.
+ROS 2 Jazzy, Roboter aufgebockt am Labornetzteil. Mit der aktuellen Firmware 4.3.0 und 3.3.0 ist die CAN-Uebertragung gemessen (27.12.2026, Protokoll: `validation/P-CAN2/20261227_1605_K2b/README.md`). Die uebrigen Messungen am Roboter entstanden mit der Vorversion 4.2.0 und 3.2.0 und sind nicht wiederholt. Neu gegenueber der Vorversion sind die Sendezeitpunkte auf dem CAN-Bus und der 5-ms-Takt fuer Kante und CAN im Sensor-Knoten.
+
+Messungen vom 25.12.2026, Protokoll: `planung/testanleitung_pr1_100hz.md`. Die Zeilen zur Benutzeroberflaeche und zur Audio-Ausgabe stammen vom 26.12.2026 (Protokoll: `planung/messprotokoll_phase5.md`), die Zeile zum Sicherheitsknoten vom selben Tag (Protokoll: `planung/messprotokoll_phase1_phase2.md`); diese Zeiten zaehlen bis zum Fahr- oder Nullbefehl auf `/cmd_vel`. Die uebrigen Stoppzeiten zaehlen bis Motor-PWM 0 und sind obere Schranken, weil der Drive-Knoten die PWM dabei nur alle 100 ms meldete.
 
 | Pruefung | Ergebnis |
 |---|---|
+| CAN-Empfang am Pi 5, 600 s mit Gesamtstack ohne Objekterkennung (Firmware 4.3.0 und 3.3.0) | 0 % Verlust auf allen 12 Kennungen, kein Empfangsueberlauf, kein Busfehler |
 | Dauerlauf 600 s mit SLAM und Nav2, ohne Fahrbefehl | `/imu` 48,9 Hz, `/odom` 19,7 Hz, `/cliff` 20,0 Hz, `/range/front` 10,0 Hz; kein Neustart, kein I2C-Fehler |
 | Stopp bei Kante ueber CAN | 48 / 48 / 38 ms |
 | Sicherheitsknoten: `/cliff` bis Nullbefehl auf `/cmd_vel` | 1,9 / 1,8 / 1,1 ms auf dem Pi 5 |
@@ -69,9 +72,9 @@ ROS 2 Jazzy, Firmware 4.2.0 und 3.2.0, 25.12.2026, Roboter aufgebockt am Laborne
 | Audio-Ausgabe | 4 von 4 Kennungen auf `/audio/play` empfangen, Ton nicht protokolliert |
 | Servos Pan/Tilt | 9 von 9 Stellungen erreicht |
 | micro-ROS-Agent endet beim Verbindungsaufbau | 10 von 10 Faellen ohne Watchdog-Neustart, danach wieder verbunden |
-| Host-Tests ohne Hardware (`tests/`) | 145 bestanden am 26.12.2026; ohne Fachbibliothek 144, die Pruefung der Buchseiten entfaellt dann |
+| Host-Tests ohne Hardware (`tests/`) | 197 bestanden, 19 uebersprungen (brauchen Linux oder ROS 2) am 27.12.2026 auf dem Mac; ohne Fachbibliothek entfaellt zusaetzlich die Pruefung der Buchseiten |
 
-Der Stopp nach dem letzten Fahrbefehl und der Lauf mit 275 ms entstanden mit der Vorversion `6b39d14`.
+Der Stopp nach dem letzten Fahrbefehl und der Lauf mit 275 ms entstanden mit dem Firmware-Stand `6b39d14`.
 
 ### 3.2 Frueherer Stand
 

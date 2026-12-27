@@ -59,14 +59,16 @@ SMD 5050 LED-Streifen via IRLZ24N MOSFET, LEDC Kanal 4. Konfigurierbar ueber `/h
 
 Hardware: SN65HVD230 CAN-Transceiver auf beiden Knoten + MCP2515/SocketCAN auf Pi 5.
 
+Beide Knoten senden nach dem Sendeplan der CAN-Signaldatenbank: Jede Nachricht hat eine feste Zykluszeit und einen festen Versatz. Der Drive-Knoten sendet so hoechstens zwei Frames direkt hintereinander, der Sensor-Knoten einen; nur bei einer Aenderung an Kante oder Batteriesperre kommt ein Frame hinzu. Mehr als zwei kann der MCP2515 nicht zwischenspeichern. Mit diesem Stand (Firmware 4.3.0 und 3.3.0) kamen am Pi 5 in 600 s alle Frames an (27.12.2026, aufgebockt, Gesamtstack ohne Objekterkennung).
+
 ### Drive-Knoten CAN-Frames (0x200–0x2FF)
 
 | ID | Inhalt | Rate | Bytes |
 |---|---|---|---|
-| 0x200 | Odom Position (x, y als float32 LE) | 20 Hz | 8 |
-| 0x201 | Odom Heading + Speed (yaw, v_linear) | 20 Hz | 8 |
-| 0x210 | Rad-Geschwindigkeit (L, R als float32 rad/s) | 10 Hz | 8 |
-| 0x220 | Motor-PWM (L, R als int16) | 10 Hz | 4 |
+| 0x200 | Odom Position (x, y als float32 LE) | 25 Hz | 8 |
+| 0x201 | Odom Heading + Speed (yaw, v_linear) | 25 Hz | 8 |
+| 0x210 | Rad-Geschwindigkeit (L, R als float32 rad/s) | 12,5 Hz | 8 |
+| 0x220 | Motor-PWM (L, R als int16) | 12,5 Hz | 4 |
 | 0x2F0 | Heartbeat (flags mit Neustartgrund in Bit 6-7, uptime_mod256) | 1 Hz | 2 |
 
 ### Sensor-Knoten CAN-Frames (0x110–0x1F0)

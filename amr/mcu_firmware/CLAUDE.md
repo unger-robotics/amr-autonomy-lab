@@ -13,11 +13,11 @@ Die Firmware ist in zwei isolierte PlatformIO-Projekte aufgeteilt, da micro-ROS 
 | Node | Verzeichnis | udev-Symlink | Funktion | Regelfrequenz |
 |---|---|---|---|---|
 | **Drive-Node** (#1) | `drive_node/` | `/dev/amr_drive` | Antrieb, PID, Odometrie, LED | 100 Hz Grundtakt, PID 50 Hz |
-| **Sensor-Node** (#2) | `sensor_node/` | `/dev/amr_sensor` | Ultraschall, Cliff, IMU (MPU6050), Batterie (INA260), Servo (PCA9685) | 100 Hz Grundtakt (Kante, IMU), 50 Hz (IMU-Ausgabe, Servo), 20 Hz (Cliff-Ausgabe, INA260), 10 Hz (Ultraschall) |
+| **Sensor-Node** (#2) | `sensor_node/` | `/dev/amr_sensor` | Ultraschall, Cliff, IMU (MPU6050), Batterie (INA260), Servo (PCA9685) | 200 Hz (Kante, CAN), 100 Hz (IMU), 50 Hz (IMU-Ausgabe, Servo), 20 Hz (Cliff-Ausgabe, INA260), 10 Hz (Ultraschall) |
 
 Beide Knoten nutzen dasselbe Dual-Core-Pattern: Core 0 = micro-ROS Executor (Publisher/Subscriber), Core 1 = Echtzeit-Datenerfassung + CAN-Bus-Sends (FreeRTOS-Tasks, gemeinsame Daten nur als Kopie unter dem Spinlock `mux`, keine I/O im Lock). CAN-Sends laufen in Core 1, damit sie unabhaengig vom micro-ROS Agent funktionieren (`setup()` blockiert bis Agent verbunden). Inter-Core-Watchdog in beiden Knoten (Core 0 prueft den Zaehler `shared.heartbeat`; bei Stillstand schaltet der Drive-Node die Motoren ab, der Sensor-Node zeigt es nur per LED). `common/node_health.hpp` (beide Knoten): CAN-Wiederanlauf nach bus-off, Pause bei blockierten Sendungen, Neustartgrund. `common/usb_transport.hpp` (beide Knoten): micro-ROS-Sendeweg, der eine Verklemmung des USB-Treibers HWCDC (Core 2.0.17) selbst loest; in `setup()` `amr::usb::begin(Serial)` statt `set_microros_serial_transports(Serial)` verwenden. `common/ros_topics.hpp` (beide Knoten): Topics nur mit `amr::ros::advertise()` und `amr::ros::subscribeLatest()` anlegen, nie mit `rclc_*_init_default()`. `common/xrce_heartbeat.hpp` (beide Knoten): Rueckfrage nach fehlenden Bestaetigungen, braucht `-Wl,--wrap=...` in `platformio.ini`.
 
-**I2C im Sensor-Node**: Nach `setup()` greift nur `busTask` (Core 1, Prioritaet 2) auf `Wire` zu, lesend (MPU6050, INA260) und schreibend (PCA9685). Kein Mutex noetig. `sensorTask` (Core 1, Prioritaet 3) bearbeitet Kante, Ultraschall und CAN. PCA9685 muss VOR IMU/INA260 initialisiert werden (benoetigt sauberen I2C-Bus, `delay(2000)` vor `Wire.begin()`). GPIO-Sensoren (Ultraschall-ISR, Cliff) erst NACH I2C-Init.
+**I2C im Sensor-Node**: Nach `setup()` greift nur `busTask` (Core 1, Prioritaet 2) auf `Wire` zu, lesend (MPU6050, INA260) und schreibend (PCA9685). Kein Mutex noetig. `sensorTask` (Core 1, Prioritaet 3) bearbeitet alle 5 ms Kante, Ultraschall und CAN. PCA9685 muss VOR IMU/INA260 initialisiert werden (benoetigt sauberen I2C-Bus, `delay(2000)` vor `Wire.begin()`). GPIO-Sensoren (Ultraschall-ISR, Cliff) erst NACH I2C-Init.
 
 ### Sensor-Node: Ultraschall per ISR, I2C in einem Task
 
@@ -65,8 +65,8 @@ Erster Build pro Knoten dauert ~15 Min (micro-ROS aus Source). Folgebuilds gecac
 
 Jeder Knoten hat seine eigene Config im lokalen `include/`-Ordner (eingebunden via `-I include`):
 
-- `drive_node/include/config_drive.h` (v4.2.0): HAL-Pins (`amr::hal::`), Antrieb, PID, Kinematik, LED, CAN-Bus (`amr::can::`) — kein I2C
-- `sensor_node/include/config_sensors.h` (v3.2.0): HAL-Pins (`amr::hal::`), Ultraschall-Timing, Cliff, Sensorphysik, IMU (`amr::imu::`), Batterie (`amr::battery::`), Servo (`amr::servo::`), I2C-Bus (`amr::i2c::`, `amr::ina260::`), CAN-Bus (`amr::can::`)
+- `drive_node/include/config_drive.h` (v4.3.0): HAL-Pins (`amr::hal::`), Antrieb, PID, Kinematik, LED, CAN-Bus (`amr::can::`) — kein I2C
+- `sensor_node/include/config_sensors.h` (v3.3.0): HAL-Pins (`amr::hal::`), Ultraschall-Timing, Cliff, Sensorphysik, IMU (`amr::imu::`), Batterie (`amr::battery::`), Servo (`amr::servo::`), I2C-Bus (`amr::i2c::`, `amr::ina260::`), CAN-Bus (`amr::can::`)
 
 Beide Configs verwenden `inline constexpr` in `amr::`-Namespaces mit `static_assert` Compile-Time-Validierung. Keine `#define`-Makros fuer Pins oder PWM-Kanaele — alle in `amr::hal::` als typisierte Konstanten.
 
@@ -117,16 +117,16 @@ Beide ESP32-S3 haben identische USB VID/PID — die Linux-Enumeration (`/dev/tty
 
 ### CAN-Bus (TWAI, parallel zu micro-ROS, beide Nodes)
 
-Sensor- und Antriebs-Daten werden zusaetzlich via CAN 2.0B (1 Mbit/s, SN65HVD230 → SBC-CAN01) gesendet. CAN-Fehler sind nicht fatal. Hardware: `../../hardware/can-bus/CAN-Bus.md`.
+Sensor- und Antriebs-Daten werden zusaetzlich via CAN 2.0B (1 Mbit/s, SN65HVD230 → SBC-CAN01) gesendet. CAN-Fehler sind nicht fatal. Zykluszeit und Versatz jeder Nachricht gibt die DBC vor (`amr::can::slot_*`, abgeglichen in `tests/test_firmware.py`). Hardware: `../../hardware/can-bus/CAN-Bus.md`.
 
 **Drive-Node (0x200-0x2FF):**
 
 | CAN-ID | Inhalt | Rate |
 |---|---|---|
-| `0x200` | Odom Position x,y [2x float32] | 20 Hz |
-| `0x201` | Odom Heading+Speed [2x float32] | 20 Hz |
-| `0x210` | Encoder L/R [2x float32 rad/s] | 10 Hz |
-| `0x220` | Motor-PWM L/R [2x int16] | 10 Hz |
+| `0x200` | Odom Position x,y [2x float32] | 25 Hz |
+| `0x201` | Odom Heading+Speed [2x float32] | 25 Hz |
+| `0x210` | Encoder L/R [2x float32 rad/s] | 12,5 Hz |
+| `0x220` | Motor-PWM L/R [2x int16] | 12,5 Hz |
 | `0x2F0` | Heartbeat [2 B: Flags, Uptime; Flags Bit 6-7 Neustartgrund] | 1 Hz |
 
 **Sensor-Node (0x110-0x1F0):**

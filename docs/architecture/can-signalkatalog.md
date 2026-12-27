@@ -59,7 +59,7 @@ Intel (Little Endian); float32-Signale entsprechen dem `memcpy` der Firmware.
 
 Die Offsets gelten innerhalb eines Senders; die Takte der Steuergeraete sind
 nicht synchronisiert. Zykluszeiten sind ganzzahlige Vielfache des Sendertakts
-(Fahrkern 20 ms, Sensorbasis 10 ms).
+(Fahrkern 20 ms, Sensorbasis 5 ms).
 
 ### PI_VCU
 
@@ -82,7 +82,7 @@ nicht synchronisiert. Zykluszeiten sind ganzzahlige Vielfache des Sendertakts
 | 0x230 | DRIVE_PATH_STATUS | 200 | 40 | 5.0 |
 | 0x2F0 | DRIVE_HEARTBEAT | 1000 | 60 | 1.0 |
 
-### SENSOR_ECU (Takt 10 ms)
+### SENSOR_ECU (Takt 5 ms)
 
 | Kennung | Name | Zyklus [ms] | Offset [ms] | Rate [Hz] |
 | --- | --- | --- | --- | --- |
@@ -162,7 +162,7 @@ Hinweis `battery_power`: Saettigt bei 65,535 W (S-06).
 
 ### 0x141 SENSOR_BATTERY_SHUTDOWN
 
-S-02 Batterie-Abschaltanforderung. Wird zusaetzlich vom Fahrkern empfangen (id_battery_shutdown_rx). K1 fordert zusaetzlich zur Ereignismeldung eine zyklische Wiederholung mit 1 Hz; die Firmware sendet heute nur ereignisgesteuert, die Umsetzung erfolgt in K3.
+S-02 Batterie-Abschaltanforderung. Wird zusaetzlich vom Fahrkern empfangen (id_battery_shutdown_rx). K1 fordert zusaetzlich zur Ereignismeldung eine zyklische Wiederholung mit 1 Hz; die Firmware sendet zyklisch und zusaetzlich bei jeder Aenderung.
 
 | Signal | Startbit | Laenge | Typ | Faktor | Offset | Bereich | Einheit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -494,7 +494,7 @@ IN K2 VORGESCHLAGEN (nicht aus K1 uebernommen)
 - Radar-Reservierung 0x300 bis 0x3F0; Layout in Spike S-B zu bestaetigen
 
 WIRKSAMKEIT
-Die fuenf neuen Nachrichten und die geaenderten Zykluszeiten sind in K2
-ausschliesslich spezifiziert. Die Firmware sendet weiterhin nach dem Ist-Zustand;
-die Umsetzung erfolgt fuer die Sensorbasis in K3 und fuer den Fahrkern in K4.
+Die Zykluszeiten und Sendeoffsets der Bestandsnachrichten sind seit 2026-12-27 in
+der Firmware umgesetzt (Fahrkern 4.3.0, Sensorbasis 3.3.0). Die fuenf neuen
+Nachrichten sind weiterhin nur spezifiziert, keine Firmware sendet sie.
 ```

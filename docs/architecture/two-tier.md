@@ -14,12 +14,12 @@ Beide MCU-Knoten nutzen FreeRTOS mit fester Core-Zuordnung:
 ### Drive-Knoten
 
 - **Core 0:** micro-ROS Executor — Subscriber (`/cmd_vel`, `/hardware_cmd`, `/battery_shutdown`), Publisher (`/odom` 20 Hz), LED-Steuerung
-- **Core 1:** `controlTask`, Grundtakt 100 Hz — CAN-Empfang und Freigabepruefung in jedem Takt, Encoder, PID-Regelschleife und CAN-Send mit 50 Hz
+- **Core 1:** `controlTask`, Grundtakt 100 Hz — CAN-Empfang und Freigabepruefung in jedem Takt, Encoder und PID-Regelschleife mit 50 Hz, CAN-Send nach Sendeplan (25 und 12,5 Hz)
 
 ### Sensor-Knoten
 
 - **Core 0:** micro-ROS Executor — Subscriber (`/servo_cmd`, `/hardware_cmd`, `/odom`), Publisher (`/range/front` 10 Hz, `/cliff` 20 Hz, `/imu` 50 Hz, `/battery` 2 Hz, `/battery_shutdown` 2 Hz), LED-Anzeige
-- **Core 1:** `sensorTask` (Prioritaet 3) — Cliff 100 Hz, Ultraschall 10 Hz, CAN-Send und -Empfang; `busTask` (Prioritaet 2) — IMU 100 Hz, INA260 20 Hz, Servos 50 Hz
+- **Core 1:** `sensorTask` (Prioritaet 3) — Cliff und CAN alle 5 ms, Ultraschall 10 Hz; `busTask` (Prioritaet 2) — IMU 100 Hz, INA260 20 Hz, Servos 50 Hz
 
 ### Synchronisation
 
@@ -45,7 +45,7 @@ Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die ersten vier liege
 | 5 | Cliff-Safety-Knoten (ROS2) | `/cliff` OR `/range/front` < 100 mm OR Sensorwert aelter als 0,5 s (nur Vorwaertsfahrt) | gemessen hoechstens 1,9 ms auf dem Pi 5 von `/cliff` bis Nullbefehl | Pi 5, Docker, micro-ROS |
 | 6 | Dashboard Deadman-Timer | Weder Heartbeat noch Fahrbefehl > 300 ms | gemessen hoechstens 348,2 ms bis Nullbefehl, ohne WLAN | Netzwerk, Browser |
 
-Die Messwerte der Ebenen 1 bis 3 stammen vom 25.12.2026 (aufgebockt, Firmware 4.2.0 und 3.2.0) und sind obere Schranken, weil der Drive-Knoten die Motor-PWM nur alle 100 ms meldet. Der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt. Nach jeder Sperre der Ebenen 1 bis 3 faehrt der Roboter erst mit einem neuen Fahrbefehl weiter.
+Die Messwerte der Ebenen 1 bis 3 stammen vom 25.12.2026 (aufgebockt, Firmware 4.2.0 und 3.2.0, mit 4.3.0 und 3.3.0 nicht wiederholt) und sind obere Schranken, weil der Drive-Knoten die Motor-PWM dabei nur alle 100 ms meldete. Der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt. Nach jeder Sperre der Ebenen 1 bis 3 faehrt der Roboter erst mit einem neuen Fahrbefehl weiter.
 
 Zusaetzliche MCU-Schutzmechanismen:
 

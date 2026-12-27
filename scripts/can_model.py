@@ -21,10 +21,11 @@ DBC_PATH = os.path.join(REPO_ROOT, "hardware", "can-bus", "amr_vehicle.dbc")
 BITRATE_BIT_S = 1_000_000
 
 #: Sendetakt der Steuergeraete. Zykluszeiten sind ganzzahlige Vielfache davon
-#: (Tick-Regel aus der Messung S-A vorher, Arbeitsplan 3.2 und 3.4).
+#: (Tick-Regel aus der Messung S-A vorher, Arbeitsplan 3.2 und 3.4). Die Sensorbasis
+#: sendet seit Firmware 3.3.0 in 5-ms-Schritten.
 TICK_MS: dict[str, int] = {
     "DRIVE_ECU": 20,
-    "SENSOR_ECU": 10,
+    "SENSOR_ECU": 5,
 }
 
 #: Fuer ereignisgesteuerte Nachrichten ohne Zykluszeit wird die im Signalbedarf
