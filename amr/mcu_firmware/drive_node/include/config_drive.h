@@ -1,8 +1,8 @@
 /**
  * @file config_drive.h
  * @brief Zentrale Konfiguration fuer AMR Drive-Node (ESP32-S3 #1 - Antriebsebene)
- * @version 4.2.0
- * @date 2026-12-20
+ * @version 4.3.0
+ * @date 2026-12-27
  *
  * @note HINWEIS: Die aktuelle Kommunikation zwischen dem Raspberry Pi 5,
  * dem ESP32-S3 #1 (Drive Node) und dem ESP32-S3 #2 (Sensor Node) erfolgt
@@ -159,9 +159,26 @@ inline constexpr uint32_t id_encoder = 0x210;
 inline constexpr uint32_t id_motor_pwm = 0x220;
 inline constexpr uint32_t id_heartbeat = 0x2F0;
 
-inline constexpr uint32_t heartbeat_period_ms = 1000;
-inline constexpr uint32_t encoder_can_period_ms = 100; // 10 Hz
-inline constexpr uint32_t motor_can_period_ms = 100;   // 10 Hz
+// Sendeplan aus der DBC (GenMsgCycleTime, GenMsgStartDelayTime), abgeglichen in
+// tests/test_firmware.py. Je Regelzyklus hoechstens zwei Rahmen (SA-20), denn der
+// CAN-Controller am Pi 5 (MCP2515) hat nur zwei Empfangspuffer.
+struct SendSlot {
+    uint32_t cycle_ms, offset_ms;
+    // In Regelzyklen gerechnet: Ein Millisekundenzaehler laege nach dem Ueberlauf (49,7 Tage)
+    // nicht mehr auf Vielfachen von 20, und es fiele kein Rahmen mehr an.
+    constexpr bool due(uint32_t pid_cycle) const {
+        return pid_cycle % (cycle_ms / amr::timing::control_loop_period_ms) ==
+               offset_ms / amr::timing::control_loop_period_ms;
+    }
+    constexpr bool valid() const {
+        return cycle_ms % amr::timing::control_loop_period_ms == 0 &&
+               offset_ms % amr::timing::control_loop_period_ms == 0 && offset_ms < cycle_ms;
+    }
+};
+inline constexpr SendSlot slot_odom{40, 0}; // 0x200 und 0x201 gehoeren zusammen
+inline constexpr SendSlot slot_encoder{80, 20};
+inline constexpr SendSlot slot_motor_pwm{80, 60};
+inline constexpr SendSlot slot_heartbeat{1000, 60};
 
 // Empfangs-IDs (Sensor-Node → Drive-Node, Sicherheitspfad)
 inline constexpr uint32_t id_cliff_rx = 0x120;            // Cliff-Signal vom Sensor-Node
@@ -198,3 +215,6 @@ static_assert(amr::timing::failsafe_timeout_ms > amr::timing::control_loop_perio
 static_assert(amr::can::id_odom_pos >= 0x200 && amr::can::id_heartbeat <= 0x2FF,
               "Drive CAN-IDs im Bereich 0x200..0x2FF");
 static_assert(amr::can::bitrate == 1000000, "CAN-Bitrate 1 Mbit/s");
+static_assert(amr::can::slot_odom.valid() && amr::can::slot_encoder.valid() &&
+                  amr::can::slot_motor_pwm.valid() && amr::can::slot_heartbeat.valid(),
+              "Sendeplan: Vielfache des Regelzyklus, Versatz kleiner als die Zykluszeit");

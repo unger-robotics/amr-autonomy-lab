@@ -57,6 +57,27 @@ TEST_F(DriveCan, Heartbeat) {
     EXPECT_EQ(msg.drive_uptime_mod256, 2);
 }
 
+// Sendeplan ueber 2 s, danach wiederholt er sich: Zykluszeiten aus der DBC, nie mehr als zwei
+// Rahmen je Regelzyklus. Bis 4.2.0 lagen vier hintereinander, am Pi 5 ging 0x200 dabei verloren.
+TEST(SendPlan, AtMostTwoFramesPerCycle) {
+    uint32_t odom = 0, encoder = 0, motor_pwm = 0, heartbeat = 0;
+    constexpr uint32_t duration_ms = 2000;
+    for (uint32_t n = 0; n < duration_ms / timing::control_loop_period_ms; ++n) {
+        const uint32_t frames = 2U * can::slot_odom.due(n) + can::slot_encoder.due(n) +
+                                can::slot_motor_pwm.due(n) + can::slot_heartbeat.due(n);
+        EXPECT_LE(frames, 2U) << "Regelzyklus " << n;
+        odom += can::slot_odom.due(n);
+        encoder += can::slot_encoder.due(n);
+        motor_pwm += can::slot_motor_pwm.due(n);
+        heartbeat += can::slot_heartbeat.due(n);
+    }
+    EXPECT_EQ(odom, duration_ms / AMR_VEHICLE_DRIVE_ODOM_XY_CYCLE_TIME_MS);
+    EXPECT_EQ(odom, duration_ms / AMR_VEHICLE_DRIVE_ODOM_HEADING_SPEED_CYCLE_TIME_MS);
+    EXPECT_EQ(encoder, duration_ms / AMR_VEHICLE_DRIVE_WHEEL_SPEED_CYCLE_TIME_MS);
+    EXPECT_EQ(motor_pwm, duration_ms / AMR_VEHICLE_DRIVE_MOTOR_PWM_CYCLE_TIME_MS);
+    EXPECT_EQ(heartbeat, duration_ms / AMR_VEHICLE_DRIVE_HEARTBEAT_CYCLE_TIME_MS);
+}
+
 // Beide Stoppsignale kommen vom Sensor-Knoten, ihre Kennungen stehen in der DBC.
 TEST(DriveSafety, StopIds) {
     EXPECT_EQ(can::id_cliff_rx, AMR_VEHICLE_SENSOR_CLIFF_FRAME_ID);

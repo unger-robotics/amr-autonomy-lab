@@ -1,8 +1,8 @@
 /**
  * @file main.cpp
  * @brief Hauptprogramm fuer den AMR Drive-Node (ESP32-S3 #1)
- * @version 4.2.0
- * @date 2026-12-20
+ * @version 4.3.0
+ * @date 2026-12-27
  *
  * Dual-Core-Architektur fuer deterministische Motorregelung:
  *
@@ -86,6 +86,7 @@ void controlTask(void *p) {
     float last_sp_l = 0, last_sp_r = 0;
     float ml_filt = 0, mr_filt = 0;
     uint32_t last_us = micros();
+    uint32_t pid_cycle = 0; // Regelzyklen zu 20 ms fuer den CAN-Sendeplan
 
     amr::control::DriveSafety safety;
     while (true) {
@@ -187,47 +188,29 @@ void controlTask(void *p) {
             shared.ow = (mr - ml) * amr::kinematics::wheel_radius / amr::kinematics::wheel_base;
 
             portEXIT_CRITICAL(&mux);
-            // CAN: Encoder-Feedback + Motor-PWM (10 Hz) + Odom (20 Hz) + Heartbeat (1 Hz)
+            // CAN nach dem Sendeplan aus config_drive.h, hoechstens zwei Rahmen je Regelzyklus.
             // Alle CAN-Sends in controlTask (Core 1), damit sie unabhaengig von
             // micro-ROS-Verbindungsstatus laufen (setup() blockiert bis Agent da).
             if (can_ok) {
-                uint32_t now_ms = millis();
-
-                // Encoder + Motor-PWM (10 Hz)
-                static uint32_t last_can_ctrl = 0;
-                if (now_ms - last_can_ctrl >= amr::can::encoder_can_period_ms) {
-                    last_can_ctrl += amr::can::encoder_can_period_ms;
-                    if (now_ms - last_can_ctrl >= amr::can::encoder_can_period_ms)
-                        last_can_ctrl = now_ms;
-                    can.sendEncoder(ml_filt, mr_filt);
-                    int16_t duty_l = static_cast<int16_t>(pid_out_l * amr::pwm::motor_max);
-                    int16_t duty_r = static_cast<int16_t>(pid_out_r * amr::pwm::motor_max);
-                    can.sendMotorPwm(duty_l, duty_r);
-                }
-
-                // Odom Position + Heading (20 Hz)
-                static uint32_t last_can_odom = 0;
-                if (now_ms - last_can_odom >= amr::timing::odom_publish_period_ms) {
-                    last_can_odom += amr::timing::odom_publish_period_ms;
-                    if (now_ms - last_can_odom >= amr::timing::odom_publish_period_ms)
-                        last_can_odom = now_ms;
+                if (amr::can::slot_odom.due(pid_cycle)) {
                     can.sendOdomPos(s.x, s.y);
                     float v_lin = (ml + mr) * amr::kinematics::wheel_radius / 2;
                     can.sendOdomHeading(s.theta, v_lin);
                 }
-
-                // Heartbeat (1 Hz)
-                static uint32_t last_can_hb_ctrl = 0;
-                if (now_ms - last_can_hb_ctrl >= amr::can::heartbeat_period_ms) {
-                    last_can_hb_ctrl += amr::can::heartbeat_period_ms;
-                    if (now_ms - last_can_hb_ctrl >= amr::can::heartbeat_period_ms)
-                        last_can_hb_ctrl = now_ms;
-
+                if (amr::can::slot_encoder.due(pid_cycle))
+                    can.sendEncoder(ml_filt, mr_filt);
+                if (amr::can::slot_motor_pwm.due(pid_cycle)) {
+                    int16_t duty_l = static_cast<int16_t>(pid_out_l * amr::pwm::motor_max);
+                    int16_t duty_r = static_cast<int16_t>(pid_out_r * amr::pwm::motor_max);
+                    can.sendMotorPwm(duty_l, duty_r);
+                }
+                if (amr::can::slot_heartbeat.due(pid_cycle)) {
                     bool active = !hard_stop;
                     can.sendHeartbeat(true, true, active, safety.batteryStop(cmd.ros, now), true,
                                       blocked);
                 }
             }
+            ++pid_cycle;
         }
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(amr::timing::base_period_ms));
     }

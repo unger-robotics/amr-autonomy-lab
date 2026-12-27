@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """S-A Auswertung: Verlust je ID, Zwischenankunftszeiten, Burst-Fenster, Zaehler-Deltas.
 
-Aufruf:  python3 s_a_analyse.py validation/P-CAN2/<datum>_<Label> [--window-us 1000]
+Aufruf:  python3 s_a_analyse.py validation/P-CAN2/<datum>_<Label> [--window-us 1000] [--fw42]
+         --fw42 fuer Aufnahmen mit Drive-Firmware bis 4.2.0 (andere Sendetakte)
 Eingabe: candump.log (candump -L, inkl. Error-Frames), stats_before.{json,txt},
          stats_after.{json,txt}, meta.txt
 Ausgabe: Markdown-Tabellen auf stdout (in P-CAN2-A.md uebernehmen).
@@ -36,12 +37,14 @@ EXPECTED_HZ = {
     0x131: 50,
     0x140: 2,
     0x1F0: 1,
-    0x200: 20,
-    0x201: 20,
-    0x210: 10,
-    0x220: 10,
+    0x200: 25,
+    0x201: 25,
+    0x210: 12.5,
+    0x220: 12.5,
     0x2F0: 1,
 }
+# Drive-Firmware bis 4.2.0. Mit zu kleiner Soll-Rate bliebe ein Verlust unsichtbar.
+EXPECTED_HZ_FW42 = {0x200: 20, 0x201: 20, 0x210: 10, 0x220: 10}
 CAN_ERR_FLAG = 0x20000000
 CAN_ERR_CRTL = 0x00000004
 CAN_ERR_CRTL_RX_OVERFLOW = 0x01
@@ -255,6 +258,8 @@ def main():
     window_us = 1000
     if "--window-us" in sys.argv:
         window_us = int(sys.argv[sys.argv.index("--window-us") + 1])
+    if "--fw42" in sys.argv:
+        EXPECTED_HZ.update(EXPECTED_HZ_FW42)
 
     frames, errors = read_log(out / "candump.log")
     if not frames:

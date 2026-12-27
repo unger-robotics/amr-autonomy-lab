@@ -71,19 +71,21 @@ def decode_sensor_heartbeat(data: bytes) -> dict:
 
 
 # --- Erwartete CAN-IDs ---
+# Raten des Drive-Knotens ab Firmware 4.3.0 (Zykluszeiten der DBC). Die Raten bis 4.2.0
+# (20 und 10 Hz) liegen weiterhin in der Toleranz von 25 %.
 
 EXPECTED: dict[int, dict[str, Any]] = {
     0x200: {
         "name": "Drive/OdomPos",
         "dlc": 8,
-        "rate_hz": 20,
+        "rate_hz": 25,
         "node": "drive",
         "decode": lambda d: {"x_m": round(sf(d, 0), 4), "y_m": round(sf(d, 4), 4)},
     },
     0x201: {
         "name": "Drive/OdomHeading",
         "dlc": 8,
-        "rate_hz": 20,
+        "rate_hz": 25,
         "node": "drive",
         "decode": lambda d: {
             "theta_rad": round(sf(d, 0), 4),
@@ -93,7 +95,7 @@ EXPECTED: dict[int, dict[str, Any]] = {
     0x210: {
         "name": "Drive/Encoder",
         "dlc": 8,
-        "rate_hz": 10,
+        "rate_hz": 12.5,
         "node": "drive",
         "decode": lambda d: {
             "left_rads": round(sf(d, 0), 3),
@@ -103,7 +105,7 @@ EXPECTED: dict[int, dict[str, Any]] = {
     0x220: {
         "name": "Drive/MotorPWM",
         "dlc": 4,
-        "rate_hz": 10,
+        "rate_hz": 12.5,
         "node": "drive",
         "decode": lambda d: {"left": sh(d, 0), "right": sh(d, 2)},
     },
@@ -205,7 +207,7 @@ def collect_frames(
     return frames, last_data, duration_s
 
 
-def _rate_status(count: int, rate_hz: int, actual_hz: float) -> str:
+def _rate_status(count: int, rate_hz: float, actual_hz: float) -> str:
     """Bestimmt PASS/WARN/FAIL fuer eine Frame-Rate."""
     if rate_hz == 0:
         return "OK"
@@ -251,7 +253,7 @@ def analyze(frames: dict[int, list[float]], last_data: dict[int, bytes], duratio
     for can_id, spec in EXPECTED.items():
         id_hex = f"0x{can_id:03X}"
         count = len(frames.get(can_id, []))
-        rate_hz: int = spec["rate_hz"]
+        rate_hz: float = spec["rate_hz"]
         actual_hz = count / duration_s if duration_s > 0 else 0.0
         status = _rate_status(count, rate_hz, actual_hz)
 
