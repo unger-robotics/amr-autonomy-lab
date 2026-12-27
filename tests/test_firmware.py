@@ -55,34 +55,53 @@ def test_setup_checks_every_step(node):
     assert not re.search(r"while \((?:1|true)\)|for \(;;\)", setup)
 
 
-def test_drive_send_plan_matches_dbc():
-    """Jede Nachricht des Fahrkerns liegt auf dem Sendeplatz, den die DBC vorgibt (SA-20)."""
+DRIVE_FRAMES = {
+    "sendOdomPos": 0x200,
+    "sendOdomHeading": 0x201,
+    "sendEncoder": 0x210,
+    "sendMotorPwm": 0x220,
+    "sendHeartbeat": 0x2F0,
+}
+SENSOR_FRAMES = {
+    "sendRange": 0x110,
+    "sendCliff": 0x120,
+    "sendImuAccel": 0x130,
+    "sendImuHeading": 0x131,
+    "sendBattery": 0x140,
+    "sendBatteryShutdown": 0x141,
+    "sendHeartbeat": 0x1F0,
+}
+
+
+@pytest.mark.parametrize(
+    ("node", "config", "frames"),
+    [
+        ("drive_node", "config_drive.h", DRIVE_FRAMES),
+        ("sensor_node", "config_sensors.h", SENSOR_FRAMES),
+    ],
+    ids=["drive_node", "sensor_node"],
+)
+def test_send_plan_matches_dbc(node, config, frames):
+    """Jede zyklische Nachricht liegt auf dem Sendeplatz, den die DBC vorgibt (SA-20)."""
     db = can_model.load_database()
-    config = (MCU / "drive_node" / "include" / "config_drive.h").read_text()
     slots = {
         name: (int(cycle), int(offset))
-        for name, cycle, offset in re.findall(r"SendSlot (slot_\w+)\{(\d+), (\d+)\}", config)
+        for name, cycle, offset in re.findall(
+            r"SendSlot (slot_\w+)\{(\d+), (\d+)\}", (MCU / node / "include" / config).read_text()
+        )
     }
-    source = (MCU / "drive_node" / "src" / "main.cpp").read_text()
-    # Nach dem Zerlegen: Text davor, Platz 1, Code dazu, Platz 2, Code dazu, ...
-    _, *parts = re.split(r"if \(amr::can::(slot_\w+)\.due\(pid_cycle\)\)", source)
-    plan = {
-        send: slots[slot]
-        for slot, code in zip(parts[::2], parts[1::2], strict=True)
-        for send in re.findall(r"\bcan\.(send\w+)\(", code)
-    }
-    frames = {
-        "sendOdomPos": 0x200,
-        "sendOdomHeading": 0x201,
-        "sendEncoder": 0x210,
-        "sendMotorPwm": 0x220,
-        "sendHeartbeat": 0x2F0,
-    }
-    expected = {}
+    source = (MCU / node / "src" / "main.cpp").read_text()
+    # Jede Sendung gehoert zum zuletzt genannten Platz und kommt im Quelltext genau einmal vor.
+    plan, slot = [], None
+    for name, send in re.findall(r"\bcan::(slot_\w+)\.due\(|\bcan\.(send\w+)\(", source):
+        if name:
+            slot = name
+        else:
+            plan.append((send, slots[slot]))
+    expected = []
     for send, frame_id in frames.items():
         message = db.get_message_by_frame_id(frame_id)
         assert message.dbc is not None
         offset = message.dbc.attributes["GenMsgStartDelayTime"].value
-        expected[send] = (message.cycle_time, offset)
-    assert plan == expected
-    assert len(re.findall(r"\bcan\.send\w+\(", source)) == len(frames)
+        expected.append((send, (message.cycle_time, offset)))
+    assert sorted(plan) == sorted(expected)

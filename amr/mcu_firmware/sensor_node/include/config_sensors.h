@@ -1,8 +1,8 @@
 /**
  * @file config_sensors.h
  * @brief Zentrale Konfiguration fuer AMR Sensor-Node (ESP32-S3 #2)
- * @version 3.2.0
- * @date 2026-12-20
+ * @version 3.3.0
+ * @date 2026-12-27
  *
  * @note HINWEIS: Die aktuelle Kommunikation zwischen dem Raspberry Pi 5,
  * dem ESP32-S3 #1 (Drive Node) und dem ESP32-S3 #2 (Sensor Node) erfolgt
@@ -159,7 +159,32 @@ inline constexpr uint32_t id_heartbeat = 0x1F0;
 // Frame: [int16 pan 0.1°] [int16 tilt 0.1°], DLC=4
 inline constexpr uint32_t id_servo_cmd_rx = 0x150;
 
-inline constexpr uint32_t heartbeat_period_ms = 1000;
+// Sendeplan aus der DBC (GenMsgCycleTime, GenMsgStartDelayTime), abgeglichen in
+// tests/test_firmware.py. Je 5-ms-Schritt hoechstens ein zyklischer Rahmen (SA-20 erlaubt zwei),
+// denn der CAN-Controller am Pi 5 (MCP2515) hat nur zwei Empfangspuffer. Kante und
+// Batterieabschaltung gehen bei einer Aenderung zusaetzlich sofort hinaus.
+inline constexpr uint32_t send_step_ms = 5;
+struct SendSlot {
+    uint32_t cycle_ms, offset_ms;
+    // In Schritten gerechnet: Mit "Zeit seit der letzten Sendung" kann 1 ms Unruhe einen Rahmen
+    // dauerhaft um einen Taskzyklus verschieben. Gemessen am 27.12.2026: 0x120 rutschte um 10 ms.
+    constexpr bool due(uint32_t step) const {
+        return step % (cycle_ms / send_step_ms) == offset_ms / send_step_ms;
+    }
+    constexpr bool valid() const {
+        return cycle_ms % send_step_ms == 0 && offset_ms % send_step_ms == 0 &&
+               offset_ms < cycle_ms;
+    }
+};
+inline constexpr SendSlot slot_imu_accel{20, 0};
+inline constexpr SendSlot slot_imu_heading{20, 10};
+inline constexpr SendSlot slot_cliff{50, 5};
+inline constexpr SendSlot slot_range{100, 15};
+inline constexpr SendSlot slot_battery{500, 25};
+inline constexpr SendSlot slot_heartbeat{1000, 35};
+inline constexpr SendSlot slot_battery_shutdown{1000, 45};
+// Kein Rahmen: Ultraschall 25 ms vor slot_range ausloesen, dann liegt das Ergebnis sicher vor.
+inline constexpr SendSlot slot_range_trigger{100, 90};
 
 } // namespace amr::can
 
@@ -237,6 +262,19 @@ static_assert(amr::timing::us_publish_hz > 0, "US-Rate > 0");
 static_assert(amr::timing::cliff_publish_hz > 0, "Cliff-Rate > 0");
 static_assert(amr::timing::us_timeout_us < (amr::timing::us_publish_period_ms * 1000),
               "US-Timeout muss kleiner als die Publish-Periode sein");
+
+// --- CAN-Sendeplan ---
+static_assert(amr::can::slot_imu_accel.valid() && amr::can::slot_imu_heading.valid() &&
+                  amr::can::slot_cliff.valid() && amr::can::slot_range.valid() &&
+                  amr::can::slot_battery.valid() && amr::can::slot_heartbeat.valid() &&
+                  amr::can::slot_battery_shutdown.valid() && amr::can::slot_range_trigger.valid(),
+              "Sendeplan: Vielfache des Schritts, Versatz kleiner als die Zykluszeit");
+// tryRead() gibt 1 ms nach us_timeout_us auf, ein Schritt Reserve.
+static_assert((amr::can::slot_range.cycle_ms + amr::can::slot_range.offset_ms -
+               amr::can::slot_range_trigger.offset_ms) *
+                      1000 >
+                  amr::timing::us_timeout_us + 1000,
+              "Ultraschallergebnis muss vor dem Sendeplatz vorliegen");
 
 // --- Sensorik ---
 static_assert(amr::sensor::us_min_range_m < amr::sensor::us_max_range_m, "US Range Min < Max");

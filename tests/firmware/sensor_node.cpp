@@ -205,11 +205,11 @@ static void stop_survives_bus_off() {
     drivers::TwaiCan can;
     Event edge;
     assert(can.init());
+    // Kein Sendeplatz faellig: Alle Sendungen kommen von der Aenderung oder vom Neustart.
     auto cycle = [&](uint32_t now, bool cliff) {
         if (can.recover(now))
             edge.lost();
-        edge.publish(now, cliff, timing::cliff_publish_period_ms,
-                     [&](bool flag) { return can.sendCliff(flag); });
+        edge.publish(cliff, false, [&](bool flag) { return can.sendCliff(flag); });
     };
     cycle(0, false);
     Twai.queue.clear(); // auf dem Bus uebertragen

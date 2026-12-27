@@ -1,7 +1,7 @@
 /**
  * @file main.cpp
- * @brief Sensor-Knoten 2.4.0, ESP32-S3
- * Core 1: GPIO/CAN vor I2C, zwei getrennte Tasks mit 10 ms Periode.
+ * @brief Sensor-Knoten 3.3.0, ESP32-S3
+ * Core 1: GPIO/CAN (5 ms, CAN-Sendeplan) vor I2C (10 ms), zwei getrennte Tasks.
  * Core 0: micro-ROS. Nur Kopien unter dem Spinlock, keine I/O im Lock.
  */
 #include <Arduino.h>
@@ -180,8 +180,8 @@ void busTask(void *) {
 void sensorTask(void *) {
     TickType_t wake = xTaskGetTickCount();
     Event edge, shutdown;
-    uint32_t us = 0, imu = 0, bat = 0, hb = 0;
-    for (;;) {
+    bool range_new = false;
+    for (uint32_t step = 0;; ++step) { // Schritte zu 5 ms fuer den CAN-Sendeplan
         const bool cliff = cliff_sensor.isCliffDetected();
         portENTER_CRITICAL(&mux);
         shared.cliff = cliff;
@@ -195,41 +195,37 @@ void sensorTask(void *) {
                 edge.lost();
                 shutdown.lost();
             }
-            edge.publish(now, cliff, amr::timing::cliff_publish_period_ms,
+            edge.publish(cliff, amr::can::slot_cliff.due(step),
                          [](bool flag) { return can.sendCliff(flag); });
-            shutdown.publish(now, stop, amr::can::heartbeat_period_ms,
+            shutdown.publish(stop, amr::can::slot_battery_shutdown.due(step),
                              [](bool flag) { return can.sendBatteryShutdown(flag); });
         }
-        if (now - us >= amr::timing::us_publish_period_ms) {
-            us = now;
+        if (amr::can::slot_range_trigger.due(step))
             sonar.trigger();
-        }
         float dist;
         if (sonar.tryRead(amr::sensor::us_to_meters_factor, amr::sensor::us_max_range_m,
                           amr::timing::us_timeout_us, dist)) {
             portENTER_CRITICAL(&mux);
             shared.distance_m = dist;
             portEXIT_CRITICAL(&mux);
-            if (can_ok)
-                can.sendRange(dist);
+            range_new = true;
         }
         if (can_ok) {
             const auto &m = data.motion;
             bool current = m.valid && now - m.stamp < amr::timing::imu_publish_period_ms;
-            if (current && now - imu >= amr::timing::imu_publish_period_ms) {
-                imu = now;
+            if (amr::can::slot_imu_accel.due(step) && current)
                 can.sendImuAccel(m.ax, m.ay, m.az, m.gz);
+            if (amr::can::slot_imu_heading.due(step) && current)
                 can.sendImuHeading(m.heading);
+            if (amr::can::slot_range.due(step) && range_new) {
+                range_new = false;
+                can.sendRange(sonar.lastDistance());
             }
-            if (data.power.fresh(now) && now - bat >= amr::timing::battery_publish_period_ms) {
-                bat = now;
+            if (amr::can::slot_battery.due(step) && data.power.fresh(now))
                 can.sendBattery(data.power.voltage, data.power.current, data.power.watts);
-            }
-            if (now - hb >= amr::can::heartbeat_period_ms) {
-                hb = now;
+            if (amr::can::slot_heartbeat.due(step))
                 can.sendHeartbeat(current, data.power.fresh(now), data.servo_ok, stop, true,
                                   data.read_errors, data.servo_errors, data.servo_writes);
-            }
             twai_message_t rx{};
             for (int count = 0; count < 16 && can.receiveMessage(rx); ++count) {
                 if (!rx.rtr && !rx.extd && rx.identifier == amr::can::id_servo_cmd_rx &&
@@ -241,7 +237,10 @@ void sensorTask(void *) {
                 }
             }
         }
-        vTaskDelayUntil(&wake, pdMS_TO_TICKS(amr::timing::base_period_ms));
+        // Verpasste Schritte nicht nachholen, sonst folgen Rahmen direkt aufeinander.
+        if (xTaskGetTickCount() - wake >= pdMS_TO_TICKS(amr::can::send_step_ms))
+            wake = xTaskGetTickCount();
+        vTaskDelayUntil(&wake, pdMS_TO_TICKS(amr::can::send_step_ms));
     }
 }
 
