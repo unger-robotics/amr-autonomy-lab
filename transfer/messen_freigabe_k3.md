@@ -19,7 +19,7 @@ dmesg | grep -i mcp251xfd         # Treiber geladen, keine "CRC"- oder "FIFO"-Fe
 
 Firmware auf beiden XIAO = Stand von A1-B2 (Jazzy-Firmware aus WP-J, J4): sha256 von `firmware.bin` und Flashdatum mit dem Eintrag zu A1-B2 vergleichen; seit A1-B2 nichts geflasht. V4 vorher stromlos messen: CAN_H–CAN_L, Soll 60 Ω.
 
-**Messen** — exakt wie Teil A, nur mit dem Label B (aus `~/amr-projekt`, ohne `sudo`):
+**Messen** — exakt wie Teil A, nur mit dem Label B (aus `~/amr-autonomy-lab`, ohne `sudo`):
 
 ```bash
 ./validation/P-CAN2/s_a_vorher.sh B1 600   # Stack an, Objekterkennung AUS, Dashboard ohne Kamera-Overlay

@@ -46,7 +46,7 @@ Der Speicherabzug vom 24.12.2026 stuetzt die Korrektur: Das Sende-Ereignis stand
 Fuer Schritt 3 braucht der Pi den Zweig, sonst laeuft dort der alte `cliff_safety_node`:
 
 ```bash
-cd ~/amr-projekt && git status -sb     # muss sauber sein
+cd ~/amr-autonomy-lab && git status -sb     # muss sauber sein
 git fetch ~/wartung-2026-12/pr1/nachher_66c867e/pr1_66c867e.bundle fix/esp32-i2c-100hz:fix/esp32-i2c-100hz
 git switch fix/esp32-i2c-100hz         # zurueck: git switch main
 ```
@@ -86,7 +86,7 @@ Seit `c0ef589` gilt eine Messung bis 13,0 V als gueltig (`measurement_max_v`). V
 ```bash
 # auf dem Pi
 W=~/wartung-2026-12/pr1; mkdir -p $W/vorher $W/nachher $W/messung
-cp ~/amr-projekt/amr/mcu_firmware/drive_node/.pio/build/drive_node/firmware.bin $W/vorher/drive_node.bin
+cp ~/amr-autonomy-lab/amr/mcu_firmware/drive_node/.pio/build/drive_node/firmware.bin $W/vorher/drive_node.bin
 cp ~/wartung-2026-12/servo-fix-20261224/nachher/firmware.bin $W/vorher/sensor_node.bin
 sha256sum $W/vorher/*.bin     # drive e2993fc8…, sensor 468d0363…
 ```
@@ -140,7 +140,7 @@ Bleibt `0x17` aus: Bit 0 fehlt = IMU, Bit 1 = INA260, Bit 2 = PCA9685. Dann Ruec
 Prueft Raten und I2C unter Last. Ein einzelner INA260-Fehler haelt den Roboter laut Modell 0,2 bis 1,15 s an; deshalb zaehlt hier jeder Fehler.
 
 ```bash
-# In jedem Terminal: W=~/wartung-2026-12/pr1; cd ~/amr-projekt/amr/docker
+# In jedem Terminal: W=~/wartung-2026-12/pr1; cd ~/amr-autonomy-lab/amr/docker
 # T1: Container starten, beide Knoten zuruecksetzen (Einzeiler aus Schritt 2), Stack starten
 ./run.sh true
 ./run.sh ros2 launch my_bot full_stack.launch.py      # nach dem Reset-Einzeiler
