@@ -1,0 +1,236 @@
+{
+ "lauf": "g1",
+ "alarm": null,
+ "vorher": {
+  "kante_frei": true,
+  "raeder_still": true,
+  "sensor_ok": true,
+  "fahrkern_hb": true,
+  "spannung_ok": true,
+  "kamera_ok": true
+ },
+ "stop_s": 1.0,
+ "nachher": {
+  "kante_frei": true,
+  "raeder_still": true,
+  "sensor_ok": true,
+  "fahrkern_hb": true,
+  "spannung_ok": true,
+  "kamera_ok": true
+ },
+ "container": "exited 0",
+ "ereignisse": [
+  {
+   "t": 1798388118.518,
+   "k": "sperre",
+   "text": "Motor-Limit 0 %, kein Sender auf /cmd_vel"
+  },
+  {
+   "t": 1798388120.046,
+   "k": "tempo",
+   "y": 4.0
+  },
+  {
+   "t": 1798388121.253,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 60.0,
+   "tilt": 90.0
+  },
+  {
+   "t": 1798388123.76,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 45.0,
+   "tilt": 90.0
+  },
+  {
+   "t": 1798388126.268,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 120.0,
+   "tilt": 90.0
+  },
+  {
+   "t": 1798388128.768,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 135.0,
+   "tilt": 90.0
+  },
+  {
+   "t": 1798388131.27,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 90.0,
+   "tilt": 90.0
+  },
+  {
+   "t": 1798388133.785,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 90.0,
+   "tilt": 120.0
+  },
+  {
+   "t": 1798388136.295,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 90.0,
+   "tilt": 135.0
+  },
+  {
+   "t": 1798388138.799,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 90.0,
+   "tilt": 85.0
+  },
+  {
+   "t": 1798388141.304,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 90.0,
+   "tilt": 80.0
+  },
+  {
+   "t": 1798388143.817,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 120.0,
+   "tilt": 120.0
+  },
+  {
+   "t": 1798388146.319,
+   "k": "servo",
+   "y": 4.0,
+   "pan": 90.0,
+   "tilt": 90.0
+  },
+  {
+   "t": 1798388148.823,
+   "k": "themen",
+   "/odom": {
+    "hz": 19.6,
+    "luecke": 0.16,
+    "stille": 0.02
+   },
+   "/imu": {
+    "hz": 49.23,
+    "luecke": 0.118,
+    "stille": 0.0
+   }
+  },
+  {
+   "t": 1798388148.823,
+   "k": "ende"
+  }
+ ],
+ "auswertung": [
+  {
+   "pan": 60.0,
+   "tilt": 90.0,
+   "soll": "faehrt",
+   "aehnlichkeit": 0.326,
+   "kleinste_aehnlichkeit": 0.313,
+   "fahrzeit_s": 0.33,
+   "ok": true
+  },
+  {
+   "pan": 45.0,
+   "tilt": 90.0,
+   "soll": "steht",
+   "aehnlichkeit": 1.0,
+   "kleinste_aehnlichkeit": 0.999,
+   "fahrzeit_s": null,
+   "ok": true
+  },
+  {
+   "pan": 120.0,
+   "tilt": 90.0,
+   "soll": "faehrt",
+   "aehnlichkeit": 0.324,
+   "kleinste_aehnlichkeit": 0.318,
+   "fahrzeit_s": 0.6,
+   "ok": true
+  },
+  {
+   "pan": 135.0,
+   "tilt": 90.0,
+   "soll": "steht",
+   "aehnlichkeit": 1.0,
+   "kleinste_aehnlichkeit": 0.999,
+   "fahrzeit_s": null,
+   "ok": true
+  },
+  {
+   "pan": 90.0,
+   "tilt": 90.0,
+   "soll": "faehrt",
+   "aehnlichkeit": 0.152,
+   "kleinste_aehnlichkeit": 0.11,
+   "fahrzeit_s": 0.33,
+   "ok": true
+  },
+  {
+   "pan": 90.0,
+   "tilt": 120.0,
+   "soll": "faehrt",
+   "aehnlichkeit": 0.305,
+   "kleinste_aehnlichkeit": 0.001,
+   "fahrzeit_s": 0.47,
+   "ok": true
+  },
+  {
+   "pan": 90.0,
+   "tilt": 135.0,
+   "soll": "steht",
+   "aehnlichkeit": 0.999,
+   "kleinste_aehnlichkeit": 0.998,
+   "fahrzeit_s": null,
+   "ok": true
+  },
+  {
+   "pan": 90.0,
+   "tilt": 85.0,
+   "soll": "faehrt",
+   "aehnlichkeit": 0.219,
+   "kleinste_aehnlichkeit": 0.102,
+   "fahrzeit_s": 0.4,
+   "ok": true
+  },
+  {
+   "pan": 90.0,
+   "tilt": 80.0,
+   "soll": "steht",
+   "aehnlichkeit": 1.0,
+   "kleinste_aehnlichkeit": 0.998,
+   "fahrzeit_s": null,
+   "ok": true
+  },
+  {
+   "pan": 120.0,
+   "tilt": 120.0,
+   "soll": "beide Achsen",
+   "aehnlichkeit": 0.192,
+   "kleinste_aehnlichkeit": 0.088,
+   "fahrzeit_s": 1.0,
+   "ok": true
+  },
+  {
+   "pan": 90.0,
+   "tilt": 90.0,
+   "soll": "beide Achsen",
+   "aehnlichkeit": 0.299,
+   "kleinste_aehnlichkeit": 0.037,
+   "fahrzeit_s": 0.93,
+   "ok": true
+  }
+ ],
+ "versorgung": {
+  "pi_5v_min_v": 4.9312,
+  "ina260_min_v": 11.551,
+  "ina260_max_a": 1.053,
+  "pi_gedrosselt": "0x0"
+ }
+}

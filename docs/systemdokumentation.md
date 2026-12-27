@@ -144,7 +144,7 @@ Die Firmware besteht aus zwei getrennten PlatformIO-Projekten. Jeder ESP32-S3 er
 | Eigenschaft | Drive-Knoten (Fahrkern) | Sensor-Knoten (Sensor- und Sicherheitsbasis) |
 |---|---|---|
 | Verzeichnis | `amr/mcu_firmware/drive_node/` | `amr/mcu_firmware/sensor_node/` |
-| Konfiguration | `include/config_drive.h` (v4.3.0) | `include/config_sensors.h` (v3.3.0) |
+| Konfiguration | `include/config_drive.h` (v4.3.0) | `include/config_sensors.h` (v3.4.1) |
 | udev-Symlink | `/dev/amr_drive` | `/dev/amr_sensor` |
 | Baudrate | 921600 (micro-ROS UART) | 921600 (micro-ROS UART) |
 | Funktion | Motoren, PID, Encoder, Odometrie, LED | IMU, Ultraschall, Cliff, Batterie, Servo |
@@ -279,8 +279,8 @@ Drive-Knoten (Core 1, controlTask, non-blocking receive)
 
 **Eigenschaften des Redundanzpfads:**
 
-- **Latenz:** Gemessen hoechstens 48 ms bei der Kante und 98 ms bei der Batteriesperre (25.12.2026, aufgebockt, Firmware 4.2.0 und 3.2.0; obere Schranken, weil die Motor-PWM dabei nur alle 100 ms gemeldet wurde; mit 4.3.0 und 3.3.0 nicht wiederholt)
-- **Ausfallueberwachung:** Fehlt 0x120 laenger als 200 ms, stoppt der Drive-Knoten (gemessen hoechstens 278 ms). Die Ueberwachung beginnt mit dem ersten empfangenen Kantenstatus
+- **Latenz:** Gemessen hoechstens 73 ms bei der Kante (27.12.2026, Firmware 4.3.0 und 3.3.0) und 98 ms bei der Batteriesperre (25.12.2026, Firmware 4.2.0 und 3.2.0), jeweils aufgebockt. Beides sind obere Schranken, weil die Motor-PWM nur alle 100 ms gemeldet wurde, seit 4.3.0 alle 80 ms
+- **Ausfallueberwachung:** Fehlt 0x120 laenger als 200 ms, stoppt der Drive-Knoten (gemessen hoechstens 242 ms, 27.12.2026). Die Ueberwachung beginnt mit dem ersten empfangenen Kantenstatus
 - **Unabhaengigkeit:** Funktioniert ohne laufenden Pi 5, Docker-Container oder micro-ROS Agent
 - **Nicht-latched:** Der Cliff-Stop folgt dem aktuellen Sensor-Zustand; zum Weiterfahren ist ein neuer Fahrbefehl noetig
 - **Non-blocking:** `twai_receive()` mit `pdMS_TO_TICKS(0)` blockiert die PID-Schleife nicht
@@ -470,13 +470,13 @@ Der Knoten `respeaker_doa_node` pollt Direction-of-Arrival und Voice Activity De
 
 ### 9.1 Gestaffelte Sicherheitsebenen
 
-Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die Ebenen 1–4 liegen auf Ebene A (MCU), Ebene 5 auf Ebene B (ROS2) und Ebene 6 auf Ebene B (Benutzeroberflaeche). Die Redundanz stellt sicher, dass bei Ausfall von Ebene B die MCU-eigenen Mechanismen den Roboter schuetzen. Die Messwerte der Ebenen 1 bis 3 stammen vom 25.12.2026 (aufgebockt, Firmware 4.2.0 und 3.2.0, mit 4.3.0 und 3.3.0 nicht wiederholt) und sind obere Schranken, der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt.
+Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die Ebenen 1–4 liegen auf Ebene A (MCU), Ebene 5 auf Ebene B (ROS2) und Ebene 6 auf Ebene B (Benutzeroberflaeche). Die Redundanz stellt sicher, dass bei Ausfall von Ebene B die MCU-eigenen Mechanismen den Roboter schuetzen. Die Messwerte der Ebenen 1 und 2 stammen vom 25.12.2026 (Firmware 4.2.0 und 3.2.0), die der Ebene 3 vom 27.12.2026 (Firmware 4.3.0 und 3.3.0), alle aufgebockt und obere Schranken; der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt.
 
 | Ebene | Mechanismus | Ausloeser | Latenz | Abhaengigkeit |
 |---|---|---|---|---|
 | 1 | MCU Failsafe-Timer | Kein `/cmd_vel` > 500 ms | gemessen ≤ 521 ms | Keine (lokal auf Fahrkern) |
 | 2 | Batterie-Unterspannung | < 9,5 V (Hysterese +0,3 V), Messfehler oder kein Batteriestatus fuer 1500 ms | gemessen ≤ 98 ms (Unterspannung) | Sensor- und Sicherheitsbasis, INA260 |
-| 3 | CAN-Notstopp | Cliff (0x120), Battery-Shutdown (0x141) oder 0x120 fehlt laenger als 200 ms | gemessen ≤ 48 ms (Cliff), ≤ 278 ms (Ausfall) | CAN-Bus, kein Pi 5 noetig |
+| 3 | CAN-Notstopp | Cliff (0x120), Battery-Shutdown (0x141) oder 0x120 fehlt laenger als 200 ms | gemessen ≤ 73 ms (Cliff), ≤ 242 ms (Ausfall) | CAN-Bus, kein Pi 5 noetig |
 | 4 | Inter-Core-Watchdog | 50 Durchlaeufe von `loop()` ohne Fortschritt auf Core 1 | nicht gemessen | Lokal auf Fahrkern |
 | 5 | Cliff-Safety-Knoten (ROS2) | `/cliff` ODER `/range/front` < 100 mm ODER Sensorwert aelter als 0,5 s (beides nur Vorwaertsfahrt) | gemessen hoechstens 1,9 ms auf dem Pi 5 von `/cliff` bis Nullbefehl | Pi 5, Docker, micro-ROS |
 | 6 | Dashboard Deadman-Timer | Weder Heartbeat noch Fahrbefehl > 300 ms | gemessen hoechstens 348,2 ms bis Nullbefehl, ohne WLAN | Netzwerk, Browser |
@@ -493,7 +493,7 @@ Die Ebenen sind redundant ausgelegt: Faellt Ebene B (Pi 5, Docker, ROS2) vollsta
 
 Der Knoten `cliff_safety_node` fungiert als Befehlsmultiplexer zwischen Navigation, Dashboard-Steuerung und Fahrkern. Im Normalbetrieb leitet er Twist-Nachrichten von `/nav_cmd_vel` und `/dashboard_cmd_vel` an `/cmd_vel` weiter. Bei Cliff-Erkennung (`/cliff` = true) oder Not-Halt (`/emergency_stop`) blockiert der Multiplexer alle Fahrbefehle und sendet mit 20 Hz einen Stopp (v = 0 m/s, w = 0 rad/s). Bei einer Ultraschall-Distanz unter 100 mm sperrt er nur die Vorwaertsfahrt, die Freigabe folgt erst ueber 140 mm (Hysterese). Ebenso sperrt er die Vorwaertsfahrt, wenn `/cliff` oder `/range/front` aelter als 0,5 s ist oder noch nie eintraf; Rueckwaertsfahrt und Drehung bleiben moeglich. Fahrbefehle von `/nav_cmd_vel` gelten nur, solange in Nav2 ein Navigationsziel aktiv ist und die Rueckmeldung des Navigators dazu nicht laenger als 0,5 s ausbleibt. Eine Kante loest einmalig einen Audio-Alarm (`cliff_alarm`) aus.
 
-Der CAN-Bus liefert parallel ein redundantes Cliff-Signal direkt vom Sensor-Knoten an den Fahrkern. Der Sensor-Knoten sendet den Cliff-Status auf CAN-ID 0x120 (20 Hz und bei Aenderung, 1 Byte: 0x00=OK, 0x01=Cliff) und das Batterie-Shutdown-Signal auf CAN-ID 0x141 (1 Hz und bei Aenderung, 1 Byte). Der Fahrkern empfaengt diese Frames nicht blockierend in seinem Core-1-Task und setzt die Motoren bei positivem Signal direkt auf Null. Die Reaktionszeit des CAN-Pfads betraegt gemessen hoechstens 48 ms (Abschnitt 4.3). Dieser Pfad funktioniert ohne laufenden Pi 5, Docker-Container oder micro-ROS-Agent.
+Der CAN-Bus liefert parallel ein redundantes Cliff-Signal direkt vom Sensor-Knoten an den Fahrkern. Der Sensor-Knoten sendet den Cliff-Status auf CAN-ID 0x120 (20 Hz und bei Aenderung, 1 Byte: 0x00=OK, 0x01=Cliff) und das Batterie-Shutdown-Signal auf CAN-ID 0x141 (1 Hz und bei Aenderung, 1 Byte). Der Fahrkern empfaengt diese Frames nicht blockierend in seinem Core-1-Task und setzt die Motoren bei positivem Signal direkt auf Null. Die Reaktionszeit des CAN-Pfads betraegt gemessen hoechstens 73 ms (Abschnitt 4.3). Dieser Pfad funktioniert ohne laufenden Pi 5, Docker-Container oder micro-ROS-Agent.
 
 Beide Pfade (ROS2 und CAN) haben Vorrang vor Navigation und manueller Bedienung.
 

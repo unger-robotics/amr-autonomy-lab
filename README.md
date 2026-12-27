@@ -126,7 +126,7 @@ Raddurchmesser: 65,67 mm · Spurbreite: 178,0 mm · PID: Kp=0,4 Ki=0,1 Kd=0,0
 
 ## Validierungsergebnisse (Kfz: Pruefstandergebnisse)
 
-Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweils mit ROS 2 Humble und Firmware 4.0.0/3.0.0. Mit dem aktuellen Stand (Jazzy, Firmware 4.3.0/3.3.0) ist davon nur der CAN-Frameverlust neu gemessen (siehe unten):
+Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweils mit ROS 2 Humble und Firmware 4.0.0/3.0.0. Unter Jazzy mit Firmware 4.3.0/3.3.0 ist davon nur der CAN-Frameverlust neu gemessen (siehe unten):
 
 | Messung                  | Ergebnis                                 | Kfz-Pendant            | Status |
 |--------------------------|------------------------------------------|------------------------|--------|
@@ -143,21 +143,21 @@ Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweil
 
 Messprotokolle: `planung/messprotokoll_phase*.md`, Regressionsschwellen: `planung/baseline_k0_referenzwerte.md`.
 
-Stoppfaelle mit der Vorversion der Firmware (4.2.0/3.2.0, ROS 2 Jazzy, 25.12.2026, aufgebockt mit drehenden Raedern, Zeit bis Motor-PWM 0). Mit 4.3.0/3.3.0 sind sie nicht wiederholt:
+Stoppfaelle unter ROS 2 Jazzy, aufgebockt mit drehenden Raedern, Zeit bis Motor-PWM 0. Kante und Ausfall des Sensor-Knotens sind mit Firmware 4.3.0/3.3.0 gemessen (27.12.2026), die uebrigen mit 4.2.0/3.2.0 (25.12.2026):
 
 | Ausloeser                               | Gemessen (hoechster Wert) | Grenze im Test | Status |
 |-----------------------------------------|---------------------------|----------------|--------|
-| Kante ueber CAN                         | 48 ms                     | 130 ms         | PASS   |
-| Sensor-Knoten faellt aus                | 278 ms                    | 330 ms         | PASS   |
+| Kante ueber CAN                         | 73 ms                     | 110 ms         | PASS   |
+| Sensor-Knoten faellt aus                | 242 ms                    | 310 ms         | PASS   |
 | Batteriesperre unter 9,5 V              | 98 ms                     | 130 ms         | PASS   |
 | Fahrbefehl endet (Firmware-Stopp)       | 521 ms                    | 700 ms         | PASS   |
 | `docker stop` waehrend der Fahrt        | 80 ms                     | 150 ms         | PASS   |
 
-Ablauf und Protokoll: `planung/testanleitung_pr1_100hz.md`.
+Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knotens) und `planung/testanleitung_pr1_100hz.md`.
 
 - Cliff-Latenz des Sicherheitsknotens (26.12.2026, aufgebockt, 3 Laeufe): hoechstens 1,9 ms, Grenze 50 ms. Gemessen auf dem Pi 5 vom Empfang von `/cliff` bis zum Null-Sollwert auf `/cmd_vel`, nicht bis zum Motorstillstand (`planung/messprotokoll_phase1_phase2.md`).
 - Ausfall des Navigators (26.12.2026, aufgebockt, 4 Versuche): Null-Sollwert auf `/cmd_vel` nach hoechstens 545 ms (`validation/VZ-21/`). Ohne Navigationsziel kam in 3 von 3 Versuchen kein Nav2-Fahrbefehl durch (`validation/VZ-20/`).
-- Die Stoppzeiten sind obere Schranken, weil der Fahrkern die Motor-PWM dabei nur alle 100 ms meldete (seit 4.3.0 alle 80 ms). Der Wert fuer das Ende des Fahrbefehls entstand mit dem Stand `6b39d14`. Fahrversuche auf dem Boden stehen mit Jazzy-Firmware aus.
+- Die Stoppzeiten sind obere Schranken, weil der Fahrkern die Motor-PWM nur alle 80 ms meldet (bis 4.2.0 alle 100 ms). Der Wert fuer das Ende des Fahrbefehls entstand mit dem Stand `6b39d14`. Fahrversuche auf dem Boden stehen mit Jazzy-Firmware aus.
 - CAN-Frameverlust am Pi 5 (27.12.2026, Firmware 4.3.0/3.3.0, aufgebockt, Gesamtstack ohne Objekterkennung, 600 s): 0 % auf allen 12 Kennungen, kein Empfangsueberlauf. Vorher gingen auf 0x200 bis zu 30 % verloren, weil die Knoten bis zu vier Frames direkt hintereinander sendeten und der MCP2515 nur zwei Empfangspuffer hat. Beide Knoten halten jetzt den Sendeplan der Signaldatenbank ein (`validation/P-CAN2/20261227_1605_K2b/README.md`).
 
 ## Architekturvergleich AMR vs. Kfz
@@ -177,11 +177,11 @@ Stand 27.12.2026. Versionen und Testnachweise im Einzelnen: `docs/reference/hard
 
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).
-- **Firmware:** Drive-Knoten 4.3.0 und Sensor-Knoten 3.3.0, geflasht am 27.12.2026. Neu ist der CAN-Sendeplan. 100-Hz-Grundtakt, gepruefte I2C-Zugriffe und Unterspannungssperre (`docs/firmware/freertos.md`) sind mit der Vorversion 4.2.0/3.2.0 aufgebockt abgenommen.
+- **Firmware:** Drive-Knoten 4.3.0 und Sensor-Knoten 3.4.1, geflasht am 27.12.2026. Neu sind der CAN-Sendeplan und im Sensor-Knoten engere Servogrenzen mit sanfter Rampe, die Servos fahren nacheinander (`validation/Servo/README.md`). 100-Hz-Grundtakt, gepruefte I2C-Zugriffe und Unterspannungssperre (`docs/firmware/freertos.md`) sind mit der Vorversion 4.2.0/3.2.0 aufgebockt abgenommen.
 - **Sicherheitslogik:** Nav2-Fahrbefehle nur mit Navigationsziel und laufendem Navigator (seit 26.12.2026). Faellt `ros2 launch` weg, beendet `launch_guard` den Stack geordnet (`amr/docker/README.md`).
 - **CAN:** Telemetrie und Stopp ueber CAN laufen, Telemetrie am Pi 5 ohne Frameverlust (27.12.2026). Die Signaldatenbank `hardware/can-bus/amr_vehicle.dbc` wird per CI geprueft.
 - **Referenzaufnahmen:** Entwicklungsumgebung ohne Roboter und `bag_check` liegen vor (`docs/ros2/referenz-bags.md`).
-- **Nicht wiederholt mit dem aktuellen Stand:** Stoppzeiten, Fahrversuche auf dem Boden, Navigation, Docking.
+- **Nicht wiederholt mit dem aktuellen Stand:** Stoppzeiten bei Batteriesperre, Ende des Fahrbefehls und `docker stop`, Fahrversuche auf dem Boden, Navigation, Docking.
 
 ## Sicherheitshinweise
 

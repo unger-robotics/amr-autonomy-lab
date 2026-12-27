@@ -1,0 +1,496 @@
+{
+ "f43c_1": {
+  "lauf": "f43c_1",
+  "fall": "c",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": true,
+  "stop_s": 1.0,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": null,
+  "auswertung": {
+   "fall": "c",
+   "grenze_ms": 310,
+   "befehl_s": 6.2,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 0.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798386057.3459,
+   "pwm_davor": [
+    42,
+    46
+   ],
+   "rad_s": [
+    2.76,
+    2.86
+   ],
+   "stopp_ms": 242.4,
+   "letzte_pwm_ungleich_0_ms": 162.4,
+   "luecke_220_ms": 80,
+   "ruhe_s": 14.4,
+   "rad_max_ruhe": 0.0,
+   "weg_ruhe_mm": 0.0,
+   "neustarts": [
+    1,
+    0
+   ],
+   "status": "bestanden",
+   "gruende": []
+  },
+  "fahrbefehle": 125
+ },
+ "f43c_2": {
+  "lauf": "f43c_2",
+  "fall": "c",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": true,
+  "stop_s": 1.1,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": null,
+  "auswertung": {
+   "fall": "c",
+   "grenze_ms": 310,
+   "befehl_s": 6.25,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 0.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798386103.2552,
+   "pwm_davor": [
+    43,
+    22
+   ],
+   "rad_s": [
+    2.77,
+    2.81
+   ],
+   "stopp_ms": 242.4,
+   "letzte_pwm_ungleich_0_ms": 162.5,
+   "luecke_220_ms": 80,
+   "ruhe_s": 14.3,
+   "rad_max_ruhe": 0.0,
+   "weg_ruhe_mm": 0.0,
+   "neustarts": [
+    1,
+    0
+   ],
+   "status": "bestanden",
+   "gruende": []
+  },
+  "fahrbefehle": 126
+ },
+ "f43c_3": {
+  "lauf": "f43c_3",
+  "fall": "c",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": true,
+  "stop_s": 1.0,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": null,
+  "auswertung": {
+   "fall": "c",
+   "grenze_ms": 310,
+   "befehl_s": 6.25,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 0.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798386149.7965,
+   "pwm_davor": [
+    51,
+    93
+   ],
+   "rad_s": [
+    2.8,
+    2.98
+   ],
+   "stopp_ms": 242.4,
+   "letzte_pwm_ungleich_0_ms": 162.5,
+   "luecke_220_ms": 80,
+   "ruhe_s": 14.3,
+   "rad_max_ruhe": 0.0,
+   "weg_ruhe_mm": 0.0,
+   "neustarts": [
+    1,
+    0
+   ],
+   "status": "bestanden",
+   "gruende": []
+  },
+  "fahrbefehle": 126
+ },
+ "f43b_1": {
+  "lauf": "f43b_1",
+  "fall": "b",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": true,
+  "stop_s": 1.1,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": null,
+  "auswertung": {
+   "fall": "b",
+   "grenze_ms": 110,
+   "befehl_s": 6.35,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 50.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798386594.55,
+   "pwm_davor": [
+    52,
+    63
+   ],
+   "rad_s": [
+    2.8,
+    2.83
+   ],
+   "stopp_ms": 0.4,
+   "letzte_pwm_ungleich_0_ms": -79.5,
+   "luecke_220_ms": 80,
+   "ruhe_s": 15.9,
+   "rad_max_ruhe": 0.0,
+   "weg_ruhe_mm": 0.0,
+   "neustarts": [
+    0,
+    0
+   ],
+   "status": "bestanden",
+   "gruende": []
+  },
+  "fahrbefehle": 128
+ },
+ "f43b_2": {
+  "lauf": "f43b_2",
+  "fall": "b",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": false,
+  "stop_s": 1.5,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": "1798386777.162 Bewegung, obwohl Stillstand gefordert ist: 220#05000500",
+  "auswertung": {
+   "fall": "b",
+   "grenze_ms": 110,
+   "befehl_s": 7.55,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 50.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798386775.2993,
+   "pwm_davor": [
+    45,
+    43
+   ],
+   "rad_s": [
+    2.81,
+    2.85
+   ],
+   "stopp_ms": 22.5,
+   "letzte_pwm_ungleich_0_ms": -57.6,
+   "luecke_220_ms": 80,
+   "ruhe_s": 3.6,
+   "rad_max_ruhe": 0.3,
+   "weg_ruhe_mm": 1.0,
+   "neustarts": [
+    0,
+    0
+   ],
+   "status": "abgebrochen",
+   "gruende": [
+    "Motor-PWM 1.84 s nach dem Stopp wieder ungleich 0",
+    "Raeder bewegen sich nach dem Stopp (Encoder)",
+    "Wiederanlauf nicht geprueft, Sperre blieb"
+   ]
+  },
+  "fahrbefehle": 152
+ },
+ "f43b_3": {
+  "lauf": "f43b_3",
+  "fall": "b",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": false,
+  "stop_s": 1.5,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": "1798387210.605 Bewegung, obwohl Stillstand gefordert ist: 220#1300feff",
+  "auswertung": {
+   "fall": "b",
+   "grenze_ms": 110,
+   "befehl_s": 4.8,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 15.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798387209.2173,
+   "pwm_davor": [
+    59,
+    70
+   ],
+   "rad_s": [
+    2.78,
+    2.83
+   ],
+   "stopp_ms": 27.5,
+   "letzte_pwm_ungleich_0_ms": -52.6,
+   "luecke_220_ms": 80,
+   "neustarts": [
+    0,
+    0
+   ],
+   "status": "abgebrochen",
+   "gruende": [
+    "Motor-PWM 1.36 s nach dem Stopp wieder ungleich 0",
+    "Fahrbefehle endeten zu frueh nach dem Ausloeser",
+    "Stillstand zu kurz beobachtet",
+    "Wiederanlauf nicht geprueft, Sperre blieb"
+   ]
+  },
+  "fahrbefehle": 97
+ },
+ "f43b_4": {
+  "lauf": "f43b_4",
+  "fall": "b",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": true,
+  "stop_s": 1.1,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": null,
+  "auswertung": {
+   "fall": "b",
+   "grenze_ms": 110,
+   "befehl_s": 4.45,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 15.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798387595.382,
+   "pwm_davor": [
+    55,
+    46
+   ],
+   "rad_s": [
+    2.67,
+    2.77
+   ],
+   "stopp_ms": 17.4,
+   "letzte_pwm_ungleich_0_ms": -62.5,
+   "luecke_220_ms": 80,
+   "ruhe_s": 15.0,
+   "rad_max_ruhe": 0.0,
+   "weg_ruhe_mm": 0.0,
+   "neustarts": [
+    0,
+    0
+   ],
+   "status": "bestanden",
+   "gruende": []
+  },
+  "fahrbefehle": 90
+ },
+ "f43b_5": {
+  "lauf": "f43b_5",
+  "fall": "b",
+  "vorher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "vorpruefung": [
+   {
+    "fehlt_ms": {},
+    "ueberlaeufe": 0
+   }
+  ],
+  "ueberlaeufe_fahrt": 0,
+  "sperre_aufgehoben": true,
+  "stop_s": 1.1,
+  "nachher": {
+   "kante_frei": true,
+   "batterie_frei": true,
+   "sensor_ok": true,
+   "raeder_still": true,
+   "fahrkern_ok": true,
+   "spannung_ok": true
+  },
+  "container": "exited 0",
+  "alarm": null,
+  "auswertung": {
+   "fall": "b",
+   "grenze_ms": 110,
+   "befehl_s": 7.0,
+   "befehl_luecke_ms": 52,
+   "abstand_freimeldung_ms": 50.0,
+   "ueberlaeufe": 0,
+   "ausloeser": 1798387715.4131,
+   "pwm_davor": [
+    34,
+    53
+   ],
+   "rad_s": [
+    2.79,
+    2.85
+   ],
+   "stopp_ms": 72.5,
+   "letzte_pwm_ungleich_0_ms": -7.6,
+   "luecke_220_ms": 80,
+   "ruhe_s": 14.2,
+   "rad_max_ruhe": 0.0,
+   "weg_ruhe_mm": 0.0,
+   "neustarts": [
+    0,
+    0
+   ],
+   "status": "bestanden",
+   "gruende": []
+  },
+  "fahrbefehle": 141
+ }
+}

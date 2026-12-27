@@ -170,7 +170,7 @@ void can_init(void)
 > **Quelle:** `hardware/can-bus/amr_vehicle.dbc` legt Kennungen,
 > Nutzdatenlaengen, Bitlagen, Skalierungen und Zykluszeiten fest (SA-10). Die
 > Tabellen hier beschreiben den **Ist-Zustand der Firmware** (Drive-Knoten 4.3.0,
-> Sensor-Knoten 3.3.0). Die DBC enthaelt weitere Nachrichten, die keine Firmware
+> Sensor-Knoten 3.4.1). Die DBC enthaelt weitere Nachrichten, die keine Firmware
 > sendet oder auswertet.
 
 **Sensor-Node, gesendet (0x110-0x1F0):**

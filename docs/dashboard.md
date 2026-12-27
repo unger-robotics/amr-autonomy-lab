@@ -91,7 +91,7 @@ dashboard/
 - **SLAM-Karte:** Canvas-basiert, Roboter-Position (Dreieck + Glow), Pfad-Trail (max 500 Punkte, dedupliziert < 2 cm), Klick-Navigation (sendet `nav_goal`)
 - **LiDAR:** Polar-Scan-Visualisierung (360 Grad)
 - **Joystick:** nipplejs (statisch, 140px kompakt), Linear + Angular Velocity
-- **Servo:** Pan/Tilt-Slider (Pan: 45–135 Grad, Tilt: 80–135 Grad), Center-Button, 10 Hz throttled
+- **Servo:** Pan/Tilt-Slider (Pan: 60–120 Grad, Tilt: 85–120 Grad), Center-Button, 10 Hz throttled
 - **Hardware:** Motor-Limit (0–100%), Servo-Speed (1–10), LED-PWM (0–255)
 
 ### Details (Detailansicht, `DetailPage.tsx`)

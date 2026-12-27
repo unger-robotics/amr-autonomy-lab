@@ -25,7 +25,7 @@ Beide Knoten nutzen dasselbe Dual-Core-Pattern: Core 0 = micro-ROS Executor (Pub
 - **ISR**: Volatile Globals in `main.cpp` (nicht im Namespace — IRAM_ATTR Linker-Constraint), GPIO-Register-Zugriff `(GPIO.in >> pin) & 0x1`
 - **I2C**: `SensorBus` (`sensor_bus.hpp`) fragt alle 10 ms die IMU ab, alle 50 ms den INA260 und stellt alle 20 ms die Servos. Core 0 liest nur Kopien (`snapshot()`)
 - **Batterie**: `Power` entscheidet ueber die Sperre: unter 9,5 V, bei Messfehler oder ab 150 ms Messalter; Freigabe nach drei Messungen ueber 9,8 V
-- **Servo-Rampe**: 2° je 20 ms (Vorgabe), ueber `/hardware_cmd` (`y` = 1 bis 10) 0,5° bis 5° je Schritt; beide Kanaele werden zurueckgelesen
+- **Servo-Rampe** (`Ramp`): hoechstens 2° je 20 ms (Vorgabe), ueber `/hardware_cmd` (`y` = 1 bis 10) 0,5° bis 5° je Schritt; Beschleunigung 0,2° je Schritt; es faehrt immer nur eine Achse, Pan zuerst; beide Kanaele werden zurueckgelesen
 - **UART-Baudrate**: 921600 Baud (micro-ROS Agent + Firmware)
 
 ## Verzeichnisstruktur
@@ -66,7 +66,7 @@ Erster Build pro Knoten dauert ~15 Min (micro-ROS aus Source). Folgebuilds gecac
 Jeder Knoten hat seine eigene Config im lokalen `include/`-Ordner (eingebunden via `-I include`):
 
 - `drive_node/include/config_drive.h` (v4.3.0): HAL-Pins (`amr::hal::`), Antrieb, PID, Kinematik, LED, CAN-Bus (`amr::can::`) — kein I2C
-- `sensor_node/include/config_sensors.h` (v3.3.0): HAL-Pins (`amr::hal::`), Ultraschall-Timing, Cliff, Sensorphysik, IMU (`amr::imu::`), Batterie (`amr::battery::`), Servo (`amr::servo::`), I2C-Bus (`amr::i2c::`, `amr::ina260::`), CAN-Bus (`amr::can::`)
+- `sensor_node/include/config_sensors.h` (v3.4.1): HAL-Pins (`amr::hal::`), Ultraschall-Timing, Cliff, Sensorphysik, IMU (`amr::imu::`), Batterie (`amr::battery::`), Servo (`amr::servo::`), I2C-Bus (`amr::i2c::`, `amr::ina260::`), CAN-Bus (`amr::can::`)
 
 Beide Configs verwenden `inline constexpr` in `amr::`-Namespaces mit `static_assert` Compile-Time-Validierung. Keine `#define`-Makros fuer Pins oder PWM-Kanaele — alle in `amr::hal::` als typisierte Konstanten.
 

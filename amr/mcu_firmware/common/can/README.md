@@ -13,7 +13,7 @@ damit der Vergleich reproduzierbar ist.
 
 ## Verwendung in der Firmware
 
-Die beiden PlatformIO-Projekte `drive_node` (4.3.0) und `sensor_node` (3.3.0)
+Die beiden PlatformIO-Projekte `drive_node` (4.3.0) und `sensor_node` (3.4.1)
 nutzen diesen Code **nicht**. In Betrieb sind `drive_node/include/twai_can.hpp`
 und `sensor_node/include/twai_can.hpp`.
 

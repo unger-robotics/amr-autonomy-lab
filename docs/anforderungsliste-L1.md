@@ -12,17 +12,17 @@ description: >-
 |---------------------|---------------------------------------------------------------------|
 | Projekt             | Autonomer Mobiler Roboter (AMR) fuer Intralogistik mit KLT-Transport |
 | Dokumenttyp         | Anforderungsliste nach VDI 2206, Stufe L1 (Lastenheft)             |
-| Version             | 1.13 (NFA-19 und SA-20 nachgewiesen, Abschnitt 11.2)                |
+| Version             | 1.14 (Stoppzeiten zu SIA-03 und SIA-12 neu gemessen, Abschnitt 11.2) |
 | Datum               | 2026-12-27 (Erstfassung 2026-03-22)                                 |
 | Autor               | Jan                                                                 |
 | VDI-2206-Stufe      | L1 – Anforderungen definieren                                      |
 | Projektfragen       | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Navigation und Bedien- und Leitstandsebene) |
-| Firmware-Versionen  | config_drive.h v4.3.0, config_sensors.h v3.3.0                     |
+| Firmware-Versionen  | config_drive.h v4.3.0, config_sensors.h v3.4.1                     |
 | Nav2-Konfiguration  | nav2_params.yaml, mapper_params_online_async.yaml                   |
 
 ### Stand der Umsetzung
 
-Stand 27.12.2026: ROS 2 Jazzy, Firmware 4.3.0 (Fahrkern) und 3.3.0 (Sensor- und
+Stand 27.12.2026: ROS 2 Jazzy, Firmware 4.3.0 (Fahrkern) und 3.4.1 (Sensor- und
 Sicherheitsbasis). Die Liste enthaelt auch Anforderungen an Funktionen, die es
 noch nicht gibt. Massgeblich ist die Spalte Status:
 
@@ -36,11 +36,14 @@ noch nicht gibt. Massgeblich ist die Spalte Status:
 | Nicht erfuellt | gemessen, Schwellwert verfehlt |
 | Nicht umgesetzt | Funktion ist nicht vorhanden |
 
-Mit dem aktuellen Stand gemessen sind NFA-19 und SA-20 (27.12.2026, Roboter
-aufgebockt, `validation/P-CAN2/20261227_1605_K2b/README.md`). Vor dem Wechsel auf
-diese Firmware, aber schon unter Jazzy gemessen und seitdem nicht wiederholt sind
-NFA-03, NFA-04, SIA-04, SIA-08 und SIA-14 (25.12.2026, Firmware 4.2.0 und 3.2.0,
-Roboter aufgebockt, `planung/testanleitung_pr1_100hz.md`), dazu
+Mit Firmware 4.3.0 und 3.3.0 gemessen sind NFA-19 und SA-20 (27.12.2026, Roboter
+aufgebockt, `validation/P-CAN2/20261227_1605_K2b/README.md`) und die Stoppzeiten zu
+SIA-03 und SIA-12 (27.12.2026, Roboter aufgebockt,
+`validation/Stoppzeiten/README.md`). Version 3.4.1 aendert gegenueber 3.3.0 nur
+die Servoansteuerung. Vor dem Wechsel auf Firmware 4.3.0 und 3.3.0, aber schon
+unter Jazzy gemessen und seitdem nicht wiederholt sind NFA-03, NFA-04, SIA-04,
+SIA-08 und SIA-14 (25.12.2026, Firmware 4.2.0 und 3.2.0, Roboter aufgebockt,
+`planung/testanleitung_pr1_100hz.md`), dazu
 NFA-02 unter Jazzy (20.12.2026) und FA-13 (26.12.2026, Roboter aufgebockt,
 `planung/messprotokoll_phase5.md`), dazu die Latenz zu SIA-01 (26.12.2026,
 Roboter aufgebockt, `planung/messprotokoll_phase1_phase2.md`). SIA-04 wurde mit dem
@@ -225,7 +228,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 |---|---|---|---|---|---|---|---|---|---|
 | SIA-01 | PF1 | MUSS | Cliff-Erkennung stoppt Motoren innerhalb definierter Latenz | Latenz auf dem Pi 5 vom Empfang von `/cliff` bis zum ersten Nullbefehl auf `/cmd_vel`; Bremsweg aus `/odom` ab Empfang von `/cliff` | < 50 ms (Ist: hoechstens 1,9 ms, 3 Laeufe), Bremsweg 1,0 cm bei 0,2 m/s | AEB-Ansprechzeit | Messprotokoll P2 (Test 2.1), cliff_safety_node.py | T-07 (cliff_latency_test) | Erfuellt (Latenz gemessen am 26.12.2026, aufgebockt; der Bremsweg stammt vom 09.03.2026 mit ROS 2 Humble und Firmware 4.0.0, die Wiederholung am Boden setzt OP-13 und die Freigabe der Fahrversuche voraus) |
 | SIA-02 | PF1 | MUSS | Ultraschall-Naeherungsstopp mit Hysterese gegen Flattern | Stopp-Schwelle, Freigabe-Schwelle | Stopp < 100 mm, Freigabe > 140 mm | AEB-Schwellen | cliff_safety_node.py (_obstacle_stop_m: 0,10) | T-05 (sensor_test) | Erfuellt |
-| SIA-03 | PF1 | MUSS | CAN-Direktpfad leitet Cliff-Signal ohne ROS 2 an Fahrkern | CAN-Latenz | < 20 ms (ohne ROS 2) | Redundanter Bremskreis | config_sensors.h (id_cliff: 0x120), config_drive.h (id_cliff_rx: 0x120) | IT-08 (can_validation_test) | Umgesetzt, Nachweis offen (Motor-PWM 0 nach 48 / 48 / 38 ms ab 0x120, obere Schranke, 25.12.2026; < 20 ms nicht einzeln gemessen) |
+| SIA-03 | PF1 | MUSS | CAN-Direktpfad leitet Cliff-Signal ohne ROS 2 an Fahrkern | CAN-Latenz | < 20 ms (ohne ROS 2) | Redundanter Bremskreis | config_sensors.h (id_cliff: 0x120), config_drive.h (id_cliff_rx: 0x120) | IT-08 (can_validation_test) | Umgesetzt, Nachweis offen (Motor-PWM 0 nach 0,4 / 17 / 73 ms ab 0x120, obere Schranke bei 80-ms-Raster, 27.12.2026; < 20 ms nicht einzeln gemessen) |
 | SIA-04 | PF1 | MUSS | Failsafe-Timeout stoppt Motoren bei Verbindungsverlust | Timeout-Dauer | 500 ms → Motorenstopp (v=0, omega=0) | Watchdog-Timeout ECU | config_drive.h (failsafe_timeout_ms: 500) | T-01 (motor_test) | Erfuellt |
 | SIA-05 | PF1 | MUSS | Watchdog-Alive-Counter erkennt Kommunikationsausfall | Fehlende Zyklen | 50 Zyklen → Verbindungsverlust | Alive-Counter CAN | config_drive.h (watchdog_miss_limit: 50) | T-01 (motor_test) | Umgesetzt, Nachweis offen (Ausloesung nicht gemessen) |
 | SIA-06 | PF2 | MUSS | Costmap-Inflation haelt Sicherheitsabstand um Hindernisse | Inflationsradius | >= 0,25 m | Sicherheitsabstand StVO | nav2_params.yaml (inflation_radius: 0,25) | IT-05 (nav_test) | Erfuellt |
@@ -239,7 +242,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | SIA-11 | PF1 | MUSS | Der Fahrkern arbeitet in genau einem explizit gesetzten Betriebsmodus. In jedem Modus ist genau eine Fahrbefehlsquelle aktiv; bei deren Ausbleiben geht der Fahrkern in den sicheren Stillstand und wechselt die Quelle **nicht** selbsttaetig. Ein Quellenwechsel erfolgt ausschliesslich durch expliziten Moduswechsel. | Anzahl gleichzeitig aktiver Quellen, Zustand nach Timeout, Ausloeser eines Quellenwechsels | genau 1 aktive Quelle; Timeout der aktiven Quelle fuehrt zu v = 0 und omega = 0; kein selbsttaetiger Wechsel | Betriebsartensteuerung Steuergeraet | Ausbaupaket K5, Abschnitt 13 | IT-11 | Nicht umgesetzt |
-| SIA-12 | PF1 | MUSS | Der Fahrkern erkennt das Ausbleiben des Kantensignals ueber CAN und sperrt die Vorwaertsfahrt; die Ueberwachung wird erst nach dem ersten empfangenen Kantenframe scharf geschaltet | Abschaltzeit vom Senden des letzten Kantenframes bis Motor-PWM = 0, Verhalten ohne CAN-Verkabelung | <= Timeout nach Abschnitt 13.3 + 50 ms: Kantensignal <= 250 ms; ohne CAN-Bus unveraendertes Verhalten | Signal-Timeout-Ueberwachung | Abschnitt 13.5, Ausbaupaket K5 | IT-11 | Umgesetzt, Nachweis offen (Firmware 4.2.0 sperrt nach 200 ms jede Fahrt; Motor-PWM 0 nach 275 / 278 / 278 ms, obere Schranke bei 100-ms-Raster, 25.12.2026; Verhalten ohne CAN-Bus nicht geprueft) |
+| SIA-12 | PF1 | MUSS | Der Fahrkern erkennt das Ausbleiben des Kantensignals ueber CAN und sperrt die Vorwaertsfahrt; die Ueberwachung wird erst nach dem ersten empfangenen Kantenframe scharf geschaltet | Abschaltzeit vom Senden des letzten Kantenframes bis Motor-PWM = 0, Verhalten ohne CAN-Verkabelung | <= Timeout nach Abschnitt 13.3 + 50 ms: Kantensignal <= 250 ms; ohne CAN-Bus unveraendertes Verhalten | Signal-Timeout-Ueberwachung | Abschnitt 13.5, Ausbaupaket K5 | IT-11 | Umgesetzt, Nachweis offen (Firmware 4.3.0 sperrt nach 200 ms jede Fahrt; Motor-PWM 0 nach 242 / 242 / 242 ms, obere Schranke bei 80-ms-Raster, Abschaltzeit damit eingehalten, 27.12.2026; Verhalten ohne CAN-Bus nicht geprueft) |
 | SIA-13 | PF1 | MUSS | Ein Notstopp ueber CAN stoppt beide Steuergeraete ohne Mitwirkung von micro-ROS oder der Anwendungsschicht des Pi 5 | Reaktionszeit | <= 50 ms | Redundanter Notabschaltkreis | Ausbaupaket K5 | IT-11 | Nicht umgesetzt |
 | SIA-14 | PF1 | MUSS | Der Batterie-Abschaltframe wird unabhaengig vom micro-ROS-Agenten gesendet | Sendefaehigkeit ohne verbundenen Agenten | Frame erscheint auf dem Bus | Fail-safe ohne Zentralrechner | Ausbaupaket K5 | IT-11 | Erfuellt (Firmware 3.2.0, ohne laufenden Stack geprueft, 25.12.2026) |
 | SIA-15 | PF2 | MUSS | Auf dem Fahrbefehls-Topic des Fahrkerns publiziert ausschliesslich die Sicherheitslogik; Verhaltensentscheidung und Trajektorienplanung wirken nur ueber deren Eingaenge | Anzahl Publisher auf dem Fahrbefehls-Topic | genau 1 | Sicherheitsgerichtete Priorisierung | Ausbaupakete K3 und K9 | IT-13, IT-18 | Teilweise umgesetzt (seit Jazzy publiziert Nav2 nur auf `/nav_cmd_vel`, Topic-Graph im dev-Container geprueft; Verhaltensentscheidung und Trajektorienplanung fehlen, IT-13 fehlt) |
@@ -725,6 +728,7 @@ Versionsnummer im Kopfbereich wird erhoeht.
 | 13 | NFA-19 | Status "Nicht erfuellt" | Status "Erfuellt" mit Messwert. Der Schwellwert 1 % bleibt | Der Sendeplan der Signaldatenbank ist in der Firmware umgesetzt (4.3.0 und 3.3.0). Messung K2b ueber 600 s mit Gesamtstack ohne Objekterkennung: 0 % Verlust, kein Empfangsueberlauf (OP-10) | 2026-12-27 | K3 |
 | 14 | SA-20 | Status "Teilweise umgesetzt" | Status "Erfuellt". Beschreibung und Schwellwert bleiben | In der Aufzeichnung K2b folgen je Sender hoechstens zwei Frames direkt aufeinander | 2026-12-27 | K3 |
 | — | — | — | — | Version 1.13: zwei Status geaendert (Nr. 13 und 14), kein Schwellwert geaendert. Firmware-Versionen und Anhang auf 4.3.0 und 3.3.0 nachgefuehrt. Die Stoppzeiten vom 25.12.2026 sind mit dieser Firmware nicht wiederholt. | 2026-12-27 | — |
+| — | — | — | — | Version 1.14: keine Anforderung, kein Schwellwert und kein Status geaendert. Die Statushinweise von SIA-03 und SIA-12 nennen die Messwerte vom 27.12.2026 mit Firmware 4.3.0 und 3.3.0. Firmware-Version der Sensor- und Sicherheitsbasis und Anhang auf 3.4.1 nachgefuehrt (nur Servoansteuerung). | 2026-12-27 | — |
 
 ### 11.3 Aufnahmen in der Erweiterung K1
 
@@ -1090,7 +1094,7 @@ Die folgenden kanonischen Parameter stammen aus den Firmware-Konfigurationsdatei
 | battery_status_timeout_ms | 1500 | ms | Signal-Timeout Batteriestatus |
 | watchdog_miss_limit | 50 | Zyklen | Alive-Counter CAN |
 
-### A.2 Sensor- und Sicherheitsbasis (config_sensors.h v3.3.0)
+### A.2 Sensor- und Sicherheitsbasis (config_sensors.h v3.4.1)
 
 | Parameter | Wert | Einheit | Kfz-Pendant |
 |---|---|---|---|
@@ -1108,4 +1112,4 @@ Die folgenden kanonischen Parameter stammen aus den Firmware-Konfigurationsdatei
 
 ---
 
-*Erstellt nach VDI 2206, Stufe L1 (Lastenheft). Anhang am 27.12.2026 mit config_drive.h v4.3.0 und config_sensors.h v3.3.0 abgeglichen. Kfz-Analogien dienen der didaktischen Einordnung und ersetzen keine formale ASIL-Einstufung nach ISO 26262.*
+*Erstellt nach VDI 2206, Stufe L1 (Lastenheft). Anhang am 27.12.2026 mit config_drive.h v4.3.0 und config_sensors.h v3.4.1 abgeglichen. Kfz-Analogien dienen der didaktischen Einordnung und ersetzen keine formale ASIL-Einstufung nach ISO 26262.*

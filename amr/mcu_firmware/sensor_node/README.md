@@ -72,7 +72,8 @@ Kurze kritische Abschnitte schuetzen die RAM-Kopien der Daten.
 ### Stellbefehle
 
 `/servo_cmd` und CAN `0x150` aktualisieren die Sollwinkel im RAM.
-`/hardware_cmd` setzt die Schrittweite. Die Rampe bewegt sich erst nach
+`/hardware_cmd` setzt die Schrittweite. Die Rampe faehrt sanft an, bremst vor dem
+Ziel und bewegt immer nur eine Achse, Pan zuerst. Sie geht erst nach
 einem bestaetigten Schreibvorgang weiter. [Zeitplanung und Pruefungen](../../../docs/firmware/freertos.md)
 
 ### ISR-basierter Ultraschall (HC-SR04)
@@ -120,7 +121,7 @@ ISR-Variablen sind volatile Globals in `main.cpp` (nicht im Namespace — IRAM_A
 
 | Topic | Typ | Beschreibung |
 |---|---|---|
-| `/servo_cmd` | `geometry_msgs/Point` | x=Pan-Winkel (45-135 deg), y=Tilt-Winkel (80-135 deg) |
+| `/servo_cmd` | `geometry_msgs/Point` | x=Pan-Winkel (60-120 deg), y=Tilt-Winkel (85-120 deg) |
 | `/hardware_cmd` | `geometry_msgs/Point` | y=Servo-Ramp-Speed (1.0-10.0 deg/Step) |
 | `/odom` | `nav_msgs/Odometry` | Encoder-Heading fuer IMU-Komplementaerfilter (2% Gewichtung) |
 
@@ -175,11 +176,12 @@ Bei blockiertem I²C ist die PWM-Abschaltung unbestaetigt.
 | `ch_pan` / `ch_tilt` | `amr::servo` | 0 / 1 | PCA9685-Kanaele |
 | `ticks_min` / `ticks_max` | `amr::servo` | 123 / 492 | PWM-Bereich fuer 0-180 deg |
 | `pca_prescale` | `amr::servo` | 121 | ~50 Hz PWM-Frequenz |
-| `ramp_deg_per_step` | `amr::servo` | 2.0 deg | Standard-Ramp-Geschwindigkeit |
+| `ramp_deg_per_step` | `amr::servo` | 2.0 deg | Hoechstgeschwindigkeit je 20 ms (Vorgabe) |
+| `ramp_accel_deg` | `amr::servo` | 0.2 deg | Aenderung der Schrittweite je 20 ms |
 | `pan_offset_deg` | `amr::servo` | +8 deg | Kalibrierung (90 deg = geradeaus) |
 | `tilt_offset_deg` | `amr::servo` | +1 deg | Kalibrierung |
-| Pan-Bereich | `amr::servo` | 45-135 deg | Logisch, vor Offset |
-| Tilt-Bereich | `amr::servo` | 80-135 deg | Logisch, vor Offset |
+| Pan-Bereich | `amr::servo` | 60-120 deg | Logisch, vor Offset; 60 = rechts, 120 = links |
+| Tilt-Bereich | `amr::servo` | 85-120 deg | Logisch, vor Offset; 85 = unten, 120 = oben |
 
 `/hardware_cmd` skaliert das y-Feld von 1 bis 10 auf 0,5° bis 5° je 20 ms.
 

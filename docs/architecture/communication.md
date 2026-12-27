@@ -31,8 +31,8 @@ graph TD
 
 | Eigenschaft | Wert |
 |-------------|------|
-| Latenz | gemessen ≤ 48 ms bei der Kante (25.12.2026, aufgebockt, Firmware 4.2.0 und 3.2.0, obere Schranke; mit 4.3.0 und 3.3.0 nicht wiederholt) |
-| Ausfall von 0x120 | Stopp nach 200 ms, gemessen ≤ 278 ms; scharf ab dem ersten empfangenen Kantenstatus |
+| Latenz | gemessen ≤ 73 ms bei der Kante (27.12.2026, aufgebockt, Firmware 4.3.0 und 3.3.0, obere Schranke wegen des 80-ms-Rasters von 0x220) |
+| Ausfall von 0x120 | Stopp nach 200 ms, gemessen ≤ 242 ms (27.12.2026); scharf ab dem ersten empfangenen Kantenstatus |
 | Weiterfahrt | erst mit einem neuen Fahrbefehl |
 | Unabhaengigkeit | Funktioniert ohne Pi 5, Docker oder micro-ROS |
 | Non-blocking | `twai_receive()` mit `pdMS_TO_TICKS(0)` |
@@ -96,7 +96,7 @@ graph TD
     SAFETY --> DASH["dashboard_bridge<br>→ WSS → Browser"]
   end
 
-  subgraph CAN_Pfad ["CAN-Pfad (gemessen ≤ 48 ms)"]
+  subgraph CAN_Pfad ["CAN-Pfad (gemessen ≤ 73 ms)"]
     CAN --> DRIVE_CAN["Drive-Knoten<br>Freigabepruefung sperrt"]
     DRIVE_CAN --> MOTOR_STOP["tv=0, tw=0"]
   end
@@ -108,4 +108,4 @@ graph TD
   style CAN_Pfad fill:#0B131E,stroke:#00FF66,color:#cdd9e5
 ```
 
-Zwei parallele Pfade: ROS2 (ueber den Pi 5; dort gemessen hoechstens 1,9 ms von `/cliff` bis Nullbefehl) und CAN (direkt MCU-zu-MCU, gemessen ≤ 48 ms bis Motor-PWM 0).
+Zwei parallele Pfade: ROS2 (ueber den Pi 5; dort gemessen hoechstens 1,9 ms von `/cliff` bis Nullbefehl) und CAN (direkt MCU-zu-MCU, gemessen ≤ 73 ms bis Motor-PWM 0).

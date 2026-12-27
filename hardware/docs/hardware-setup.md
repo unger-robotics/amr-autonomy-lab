@@ -262,13 +262,13 @@ Farben nach `cytron-mdd3a-jga25-370-dokumentation.md` (Abschnitt 3.4) und Schalt
 - PCA9685 am I2C-Bus des Sensor-Knotens (0x41), Logikversorgung VCC 3,3 V; Servospannung V+ an der Schraubklemme: 6 V vom Pololu D36V50F6.
 - Kanal 0 = Pan, Kanal 1 = Tilt, je ein MG996R (Adern: orange = PWM, rot = V+, braun = GND).
 - PWM ca. 50 Hz (`pca_prescale = 121`), 123 bis 492 Ticks fuer 0 bis 180° (ca. 0,6 bis 2,4 ms).
-- Rampe: 2° alle 20 ms, also 100°/s; ueber `/hardware_cmd` (`y` = 1 bis 10) einstellbar von 25 bis 250°/s. Gemessen am 25.12.2026 fuer 60°: 0,60 s mit `y: 4.0`, 2,33 s mit `y: 1.0`, 0,20 s mit `y: 10.0`.
-- Zulaessiger Bereich (logisch, vor Offset): Pan 45 bis 135°, Tilt 80 bis 135°; Offsets Pan +8°, Tilt +1° (90° = geradeaus).
+- Rampe: hoechstens 2° alle 20 ms, also 100°/s; ueber `/hardware_cmd` (`y` = 1 bis 10) einstellbar von 25 bis 250°/s. Seit Firmware 3.4.1 beschleunigt und bremst sie mit 500°/s², und es faehrt immer nur eine Achse, Pan zuerst. Gemessen am 27.12.2026 mit `y: 4.0`: 60° in 0,60 s, beide Achsen nacheinander um je 30 bis 35° in 0,93 bis 1,00 s (`validation/Servo/README.md`).
+- Zulaessiger Bereich (logisch, vor Offset): Pan 60° (rechts) bis 120° (links), Tilt 85° (unten) bis 120° (oben); Offsets Pan +8°, Tilt +1° (90° = geradeaus).
 - Stromspitzen: blockiert bis ca. 2,5 A je MG996R. An V+ einen Stuetzkondensator vorsehen (typisch 1000 µF, `pca9685-mg996r-servo-dokumentation.md`, Abschnitt 7.3); Servo-Wandler, PCA9685 und ESP32-S3 brauchen eine gemeinsame Masse. Hoechster Gesamtstrom im Servolauf am 25.12.2026: 1,91 A bei 11,36 V am INA260 (Messung mit 2 Hz, kuerzere Spitzen sind nicht erfasst).
 - Offener Befund: Am 25.12.2026 fiel der Pi 5 in einem Servolauf aus, wahrscheinlich waehrend oder kurz nach einer Bewegung um 60° mit 250°/s. Die Ursache ist nicht belegt. Seitdem speist das Labornetzteil mit 5 A Strombegrenzung; in drei weiteren Servolaeufen trat der Ausfall nicht mehr auf (5 V am Pi mindestens 4,89 V).
 - Bei Unterspannung oder Messfehler fordert die Firmware `allOff()` an und prueft beide PWM-Kanaele. Bei blockiertem I2C-Bus kann die letzte PWM erhalten bleiben. V+ bleibt versorgt.
 - Sollwerte kommen ueber `/servo_cmd` (micro-ROS) oder CAN 0x150 (Redundanzpfad ueber `can_bridge_node`).
-- **Servofehler behoben (24.12.2026, `4f773e8`).** Mit `servo_test` bewegten sich die Servos, mit der Firmware `sensor_node` nicht. Ursache war der zu kleine USB-Empfangspuffer des Sensor-Knotens, nicht die Hardware (Abschnitt 12.5). Mit der aktuellen Firmware wurden 9 von 9 Stellungen erreicht (25.12.2026).
+- **Servofehler behoben (24.12.2026, `4f773e8`).** Mit `servo_test` bewegten sich die Servos, mit der Firmware `sensor_node` nicht. Ursache war der zu kleine USB-Empfangspuffer des Sensor-Knotens, nicht die Hardware (Abschnitt 12.5). Mit Firmware 3.2.0 wurden 9 von 9 Stellungen erreicht (25.12.2026).
 
 ---
 
@@ -432,7 +432,7 @@ Aktorik-Tests (Raeder drehen, Servos bewegen) nur nach ausdruecklicher Freigabe;
 
 ## 11) Firmware-relevante Hardware-Parameter (aus `config_drive.h`, `config_sensors.h` und `platformio.ini`)
 
-Diese Werte definieren indirekt Hardware-Annahmen (Tuning/Mechanik). Quelle: `config_drive.h` (v4.3.0) und `config_sensors.h` (v3.3.0); die vollstaendige Liste steht in `docs/robot_parameters.md`.
+Diese Werte definieren indirekt Hardware-Annahmen (Tuning/Mechanik). Quelle: `config_drive.h` (v4.3.0) und `config_sensors.h` (v3.4.1); die vollstaendige Liste steht in `docs/robot_parameters.md`.
 
 ### 11.1 Kinematik und Odometrie (`amr::kinematics`)
 
@@ -487,7 +487,7 @@ Diese Werte definieren indirekt Hardware-Annahmen (Tuning/Mechanik). Quelle: `co
 | Cliff | Abfrage mit 100 Hz, Ausgabe mit 20 Hz und CAN bei Änderung |
 | IMU | 100 Hz, Filtergewicht 0,98995 je 10 ms, 500 Kalibrierproben, ±250 °/s, ±2 g |
 | Batterie | Abfrage 20 Hz, Ausgabe 2 Hz, INA260-Konfiguration `0x6527`, Schwellen siehe Abschnitt 2.1 |
-| Servo | Prescaler 121 (ca. 50 Hz), 123 bis 492 Ticks, Rampe 2° je Schritt, Grenzen und Offsets siehe Abschnitt 7 |
+| Servo | Prescaler 121 (ca. 50 Hz), 123 bis 492 Ticks, Rampe hoechstens 2° je Schritt, Grenzen und Offsets siehe Abschnitt 7 |
 | I2C | 400 kHz, Adressen siehe Abschnitt 3.3 |
 
 ### 11.8 Firmware-Kommunikation (aus `platformio.ini`)
@@ -550,7 +550,7 @@ Seit 20.12.2026 nur noch Jazzy (Arbeitspaket WP-J, Abschnitt 4.2). Das Humble-Im
 | Komponente | Version | Hinweis |
 |---|---|---|
 | Drive-Node (`config_drive.h`) | 4.3.0 | Arduino-Core 2.0.17 (GCC 8.4.0) auf `espressif32@6.13.0`, Board `seeed_xiao_esp32s3`, micro-ROS ueber UART mit `micro_ros_platformio#cfee17f`; seit 20.12.2026 Jazzy-Build (`board_microros_distro = jazzy`, Arbeitspaket WP-J, Abschnitt 4.3), seit 25.12.2026 mit 100-Hz-Grundtakt, seit 27.12.2026 mit CAN-Sendeplan (12.5) |
-| Sensor-Node (`config_sensors.h`) | 3.3.0 | wie Drive-Node |
+| Sensor-Node (`config_sensors.h`) | 3.4.1 | wie Drive-Node |
 | React / Vite | 19.3.1 / 7.3.8 | installierter Stand auf dem Pi (Minor-Updates vom 20.12.2026, `npm audit` ohne Befund) |
 | TypeScript / Tailwind CSS / ESLint | 5.9.3 / 4.3.5 / 9.39.5 | installierter Stand auf dem Pi; Hauptversionen (Vite 8, ESLint 10, TypeScript 7) bewusst nicht eingespielt |
 
@@ -568,14 +568,22 @@ Seit 20.12.2026 nur noch Jazzy (Arbeitspaket WP-J, Abschnitt 4.2). Das Humble-Im
 ### 12.5 Relevante Abweichungen
 
 - PlatformIO, Plattform und micro-ROS-Werkzeug sind seit 19.12.2026 auf Mac und Pi gleich und in `platformio.ini` festgelegt (Schicht 4). Am 20.12.2026 wurde zunaechst der Humble-Build vom 19.12.2026 geflasht (Stackpruefung F2 ohne Nav2), am Abend desselben Tages der Jazzy-Build (J2/J4, Drive-Knoten 4.0.0 und Sensor-Knoten 3.0.0). Der Jazzy-Build vom Pi wich vom Mac-Build nur durch die eingebetteten Quellpfade ab (sha256 verschieden, 192 B bzw. 256 B kleiner).
-- **Geflashter Stand seit 27.12.2026:** Firmware mit CAN-Sendeplan, Drive-Knoten 4.3.0 (`3502628`) und Sensor-Knoten 3.3.0 (`f03aa97`). Auf dem Pi gebaut, nach dem Flashen `Hash of data verified`. Geaendert sind nur die Sendezeitpunkte auf dem CAN-Bus und der Takt von `sensorTask` (5 ms statt 10 ms). Die Pruefsumme haengt vom Bauverzeichnis ab, ein Neubau ergibt deshalb andere Werte:
+- **Geflashter Stand Sensor-Knoten seit 27.12.2026, 17:14 Uhr:** 3.4.1 (`3d31ac4`) mit engeren Servogrenzen, sanfter Rampe und nacheinander fahrenden Achsen, sonst wie 3.3.0. Auf dem Mac gebaut, `firmware.bin` 405 440 B, sha256 `487fd569…`, nach dem Flashen `Hash of data verified`. Servolauf bestanden (`validation/Servo/README.md`). Davor lief kurz 3.4.0 (`8744633f…`).
+- **Geflashter Stand seit 27.12.2026:** Firmware mit CAN-Sendeplan, Drive-Knoten 4.3.0 (`3502628`, aktuell) und Sensor-Knoten 3.3.0 (`f03aa97`, bis 17:10 Uhr). Auf dem Pi gebaut, nach dem Flashen `Hash of data verified`. Geaendert sind nur die Sendezeitpunkte auf dem CAN-Bus und der Takt von `sensorTask` (5 ms statt 10 ms). Die Pruefsumme haengt vom Bauverzeichnis ab, ein Neubau ergibt deshalb andere Werte:
 
   | Knoten | Groesse `firmware.bin` | sha256 |
   |---|---|---|
   | Drive-Knoten | 366 688 B | `707be75b…` |
   | Sensor-Knoten | 404 832 B | `7376d53d…` |
 
-  Messung mit diesem Stand (aufgebockt, 600 s, Gesamtstack ohne Objekterkennung): kein CAN-Frame verloren (`validation/P-CAN2/20261227_1605_K2b/README.md`). Die Stoppzeiten unten sind mit diesem Stand nicht wiederholt.
+  Messung mit diesem Stand (aufgebockt, 600 s, Gesamtstack ohne Objekterkennung): kein CAN-Frame verloren (`validation/P-CAN2/20261227_1605_K2b/README.md`). Stoppzeiten mit diesem Stand, je drei Laeufe (`validation/Stoppzeiten/README.md`):
+
+  | Ausloeser | Gemessen | Grenze im Test |
+  |---|---|---|
+  | Kante (CAN 0x120) | 0,4 / 17 / 73 ms | 110 ms |
+  | Sensor-Knoten faellt aus (0x120 fehlt) | 242 / 242 / 242 ms | 310 ms |
+
+  Auch diese Werte sind obere Schranken, 0x220 kommt alle 80 ms. Batteriesperre, Fahrbefehlsende und `docker stop` sind nicht wiederholt.
 - **Geflashter Stand vom 25.12.2026 bis 27.12.2026:** 100-Hz-Firmware aus Pull Request #1 (`d8dfd09`, in `main` mit `85657f0`), Drive-Knoten 4.2.0 und Sensor-Knoten 3.2.0. Beide Knoten nur zusammen tauschen (`docs/firmware/freertos.md`). Auf dem Mac gebaut, nach dem Flashen `Hash of data verified`:
 
   | Knoten | Groesse `firmware.bin` | sha256 |

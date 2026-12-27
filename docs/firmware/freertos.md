@@ -53,7 +53,8 @@ laeuft deshalb getrennt. Ueberfaellige Buszyklen werden uebersprungen.
 Vor der Gyrokalibrierung fordert die Firmware beim PCA9685 `ALL_LED_OFF_H` an
 und prueft das Abschaltbit an Kanal 0 und 1. Den Roboter fuer die 500 Gyroproben
 etwa fuenf Sekunden ruhig halten. Eine Stellbewegung erfolgt fruehestens nach
-Batteriefreigabe. Die Servo-Rampe arbeitet standardmaessig mit 2° je 20 ms.
+Batteriefreigabe. Die Servo-Rampe faehrt standardmaessig hoechstens 2° je 20 ms,
+beschleunigt und bremst mit 0,2° je Schritt und bewegt immer nur eine Achse.
 
 ## Was passiert bei CAN-Ausfall, USB-Verklemmung oder fehlendem Agenten?
 

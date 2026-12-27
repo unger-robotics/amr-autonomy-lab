@@ -8,7 +8,7 @@ description: >-
 
 ## Zweck
 
-Zentrale Ablage fachlich relevanter Parameter. Alle Werte stammen aus `config_drive.h` (v4.3.0) und `config_sensors.h` (v3.3.0).
+Zentrale Ablage fachlich relevanter Parameter. Alle Werte stammen aus `config_drive.h` (v4.3.0) und `config_sensors.h` (v3.4.1).
 
 ## Kinematik (amr::kinematics)
 
@@ -132,11 +132,13 @@ Ansteuerung ueber PCA9685 (I2C-PWM-Treiber).
 | Pan-Kanal | 0 |
 | Tilt-Kanal | 1 |
 | Winkelbereich (PWM-Mapping) | 0-180° (mechanisch: 0-159° lt. TowerPro Datenblatt) |
-| Pan-Schwenkbereich (kalibriert) | 45-135° (Offset +8°) |
-| Tilt-Schwenkbereich (kalibriert) | 80-135° (Offset +1°) |
+| Pan-Schwenkbereich | 60° (rechts) bis 120° (links), Offset +8° |
+| Tilt-Schwenkbereich | 85° (unten) bis 120° (oben), Offset +1° |
 | PWM-Ticks (min/max) | 123 / 492 |
 | PCA-Prescale | 121 |
-| Rampe | 2.0° je 20 ms (100°/s); ueber `/hardware_cmd` (`y` = 1 bis 10) 25 bis 250°/s |
+| Rampe | hoechstens 2.0° je 20 ms (100°/s); ueber `/hardware_cmd` (`y` = 1 bis 10) 25 bis 250°/s |
+| Beschleunigung der Rampe | 0.2° je 20-ms-Schritt (500°/s²), auch beim Bremsen |
+| Reihenfolge | immer nur eine Achse, Pan zuerst; eine begonnene Fahrt laeuft zu Ende |
 
 ## CAN-Bus (amr::can)
 
