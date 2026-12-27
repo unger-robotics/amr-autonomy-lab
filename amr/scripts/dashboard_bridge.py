@@ -554,8 +554,8 @@ class WebSocketServer:
         if m:
             direction = m.group(1)
             pan_map = {
-                "links": 135,
-                "rechts": 45,
+                "links": 120,
+                "rechts": 60,
                 "mitte": 90,
                 "zentrum": 90,
                 "geradeaus": 90,

@@ -55,6 +55,27 @@ def test_setup_checks_every_step(node):
     assert not re.search(r"while \((?:1|true)\)|for \(;;\)", setup)
 
 
+def test_servo_limits_match():
+    """Schieberegler und Sprachbefehle bleiben in den Grenzen der Firmware."""
+    root = MCU.parents[1]
+    config = (MCU / "sensor_node" / "include" / "config_sensors.h").read_text()
+    limit = {
+        name: float(value)
+        for name, value in re.findall(r"(\w+_limit_\w+_deg) = ([\d.]+)f;", config)
+    }
+    sliders = (root / "dashboard" / "src" / "components" / "ServoControl.tsx").read_text()
+    for axis in ("pan", "tilt"):
+        pattern = rf"{axis.upper()}_LIMITS = {{ min: (\d+), max: (\d+) }}"
+        [(low, high)] = re.findall(pattern, sliders)
+        assert limit[f"{axis}_limit_min_deg"] == float(low)
+        assert limit[f"{axis}_limit_max_deg"] == float(high)
+    bridge = (root / "amr" / "scripts" / "dashboard_bridge.py").read_text()
+    [pan_map] = re.findall(r"pan_map = {(.*?)}", bridge, re.S)
+    pan = {word: float(angle) for word, angle in re.findall(r'"(\w+)": (\d+)', pan_map)}
+    assert pan["links"] == limit["pan_limit_max_deg"]
+    assert pan["rechts"] == limit["pan_limit_min_deg"]
+
+
 DRIVE_FRAMES = {
     "sendOdomPos": 0x200,
     "sendOdomHeading": 0x201,

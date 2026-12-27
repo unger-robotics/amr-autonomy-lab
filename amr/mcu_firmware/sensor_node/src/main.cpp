@@ -1,6 +1,6 @@
 /**
  * @file main.cpp
- * @brief Sensor-Knoten 3.3.0, ESP32-S3
+ * @brief Sensor-Knoten 3.4.1, ESP32-S3
  * Core 1: GPIO/CAN (5 ms, CAN-Sendeplan) vor I2C (10 ms), zwei getrennte Tasks.
  * Core 0: micro-ROS. Nur Kopien unter dem Spinlock, keine I/O im Lock.
  */

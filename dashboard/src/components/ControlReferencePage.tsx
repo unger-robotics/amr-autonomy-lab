@@ -81,11 +81,11 @@ const NAV_STATES = [
 ] as const;
 
 const SERVO_PARAMS: ParamRow[] = [
-  { param: 'Pan-Bereich', wert: '45–135°', quelle: 'config_sensors.h' },
-  { param: 'Tilt-Bereich', wert: '80–135°', quelle: 'config_sensors.h' },
+  { param: 'Pan-Bereich', wert: '60–120°', quelle: 'config_sensors.h' },
+  { param: 'Tilt-Bereich', wert: '85–120°', quelle: 'config_sensors.h' },
   { param: 'Pan-Offset (mechanisch)', wert: '+8°', quelle: 'config_sensors.h' },
   { param: 'Tilt-Offset (mechanisch)', wert: '+1°', quelle: 'config_sensors.h' },
-  { param: 'Rampe', wert: '2°/Step @ 20 Hz', quelle: 'config_sensors.h' },
+  { param: 'Rampe', wert: 'max. 2° je 20 ms, sanftes Anfahren und Bremsen', quelle: 'config_sensors.h' },
   { param: 'I2C-Polling (Firmware)', wert: '10 Hz, 3× Retry', quelle: 'main.cpp' },
   { param: 'Throttling (Dashboard)', wert: '10 Hz', quelle: 'useWebSocket.ts' },
   { param: 'Redundanzpfad', wert: 'CAN 0x150 (4 B)', quelle: 'can_bridge_node.py' },

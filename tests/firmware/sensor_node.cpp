@@ -4,6 +4,9 @@
 #include "ros_checks.hpp"
 #include "usb_checks.hpp"
 #include <cassert>
+#include <cmath>
+#include <tuple>
+#include <utility>
 
 using namespace amr;
 using namespace amr::sensors;
@@ -167,6 +170,92 @@ static void servo_rate() {
     assert(Wire.pairs == 50);
 }
 
+// Der Kopf bleibt in den Grenzen, vor allem nach unten, egal was als Sollwert ankommt.
+static void servo_limits() {
+    Wire = MockWire{};
+    drivers::PCA9685 pwm;
+    assert(pwm.init());
+    auto ticks = [&](float pan, float tilt) {
+        assert(pwm.writePair(pan, tilt));
+        return std::make_pair(Wire.pca[8] | Wire.pca[9] << 8, Wire.pca[12] | Wire.pca[13] << 8);
+    };
+    assert(ticks(-180, -180) == ticks(60, 85) && ticks(180, 180) == ticks(120, 120));
+    assert(ticks(90, 80) == ticks(90, 85) && ticks(90, 86) != ticks(90, 85));
+}
+
+static void servo_ramp() {
+    constexpr float accel = servo::ramp_accel_deg, tolerance = 0.05f; // 1 PWM-Tick = 0,49 Grad
+    for (float max_step : {0.5f, servo::ramp_deg_per_step, 5.0f}) {
+        Ramp r;
+        float target = 60;
+        bool turned = false;
+        int steps = 0;
+        for (; steps < 1000; ++steps) {
+            if (!turned && r.pos < 75) { // neues Ziel mitten in der Fahrt
+                target = 120;
+                turned = true;
+            }
+            const Ramp n = r.next(target, max_step);
+            assert(std::fabs(n.vel - r.vel) <= accel + 1e-4f);
+            assert(std::fabs(n.vel) <= max_step + 1e-4f);
+            assert(n.pos > 60 - tolerance && n.pos < 120 + tolerance);
+            r = n;
+            if (turned && r.vel == 0 && r.pos > 119)
+                break;
+        }
+        assert(steps < 1000 && std::fabs(r.pos - 120) < 1e-3f);
+        assert(r.next(target, max_step).pos == r.pos);
+    }
+    // Sanfter Anlauf: 30 Grad mit der Vorgabe dauern laenger als 15 Schritte ohne Rampe.
+    Ramp r;
+    int steps = 0;
+    while (std::fabs(r.pos - 120) > 0.01f && steps < 100) {
+        r = r.next(120, servo::ramp_deg_per_step);
+        ++steps;
+    }
+    assert(steps >= 24 && steps <= 27);
+}
+
+// Nie beide Servos gleichzeitig: je Takt aendert sich hoechstens ein Kanal, beide kommen an.
+static void servo_one_axis() {
+    Wire = MockWire{};
+    SensorBus bus;
+    Command cmd;
+    bus.init();
+    int n = 0;
+    auto tick = [&] {
+        clock_ms += 10;
+        if (++n % 5 == 0)
+            Wire.convert();
+        bus.tick(cmd, 0);
+        return std::make_pair(Wire.pca[8] | Wire.pca[9] << 8, Wire.pca[12] | Wire.pca[13] << 8);
+    };
+    for (int i = 0; i < 50; ++i)
+        tick();
+    auto drive = [&](float pan, float tilt, int ticks) {
+        cmd.pan = pan;
+        cmd.tilt = tilt;
+        auto last = tick();
+        int pan_moves = 0, tilt_moves = 0;
+        for (int i = 0; i < ticks; ++i) {
+            const auto now = tick();
+            const bool p = now.first != last.first, t = now.second != last.second;
+            assert(!(p && t));
+            pan_moves += p;
+            tilt_moves += t;
+            last = now;
+        }
+        return std::make_tuple(last, pan_moves, tilt_moves);
+    };
+    const auto start = tick();
+    auto [both, pans, tilts] = drive(120, 120, 150);
+    assert(both.first > start.first && both.second > start.second && pans > 10 && tilts > 10);
+    // Neues Ziel mitten in der Neigefahrt: Neigung faehrt zu Ende, dann schwenkt der Kopf.
+    drive(120, 90, 20);
+    auto [home, back, down] = drive(90, 90, 150);
+    assert(home == start && back > 10 && down > 0);
+}
+
 static void missing_monitor() {
     Wire = MockWire{};
     Wire.ina[0xff] = 0xffff;
@@ -252,6 +341,9 @@ int main() {
     test_drivers();
     integrated();
     servo_rate();
+    servo_limits();
+    servo_ramp();
+    servo_one_axis();
     missing_monitor();
     events();
 }

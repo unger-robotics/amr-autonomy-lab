@@ -1,6 +1,10 @@
 import { useState, useCallback, useRef } from 'react';
 import { useTelemetryStore } from '../store/telemetryStore';
 
+// Gleiche Grenzen wie amr::servo in config_sensors.h (geprueft in tests/test_firmware.py)
+const PAN_LIMITS = { min: 60, max: 120 };
+const TILT_LIMITS = { min: 85, max: 120 };
+
 interface SliderProps {
   label: string;
   value: number;
@@ -83,10 +87,10 @@ export default function ServoControl({ sendServoCmd, layout = 'vertical' }: Serv
       <div className="flex items-center gap-4 text-hud-text">
         <span className="text-xs font-semibold uppercase tracking-wider text-hud-cyan/70 shrink-0">Servo</span>
         <div className="flex-1 min-w-[100px]">
-          <ServoSlider label="Pan" value={pan} min={45} max={135} onChange={handlePan} />
+          <ServoSlider label="Pan" value={pan} {...PAN_LIMITS} onChange={handlePan} />
         </div>
         <div className="flex-1 min-w-[100px]">
-          <ServoSlider label="Tilt" value={tilt} min={80} max={135} onChange={handleTilt} />
+          <ServoSlider label="Tilt" value={tilt} {...TILT_LIMITS} onChange={handleTilt} />
         </div>
         <button
           onClick={handleCenter}
@@ -106,8 +110,8 @@ export default function ServoControl({ sendServoCmd, layout = 'vertical' }: Serv
         Servo (Pan/Tilt)
       </h2>
 
-      <ServoSlider label="Pan" value={pan} min={45} max={135} onChange={handlePan} />
-      <ServoSlider label="Tilt" value={tilt} min={80} max={135} onChange={handleTilt} />
+      <ServoSlider label="Pan" value={pan} {...PAN_LIMITS} onChange={handlePan} />
+      <ServoSlider label="Tilt" value={tilt} {...TILT_LIMITS} onChange={handleTilt} />
 
       <button
         onClick={handleCenter}
