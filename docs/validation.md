@@ -31,6 +31,12 @@ Im Repository liegen der Ablauf in `validation/AP08/README.md`, das Formular in 
 
 Der Ablauf und das leere Protokoll liegen unter `validation/P-CAN3/`, der lokale Bericht unter `docs/plan/bericht-ap09.md`. `.venv/bin/python -Bm pytest -q tests/test_ap09.py` prüft die Auswertung ohne Fahrzeug. Die installierte Drive-Firmware 4.3.0 unterstützt den geplanten Modus noch nicht. G2 bleibt offen.
 
+## AP10
+
+`make test-cpp FALL=Ap10Mode` prüft das Betriebsartenmodell ausschließlich auf dem Host. `.venv/bin/python -Bm pytest -q tests/test_ap10.py` prüft die Dateiauswertung. IT-11 trennt Motorausgänge und mechanischen Stillstand. IT-02, IT-03 und IT-06 bilden die bisherigen G3-Kriterien. Für SV-04 werden beide CAN-Pfade, der Dienstbetrieb, die zehn Einzelanfahrten und die bestätigte Rückkehr getrennt erfasst.
+
+Ablauf und Leervorlage liegen in `validation/P-CAN3/ap10.md` und `validation/P-CAN3/pruefprotokoll-ap10.md`. Der Bericht `docs/plan/bericht-ap10.md` nennt auch die noch fehlenden Messungen. Die Befunde der lokalen Beispiele erteilen keine Freigabe.
+
 ## Stoppzeiten und Betriebsarten
 
 Der lokale Entwurf AP03 ergaenzt [L1](anforderungsliste-L1.md) und die

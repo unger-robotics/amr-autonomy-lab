@@ -45,6 +45,9 @@ function(add_gtest name)
 endfunction()
 
 if(NORM MATCHES "^cpp")
+    # AP10 bleibt ein reines Hostmodell ohne Verbindung zur Zielsoftware.
+    add_gtest(ap10_mode_test)
+    target_include_directories(ap10_mode_test PRIVATE "${MCU}/drive_node/include")
     # Beide Knoten haben eine eigene Klasse TwaiCan, deshalb zwei Programme.
     foreach(node drive sensor)
         add_gtest(${node}_test)

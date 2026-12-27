@@ -6,7 +6,7 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Phasenplan (Ausbauplan) nach VDI 2206, zwei Makrozyklen |
-| Version | 2.11 (AP08 und AP09, lokaler Arbeitsentwurf) |
+| Version | 2.11 (AP08 bis AP10, lokaler Arbeitsentwurf) |
 | Datum | 2026-12-27 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent, Freigabe offen) |
 | Ersetzt | Phasenplan v2.10, v2.9 und v2.8 (alle 2026-12-27), v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
@@ -307,8 +307,8 @@ Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 mel
 | K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. [AP08](bericht-ap08.md) lokal vorbereitet. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), BA-04 am Boden, BA-05 und Lastvergleich am MCP2515 nach D-01 |
 | G1 | offen | Historischer A1-Lauf mit 4.3.0/3.3.0 ohne Verlust | [A1 und A2](pruefplan-ap08.md) mit 4.3.0/3.4.1 am MCP2515, NFA-21. Die USB-Pufferkorrektur BA-05 belegt keine Latenz unter Volllast. |
 | K4, G2 | K4 blockiert, G2 offen | [AP09](bericht-ap09.md) lokal mit Testdaten vorbereitet | K3, G1 und IT-18 vor dem ersten Fahrzeugversuch |
-| K5, G3 | nicht begonnen | — | wartet auf G2; braucht die Freigabe der Fahrversuche am Boden |
-| K6 | nicht begonnen | — | wartet auf G3; SV-04 schliesst Makrozyklus 1 |
+| K5, G3 | K5 blockiert, G3 offen | [AP10a/b](bericht-ap10.md) als Hostmodell und Dateiprüfung | G2, IT-11 am Prüfstand, getrennte Freigabe am Boden und Fahrzeugmessungen |
+| K6 | blockiert | [AP10c](../../validation/P-CAN3/ap10.md) mit künstlichen Daten vorbereitet | G3, SV-04 und dokumentierte Systemabnahme Z1 |
 | K7 | vorbereitet (K7-V), zurueckgestellt | Entwicklungsumgebung ohne Roboter, `capture_time` und `seq`, Werkzeuge fuer Referenz-Bags | Referenz-Bags (a) bis (c), Tag `k7v-refbags-v1`, dann K7 selbst; Eingangsbedingung G0 ist erfuellt |
 | K8a, K8b | nicht begonnen | — | wartet auf K7 |
 | K9a, K9b, K9c | nicht begonnen | — | wartet auf K8 |
@@ -438,7 +438,7 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 | --- | --- |
 | Eingangsbedingung | G2 bestanden |
 | Liefergegenstand | SERIAL_REFERENCE und CAN_SHADOW verwenden ausschliesslich micro-ROS. CAN_PRIMARY verwendet ausschliesslich VCU_DRIVE_COMMAND und verlangt vor Fahrt eine frische Kantenfreimeldung. SERVICE und FAILSAFE sperren den Antrieb. Wechsel nach L1 Abschnitt 13.2, kein automatischer Rueckfall. |
-| Pruefplanung | IT-11 im Stand vor K5-Fahrten nach AP03. Die Erweiterung von G3 um IT-11 einschliesslich Bodenanteilen bleibt ein Vorschlag. |
+| Pruefplanung | [IT-11](pruefplan-ap10.md) im Stand vor K5-Fahrten nach AP03. Für NFA-14 den späteren wirksamen Motorpin ab Pi-Ausgabe messen. Die Erweiterung von G3 um IT-11 einschliesslich Bodenanteilen bleibt ein Vorschlag. |
 | Ausgangsbedingung | G3: IT-02, IT-03, IT-06 ueber CAN bestanden mit unveraenderten L1-Schwellwerten |
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
@@ -452,7 +452,8 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 | --- | --- |
 | Eingangsbedingung | G3 bestanden |
 | Liefergegenstand | Runtime-Kommunikation Pi 5 ↔ ECUs ausschliesslich ueber CAN; micro-ROS/UART nur in Betriebsart SERVICE (Flash, Debug, Parametrierung); Dokumentation communication.md aktualisiert (Primaer/Sekundaer getauscht); VCU_SENSOR_COMMAND wirksam (Pan/Tilt/Servo-Speed ueber CAN, /servo_cmd nur SERVICE); XIAOs aus der 5-V-Rail versorgt, USB-Kabel nur Service; SA-01 und SA-02 auf Status "ersetzt durch SA-16" |
-| Ausgangsbedingung | SV-04 bestanden → MZ1 geschlossen |
+| Prüfplanung | [AP10c](../../validation/P-CAN3/pruefprotokoll-ap10.md) trennt CAN-Betrieb, SERVICE und die bestätigte Rückkehr über CAN_SHADOW nach SERIAL_REFERENCE ohne Flashen. Bei FA-29 ist < 300 ms bis zum ersten wirksamen Stellimpuls ein Vorschlag. Bewegungsbeginn, Zielerreichung und zweite Achse getrennt erfassen. |
+| Ausgangsbedingung | SV-04 bestanden und Systemabnahme dokumentiert → MZ1 geschlossen |
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

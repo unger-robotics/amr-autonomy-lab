@@ -4,6 +4,8 @@
 
 [Arbeitsauftrag](../../docs/plan/arbeitsplan-korrekturen.md#ap09) · [Prüfplan](../../docs/plan/pruefplan-ap09.md) · [Leeres Protokoll](pruefprotokoll.md) · [Ergebnisse](../../docs/plan/bericht-ap09.md)
 
+Für den getrennten Prüfablauf von K5 und K6 siehe [AP10](ap10.md) und [Prüfprotokoll AP10](pruefprotokoll-ap10.md). Die AP09-Dateien beschreiben ausschließlich den Schattenbetrieb.
+
 Im geplanten Modus `CAN_SHADOW` steuert ausschließlich die serielle micro-ROS-Referenz. Der Fahrkern soll parallel den CAN-Befehl auswerten. Die letzte dokumentierte Drive-Firmware 4.3.0 kennt diesen Modus noch nicht. Dieses Werkzeug liest Dateien. Es startet keine Knoten und sendet weder ROS- noch CAN-Nachrichten.
 
 ## 1. Probelauf auf dem Mac

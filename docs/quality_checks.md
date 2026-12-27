@@ -186,6 +186,8 @@ Die Tests laufen auf dem Host ohne Hardware (`.venv/bin/python -m pytest tests/`
 | `tests/test_zeitkette.py` | Zeitkette vom letzten Fahrbefehl bis zum Stillstand (L1 Abschnitt 13.5): Timeouts wie in `config_drive.h` und `ros_topics.hpp`, Rechenregel, Schwellwerte von NFA-18, SIA-12, SIA-17 und SIA-21; je Regel mindestens eine Negativprobe |
 | `tests/test_ap08.py` | Passiver Beobachter, Messgrenzen, Quellenkonflikte, A1/A2, Servozuordnung, Ausfallversuche und getrennte K3- und G1-Auswertung mit künstlichen Eingaben |
 | `tests/test_ap09.py` | IT-10 im Befehlspfad, Takt und Latenz, CRC- und Zählerfehler, getrennte Fristen und Entriegelung anhand synthetischer Spuren |
+| `tests/gtest/ap10_mode_test.cpp` | Fünf Betriebsarten im isolierten C++-Modell, Quellenwahl, Fristen, Verriegelung und Wiederanlauf |
+| `tests/test_ap10.py` | IT-11 mit getrennten Zeitmarken, Fahrversuche, aktiver Stellpfad, CAN-Betrieb, Rückkehr und Servoimpulse mit künstlichen Daten |
 | `tests/test_can_bridge.py` | CAN-Bridge `amr/scripts/can_bridge_node.py` gegen die Signaldatenbank: Kennungen, Skalierungen, zu kurze Rahmen, Servobefehl; `rclpy` und der Socket durch Attrappen ersetzt |
 | `tests/test_nav_cmd_gap.py` | ROS-freie Auswertung von `amr/scripts/nav_cmd_gap_test.py` (Luecken zwischen Fahrbefehlen aus Nav2) mit synthetischen Daten |
 

@@ -179,6 +179,8 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 [AP09](docs/plan/bericht-ap09.md) ist lokal vorbereitet. [P-CAN3](validation/P-CAN3/README.md) prüft den CAN-Schattenpfad anhand von Dateien. Die serielle Steuerung bleibt allein wirksam. K4 wartet auf K3, G1 und IT-18. G2 ist offen.
 
+[AP10](docs/plan/bericht-ap10.md) ergänzt ein C++-Prüfmodell für die fünf Betriebsarten und einen [lokalen Testablauf für K5 und K6](validation/P-CAN3/ap10.md). Die Ergebnisse stammen aus künstlichen Daten. Die Firmware und der tatsächliche Betriebspfad bleiben unverändert. G3 und Z1 sind offen.
+
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).
 - **Firmware:** Drive-Knoten 4.3.0 und Sensor-Knoten 3.4.1, geflasht am 27.12.2026. Neu sind der CAN-Sendeplan und im Sensor-Knoten engere Servogrenzen mit sanfter Rampe, die Servos fahren nacheinander (`validation/Servo/README.md`). 100-Hz-Grundtakt, gepruefte I2C-Zugriffe und Unterspannungssperre (`docs/firmware/freertos.md`) sind mit der Vorversion 4.2.0/3.2.0 aufgebockt abgenommen.

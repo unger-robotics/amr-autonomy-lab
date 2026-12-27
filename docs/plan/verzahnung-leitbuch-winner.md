@@ -176,6 +176,8 @@ Die Zeilen 5 bis 9 gelten erst, wenn die zurueckgestellten Pakete wieder aufgeno
 
 [AP09 verbindet CAN-01 und den ACDC-Racing-Knoten](bericht-ap09.md#lernweg). Die Grenztests trennen Eingangsfrist, Transport und Quellenwahl. Ein Lenkwinkel aus dem Kurs ist keine Gierrate fuer den AMR.
 
+[AP10 verbindet Schaffraneks CAN-01 mit ACDC 05.09.01](bericht-ap10.md#lernweg). Die Tests unterscheiden Reglerausgang, Stellimpuls und Fahrzeugbewegung. Die Fehler je Wegpunkt stammen aus der Pose vor der Folgedrehung.
+
 ## 6 Abweichungen und offene Punkte
 
 Die Kennung VZ gilt nur in diesem Dokument. Stand der Befunde: 2026-12-26.
