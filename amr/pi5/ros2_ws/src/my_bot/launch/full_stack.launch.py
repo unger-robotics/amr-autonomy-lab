@@ -165,10 +165,14 @@ def generate_launch_description():
     # Jazzy (rplidar_ros 2.1.0): nur das Programm rplidar_composition, kein
     # Parameter scan_frequency (unter Humble 7,0); Scanrate in J4 gegen
     # NFA-02 messen (RJ2).
+    # Faellt launch weg, liest niemand mehr die Ausgabe (SIGPIPE), am Terminal kommt SIGHUP dazu. Beides
+    # beendet den Treiber, bevor er den LiDAR stoppt: Der misst weiter, und der naechste Start kann haengen.
     rplidar_node = Node(
         package="rplidar_ros",
         executable="rplidar_composition",
         name="rplidar_node",
+        exec_name="rplidar_composition",
+        prefix="""sh -c 'trap "" HUP PIPE; exec "$@"' rplidar""",
         output="screen",
         parameters=[
             {
