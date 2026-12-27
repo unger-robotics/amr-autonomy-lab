@@ -12,7 +12,7 @@ description: >-
 |---------------------|---------------------------------------------------------------------|
 | Projekt             | Autonomer Mobiler Roboter (AMR) fuer Intralogistik mit KLT-Transport |
 | Dokumenttyp         | Anforderungsliste nach VDI 2206, Stufe L1 (Lastenheft)             |
-| Version             | 1.14 (Stoppzeiten zu SIA-03 und SIA-12 neu gemessen, Abschnitt 11.2) |
+| Version             | 1.15 (Anzahl der Anforderungen je Status ergaenzt, Abschnitt 11.2)   |
 | Datum               | 2026-12-27 (Erstfassung 2026-03-22)                                 |
 | Autor               | Jan                                                                 |
 | VDI-2206-Stufe      | L1 – Anforderungen definieren                                      |
@@ -26,15 +26,16 @@ Stand 27.12.2026: ROS 2 Jazzy, Firmware 4.3.0 (Fahrkern) und 3.4.1 (Sensor- und
 Sicherheitsbasis). Die Liste enthaelt auch Anforderungen an Funktionen, die es
 noch nicht gibt. Massgeblich ist die Spalte Status:
 
-| Status | Bedeutung |
-|---|---|
-| Erfuellt | umgesetzt, Schwellwert nachgewiesen oder am Bestand geprueft |
-| Teilweise erfuellt | umgesetzt, Messwert ohne eigenes Protokoll |
-| Umgesetzt, Nachweis offen | im Code vorhanden, Schwellwert nicht oder nicht eindeutig gemessen |
-| Teilweise umgesetzt | nur ein Teil der Anforderung ist vorhanden |
-| Nicht nachgewiesen | Messung oder Pruefmittel fehlt |
-| Nicht erfuellt | gemessen, Schwellwert verfehlt |
-| Nicht umgesetzt | Funktion ist nicht vorhanden |
+| Status | Anzahl | Bedeutung |
+|---|---|---|
+| Erfuellt | 41 | umgesetzt, Schwellwert nachgewiesen oder am Bestand geprueft |
+| Teilweise erfuellt | 4 | umgesetzt, Messwert ohne eigenes Protokoll |
+| Umgesetzt, Nachweis offen | 6 | im Code vorhanden, Schwellwert nicht oder nicht eindeutig gemessen |
+| Teilweise umgesetzt | 6 | nur ein Teil der Anforderung ist vorhanden |
+| Nicht nachgewiesen | 5 | Messung oder Pruefmittel fehlt |
+| Nicht erfuellt | 0 | gemessen, Schwellwert verfehlt |
+| Nicht umgesetzt | 29 | Funktion ist nicht vorhanden |
+| **Summe** | **91** | FA 27, NFA 21, SA 22, SIA 21; davon erfuellt FA 13, NFA 10, SA 10, SIA 8 |
 
 Mit Firmware 4.3.0 und 3.3.0 gemessen sind NFA-19 und SA-20 (27.12.2026, Roboter
 aufgebockt, `validation/P-CAN2/20261227_1605_K2b/README.md`) und die Stoppzeiten zu
@@ -729,6 +730,7 @@ Versionsnummer im Kopfbereich wird erhoeht.
 | 14 | SA-20 | Status "Teilweise umgesetzt" | Status "Erfuellt". Beschreibung und Schwellwert bleiben | In der Aufzeichnung K2b folgen je Sender hoechstens zwei Frames direkt aufeinander | 2026-12-27 | K3 |
 | — | — | — | — | Version 1.13: zwei Status geaendert (Nr. 13 und 14), kein Schwellwert geaendert. Firmware-Versionen und Anhang auf 4.3.0 und 3.3.0 nachgefuehrt. Die Stoppzeiten vom 25.12.2026 sind mit dieser Firmware nicht wiederholt. | 2026-12-27 | — |
 | — | — | — | — | Version 1.14: keine Anforderung, kein Schwellwert und kein Status geaendert. Die Statushinweise von SIA-03 und SIA-12 nennen die Messwerte vom 27.12.2026 mit Firmware 4.3.0 und 3.3.0. Firmware-Version der Sensor- und Sicherheitsbasis und Anhang auf 3.4.1 nachgefuehrt (nur Servoansteuerung). | 2026-12-27 | — |
+| — | — | — | — | Version 1.15: keine Anforderung, kein Schwellwert und kein Status geaendert. Der Abschnitt "Stand der Umsetzung" nennt jetzt die Anzahl der Anforderungen je Status. | 2026-12-27 | — |
 
 ### 11.3 Aufnahmen in der Erweiterung K1
 

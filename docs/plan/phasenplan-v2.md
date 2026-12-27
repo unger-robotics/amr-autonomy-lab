@@ -1,4 +1,4 @@
-# Phasenplan v2.7 – Ausbau nach VDI 2206 in zwei Makrozyklen
+# Phasenplan v2.8 – Ausbau nach VDI 2206 in zwei Makrozyklen
 
 ## Kopfbereich
 
@@ -6,11 +6,11 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Phasenplan (Ausbauplan) nach VDI 2206, zwei Makrozyklen |
-| Version | 2.7 (Entwurf) |
-| Datum | 2026-12-26 |
+| Version | 2.8 (Entwurf) |
+| Datum | 2026-12-27 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent, Freigabe offen) |
-| Ersetzt | Phasenplan v2.6 (2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
-| Bezugsdokumente | Anforderungsliste L1 v1.14 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
+| Ersetzt | Phasenplan v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
+| Bezugsdokumente | Anforderungsliste L1 v1.15 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
 | Projektfragen | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Bedien- und Leitstandsebene, intelligente Interaktion); Zuordnung fuer Makrozyklus 2 offen (D-04) |
 
 ## 1 Ziel und Abgrenzung
@@ -159,6 +159,16 @@ Nachtrag 2026-12-27: Der Bezug nennt jetzt L1 v1.13. Diese Version aendert nur d
 
 Nachtrag 2026-12-27: Der Bezug nennt jetzt L1 v1.14. Diese Version traegt nur neue Messwerte zu SIA-03 und SIA-12 und die Firmware-Version der Sensorbasis nach; Anforderungen, Schwellwerte und Status sind unveraendert.
 
+### 1.9 Aenderungen v2.7 → v2.8 (Stand je Paket, 2026-12-27)
+
+Kein Paket, kein Gate, keine Entscheidung und kein Schwellwert geaendert.
+
+| Nr. | v2.7 | v2.8 | Grund |
+| --- | --- | --- | --- |
+| 1 | K2 und G0 ohne Vermerk | K2 abgeschlossen, G0 bestanden | T-09 bestanden, P-CAN2 Teil A liegt vor, Tag `k2-dbc-v1` vom 2026-09-03 |
+| 2 | Kein Stand je Paket | Abschnitt 3.1 mit Stand und offenen Punkten je Paket | Der Stand war nur aus mehreren Unterlagen zu erschliessen |
+| 3 | Bezug auf L1 v1.14 | Bezug auf L1 v1.15 | Versionsstand nachgezogen; L1 nennt jetzt die Anzahl je Status |
+
 ## 2 Begriffe, Annahmen, Randbedingungen
 
 ### 2.1 Begriffe
@@ -242,9 +252,9 @@ MZ1 E/E-Architektur (Z1)          MZ2 Winner-Funktionskette (Z2)
 ------------------------------    ------------------------------
 K0 Baseline                 [x]
 K1 Anforderungen/Architektur[x]
-K2 DBC (4 Nodes) + E2E  ----+---> Vertrag: amr_vehicle.dbc +
+K2 DBC (4 Nodes) + E2E [x]--+---> Vertrag: amr_vehicle.dbc +
  |- S-A vorher (MCP2515)    |     VCU_DRIVE/SENSOR_COMMAND-Semantik
- G0 T-09 + S-A vorher       |
+ G0 T-09 + S-A vorher   [x] |
 K3 Sensor-ECU ueber CAN     |     K7  Ketten-Skelett (Anforderungen,
  |- MCP2518FD-Tausch        |         Schnittstellen, Simulator,
  |- S-A nachher, Abtastpunkt|         Durchstich, Latenzbudget)
@@ -261,6 +271,25 @@ K6 CAN = Runtime, USB = Service   S-B Radar-Spike (3. XIAO, jederzeit)
 ```
 
 MZ2 laeuft bis zum Umschaltpunkt ueber den bestehenden micro-ROS-Pfad; der Ketten-Ausgang wird als eigene Kommandoquelle in den Arbiter vor der Sicherheitslogik (SIA-15) eingespeist. Nach K5 wechselt nur die Transportschicht; die Kette kennt ausschliesslich den Vertrag.
+
+### 3.1 Stand der Umsetzung (2026-12-27)
+
+Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). Von den 91 Anforderungen der L1 sind 41 erfuellt (`docs/anforderungsliste-L1.md`, "Stand der Umsetzung"). K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist nur der Sendeplan der Signaldatenbank.
+
+| Paket | Stand | Vorhanden | Offen |
+| --- | --- | --- | --- |
+| K0 | abgeschlossen | Baseline, Tag `k0-complete` | — |
+| K1 | abgeschlossen | Anforderungen, Zielarchitektur, Signalbedarf | — |
+| K2, G0 | abgeschlossen | DBC, T-09, P-CAN2 Teil A, Tag `k2-dbc-v1` | D-07 (Schnitt der Kommandoframes); Firmware und `can_bridge_node` nutzen noch eigene Definitionen (SA-10) |
+| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in der Firmware 4.3.0 und 3.3.0 (SA-20); 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19) | Knoten `vehicle_can_gateway`, IT-10, Heartbeat-Ueberwachung (SIA-18), Vorrang der Kommandoquellen (IT-18), BA-04 am Boden, BA-05; Controllertausch nach D-01 |
+| G1 | offen | NFA-19 mit < 0,1 % ueber 10 min in Profil A1 | Profil A2 (mit Objekterkennung), NFA-21 |
+| K4, G2 | nicht begonnen | — | wartet auf G1 und IT-18 |
+| K5, G3 | nicht begonnen | — | wartet auf G2; braucht die Freigabe der Fahrversuche am Boden |
+| K6 | nicht begonnen | — | wartet auf G3; SV-04 schliesst Makrozyklus 1 |
+| K7 | vorbereitet (K7-V), zurueckgestellt | Entwicklungsumgebung ohne Roboter, `capture_time` und `seq`, Werkzeuge fuer Referenz-Bags | Referenz-Bags (a) bis (c), Tag `k7v-refbags-v1`, dann K7 selbst; Eingangsbedingung G0 ist erfuellt |
+| K8a, K8b | nicht begonnen | — | wartet auf K7 |
+| K9a, K9b, K9c | nicht begonnen | — | wartet auf K8 |
+| S-B, K10, G4 | nicht begonnen | — | Radar-Hardware fehlt; Anbindung zurueckgestellt (Abschnitt 8.2, VZ-3) |
 
 ## 4 Makrozyklus 1 – E/E-Architektur (K0–K6)
 
@@ -281,7 +310,7 @@ Spalten der Anforderungstabellen entsprechen der Anforderungsliste L1. Werte mit
 | Liefergegenstand | Zielarchitektur (Pi 5 – Vehicle CAN Gateway – CAN 1 Mbit/s – Drive-ECU/Sensor-ECU); Funktionsverteilung; Betriebsmodi; Safety-Regeln; Signalbedarf (signalbedarf.md); Zuordnung Anforderung ↔ Test |
 | In v2 ergaenzt | Nichts an K1 selbst. K7 wiederholt den K1-Schritt fuer MZ2 (Anforderungen und Schnittstellen der Winner-Kette) |
 
-### K2 – DBC (vier Nodes), E2E, Sendeoffsets, cantools
+### K2 – DBC (vier Nodes), E2E, Sendeoffsets, cantools (abgeschlossen)
 
 | Feld | Inhalt |
 | --- | --- |
@@ -315,7 +344,7 @@ T-09 can_dbc_check (R1, Pruefstandtest): DBC syntaktisch gueltig (cantools load)
 | Ergebnis | P-CAN2 mit beiden Messreihen; Eingang fuer NFA-19 (G1) |
 | Nicht erlaubt | Firmware-Aenderung, Fahrbewegung; Verkabelung nur beim Controllertausch selbst |
 
-### G0 – K2-Freeze
+### G0 – K2-Freeze (bestanden am 2026-09-03)
 
 DBC wird getaggt, sobald T-09 bestanden ist und die S-A-Vorher-Messung im P-CAN2 dokumentiert ist. Kein Layout-Vorbehalt: D-01 ist entschieden (MCP2518FD, klassisches CAN 2.0B), CAN FD ist mit TWAI auf dem ESP32-S3 nicht moeglich. Der Tag wartet nicht auf den Controllertausch.
 
@@ -606,7 +635,7 @@ Verteidigbare Zwischenstaende (jeder mit geschlossenem Nachweis):
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
-| L1 | Anforderungsliste L1 v1.14, 2026-12-27 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
+| L1 | Anforderungsliste L1 v1.15, 2026-12-27 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
 | COMM | docs/architecture/communication.md | Dual-Path-Bestand, CAN-Notstopp 0x120/0x141, Latenz < 20 ms |
 | K1 | docs/architecture/signalbedarf.md | Signalbedarf, Betriebsmodi, Safety-Regeln (A1) |
 | PLAN-v1 | Ausbauplan K0–K10, Gesamtueberblick nach K0 und K1 | Paketinhalte, Befunde BA-01–BA-04, T-09, P-CAN2 |
