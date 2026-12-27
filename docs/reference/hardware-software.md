@@ -11,7 +11,7 @@ Stand 27.12.2026
 
 Diese Seite nennt nur verbaute Hardware und umgesetzte Software mit ihrer Version. Was geprueft ist und mit welchem Stand, zeigt Abschnitt 3.
 
-**Leseregel fuer AP07.** Git `86cebc8` mit lokalen Korrekturen AP00 bis AP07 ist der Arbeitsstand auf dem Mac. Er wurde nicht auf den Roboter uebertragen. Die letzte dokumentierte Flash-Kombination ist 4.3.0 (`3502628`) und 3.4.1 (`3d31ac4`). Das Ergebnis von K2b gilt fuer 4.3.0 und 3.3.0 (`f03aa97`) ohne Objekterkennung. Fuer die Bewertung gilt [L1 1.17](../anforderungsliste-L1.md).
+**Stand für AP08.** Git `334a0e2` enthält AP00 bis AP07. Die Messvorbereitung auf dem Mac verwendet den hier dokumentierten Aufbau mit SBC-CAN01 und MCP2515. D-01 bestätigt den MCP2515. Der MCP2518FD bleibt eine Option bei nachgewiesenem Bedarf. Für AP08 wurden weder Hardware noch Firmware verändert. Die letzte dokumentierte Flash-Kombination ist 4.3.0 (`3502628`) und 3.4.1 (`3d31ac4`). Das Ergebnis von K2b gilt fuer 4.3.0 und 3.3.0 (`f03aa97`) ohne Objekterkennung. Fuer die Bewertung gilt [L1 1.17](../anforderungsliste-L1.md).
 
 ## 1 Verbaute Hardware
 
@@ -29,6 +29,10 @@ Diese Seite nennt nur verbaute Hardware und umgesetzte Software mit ihrer Versio
 | CAN | SBC-CAN01 (MCP2515) am Pi 5, je ein SN65HVD230 an beiden ESP32-S3 | 1 Mbit/s |
 | Energie | Samsung INR18650-35E 3S1P, 11,1 V Nennspannung, 3,35 Ah | Hauptsicherung 10 A, Hauptschalter, **kein BMS** |
 | DC/DC-Wandler | F23J5V5A1S-C (5 V/5 A fuer den Pi), Pololu D36V50F6 (6 V/5,5 A fuer die Servos) | |
+
+**Aktueller Versuchsaufbau laut Betreiber.** Die Energiequelle kann zwischen Versuchen gewechselt werden. Der AMR kann am Akku oder am Labornetzteil mit langen Leitungen betrieben werden. Das Netzteil ermöglicht Prüfstand und kabelgebundene Fahrversuche. Bei abgeklemmtem Akku blockiert OP-13 diese Arbeiten nicht. Für Fahrten gilt die gesonderte Freigabe J5. Leitungslänge, Spannung am Fahrzeug unter Last und möglicher Kabelzug gehören zum Messprotokoll. Die Angaben zum Akku beschreiben den separaten Akkubetrieb.
+
+**Strom und Ladezustand.** Der INA260 am zweiten XIAO misst Spannung und Strom. Der Sensor-Knoten sendet beide Größen mit 2 Hz über `/battery`. Die Dashboard-Bridge berechnet die Leistung aus Spannung und Strom. Für die Anzeige schätzt sie den Ladezustand aus der Packspannung mit `ocv_to_soc` und die Restlaufzeit mit dem geglätteten Strombetrag. Diese Anzeige unterstützt die manuelle Kontrolle im Akkubetrieb. Bei Netzteilversorgung hat die Prozentangabe keine Aussage über den abgeklemmten Akku. Die Packmessung enthält keine Einzelzellspannungen.
 
 Die Motorsperre greift unter 9,5 V. Erst drei gueltige Messungen in Folge ueber 9,8 V erlauben die Freigabe. Die rechnerischen 7,95 V sind keine freigegebene Abschaltschwelle. Einzelzellschutz und Lasttrennung bleiben offen (OP-13). Das Material kostet insgesamt rund 694 EUR.
 
@@ -54,6 +58,8 @@ Umgesetzter Stand auf dem Roboter, am 25.12.2026 auf dem Pi 5 ausgelesen. Die Fi
 ## 3 Tests und Nachweise
 
 ### 3.1 Aktueller Stand
+
+**AP08 ist lokal vorbereitet.** Die [Validierung](../validation.md#ap08) beschreibt den Prüfstand. Aufnahmen mit der Kombination 4.3.0/3.4.1 in A1 und A2, der Messpunkt für die Sperrentscheidung beider Antriebe und die Zuordnung aller 6 000 Servoempfänge am Sensor-Knoten sind offen. Die folgenden Werte stammen aus früheren Versuchen.
 
 ROS 2 Jazzy, Roboter aufgebockt am Labornetzteil. Am 27.12.2026 gemessen sind mit Firmware 4.3.0 und 3.3.0 die CAN-Uebertragung (Protokoll: `validation/P-CAN2/20261227_1605_K2b/README.md`) und die Stoppzeiten bei Kante und Ausfall des Sensor-Knotens (Protokoll: `validation/Stoppzeiten/README.md`), mit Sensor-Knoten 3.4.1 die Servos (Protokoll: `validation/Servo/README.md`). Version 3.4.1 aendert gegenueber 3.3.0 nur die Servoansteuerung. Die uebrigen Messungen am Roboter entstanden mit Firmware 4.2.0 und 3.2.0 und sind nicht wiederholt. Seitdem neu sind die Sendezeitpunkte auf dem CAN-Bus und der 5-ms-Takt fuer Kante und CAN im Sensor-Knoten.
 

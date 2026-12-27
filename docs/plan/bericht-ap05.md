@@ -16,7 +16,7 @@ Die Abgrenzung steht auch in [README](../../README.md), [Projektübersicht](../i
 
 ## 2. Winner in der Fachbibliothek
 
-**Quelle.** H. Winner, K. C. J. Dietmayer, L. Eckstein, M. Jipp, M. Maurer und C. Stiller (Hrsg.), *Handbuch Assistiertes und Automatisiertes Fahren*, 4. Auflage, Springer Vieweg, Wiesbaden, 2024, korrigierte Publikation 2025. [DOI 10.1007/978-3-658-38486-9](https://doi.org/10.1007/978-3-658-38486-9). Der lokale Katalog führt den Schlüssel `winner-handbuch` mit dem Jahr 2024. Das Impressum auf PDF-Seite 5 nennt die Korrektur 2025. Das Erratum auf PDF-Seite 1411 betrifft die Kapitel 6, 19 und 34. Die Projektkurzform „Winner (2025)“ bezeichnet die korrigierte Ausgabe.
+**Quelle.** H. Winner, K. C. J. Dietmayer, L. Eckstein, M. Jipp, M. Maurer und C. Stiller (Hrsg.), *Handbuch Assistiertes und Automatisiertes Fahren*, 4. Auflage, Springer Vieweg, Wiesbaden, 2024, korrigierte Publikation 2025. [DOI 10.1007/978-3-658-38486-9](https://doi.org/10.1007/978-3-658-38486-9). Der lokale Katalog führt den Schlüssel `winner-handbuch` mit dem Jahr 2024. Das Impressum auf PDF-Seite 5 nennt die Korrektur 2025. Das Erratum auf PDF-Seite 1411 betrifft die Kapitel 6, 19 und 34. Die in AP05 verwendete Kurzform „Winner (2025)“ bezog sich auf die Korrektur. Seit AP08 gilt **Winner (2024)** nach dem Erscheinungsjahr der vierten Auflage.
 
 Die Suche im Fachbuchindex `stand-20261227-1832-heiderich-meyer-a0184878` ergab folgende Fundstellen. Die Seitenzahlen in der Tabelle sind die gedruckten Seiten. Die letzte Spalte beschreibt die Übertragung auf das AMR-Projekt.
 
@@ -69,7 +69,7 @@ Die Regeln in Phasenplan §§ 4 und 7 gelten weiter. Die frühere 120-s-Prüfung
 | Übergang | Bestehende Regel | Ergänzung zur Entscheidung |
 |---|---|---|
 | G0 vor K3 | T-09 und P-CAN2 Teil A historisch belegt. K0–K2 abgeschlossen. | D-07 vor K4 klären. Der Vergleich von `k2-dbc-v1` mit der [DBC](../../hardware/can-bus/amr_vehicle.dbc) ergibt 28 Nachrichten und 116 bzw. 118 Signale. Hinzu kamen `sensor_reset_cause` und `drive_reset_cause`. `motor_limit_percent` steht bereits in 0x400. Die LED-Zuordnung bleibt offen. |
-| G1 vor K4 | T-10 und erweitertes IT-09. A2 und NFA-21 fehlen. K4 bleibt blockiert. | K3 mit IT-10, IT-18, BA-04, BA-05 und dokumentierter Controllerentscheidung vollständig abschließen. D-01 gilt bis zur Änderung. |
+| G1 vor K4 | T-10 und erweitertes IT-09. A2 und NFA-21 fehlen. K4 bleibt blockiert. | K3 mit IT-10, IT-18, BA-04, BA-05 und dokumentierter Controllerentscheidung vollständig abschließen. Zum späteren Beschluss siehe [D-01 in Version 2.11](phasenplan-v2.md#d01). |
 | G2 vor K5 | IT-10, T-14, T-15 und IT-18 aus K3 | T-11 im Schattenbetrieb ergänzen. Unbeabsichtigte Stellwirkung ausschließen. |
 | G3 vor K6 | IT-02, IT-03 und IT-06 über CAN | IT-11 vor Bewegung und nach gesonderter Bodenfreigabe vervollständigen. NFA-14 bis zum wirksamen Stellwert und NFA-18 bis zum Stillstand messen. |
 | G4 vor K10 | T-13, K8a und K6 | VZ-3 vor Beschaffung klären. SA-17 nennt SPI3 am Pi, D-02 eine Radar-ECU. FA-28 und IT-17 bleiben reserviert. Reale Fusion setzt K8b voraus. SV-05 für Simulation und reale Kette getrennt ausweisen. |

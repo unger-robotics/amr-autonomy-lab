@@ -1,0 +1,501 @@
+"""Werte AP08-Einzelversuche aus. Alle Zeiten sind ganze Mikrosekunden je Messuhr."""
+
+import math
+from collections import defaultdict
+from dataclasses import dataclass
+from typing import Any
+
+DURATION_US = 600_000_000
+SERVO_COUNT = 6000
+PUBLISHER = ["cliff_safety_node"]
+Row = dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Finding:
+    """Beschreibe das Urteil einer Teilprüfung mit dem entscheidenden Messwert."""
+
+    status: str
+    detail: str
+
+
+def require(condition: bool, reason: str) -> None:
+    """Brich bei fehlender oder unbrauchbarer Evidenz ohne positives Urteil ab."""
+    if not condition:
+        raise ValueError(reason)
+
+
+def number(value: object) -> float:
+    """Verlange einen endlichen Zahlenwert ohne Umdeutung von Wahrheitswerten."""
+    if not isinstance(value, float | int) or isinstance(value, bool) or not math.isfinite(value):
+        raise ValueError("Endlicher Messwert fehlt")
+    return float(value)
+
+
+def integer(value: object) -> int:
+    """Akzeptiere nur nichtnegative ganze Zeitstempel, Zähler und Sequenznummern."""
+    if type(value) is not int or value < 0:
+        raise ValueError("Nichtnegative ganze Zahl erwartet")
+    return value
+
+
+def verdict(passed: bool, detail: str) -> Finding:
+    """Bilde das Urteil für eine vollständig auswertbare Probe."""
+    return Finding("PASS" if passed else "FAIL", detail)
+
+
+def combine(states: list[str]) -> str:
+    """Bewahre bekannte Fehler auch bei anderen fehlenden Belegen."""
+    if "FAIL" in states:
+        return "FAIL"
+    return "PASS" if states and set(states) == {"PASS"} else "INCOMPLETE"
+
+
+def interval_status(duration_us: int, uncertainty_us: int, limit_us: int) -> str:
+    """Bewerte eine strikte Obergrenze mit dem Unsicherheitsband aus AP03.
+
+    Args:
+        duration_us: Zeit vom vereinbarten Auslöser bis zum Endpunkt.
+        uncertainty_us: Konservative Unsicherheit der gesamten Differenz.
+        limit_us: Strikte Obergrenze derselben Messgröße.
+
+    Returns:
+        PASS unterhalb, FAIL ab der Grenze, INCOMPLETE bei Überschneidung.
+    """
+    integer(duration_us)
+    integer(uncertainty_us)
+    if duration_us + uncertainty_us < limit_us:
+        return "PASS"
+    if duration_us - uncertainty_us >= limit_us:
+        return "FAIL"
+    return "INCOMPLETE"
+
+
+def _gap_us(times_us: list[int], end_us: int) -> int:
+    """Ermittle die größte Lücke einschließlich beider Fensterränder."""
+    require(all(0 <= t <= end_us for t in times_us), "Zeit außerhalb der Aufnahme")
+    edges = [0, *sorted(times_us), end_us]
+    return max(b - a for a, b in zip(edges, edges[1:], strict=False))
+
+
+def _capture(rows: list[Row]) -> tuple[int, list[Row]]:
+    """Prüfe Anfang, Ende, Uhr und Eingangsreihenfolge einer passiven Aufnahme."""
+    require(
+        len(rows) >= 3 and rows[0]["kind"] == "start" and rows[-1]["kind"] == "end",
+        "Aufnahme ohne vollständige Zeitklammer",
+    )
+    require(
+        rows[0]["clock"] == "monotonic" and rows[-1]["complete"] is True,
+        "Uhr fehlt oder Aufnahme abgebrochen",
+    )
+    times = [integer(row["t_us"]) for row in rows]
+    require(times[0] == 0 and times == sorted(times), "Ungültige Zeitfolge")
+    require(not any(row["kind"] in {"start", "end"} for row in rows[1:-1]), "Gemischte Läufe")
+    return times[-1], rows[1:-1]
+
+
+def battery_summary(rows: list[Row]) -> str:
+    """Berichte die INA260-Messwerte unabhängig von der Ladezustandsschätzung des Dashboards."""
+    end_us, data = _capture(rows)
+    require(
+        rows[0]["condition"] == "battery" and all(row["kind"] == "battery" for row in data),
+        "Falscher Messkanal für den INA260",
+    )
+    voltage_v = [number(row["voltage_v"]) for row in data]
+    current_a = [number(row["current_a"]) for row in data]
+    gap_us = _gap_us([row["t_us"] for row in data], end_us)
+    return (
+        f"INA260 über /battery · {len(data)} Werte, {min(voltage_v):.3f} bis {max(voltage_v):.3f} V, "
+        f"{min(current_a):.3f} bis {max(current_a):.3f} A, größte Lücke {gap_us} µs"
+    )
+
+
+def power_summary(rows: list[Row]) -> str:
+    """Beschreibe zeitgleiche Spannungspaare ohne einen neuen Grenzwert zu setzen.
+
+    Args:
+        rows: Gleichzeitige Messungen an Netzteil und Fahrzeugeingang bei Last.
+
+    Returns:
+        Niedrigste Eingangsspannung, größte Spannungsdifferenz und Spitzenstrom.
+
+    Raises:
+        ValueError: Bei fehlenden, unplausiblen oder ungeordneten Wertepaaren.
+    """
+    times_us = [integer(row["t_us"]) for row in rows]
+    require(
+        bool(rows) and times_us == sorted(set(times_us)), "Zeitachse fehlt oder ist uneindeutig"
+    )
+    supply_v = [number(row["supply_voltage_v"]) for row in rows]
+    vehicle_v = [number(row["vehicle_voltage_v"]) for row in rows]
+    current_a = [number(row["supply_current_a"]) for row in rows]
+    require(min(supply_v + vehicle_v + current_a) >= 0, "Messwert außerhalb des Messbereichs")
+    drops_v = [a - b for a, b in zip(supply_v, vehicle_v, strict=True)]
+    return (
+        f"{len(rows)} Messpaare, Fahrzeug min. {min(vehicle_v):.3f} V, "
+        f"Netzteil minus Fahrzeug max. {max(drops_v):.3f} V, Strom max. {max(current_a):.3f} A"
+    )
+
+
+def ground(rows: list[Row]) -> Finding:
+    """Prüfe BA-04 über zehn Minuten mit dokumentiertem Stillstand und Bodenkontakt."""
+    end_us, data = _capture(rows)
+    require(
+        end_us >= DURATION_US and rows[0]["condition"] == "ground", "Keine 600 s mit Bodenkontakt"
+    )
+    samples = [row for row in data if row["kind"] == "cliff" and row["t_us"] < DURATION_US]
+    require(all(type(row["active"]) is bool for row in samples), "Ungültiger Kantenzustand")
+    gap_us = _gap_us([row["t_us"] for row in samples], DURATION_US)
+    alarms = sum(row["active"] for row in samples)
+    if any(_twist(row) != (0, 0) for row in data if row["kind"] == "cmd"):
+        return verdict(False, "Fahrtvorgabe während der Standprobe")
+    if alarms:
+        return verdict(False, f"{alarms} positive Meldungen bei Bodenkontakt")
+    require(gap_us <= 100_000, f"Unbeobachtete Zeitspanne von {gap_us} µs")
+    return verdict(True, f"0 Fehlalarme bei {len(samples)} Meldungen, größte Lücke {gap_us} µs")
+
+
+def _twist(row: Row) -> tuple[float, float]:
+    """Lies beide Komponenten einer Fahrvorgabe."""
+    return number(row["velocity_x_mps"]), number(row["yaw_rate_radps"])
+
+
+def cliff_stop(rows: list[Row]) -> Finding:
+    """Messe T-07 vom ersten Zustandswechsel bis zum ersten vollständigen Nullbefehl."""
+    _, data = _capture(rows)
+    require(rows[0]["condition"] == "edge", "Kantenversuch fehlt")
+    state = None
+    moving_since_us: int | None = None
+    started_us: int | None = None
+    stopped_us: int | None = None
+    for row in data:
+        if row["kind"] == "cliff":
+            active = row["active"]
+            require(type(active) is bool, "Ungültiger Kantenwert")
+            if active and state is not True:
+                require(
+                    state is False
+                    and moving_since_us is not None
+                    and row["t_us"] - moving_since_us <= 500_000
+                    and started_us is None,
+                    "Übergang nicht eindeutig",
+                )
+                started_us = row["t_us"]
+            if not active and state is True:
+                require(stopped_us is not None, "Kante vor der Nullmeldung zurückgenommen")
+            state = active
+        elif row["kind"] == "cmd":
+            is_zero = _twist(row) == (0, 0)
+            if started_us is None:
+                moving_since_us = None if is_zero else row["t_us"]
+            elif state and is_zero and stopped_us is None:
+                stopped_us = row["t_us"]
+            elif state and not is_zero and stopped_us is not None:
+                return verdict(False, "Fahrtvorgabe bei weiter anstehender Kante")
+    require(state is False, "Rückkehr zur freien Fläche fehlt")
+    if started_us is None or stopped_us is None:
+        raise ValueError("Auslöser oder erster Nullbefehl fehlt")
+    delay_us = stopped_us - started_us
+    return Finding(
+        interval_status(delay_us, integer(rows[0]["uncertainty_us"]), 50_000),
+        f"Erste Null nach {delay_us} µs, U = {rows[0]['uncertainty_us']} µs",
+    )
+
+
+def direct_stop(rows: list[Row]) -> Finding:
+    """Prüfe SIA-03 am gemeinsamen Analysator und trenne Vorlauf und PWM-Reaktion."""
+    require(bool(rows), "Direktmessung fehlt")
+    states = []
+    details = []
+    for row in rows:
+        require(
+            row["endpoint"] == "drive_inhibit"
+            and row["trigger"] == "first_positive_0x120_end"
+            and row["ros_active"] is False
+            and row["clock"] == "analyzer",
+            "Falsche Messpunkte, Uhr oder ROS aktiv",
+        )
+        resolution_us = integer(row["resolution_us"])
+        uncertainty_us = integer(row["uncertainty_us"])
+        require(
+            0 < resolution_us <= 1000 and uncertainty_us >= resolution_us,
+            "Auflösung oder U unzureichend",
+        )
+        sensor_us, bus_us, inhibit_us, pwm_us = [
+            integer(row[key]) for key in ("sensor_us", "frame_end_us", "inhibit_us", "pwm_zero_us")
+        ]
+        require(sensor_us <= bus_us <= inhibit_us <= pwm_us, "Unplausible Messreihenfolge")
+        require(row["enabled_before"] is True, "Keine belegte Ausgangsfreigabe")
+        status = interval_status(inhibit_us - bus_us, uncertainty_us, 20_000)
+        states.append(status if row["both_inhibited"] is True else "FAIL")
+        details.append(
+            f"Sensor bis Bus {bus_us - sensor_us} µs, Sperre {inhibit_us - bus_us} ± {uncertainty_us} µs, PWM danach {pwm_us - inhibit_us} µs"
+        )
+    return Finding(combine(states), " / ".join(details))
+
+
+def _source(rows: list[Row], kind: str) -> Row:
+    """Suche die letzte wirksame Vorgabe einer der beiden Quellen."""
+    values = [row for row in rows if row["kind"] == kind]
+    require(bool(values) and _twist(values[-1]) != (0, 0), f"Wirksamer Eingang {kind} fehlt")
+    return values[-1]
+
+
+def _conflict(before: list[Row], during: list[Row]) -> bool:
+    """Werte eine vollständige Kantenphase mit Gegenproben vor und nach dem Stopp aus."""
+    manual = _source(before, "joystick")
+    nav = _source(before, "navigation")
+    require(
+        _twist(manual) != _twist(nav)
+        and during[0]["t_us"] - min(manual["t_us"], nav["t_us"]) <= 500_000,
+        "Kein frischer Konflikt zwischen Joystick und Nav2",
+    )
+    selected = [
+        _twist(row) for row in before if row["kind"] == "cmd" and row["t_us"] > manual["t_us"]
+    ]
+    require(bool(selected), "Vorlauf ohne Reaktion auf den Joystick")
+    stopped = [_twist(row) for row in during if row["kind"] == "cmd"]
+    require(bool(stopped), "Ausgang während der Kantenphase unbeobachtet")
+    for kind in ("joystick", "navigation"):
+        _source(during, kind)
+    return all(value == _twist(manual) for value in selected) and all(
+        value == (0, 0) for value in stopped
+    )
+
+
+def priority(rows: list[Row]) -> Finding:
+    """Prüfe IT-18 direkt aus der ROS-Aufnahme mit 100 getrennten Kantenphasen.
+
+    Args:
+        rows: Zeitlich geordnete Kantenwechsel, Vorgaben, Ausgaben und Graphabfragen.
+
+    Returns:
+        Zahl der korrekten Vorrangfälle bei eindeutigem Publisher.
+
+    Raises:
+        ValueError: Bei unvollständiger Abdeckung oder fehlender Gegenprobe.
+    """
+    end_us, data = _capture(rows)
+    require(rows[0]["condition"] == "priority", "Keine Vorrangprüfung")
+    graph = [row for row in data if row["kind"] == "publishers"]
+    require(
+        bool(graph) and _gap_us([r["t_us"] for r in graph], end_us) <= 1_000_000,
+        "Graphabfrage fehlt oder ist lückenhaft",
+    )
+    if any(row["names"] != PUBLISHER for row in graph):
+        return verdict(False, "Abweichende Publisher auf /cmd_vel")
+    edges = [i for i, row in enumerate(data) if row["kind"] == "cliff"]
+    require(bool(edges) and data[edges[0]]["active"] is False, "Freie Fläche vor Versuch fehlt")
+    transitions = []
+    active = False
+    for index in edges:
+        state = data[index]["active"]
+        require(type(state) is bool, "Ungültiger Kantenzustand")
+        if state != active:
+            transitions.append(index)
+            active = state
+    require(len(transitions) == 200, "100 abgeschlossene Kantenwechsel erforderlich")
+    previous = edges[0]
+    passed = 0
+    for start, stop in zip(transitions[::2], transitions[1::2], strict=True):
+        passed += _conflict(data[previous:start], data[start:stop])
+        previous = stop
+    return verdict(
+        passed == 100, f"{passed}/100 mit einziger Sicherheitsquelle und korrektem Vorrang"
+    )
+
+
+def _pairs(rows: list[Row], expected: int) -> dict[int, int]:
+    """Ordne jede Sequenz genau einer gültigen Beobachtung im Lastfenster zu."""
+    pairs = {integer(row["seq"]): integer(row["t_us"]) for row in rows}
+    require(
+        len(rows) == expected and set(pairs) == set(range(expected)),
+        f"Erwartet {expected} eindeutige Beobachtungen, erhalten {len(rows)}, IDs {len(pairs)}",
+    )
+    return pairs
+
+
+def _check_targets(groups: dict[str, list[Row]]) -> None:
+    """Prüfe nach eindeutiger Paarbildung den Endpunkt und beide Sollwertkomponenten."""
+    require(
+        all(row["endpoint"] == "/cmd_vel" for row in groups["cmd_rx"]),
+        "Falscher Ausgang für die Befehlslatenz",
+    )
+    for kind, keys in (
+        ("cmd", ("velocity_x_mps", "yaw_rate_radps")),
+        ("servo", ("pan_deg", "tilt_deg")),
+    ):
+        sent = {row["seq"]: tuple(number(row[key]) for key in keys) for row in groups[kind + "_tx"]}
+        for row in groups[kind + "_rx"]:
+            target = sent[row["seq"]]
+            require(
+                target == tuple(number(row[key]) for key in keys),
+                f"Abweichender Sollwert bei {kind} {row['seq']}",
+            )
+            require(kind != "cmd" or target != (0, 0), "Keine wirksame Fahrtvorgabe")
+
+
+def controls(rows: list[Row], owner: str) -> Finding:
+    """Prüfe die IT-09-Lastspur mit Zeitstempeln auf derselben relativen Pi-Uhr.
+
+    Args:
+        rows: Heartbeats, WebSocket-Aufträge, Twist-Antworten und Servoempfang der ECU.
+        owner: Ausschließlich die aktive Steuersitzung aus dem Laufprotokoll.
+
+    Returns:
+        Maximum der Befehlslatenz, Heartbeat-Anzahl, größte Lücke und Servoempfang.
+
+    Raises:
+        ValueError: Bei unvollständiger Einzelzuordnung oder falschen Messpunkten.
+    """
+    groups: dict[str, list[Row]] = defaultdict(list)
+    for row in rows:
+        require(integer(row["t_us"]) < DURATION_US, "Außerhalb des 600-s-Fensters")
+        kind = row["kind"]
+        require(
+            kind in {"heartbeat", "cmd_tx", "cmd_rx", "servo_tx", "servo_rx"},
+            "Unbekannter Messpunkt",
+        )
+        if kind == "heartbeat" and row["session"] != owner:
+            continue
+        if kind in {"cmd_tx", "servo_tx"}:
+            require(row["session"] == owner, "Fremde Steuersitzung")
+        groups[kind].append(row)
+    beats = {row["t_us"] for row in groups["heartbeat"]}
+    gap_us = _gap_us(list(beats), DURATION_US)
+    sent = _pairs(groups["cmd_tx"], 100)
+    replies = _pairs(groups["cmd_rx"], 100)
+    delays_us = [replies[i] - start for i, start in sent.items()]
+    require(min(delays_us) >= 0, "Antwort vor WebSocket-Versand")
+    requested = _pairs(groups["servo_tx"], SERVO_COUNT)
+    arrivals = _pairs(groups["servo_rx"], SERVO_COUNT)
+    require(
+        all(row["endpoint"] == "sensor_ecu" for row in groups["servo_rx"]),
+        "Nur der Empfang am Sensorsteuergerät zählt",
+    )
+    _check_targets(groups)
+    require(all(arrivals[i] >= t for i, t in requested.items()), "Servoempfang vor Versand")
+    cadence = all(t // 100_000 == i for i, t in requested.items())
+    reception = [arrivals[i] for i in range(SERVO_COUNT)]
+    ordered = all(a < b for a, b in zip(reception, reception[1:], strict=False))
+    passed = (
+        max(delays_us) < 300_000
+        and len(beats) >= 3000
+        and gap_us <= 500_000
+        and cadence
+        and ordered
+    )
+    if passed and any(t // 1_000_000 != index // 10 for index, t in enumerate(reception)):
+        return Finding("INCOMPLETE", "Abweichung von zehn Servoempfängen je Sekunde, Takt prüfen")
+    return verdict(
+        passed,
+        f"Maximum {max(delays_us)} µs, {len(beats)} Heartbeats, Lücke {gap_us} µs, "
+        f"{len(arrivals)} Servoempfänge, größte Lücke {_gap_us(reception, DURATION_US)} µs, Takt und Reihenfolge {'korrekt' if cadence and ordered else 'abweichend'}",
+    )
+
+
+def deadman(rows: list[Row]) -> Finding:
+    """Bewerte Totmannversuche getrennt vom durchgängigen Heartbeat der Volllastspur."""
+    require(
+        {row["case"] for row in rows} >= {"silent", "viewer", "disconnect"},
+        "Ausfallversuche fehlen",
+    )
+    delays_us = []
+    for row in rows:
+        require(
+            row["moving_before"] is True
+            and row["load_active"] is True
+            and row["zero_topic"] == "/cmd_vel",
+            "Vorlauf, Last oder Nullbefehl nicht belegt",
+        )
+        last_owner_us = max(integer(row["heartbeat_us"]), integer(row["command_us"]))
+        if row["case"] == "viewer":
+            require(
+                last_owner_us < integer(row["viewer_us"]) < integer(row["zero_us"]),
+                "Lebenszeichen der Fremdsitzung fehlt",
+            )
+        delay_us = integer(row["zero_us"]) - last_owner_us
+        require(delay_us >= 0, "Nullbefehl vor letzter Aktivität")
+        delays_us.append(delay_us)
+    return verdict(max(delays_us) < 500_000, f"{len(rows)} Ausfälle, Maximum {max(delays_us)} µs")
+
+
+def load_profile(rows: list[Row], profile: str) -> Finding:
+    """Prüfe, ob die belegte Last im selben 600-s-Fenster durchgehend anlag."""
+    require(
+        len(rows) == 600 and {integer(r["second"]) for r in rows} == set(range(600)),
+        "Lastnachweis muss jede Sekunde abdecken",
+    )
+    require(profile in ("A1", "A2"), "Unbekanntes Profil")
+    for row in rows:
+        require(
+            row["detection"] is (profile == "A2") and row["stack"] is True,
+            f"Falsches Lastprofil in Sekunde {row['second']}",
+        )
+        if profile == "A2":
+            require(
+                all(row[key] is True for key in ("mjpeg", "overlay", "gemini", "operator")),
+                f"Kombinierte Last fehlt in Sekunde {row['second']}",
+            )
+    return verdict(True, f"{profile} über 600 zusammenhängende Sekunden belegt")
+
+
+def health(rows: list[Row], frame_ids: set[int], deadline_us: int) -> Finding:
+    """Prüfe /can/health und beobachtete Ausfälle mit externen Markern.
+
+    Args:
+        rows: Chronologische Gesundheitsmeldungen und unabhängige Ausfallmarken.
+        frame_ids: Periodische Kennungen des geprüften Firmwareprofils.
+        deadline_us: Vor der Messung vereinbarte Frist bis zur Meldung.
+
+    Returns:
+        Empfangslücken, Ausfall- und Wiederkehrprüfung beider Knoten.
+    """
+    end_us, data = _capture(rows)
+    require(rows[0]["condition"] == "health", "Diagnosespur fehlt")
+    require(integer(deadline_us) > 0, "Ausfallfrist nicht bestätigt")
+    ids = {f"0x{i:03X}" for i in frame_ids}
+    marks = [row for row in data if row["kind"] == "marker"]
+    messages = [row for row in data if row["kind"] == "health"]
+    require(
+        [mark["lost"] for mark in marks]
+        == [[], ["sensor"], [], ["drive"], [], ["drive", "sensor"], []],
+        "Einzelausfälle, gemeinsamer Ausfall oder Rückkehr fehlen",
+    )
+    for row in messages:
+        report = row["report"]
+        ages = report["frame_age_ms"]
+        require(
+            set(ages) == ids and all(number(value) >= 0 for value in ages.values()),
+            "Empfangsalter unvollständig",
+        )
+        require(
+            report["bus_state"] in {"NO_ERROR_OBSERVED", "ERROR_OBSERVED", "BUS_OFF", "RESTARTED"}
+            and report["error_filter"] is True
+            and report["reader_failed"] is False
+            and report["passive"] is True
+            and integer(report["queue_drops"]) == 0,
+            "Passive Diagnose oder Fehlerfilter nicht belegbar",
+        )
+    delays = []
+    for mark, stop_us in zip(marks, [r["t_us"] for r in marks[1:]] + [end_us], strict=True):
+        expected = {
+            name: "ECU_LOST" if name in mark["lost"] else "OK" for name in ("drive", "sensor")
+        }
+        start_us = mark["t_us"]
+        require(stop_us - start_us >= deadline_us, "Beobachtungszeit nach Marker zu kurz")
+        segment = [r for r in messages if start_us <= r["t_us"] < stop_us]
+        hits = [r for r in segment if r["report"]["heartbeat"] == expected]
+        if not hits:
+            return verdict(False, f"Zielzustand {expected} nicht gemeldet")
+        if any(
+            r["report"]["heartbeat"] != expected for r in segment if r["t_us"] >= hits[0]["t_us"]
+        ):
+            return verdict(False, "Instabiler ECU-Zustand")
+        if mark["lost"]:
+            delays.append(hits[0]["t_us"] - start_us)
+    gap_us = _gap_us([r["t_us"] for r in messages], end_us)
+    return verdict(
+        gap_us <= 1_000_000 and max(delays) <= deadline_us,
+        f"Größte Diagnoselücke {gap_us} µs, maximale Meldezeit {max(delays)} µs",
+    )

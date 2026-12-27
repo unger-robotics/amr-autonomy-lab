@@ -1,46 +1,14 @@
-# Messen
+# Messvorbereitung K3
 
-Beides sind Messungen ohne Flash und ohne Codeaenderung, Roboter aufgebockt (Raeder frei), voller Stack laeuft.
+## J3 · P-CAN2 Teil B am SBC-CAN01
 
-„Unveraendert“ heisst hier: derselbe Stand wie bei der letzten Brueckenmessung A1-B2 nach WP-J, nicht derselbe Stand wie bei Teil A. Seit Teil A (03.09.2026) haben sich Kernel (6.18.65), ROS-Image, Firmware-Build (geflasht 20.12.2026) und mit WP-J die ROS-Distribution (Jazzy) geaendert. Die Brueckenmessungen A1-B1 und A1-B2 trennen diese Aenderungen vom Controllertausch (`validation/P-CAN2/P-CAN2-B.md`, Abschnitte „Systemstand“ und „Brueckenmessungen“).
+Der MCP2515 bleibt im Einsatz. [D-01](../docs/plan/phasenplan-v2.md#d01) ersetzt den früheren Umbauauftrag. K2b ist der Vergleichslauf mit 4.3.0/3.3.0 in A1. Für den aktuellen Aufbau 4.3.0/3.4.1 sowohl A1 als auch A2 mit unverändertem Controller und gleicher Bitzeit aufnehmen.
 
-## J3 — P-CAN2 Teil B (nachher)
+1. [Aufbau und Messpunkte dokumentieren](../validation/AP08/pruefprotokoll.md). Prüfstand am Labornetzteil mit abgeklemmtem Akku. Keine Fahrt im CAN-Lastvergleich.
+2. [Ablauf AP08](../validation/AP08/README.md) für A1 und A2 je 600 s anwenden. Messwerkzeuge bleiben passiv.
+3. [P-CAN2-B](../validation/P-CAN2/P-CAN2-B.md) ausfüllen. Je periodischer Kennung < 0,1 % Verlust und keine Zunahme von `rx_over_errors` oder `bus_error` in beiden Profilen. NFA-19 je 120 s zusätzlich ausweisen. G1 braucht auch IT-09 unter Volllast.
 
-**Voraussetzung pruefen** (sonst misst du das Falsche):
-
-1. Brueckenmessungen liegen vor: A1-B1 (Humble, Firmware vom 19.12.2026) und A1-B2 (nach WP-J, Jazzy) sind in `P-CAN2-B.md` eingetragen. Ohne A1-B2 laesst sich eine Aenderung in Teil B nicht dem Controllertausch zuordnen.
-2. Systemstand wie bei A1-B2: Jazzy-Stack, gleiche Image-Id (`docker image inspect`), Kernel unveraendert (`uname -r`).
-3. Controller und Bit-Timing:
-
-```bash
-ip -details link show can0        # muss "mcp251xfd" und "sample-point 0.800" zeigen, bitrate 1000000
-dmesg | grep -i mcp251xfd         # Treiber geladen, keine "CRC"- oder "FIFO"-Fehler
-```
-
-Firmware auf beiden XIAO = Stand von A1-B2 (Jazzy-Firmware aus WP-J, J4): sha256 von `firmware.bin` und Flashdatum mit dem Eintrag zu A1-B2 vergleichen; seit A1-B2 nichts geflasht. V4 vorher stromlos messen: CAN_H–CAN_L, Soll 60 Ω.
-
-**Messen** — exakt wie Teil A, nur mit dem Label B (aus `~/amr-autonomy-lab`, ohne `sudo`):
-
-```bash
-./validation/P-CAN2/s_a_vorher.sh B1 600   # Stack an, Objekterkennung AUS, Dashboard ohne Kamera-Overlay
-python3 validation/P-CAN2/s_a_analyse.py validation/P-CAN2/<datum>_B1
-./validation/P-CAN2/s_a_vorher.sh B2 600   # Objekterkennung AN, wie bei A2
-python3 validation/P-CAN2/s_a_analyse.py validation/P-CAN2/<datum>_B2
-```
-
-Gleiche Dashboard-Ansichten wie in A1/A2, gleiche 600 s. Das Skript arbeitet nur auf dem Host (candump, `/sys`) und haengt nicht von der ROS-Distribution ab. Der mcp251xfd-Treiber fuehrt `rx_over_errors` und `bus_error` unter denselben Namen — das Skript passt unveraendert.
-
-**Lesen — drei Zahlen entscheiden:**
-
-| Groesse                      | Soll (G1, NFA-19) | Teil A zum Vergleich (A1 / A2) | Bruecke A1-B2 |
-|----------------------------|---------------|--------------------------------|--------------|
-| Verlust 0x200 in B1 und B2 | < 0,1 %       | 21,5 / 27,4 %                  | aus P-CAN2-B |
-| `rx_over_errors` Δ         | 0             | 6674 / 6001                    | aus P-CAN2-B |
-| `bus_error` Δ              | 0             | 0 / 0                          | aus P-CAN2-B |
-
-Bewertet wird B1 gegen A1-B2 (gleicher Systemstand, nur der Controller anders); der Vergleich mit Teil A zeigt zusaetzlich die Summe aller Aenderungen.
-
-Bestanden → in P-CAN2-B die Vorher-Nachher-Tabelle je ID ausfuellen, Bit-Timing-Zeile aus `meta.txt` und V4 eintragen. Nicht bestanden → `dmesg` nach "overflow" oder "CRC" durchsuchen; bleibt Verlust bei Δ 0, liegt es nicht mehr am Controller, sondern beim Sender (Fall 3) — dann nicht flashen, sondern melden.
+Die folgenden Kurzprüfungen grenzen Ursachen ein. Die Topic-Rate am Pi allein belegt den Empfang von 6 000 Sollwerten am zweiten XIAO nicht.
 
 ## J4 — BA-05 Diagnoseleiter
 

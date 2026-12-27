@@ -19,6 +19,12 @@ Beschreibung von Testablaeufen, Validierungsskripten und Nachweisen.
 - Hardware-in-the-loop-Pruefungen
 - Messgroessen, Kriterien und Ergebnisablage
 
+## AP08
+
+Der [verbaute Aufbau](reference/hardware-software.md) bestimmt die Messpunkte. Für K3 werden Kantenwechsel, Sperrentscheidung, Sensorpfad, Busdiagnose und Befehlsvorrang getrennt geprüft. G1 umfasst zwei 600-s-CAN-Aufnahmen mit dem MCP2515 und die Bedienung unter gleichzeitiger Last. Die letzte dokumentierte Firmwarekombination ist 4.3.0/3.4.1. Die frühere Messung K2b gehört zu 4.3.0/3.3.0.
+
+Im Repository liegen der Ablauf in `validation/AP08/README.md`, das Formular in `validation/AP08/pruefprotokoll.md` und der lokale Bericht in `docs/plan/bericht-ap08.md`. `.venv/bin/python -Bm pytest -q tests/test_ap08.py` prüft die Auswertung ohne Fahrzeug. Das Messskript `scripts/ap08_record.py` beobachtet ROS passiv oder übernimmt externe JSONL-Spuren. `scripts/ap08.py` erzeugt mit `demo` künstliche Daten und prüft mit `check` einen versiegelten Lauf. Die optionale Aufnahme `--condition battery` liest Spannung und Strom am INA260 über `/battery`. Bei Versorgungswechsel einen neuen Lauf anlegen. Testdaten ergeben keine Fahrzeugfreigabe.
+
 ## Stoppzeiten und Betriebsarten
 
 Der lokale Entwurf AP03 ergaenzt [L1](anforderungsliste-L1.md) und die

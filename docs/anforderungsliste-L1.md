@@ -65,7 +65,7 @@ Die vorliegende Anforderungsliste orientiert sich an der Denkweise einer Kfz-Typ
 
 ## Einsatzszenario
 
-**Projektgrenze vom 27.12.2026.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner (2025). Der AMR soll seine Lage bestimmen, das Umfeld erfassen, eine Fahrt planen, ausfuehren und bei Bedarf anhalten. Die industrielle Intralogistik, etwa ein Amazon-Lager, dient als Vorbild. Der Kleinladungstraeger (KLT) konkretisiert den Auftrag zwischen zwei Zielen. Fuer Z1 und Z2 sind weder ein Transport mit Nutzlast noch Umschlag oder Durchsatz nachzuweisen. Das Andocken nach dem Vorbild eines Saugroboters untersucht ausschliesslich die Anfahrt an eine markierte Dockingstation. Sie hat keine Ladefunktion. FA-16 bewertet die Anfahrt unabhaengig von einer Ladung.
+**Projektgrenze vom 27.12.2026.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner (2024). Der AMR soll seine Lage bestimmen, das Umfeld erfassen, eine Fahrt planen, ausfuehren und bei Bedarf anhalten. Die industrielle Intralogistik, etwa ein Amazon-Lager, dient als Vorbild. Der Kleinladungstraeger (KLT) konkretisiert den Auftrag zwischen zwei Zielen. Fuer Z1 und Z2 sind weder ein Transport mit Nutzlast noch Umschlag oder Durchsatz nachzuweisen. Das Andocken nach dem Vorbild eines Saugroboters untersucht ausschliesslich die Anfahrt an eine markierte Dockingstation. Sie hat keine Ladefunktion. FA-16 bewertet die Anfahrt unabhaengig von einer Ladung.
 
 Leitbuch fuer diese Uebertragung auf den Innenraum ist Winner et al. (Hrsg.), *Handbuch Assistiertes und Automatisiertes Fahren*, 4. Auflage 2024, korrigierte Publikation 2025, DOI 10.1007/978-3-658-38486-9. Kapitel 20 und 21 behandeln Umfelddaten und Lokalisierung, Kapitel 42 die Verhaltensentscheidung und Kapitel 46 die Pruefung der Verarbeitungskette.
 
@@ -186,7 +186,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| NFA-21 | PF1 | MUSS | Der Steuerpfad (Joystick, Servo, Deadman) haelt die Schwellwerte von FA-13 auch unter Volllast der Bedien- und Leitstandsebene (Objekterkennung, MJPEG mit Overlay, Gemini) | Befehlslatenz, Deadman-Rate, Ankunftsrate von `/servo_cmd` am Steuergeraet | Latenz < 300 ms; Deadman >= 5 Hz ohne Luecke > 500 ms; `/servo_cmd` 10 Hz ueber 10 min bei aktiver Objekterkennung | Trennung Infotainment und Fahrzeugbus | Ausbaupaket K3, Gate vor K4, FA-13 | IT-09 | Nicht nachgewiesen (Lastprofil in IT-09 fehlt) |
+| NFA-21 | PF1 | MUSS | Der Steuerpfad (Joystick, Servo, Deadman) haelt die Schwellwerte von FA-13 auch unter Volllast der Bedien- und Leitstandsebene (Objekterkennung, MJPEG mit Overlay, Gemini) | Befehlslatenz, Deadman-Rate, Ankunftsrate von `/servo_cmd` am Steuergeraet | Latenz < 300 ms; Deadman >= 5 Hz ohne Luecke > 500 ms; `/servo_cmd` 10 Hz ueber 10 min bei aktiver Objekterkennung | Trennung Infotainment und Fahrzeugbus | Ausbaupaket K3, Gate vor K4, FA-13 | IT-09 | Nicht nachgewiesen (AP08 lokal vorbereitet. IT-09 unter kombinierter Last mit Empfang am Sensor-Knoten offen) |
 
 ---
 
@@ -233,7 +233,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| SIA-01 | PF1 | MUSS | Nach der Kantenmeldung sendet der Pi einen Nullbefehl. Den Bremsweg separat erfassen | Latenz auf dem Pi 5 vom Empfang von `/cliff` bis zum ersten Nullbefehl auf `/cmd_vel`; Bremsweg aus `/odom` ab Empfang von `/cliff` | < 50 ms (Ist: hoechstens 1,9 ms, 3 Laeufe), Bremsweg 1,0 cm bei 0,2 m/s | AEB-Ansprechzeit | Messprotokoll P2 (Test 2.1), cliff_safety_node.py | T-07 (cliff_latency_test) | Teilweise erfuellt (Latenz gemessen am 26.12.2026, aufgebockt; der Bremsweg stammt vom 09.03.2026 mit ROS 2 Humble und Firmware 4.0.0, die Wiederholung am Boden setzt OP-13 und die Freigabe der Fahrversuche voraus) |
+| SIA-01 | PF1 | MUSS | Nach der Kantenmeldung sendet der Pi einen Nullbefehl. Den Bremsweg separat erfassen | Latenz auf dem Pi 5 vom Empfang von `/cliff` bis zum ersten Nullbefehl auf `/cmd_vel`; Bremsweg aus `/odom` ab Empfang von `/cliff` | < 50 ms (Ist: hoechstens 1,9 ms, 3 Laeufe), Bremsweg 1,0 cm bei 0,2 m/s | AEB-Ansprechzeit | Messprotokoll P2 (Test 2.1), cliff_safety_node.py | T-07 (cliff_latency_test) | Teilweise erfuellt (Latenz gemessen am 26.12.2026, aufgebockt; der Bremsweg stammt vom 09.03.2026 mit ROS 2 Humble und Firmware 4.0.0, die Wiederholung am Boden setzt die Fahrfreigabe J5 voraus. OP-13 gilt nur am Akku) |
 | SIA-02 | PF1 | MUSS | Ultraschall-Naeherungsstopp mit Hysterese gegen Flattern | Stopp-Schwelle, Freigabe-Schwelle | Stopp < 100 mm, Freigabe > 140 mm | AEB-Schwellen | cliff_safety_node.py (_obstacle_stop_m: 0,10) | T-05 (sensor_test) | Erfuellt |
 | SIA-03 | PF1 | MUSS | Der Fahrkern sperrt bei Kante direkt ueber CAN ohne ROS 2 | Ende des ersten positiven 0x120 auf dem Bus bis zur Sperrentscheidung im Fahrkern | < 20 ms | Redundanter Bremskreis | beide twai_can.hpp, drive_safety.hpp | IT-08 (can_validation_test) | Umgesetzt, Nachweis offen (27.12.2026, 0x220 meldete nach 0,4 / 17,4 / 72,5 ms null. Anderer Endpunkt, 80-ms-Raster. Zwei weitere Laeufe abgebrochen.) |
 | SIA-04 | PF1 | MUSS | Der Fahrkern sperrt bei Ausfall der aktiven seriellen Quelle in SERIAL_REFERENCE und CAN_SHADOW | Alter seit lokalem Empfang in ms | ab 500 ms beim ersten faelligen Grundtakt sperren. Abschaltung nach SIA-17, Stillstand nach NFA-18 | Sollwertueberwachung | drive_safety.hpp, failsafe_timeout_ms, Abschnitt 13 | T-01 (motor_test) | Umgesetzt, Nachweis offen (lokal 499/500/501 ms geprueft, Zielsystem und Moduswechsel offen) |
@@ -357,7 +357,7 @@ Bereits vorhanden und in K0 rein passiv ausgefuehrt: `baseline_snapshot`
 
 ### 8.2 Kreuztabelle Anforderung → Testfall → Projektfrage
 
-Eine Zeile je ID. Fuer den Bestand nennt die letzte Spalte den Abschluss oder einen offenen Auftrag. Bei den 43 Ausbauanforderungen stehen Test- und Paketzuordnung hier, die Abschlusskriterien in Phasenplan 2.10, Abschnitt 6.2. Ein Protokollname kann ein geplantes Dokument bezeichnen. Massgeblich ist der Status der Einzelzeile. Die Spalte Beleg kennzeichnet einen Nachweis nur fuer seinen jeweiligen Stand.
+Eine Zeile je ID. Fuer den Bestand nennt die letzte Spalte den Abschluss oder einen offenen Auftrag. Bei den 43 Ausbauanforderungen stehen Test- und Paketzuordnung hier, die Abschlusskriterien in Phasenplan 2.11, Abschnitt 6.2. Ein Protokollname kann ein geplantes Dokument bezeichnen. Massgeblich ist der Status der Einzelzeile. Die Spalte Beleg kennzeichnet einen Nachweis nur fuer seinen jeweiligen Stand.
 
 **Bestand.** P1/P2, P3, P4 und P5 stehen fuer die Messprotokolle der Phasen 1/2, 3, 4 und 5 unter `planung/`. Fuer Dauerlauf und PR1 gilt `planung/testanleitung_pr1_100hz.md`. Die [Hardwareliste](reference/hardware-software.md) trennt Versionsstaende. Neben dem genannten Test sind die Messpunkte der Einzelzeile verbindlich. T-01 und T-05 ersetzen keine Messung an Pins oder Schutzschaltungen.
 
@@ -606,6 +606,12 @@ Labornetzteil mit abgeklemmtem Akku kann nichts tiefentladen; wo Versuche
 OP-13 voraussetzen, entfaellt diese Bedingung dort. Die Freigabe der
 Fahrversuche bleibt in jedem Fall noetig. Am Akku trennt nur der
 Hauptschalter von Hand, SIA-09 bleibt deshalb "Nicht umgesetzt".
+
+**Versuchsaufbau vom 27.12.2026.** Die langen Leitungen des Labornetzteils
+ermöglichen auch kabelgebundene Fahrversuche nach J5. Für diesen Aufbau
+bei abgeklemmtem Akku ist kein BMS erforderlich. Die Auswertung trennt
+Versorgungseinflüsse und mechanischen Kabelzug von der Fahrfunktion.
+SV-03 zur Akkulaufzeit bleibt dem Akkubetrieb zugeordnet.
 
 ---
 

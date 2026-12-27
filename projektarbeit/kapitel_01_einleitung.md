@@ -16,7 +16,7 @@ Die vorliegende Arbeit adressiert diese Herausforderung durch den Entwurf und di
 
 ## 1.2 Zielsetzung und Projektfragen
 
-Ziel dieser Arbeit ist es, das autonome Fahren im Raum an einem kostenguenstigen AMR zu untersuchen. Nach Winner et al. (4. Auflage 2024, korrigierte Publikation 2025) gliedert die Arbeit das Zusammenspiel von Umfelderfassung, Lokalisierung, Verhaltensentscheidung und Bewegungsregelung in pruefbare Funktionen. Der KLT dient als Anwendungsbeispiel aus der industriellen Intralogistik. Die experimentelle Bewertung gilt der Fahrzeugbewegung und dem Andocken an eine Station ohne Ladefunktion.
+Ziel dieser Arbeit ist es, das autonome Fahren im Raum an einem kostenguenstigen AMR zu untersuchen. Nach Winner (2024) gliedert die Arbeit das Zusammenspiel von Umfelderfassung, Lokalisierung, Verhaltensentscheidung und Bewegungsregelung in pruefbare Funktionen. Der KLT dient als Anwendungsbeispiel aus der industriellen Intralogistik. Die experimentelle Bewertung gilt der Fahrzeugbewegung und dem Andocken an eine Station ohne Ladefunktion.
 
 Daraus ergeben sich drei Projektfragen.
 

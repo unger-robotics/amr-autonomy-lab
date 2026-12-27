@@ -1,4 +1,4 @@
-# Phasenplan v2.10 – Ausbau nach VDI 2206 in zwei Makrozyklen
+# Phasenplan v2.11 – Ausbau nach VDI 2206 in zwei Makrozyklen
 
 ## Kopfbereich
 
@@ -6,16 +6,16 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Phasenplan (Ausbauplan) nach VDI 2206, zwei Makrozyklen |
-| Version | 2.10 (AP05 bis AP07, Arbeitsentwurf) |
+| Version | 2.11 (AP08, lokaler Arbeitsentwurf) |
 | Datum | 2026-12-27 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent, Freigabe offen) |
-| Ersetzt | Phasenplan v2.9 und v2.8 (beide 2026-12-27), v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
+| Ersetzt | Phasenplan v2.10, v2.9 und v2.8 (alle 2026-12-27), v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
 | Bezugsdokumente | Anforderungsliste L1 v1.17 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
 | Projektfragen | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Bedien- und Leitstandsebene, intelligente Interaktion); Zuordnung fuer Makrozyklus 2 offen (D-04) |
 
 ## 1 Ziel und Abgrenzung
 
-**Leitfrage.** Wie kann ein AMR seine Umgebung erfassen, sich lokalisieren, sein Verhalten planen und autonom im Raum fahren? Grundlage ist das Handbuch von Winner et al. (4. Auflage 2024, korrigierte Publikation 2025). Die zwoelf englischen Stufen in Z2 sind die Gliederung dieses Projekts. Ihre genaue Herkunft bleibt in VZ-8 offen.
+**Leitfrage.** Wie kann ein AMR seine Umgebung erfassen, sich lokalisieren, sein Verhalten planen und autonom im Raum fahren? Grundlage ist das Handbuch von Winner (2024). Der [Lernweg](verzahnung-leitbuch-winner.md#51-vom-messwert-zur-manoeverwahl) verbindet Schaffranek, ACDC und das Fahrzeuglabor mit Manöverwahl nach Winner (2024) und Trajektorienplanung nach Botsch und Utschick (2020). Die zwoelf englischen Stufen in Z2 sind die Gliederung dieses Projekts. Ihre genaue Herkunft bleibt in VZ-8 offen.
 
 Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Eine Lastfahrt ist kein Abnahmekriterium fuer Z1 oder Z2. Die Dockingstation dient ausschliesslich der Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
 
@@ -46,6 +46,8 @@ Nicht Teil dieses Dokuments: Ergebnisse von K0 und K1 (unveraendert gueltig), In
 | 6 | K10 am Ende ohne Vorlauf | S-B (Radar-Rohdaten) parallel zu K3 | Hoechstes Hardware-Risiko frueh sichtbar; klaert Grenze Sensor Preprocessing (ECU) vs. Perception (Pi) |
 | 7 | VCU_DRIVE_COMMAND mit alive_counter | zusaetzlich crc8, Sendeoffsets je Nachricht | E2E-Schutz nach Kfz-Muster; Burst-Vermeidung ist DBC-Auslegung, nicht Firmware |
 | 8 | Abnahmekriterien qualitativ | Schwellwerte je Paket (Tabellen unten) | Anforderungsliste L1 verlangt Messgroesse + Schwellwert + Nachweis |
+
+> Die folgenden Einträge bis einschließlich 1.11 bilden die Änderungshistorie ab. Für die heutige Controllerwahl gilt [D-01](#d01) in Abschnitt 8.
 
 ### 1.2 Aenderungen v2.0 → v2.1 (Entscheidungen vom 2026-09-03)
 
@@ -183,6 +185,10 @@ Abschnitt 13. Paketstand und Freigaben bleiben unveraendert. OP-13 ist offen.
 
 L1 v1.17 fuehrt die Kennungen und die Einzelurteile. Abschnitt 6.2 uebernimmt alle Ausbauzuordnungen einschliesslich der Teilpakete. Abschnitt 7 trennt geltende Bedingungen und Vorschlaege. Der [Pruefbericht](bericht-ap05.md) ordnet Messstaende, Belegluecken und Literatur ein. Kein neues Gate ist freigegeben.
 
+### 1.12 Änderungen v2.10 → v2.11 (AP08, 27.12.2026)
+
+Der MCP2515 bleibt nach dem verlustfreien A1-Lauf im Einsatz. [D-01](#d01), A5, Hardwarebedarf und P-CAN2 Teil B sind angepasst. K3 und G1 benötigen die Messungen am aktuellen Stand. Die lokalen Probeläufe ändern keinen Nachweisstatus.
+
 ## 2 Begriffe, Annahmen, Randbedingungen
 
 ### 2.1 Begriffe
@@ -207,7 +213,7 @@ L1 v1.17 fuehrt die Kennungen und die Einzelurteile. Abschnitt 6.2 uebernimmt al
 | A2 | P-CAN1 = passive CAN-Messung aus K0, P-CAN2 = naechstes Messprotokoll der CAN-Reihe (Plan v1: "P-CAN2 vorbereiten") | Protokoll-IDs anpassen |
 | A3 | Neue Anforderungs- und Testfall-IDs setzen die Reihen der Anforderungsliste L1 fort. **Geschlossen am 2026-12-26:** K1 hatte ab FA-18, NFA-13, SA-10, SIA-11, T-10 und IT-10 bereits IDs vergeben, es gelten die K1-IDs (D-06, Abschnitt 1.7). Neue IDs vergibt nur noch L1 | — |
 | A4 | Winner-Funktionskette nach Winner et al., Handbuch Assistiertes und Automatisiertes Fahren, 4. Aufl. 2024. **Geschlossen am 2026-12-25:** Kapitelzuordnung geprueft, siehe `docs/plan/verzahnung-leitbuch-winner.md`, Abschnitt 4. Die zwoelfstufige englische Benennung aus Z2 steht so nicht im Handbuch, ihre Herkunft ist offen (VZ-8) | Zuordnung im Verzahnungsdokument berichtigen |
-| A5 | MCP2518FD-Tausch am Pi 5 erfolgt in K3 nach der S-A-Vorher-Messung; Verdrahtung wie bisher an SPI0 | Verschiebt sich der Tausch, verschiebt sich G1 |
+| A5 | Der Pi 5 behält den SBC-CAN01 mit MCP2515 und 1 Mbit/s. K3 prüft A1 und A2 mit demselben Sendeplan und identischer Bitzeit. | Bei Abweichung Ursache eingrenzen und nach Korrektur neu messen. Ein Controllerwechsel erfordert eine neue Entscheidung zu D-01. |
 | A6 | Pinbelegung der beiden XIAO wie in 2.4 gezaehlt (Funktionszaehlung aus der Doku; exakte GPIO-Nummern stehen in config_drive.h / config_sensors.h) | Freie Pins auf der Sensor-ECU aendern nichts an D-02 — die Radar-ECU bleibt eigener Knoten |
 
 ### 2.3 Randbedingungen (aus Anforderungsliste L1, unveraendert gueltig)
@@ -232,12 +238,14 @@ Frage: Womit kann gestartet werden, was wird wann gebraucht?
 
 | Hardware | Status | Benoetigt ab | Fuer | Ohne sie moeglich |
 | --- | --- | --- | --- | --- |
-| Bestand (Pi 5, 2x XIAO, MCP2515, 2x SN65HVD230) | vorhanden | — | K2, S-A vorher, K7 | — |
-| MCP2518FD-Breakout (z. B. Soldered 333020, Transceiver ATA6563) — genau 1 Stueck, nur am Pi | bestaetigt durch S-A vorher (Fall 1); zu beschaffen, ca. 16–23 EUR; Transceiver 3,3-V-tauglich und Quarzfrequenz vor Kauf pruefen | K3 (Vorher-Messung liegt vor), spaetestens G1 | S-A nachher, NFA-19, K4–K6, Radar-Bursts in K10 | K2, K7, S-A vorher |
+| Bestand (Pi 5, 2 × XIAO ESP32-S3, SBC-CAN01 mit MCP2515, 2 × SN65HVD230) | verbaut | ab K0 | K3 und G1 mit A1/A2, weitere Pakete im nachgewiesenen Lastbereich | — |
+| MCP2518FD-Breakout am Pi | Reserveoption, keine Beschaffung vorgesehen | kein fester Einsatzpunkt | Nur bei belegtem Bedarf nach erneuter Entscheidung zu D-01 | K3 und G1 mit dem Bestand |
 | 5-V-Abgriff fuer die XIAOs (statt Pi-USB) | zu verdrahten | K6 | USB nur Service | K2–K5 |
 | Dritter XIAO ESP32-S3 + SN65HVD230 | zu beschaffen, ca. 10 EUR | S-B | Radar-ECU | K2–K9 komplett |
 | BGT60TR13C-Shield (SHIELDBGT60TR13CTOBO1) | offen; vor Kauf AN600 lesen: Board-to-Board-Stecker fuer Baseboard MCU7, Versorgungsfreigabe, IO-Pegel; Alternative DEMO-Kit mit Baseboard und Radar Fusion GUI | S-B | K10 | K2–K9 komplett; Kette laeuft mit Radar-Simulator |
 | Eigene Servoversorgung | vorhanden | — | — | — |
+
+**Versorgung und Fahrversuche.** Für jeden Versuch kann zwischen Akku und Labornetzteil gewählt werden. Nach einem Wechsel beginnt ein neuer Messlauf. Der INA260 liefert Strom und Spannung zur Überwachung. Das Dashboard schätzt den Ladezustand im Akkubetrieb. Für Entwicklung, Prüfstand und kabelgebundene Fahrversuche steht das Labornetzteil mit langen Leitungen zur Verfügung. Bei abgeklemmtem Akku ist OP-13 hierfür keine Voraussetzung. Die Fahrfreigabe J5 bleibt separat. Für einen freigegebenen Bodenversuch den nutzbaren Fahrbereich, die Kabelführung sowie die Spannung am Fahrzeug unter Last dokumentieren. Eine durch Zug oder Kontakt beeinflusste Bahn eignet sich nicht für die Bewertung von Drift, Bremsweg oder Andocken. Diese Versuche separat kennzeichnen und unbeeinflusst wiederholen. Die Versorgung per Kabel belegt weder Akkulaufzeit noch Zellschutz. Ein BMS ist vorerst nicht verbaut.
 
 Pinbudget XIAO ESP32-S3 (11 GPIO am Header, Funktionszaehlung aus der Doku, A6):
 
@@ -247,7 +255,7 @@ Pinbudget XIAO ESP32-S3 (11 GPIO am Header, Funktionszaehlung aus der Doku, A6):
 | Sensor- und Sicherheitsbasis (Sensor-ECU) | I2C SDA/SCL (MPU6050, INA260, PCA9685 → 2x MG996R), HC-SR04 Trig/Echo, MH-B Cliff, TWAI TX/RX | >= 7/11 |
 | Radar-ECU (neu) | SPI SCK/MISO/MOSI/CS + IRQ, TWAI TX/RX, optional Debug-UART TX/RX (D-08) | 7/11 (9 mit UART) |
 
-Schluss: K2, S-A (vorher) und K7 starten mit dem Bestand. Der MCP2518FD ist die einzige Beschaffung vor G1. Radar und dritter XIAO werden erst fuer S-B/K10 gebraucht; MZ1 und K7–K9 laufen vollstaendig ohne sie.
+Für K3 und G1 ist keine Beschaffung eines CAN-Controllers vorgesehen. Radar und dritter XIAO werden erst für S-B/K10 gebraucht. Vor einer Erweiterung ist die Last mit dem zusätzlichen Datenverkehr neu zu prüfen.
 
 ### 2.5 Plattform: Supportende ROS 2 Humble (Wartungspaket WP-J)
 
@@ -256,7 +264,7 @@ Schluss: K2, S-A (vorher) und K7 starten mit dem Bestand. Der MCP2518FD ist die 
 | Anlass | ROS 2 Humble erreicht im Mai 2027 das Supportende; Jazzy (Ubuntu 24.04, Python 3.12) wird bis Mai 2029 unterstuetzt |
 | Einordnung | Wartungspaket ausserhalb der Makrozyklen: keine neue Anforderung, Nachweis der bestehenden Schwellwerte (K0-Referenzwerte, Kapitel 6) auf der neuen Plattform |
 | Umfang | Image `amr-ros2-jazzy`, Nav2-Parameter, LiDAR-Treiber, Python-Pakete, Firmware beider Knoten mit `board_microros_distro = jazzy`; seit 2026-12-20 ohne Parallelbetrieb, Humble aus dem Repository entfernt (E-J6) |
-| Zeitfenster | vor K3 (Entscheidung E-J2, 2026-12-20); Brueckenmessung Profil A1 auf dem MCP2515 vor und nach WP-J, damit P-CAN2-B den Controllertausch allein bewertet |
+| Zeitfenster | vor K3 (E-J2 vom 20.12.2026). K2b dokumentiert den Stand nach WP-J mit neuem Sendeplan. P-CAN2-B vergleicht A1 und A2 auf demselben MCP2515. |
 | Wirkung auf K-Pakete | keine Aenderung an DBC, Kommandovertrag oder Stopp-Pfaden; `Twist` bleibt Nachrichtentyp fuer `/cmd_vel`. Messungen vor und nach WP-J sind nur mit Vermerk der Plattform vergleichbar |
 | Dokument | docs/plan/arbeitspaket-jazzy-migration.md (Bruchstellen, Schritte J0–J6, Rueckweg, Abbruchkriterien, Quellen) |
 
@@ -271,8 +279,8 @@ K2 DBC (4 Nodes) + E2E [x]--+---> Vertrag: amr_vehicle.dbc +
  |- S-A vorher (MCP2515)    |     VCU_DRIVE/SENSOR_COMMAND-Semantik
  G0 T-09 + S-A vorher   [x] |
 K3 Sensor-ECU ueber CAN     |     K7  Ketten-Skelett (Anforderungen,
- |- MCP2518FD-Tausch        |         Schnittstellen, Simulator,
- |- S-A nachher, Abtastpunkt|         Durchstich, Latenzbudget)
+ |- MCP2515 beibehalten     |         Schnittstellen, Simulator,
+ |- S-A mit A1 und A2       |         Durchstich, Latenzbudget)
  |- BA-03 Arbiter           |     K8a Perception
  |- BA-04 Bodenkontakt      |     K8b Environment Model
  |- BA-05 Gateway-Prozess   |     K9a Prediction
@@ -296,8 +304,8 @@ Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 mel
 | K0 | abgeschlossen | Baseline, Tag `k0-complete` | — |
 | K1 | abgeschlossen | Anforderungen, Zielarchitektur, Signalbedarf | — |
 | K2, G0 | abgeschlossen | T-09, P-CAN2 Teil A, Tag `k2-dbc-v1` mit 28 Nachrichten und 116 Signalen. Heute 118 Signale einschliesslich zweier Resetgruende. | D-07 (LED und Befehlsaufteilung) offen. Firmware und `can_bridge_node` nutzen noch eigene Definitionen (SA-10) |
-| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), BA-04 am Boden, BA-05 und Controllertausch nach D-01 |
-| G1 | offen | NFA-19 mit < 0,1 % ueber 10 min in Profil A1 | Profil A2 (mit Objekterkennung), NFA-21. Die USB-Pufferkorrektur BA-05 belegt keine Latenz unter Volllast. |
+| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. [AP08](bericht-ap08.md) lokal vorbereitet. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), BA-04 am Boden, BA-05 und Lastvergleich am MCP2515 nach D-01 |
+| G1 | offen | Historischer A1-Lauf mit 4.3.0/3.3.0 ohne Verlust | [A1 und A2](pruefplan-ap08.md) mit 4.3.0/3.4.1 am MCP2515, NFA-21. Die USB-Pufferkorrektur BA-05 belegt keine Latenz unter Volllast. |
 | K4, G2 | nicht begonnen | — | wartet auf G1 und IT-18 |
 | K5, G3 | nicht begonnen | — | wartet auf G2; braucht die Freigabe der Fahrversuche am Boden |
 | K6 | nicht begonnen | — | wartet auf G3; SV-04 schliesst Makrozyklus 1 |
@@ -316,7 +324,7 @@ Spalten der Anforderungstabellen entsprechen der Anforderungsliste L1. Werte mit
 | --- | --- |
 | Liefergegenstand | USB/micro-ROS-Referenzpfad dokumentiert; ROS-2-Topic-Raten und TF-Baum erfasst; CAN passiv vermessen (P-CAN1, A2); Werkzeug baseline_snapshot |
 | Befunde | BA-01 0x200-Frameverlust: 4,58 % (K0); S-A vorher 2026-09-03: 21,5 % (A1) / 27,4 % (A2), dt max 640 ms — K0-Wert untererfasst; BA-02 rx_errors == rx_over_errors (Delta 6674/6001 je 10 min), bus_error 0 → RX-Ueberlauf MCP2515, mit BA-01 ein Befund; BA-03 zwei /cmd_vel-Publisher; BA-04 /cliff waehrend K0 dauerhaft true; BA-05 (nachgetragen 2026-09-03) Steuerungsverlust (Servo, ggf. Fahrbetrieb) bei aktiver Objekterkennung in der Bedien- und Leitstandsebene — Servoversorgung eigenstaendig, Ursache im Pi-Pfad vermutet (D-09) |
-| Zuordnung der Befunde in v2 | BA-01/BA-02 → S-A (Vorher-Nachher-Nachweis), G1 (NFA-19); BA-03 → K3 (SIA-15); BA-04 → K3 (Pruefung mit Bodenkontakt, T-05); BA-05 → K3 (NFA-21), K4 (SIA-20), G1 |
+| Zuordnung der Befunde in v2 | BA-01/BA-02 → S-A (Lastvergleich auf dem MCP2515), G1 (NFA-19); BA-03 → K3 (SIA-15); BA-04 → K3 (Pruefung mit Bodenkontakt, T-05); BA-05 → K3 (NFA-21), K4 (SIA-20), G1 |
 
 ### K1 – Anforderungen und Zielarchitektur (abgeschlossen)
 
@@ -331,7 +339,7 @@ Spalten der Anforderungstabellen entsprechen der Anforderungsliste L1. Werte mit
 | --- | --- |
 | Eingangsbedingung | signalbedarf.md liegt vor; K0-Snapshot reproduzierbar |
 | Leitfrage | Wie werden die in K1 definierten Fahrzeugsignale eindeutig und maschinenlesbar auf CAN abgebildet? |
-| Liefergegenstand | amr_vehicle.dbc (Single Source of Truth) mit vier Nodes PI_VCU, DRIVE_ECU, SENSOR_ECU, RADAR_ECU: alle 13 Bestands-IDs (0x110, 0x120, 0x130, 0x131, 0x140, 0x141, 0x150, 0x1F0, 0x200, 0x201, 0x210, 0x220, 0x2F0) mit Sender, Empfaenger, Bitposition, Datentyp, Skalierung, Einheit, Zykluszeit (GenMsgCycleTime) und Sendeoffset (GenMsgStartDelayTime) — Zykluszeiten als ganzzahlige Vielfache des Sender-Ticks (DRIVE_ECU 20 ms): 0x200/0x201 = 40 ms (25 Hz, erfuellt NFA-03 Soll 20 Hz) statt nominell 50 ms, Begruendung S-A vorher; VCU_DRIVE_COMMAND (target_velocity, target_yaw_rate, enable, operating_mode, alive_counter, crc8) und VCU_SENSOR_COMMAND (pan, tilt, servo_speed, alive_counter, crc8) spezifiziert (IDs aus K1/Bestand), noch nicht wirksam; Radar-Bereich 0x300–0x3F0 reserviert (Objektframe je Objekt: range uint16 mm, angle int16 0,01 Grad, v_radial int16 cm/s, amplitude uint8, object_id uint8; 0x3F0 Heartbeat) *(Vorschlag, folgt dem Bestandsschema 0x1xx/0x2xx)*; ID-Regel: Kommandoframes numerisch ueber 0x120 und 0x141, damit Cliff und Shutdown die Arbitrierung gewinnen; cantools-Integration; generierte Definitionen fuer ESP32/C++ und Pi/Python; T-09 can_dbc_check; P-CAN2 vorbereitet. Kuer: Bestandsframes von float32 auf skalierte Integer umpacken (Kfz-Praxis, weniger Frames je Tick) — mit MCP2518FD nicht mehr erforderlich |
+| Liefergegenstand | amr_vehicle.dbc (Single Source of Truth) mit vier Nodes PI_VCU, DRIVE_ECU, SENSOR_ECU, RADAR_ECU: alle 13 Bestands-IDs (0x110, 0x120, 0x130, 0x131, 0x140, 0x141, 0x150, 0x1F0, 0x200, 0x201, 0x210, 0x220, 0x2F0) mit Sender, Empfaenger, Bitposition, Datentyp, Skalierung, Einheit, Zykluszeit (GenMsgCycleTime) und Sendeoffset (GenMsgStartDelayTime) — Zykluszeiten als ganzzahlige Vielfache des Sender-Ticks (DRIVE_ECU 20 ms): 0x200/0x201 = 40 ms (25 Hz, erfuellt NFA-03 Soll 20 Hz) statt nominell 50 ms, Begruendung S-A vorher; VCU_DRIVE_COMMAND (target_velocity, target_yaw_rate, enable, operating_mode, alive_counter, crc8) und VCU_SENSOR_COMMAND (pan, tilt, servo_speed, alive_counter, crc8) spezifiziert (IDs aus K1/Bestand), noch nicht wirksam; Radar-Bereich 0x300–0x3F0 reserviert (Objektframe je Objekt: range uint16 mm, angle int16 0,01 Grad, v_radial int16 cm/s, amplitude uint8, object_id uint8; 0x3F0 Heartbeat) *(Vorschlag, folgt dem Bestandsschema 0x1xx/0x2xx)*; ID-Regel: Kommandoframes numerisch ueber 0x120 und 0x141, damit Cliff und Shutdown die Arbitrierung gewinnen; cantools-Integration; generierte Definitionen fuer ESP32/C++ und Pi/Python; T-09 can_dbc_check; P-CAN2 vorbereitet. Kuer: Bestandsframes von float32 auf skalierte Integer umpacken (Kfz-Praxis, weniger Frames je Tick) (Bedarf anhand des Lastnachweises prüfen) |
 | Noch nicht | Fahrbefehle ueber CAN aktivieren; USB abschalten; Firmwarelogik aendern; Fahrbewegung; Hardwarezustaende annehmen |
 | Ausgangsbedingung | T-09 bestanden; S-A-Vorher-Messung dokumentiert (G0) → DBC-Freeze mit Git-Tag |
 
@@ -347,30 +355,30 @@ Anforderungen K2:
 
 T-09 can_dbc_check (R1, Pruefstandtest): DBC syntaktisch gueltig (cantools load); alle erwarteten IDs vorhanden; Encode→Decode-Roundtrip je Nachricht; keine Bitueberlappung; Skalierungen/Offsets korrekt; DBC und generierte Softwaredefinitionen konsistent; Zykluszeit und Sendeoffset je zyklischer Nachricht gesetzt; Zykluszeit jeder DRIVE_ECU-Nachricht ganzzahliges Vielfaches von 20 ms; rechnerische Buslast ausgegeben.
 
-### S-A – Beweissicherung BA-01/BA-02 (Spike: vorher in K2, nachher in K3)
+### S-A – CAN-Empfang am Pi 5 unter Last prüfen (BA-01/BA-02)
 
 | Feld | Inhalt |
 | --- | --- |
-| Zweck | Vorher-Nachher-Nachweis fuer den Controllertausch am Pi 5. Keine Entscheidung mehr (D-01 ist entschieden), sondern Messprotokoll P-CAN2 |
+| Zweck | P-CAN2 Teil A dokumentiert die ursprünglichen Verluste. K2b belegt das Ergebnis des neuen Sendeplans für A1. [Teil B](../../validation/P-CAN2/P-CAN2-B.md) prüft den aktuellen Stand in beiden Lastprofilen auf dem MCP2515. |
 | Vorher (MCP2515, parallel zu K2) | (1) /sys/class/net/can0/statistics/rx_over_errors und ip -details -statistics link show can0 (Bus-Error-Zaehler, Zustand) ueber 10 min bei Bestandslast; (2) candump mit Zeitstempeln, Abstandsverteilung der Frames je Sender (Burst 0x130/0x131 gegen 0x200/0x201?); (3) Widerstand CAN_H–CAN_L stromlos: Soll 60 Ohm (genau zwei Abschluesse); (4) Abtastpunkt Pi-Seite lesen (ip -details): Linux-Default bei 1 Mbit/s 75 %, TWAI_TIMING_CONFIG_1MBITS 80 % |
 | Regel | rx_over_errors steigt, Bus-Error-Zaehler nicht → Empfaengerseite (2 RX-Puffer, Host-Latenz); Bus-Error-Zaehler steigt → physikalische Schicht (Abschluss, Abtastpunkt, Leitung). Beides wird protokolliert |
 | Ergebnis vorher (2026-09-03, P-CAN2 Teil A) | Profil A1 (ohne Objekterkennung): rx_over_errors Delta 6674 = rx_errors Delta, bus_error 0, arbitration_lost 0; Verlust 0x200 21,51 %, 0x220 6,33 %, 0x131 0,77 %, 0x210 0,48 %, uebrige 0 %; 0x200 dt max 640 ms. Profil A2 (mit Objekterkennung): rx_over_errors Delta 6001, bus_error 0; Verlust 0x200 27,35 %, uebrige 0 %. Gesamtverlust 3221 bzw. 3282 von 116 400 Frames; Buslast 1,75 %; Bursts >= 3 Frames/1000 us: 16 101 bzw. 13 833, Verlust auf dem jeweils dritten Frame (0x200 hinter 0x130/0x131 bzw. 0x210/0x220). Schluss: Fall 1 — RX-Ueberlauf des MCP2515 am Pi, physikalische Schicht sauber. Host-Last verschiebt den Verlust nur (A2: alles auf 0x200), aendert die Summe nicht. Nebenbefund: 0x200/0x201 kommen tick-quantisiert im 40/60-ms-Wechsel (Median 59,5 ms bei 12 000 Frames/600 s) statt mit 50 ms. Offen im Protokoll: V4 (Widerstand CAN_H–CAN_L), Bit-Timing aus meta.txt |
-| Nachher (MCP2518FD, in K3) | Identische Messung (1)–(2) nach dem Tausch, Profile A1 und A2, Abtastpunkt auf 80 % gesetzt (sample-point 0.8). Abnahme fuer G1 (NFA-19): 0x200 < 0,1 % in beiden Profilen, rx_over_errors Delta 0, bus_error Delta 0 |
-| Ergebnis | P-CAN2 mit beiden Messreihen; Eingang fuer NFA-19 (G1) |
-| Nicht erlaubt | Firmware-Aenderung, Fahrbewegung; Verkabelung nur beim Controllertausch selbst |
+| Teil B in K3 | [AP08](../../validation/AP08/README.md) mit 4.3.0/3.4.1 am SBC-CAN01. A1 ohne und A2 mit Objekterkennung jeweils 600 s. Gleiche Firmware, DBC, Bitzeit, Treiber und Image. Taktüberlagerung der Sender einbeziehen. Für G1 je periodischer ID < 0,1 % Verlust und jeweils Δrx_over_errors = Δbus_error = 0. |
+| Ergebnis | Beide Läufe mit Messaufbau, Bitzeit, Rohdaten, Zählern und Prüfsummen getrennt ausweisen. NFA-19 je 120 s zusätzlich bewerten. Der Nachweis NFA-21 unter Volllast bleibt erforderlich. |
+| Abgrenzung | Die CAN-Erfassung ist passiv. Keine Änderung der Verdrahtung, Firmware oder Controllerkonfiguration zwischen den Profilen. Keine Fahrbewegung. |
 
 ### G0 – K2-Freeze (bestanden am 2026-09-03)
 
-DBC wird getaggt, sobald T-09 bestanden ist und die S-A-Vorher-Messung im P-CAN2 dokumentiert ist. Kein Layout-Vorbehalt: D-01 ist entschieden (MCP2518FD, klassisches CAN 2.0B), CAN FD ist mit TWAI auf dem ESP32-S3 nicht moeglich. Der Tag wartet nicht auf den Controllertausch.
+G0 bleibt mit T-09 und P-CAN2 Teil A abgeschlossen. Der Tag `k2-dbc-v1` und die DBC gelten weiter. Beide XIAO nutzen TWAI mit klassischem CAN.
 
-### K3 – Sensor-ECU ueber CAN, Controllertausch, Back-to-Back, Kommandoquelle, BA-05
+### K3 – Sensor-ECU über CAN, Lastvergleich, Back-to-Back, Kommandoquelle, BA-05
 
 | Feld | Inhalt |
 | --- | --- |
 | Eingangsbedingung | G0 bestanden |
-| Liefergegenstand | MCP2518FD-Breakout am Pi 5 an SPI0 (dieselben sieben Leitungen wie der MCP2515; config.txt: dtoverlay=mcp251xfd,spi0-0,interrupt=<GPIO>,oscillator=<Hz vom Modul>; ip link set can0 up type can bitrate 1000000 sample-point 0.8; Terminierungs-Jumper nur am physischen Busende); S-A-Nachher-Messung; Knoten vehicle_can_gateway (Pi 5, SocketCAN → ROS 2) als eigener Prozess mit erhoehter Prioritaet (nice/chrt) fuer die Empfangsrichtung Sensor-ECU; Back-to-Back-Vergleich CAN vs. micro-ROS je Signal; Heartbeat-Ueberwachung 0x1F0/0x2F0 am Pi; Vorrang der Kommandoquellen: Sicherheitslogik > Joystick > Nav2 > automatisierte Kette. Einziger Publisher auf dem Fahrbefehls-Topic bleibt die Sicherheitslogik (SIA-15); ein Arbiter fuer die uebrigen Quellen, zum Beispiel twist_mux, sitzt vor ihrem Eingang; Pruefung BA-04 mit Raedern am Boden; BA-05 mit der Diagnoseleiter unten eingegrenzt und behoben |
+| Liefergegenstand | P-CAN2 Teil B mit A1 und A2 auf dem vorhandenen MCP2515. Knoten vehicle_can_gateway (Pi 5, SocketCAN → ROS 2) als eigener Prozess mit erhoehter Prioritaet (nice/chrt) fuer die Empfangsrichtung Sensor-ECU; Back-to-Back-Vergleich CAN vs. micro-ROS je Signal; Heartbeat-Ueberwachung 0x1F0/0x2F0 am Pi; Vorrang der Kommandoquellen: Sicherheitslogik > Joystick > Nav2 > automatisierte Kette. Einziger Publisher auf dem Fahrbefehls-Topic bleibt die Sicherheitslogik (SIA-15); ein Arbiter fuer die uebrigen Quellen, zum Beispiel twist_mux, sitzt vor ihrem Eingang; Pruefung BA-04 mit Raedern am Boden; BA-05 mit der Diagnoseleiter unten eingegrenzt und behoben |
 | Noch nicht | Fahrbefehle ueber CAN; micro-ROS als Sensorpfad abschalten |
-| Ausgangsbedingung | IT-10, IT-18 und IT-09 (erweitert) bestanden; BA-04 geklaert; S-A nachher im P-CAN2 |
+| Ausgangsbedingung | IT-10, IT-18 und IT-09 (erweitert) bestanden; BA-04 geklaert; A1 und A2 in P-CAN2 Teil B dokumentiert |
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -417,7 +425,7 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NFA-16, NFA-20 | PF1 | MUSS | CAN-Kommandopfad liefert im Shadow Mode dieselben Sollwerte wie der micro-ROS-Pfad | Sollwertabweichung nach Skalierung, Versatz | NFA-16: <= 1 Quantisierungsstufe; NFA-20: Zeitversatz Median <= 25 ms, 95-Prozent-Quantil <= 60 ms; zusaetzlich im Paket: 0 Quantisierungsschritte in >= 99,9 % der Ticks, Frameverlust < 0,1 % | Schattenbetrieb neuer Funktion vor Freigabe | L1 Abschnitt 12 (der Fahrbefehl fehlt dort noch als Signal, in K4 nachzutragen), amr_vehicle.dbc, NFA-01; Hardware-Zeitstempel des MCP2518FD nutzen (Treiberstand mcp251xfd pruefen) | IT-10 (can_shadow_test) |
+| NFA-16, NFA-20 | PF1 | MUSS | CAN-Kommandopfad liefert im Shadow Mode dieselben Sollwerte wie der micro-ROS-Pfad | Sollwertabweichung nach Skalierung, Versatz | NFA-16: <= 1 Quantisierungsstufe; NFA-20: Zeitversatz Median <= 25 ms, 95-Prozent-Quantil <= 60 ms; zusaetzlich im Paket: 0 Quantisierungsschritte in >= 99,9 % der Ticks, Frameverlust < 0,1 % | Schattenbetrieb neuer Funktion vor Freigabe | L1 Abschnitt 12 (der Fahrbefehl fehlt dort noch als Signal, in K4 nachzutragen), amr_vehicle.dbc, NFA-01; gemeinsame monotone Pi-Uhr für beide Empfangswege, Messunsicherheit und SPI-Anteil dokumentieren. Bei unzureichender Auflösung bleibt der Nachweis offen | IT-10 (can_shadow_test) |
 | SIA-19 | PF1 | MUSS | E2E-Fehler (CRC, Counter-Sprung, Wiederholung) werden erkannt; im Shadow Mode nur gezaehlt, keine Fahrreaktion | Erkennungsrate bei Fehlerinjektion | 100/100 injizierte Fehler erkannt; 0 Fahrreaktionen | E2E-Fehlererkennung | SA-19 | T-14 (can_e2e_test) |
 | SIA-17 | PF1 | MUSS | In CAN_SHADOW wird der Ausfall des CAN-Fahrbefehls nur protokolliert. Nur in CAN_PRIMARY fuehrt er zu FAILSAFE mit PWM null ohne Rampe. | Alter des aktiven Befehls, Zeit bis zur Abschaltung | CAN_PRIMARY 300 ms (D-05), SERIAL_REFERENCE und CAN_SHADOW seriell 500 ms. Endpunkte nach L1 Abschnitt 13.5 | Sollwertueberwachung | SIA-04, SIA-11, SIA-17 | T-15 im Schattenbetrieb, IT-11 in K5 |
 | SIA-20 | PF1 | MUSS | alive_counter und crc8 der Kommandoframes werden ausschliesslich im Gateway-Prozess (vehicle_can_gateway, erhoehte Prioritaet) erzeugt; die Bedien- und Leitstandsebene liefert nur Sollwerte | Herkunft des Zaehlers; Verhalten bei blockierter Bridge | Bei kuenstlich blockierter dashboard_bridge (5 s) laeuft der alive_counter lueckenlos weiter; keine SIA-04-Ausloesung durch UI-Last. Inhalt der Frames waehrend der Blockade nach SIA-21 | Gateway-/VCU-Alive-Counter statt Infotainment | BA-05, SA-19, SA-21, SIA-21 | T-14, IT-10 |
@@ -589,7 +597,7 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 | SA-21 | T-09, SV-04 | PF1 | K2, K6 | G0, Z1 | DBC, P-CAN3 | Offen · Telegramm spezifiziert. Senden und Empfang mit Zaehler und Pruefsumme im System belegen. |
 | NFA-15 | T-10 | PF1 | K3 | G1 | P-CAN2 | Offen · A1 nach [AP06](bericht-ap06.md) maximal 0,2566 % auf 0x131. In A2 und mit aktueller Firmware die 20 % je ID prüfen. |
 | NFA-16 | IT-10 | PF1 | K3, K4 | G1, G2 | P-CAN2, P-CAN3 | Offen · [IT-10](bericht-ap07.md) mit getrennten Spuren und identischen Quellzyklen am Pi nachweisen. |
-| NFA-19 | T-10 | PF1 | K3 | G1 | P-CAN2 | Beleg · K2b, 27.12.2026, Profil A1, 0 % je ID. G1 wartet auf A2 und NFA-21. |
+| NFA-19 | T-10 | PF1 | K3 | G1 | P-CAN2 | Beleg · K2b, 27.12.2026, Profil A1, 0 % je ID. G1 erfordert A1 und A2 am aktuellen Stand und NFA-21. |
 | NFA-20 | IT-10 | PF1 | K3, K4 | G1, G2 | P-CAN2, P-CAN3 | Offen · Zeitversatz desselben Messzyklus mit Median und p95 nach Abschnitt 12.4 auswerten. |
 | NFA-21 | IT-09 | PF1 | K3 | G1 | P5, Lastprofil | Offen · Bedienung unter Volllast mit Heartbeat, Totmann und 6000 zugeordneten Servo-Sollwerten pruefen. |
 | SA-15 | T-10 | PF1 | K3 | G1 | P-CAN2 | Offen · `/can/health` lokal mit 2 Hz. Busfehler und Alter je ID mit mindestens 1 Hz am Fahrzeug prüfen. |
@@ -646,7 +654,7 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 | Gate | Vor Paket | Kriterium | Bei Nichtbestehen |
 | --- | --- | --- | --- |
 | G0 | K2-Freeze | T-09 bestanden; S-A-Vorher-Messung im P-CAN2 | DBC bleibt Entwurf ohne Tag; MZ2 startet trotzdem gegen den Entwurf |
-| G1 | K4 | NFA-19 mit < 0,1 % ueber 10 min (T-10) und NFA-21 (IT-09 erweitert) erfuellt | K4 blockiert; K3-Ergebnisse und MZ2 unberuehrt |
+| G1 | K4 | T-10 auf dem MCP2515 in A1 und A2 gemäß Abschnitt 4 und NFA-21 (IT-09 erweitert) erfuellt | K4 blockiert; K3-Ergebnisse und MZ2 unberuehrt |
 | G2 | K5 | IT-10, T-14, T-15 bestanden; SIA-15 in K3 nachgewiesen (IT-18) | K5 blockiert; Shadow Mode bleibt aktiv zur Datensammlung |
 | G3 | K6 | IT-02, IT-03, IT-06 ueber CAN mit L1-Schwellwerten | Betrieb sperren, Ursache untersuchen, bewusste Rueckkehr nach L1 Abschnitt 13 (SIA-16) |
 | G4 | K10 | T-13 bestanden; K8a und K6 abgeschlossen | K10 verschoben; Kette laeuft weiter mit Simulator |
@@ -669,13 +677,19 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 
 ## 8 Entscheidungen
 
-**Einordnung D-01.** Der Tausch ist beschlossen und noch nicht vollzogen. K2b ersetzt die Brueckenmessung `A1-B2`. Profil A1 wurde am 27.12.2026 auf dem MCP2515 mit 4.3.0 und 3.3.0 gemessen. Ein A2-Lauf auf dem vorhandenen Controller vor dem Umbau ist ein Vorschlag. Er hebt D-01 nicht auf. Ein A1-Ergebnis gilt nur fuer seinen Messstand.
+<a id="d01"></a>
 
-### 8.1 Entschieden (D-01, D-02 und D-05 am 2026-09-03, D-06 und D-11 am 2026-12-26)
+**D-01 · Der MCP2515 bleibt im Fahrzeug.** Die Festlegung vom 27.12.2026 ersetzt den Tauschbeschluss vom 03.09.2026. Für K3 und G1 entfallen Kauf und Einbau des MCP2518FD. Der SBC-CAN01 bleibt am Pi 5, beide XIAO behalten TWAI und SN65HVD230.
+
+**Messgrundlage.** Im September stiegen die Überlaufzähler in A1 und A2 um 6 674 bzw. 6 001. Nach Einführung des DBC-Sendeplans belegte [K2b](../../validation/P-CAN2/20261227_1605_K2b/README.md) in A1 alle 126 000 Sollzyklen der zwölf periodischen Kennungen in 600 s. Beide Fehlerzähler blieben unverändert. Das gilt für 4.3.0/3.3.0 ohne Objekterkennung. K2b ersetzt die frühere Brückenmessung `A1-B2`.
+
+**Wann neu bewerten?** Bei reproduzierbaren Verlusten oder Überläufen zuerst Sendeplan, Taktüberlagerung, SPI, Hostlast und Bitzeit prüfen. D-01 nur bei belegter Empfangsgrenze, unzureichender Zeitauflösung oder nachgewiesenem zusätzlichem Bedarf etwa durch Radar erneut vorlegen. Ein Fehler im Bedienpfad allein begründet keinen Controllerwechsel. Jede Änderung des Controllers oder der Bitzeit erfordert neue Vergleichsläufe. Bis zu deren Bewertung gelten die Ergebnisse nur für den jeweils gemessenen Aufbau.
+
+### 8.1 Entschieden (D-01 am 27.12.2026 aktualisiert, D-02 und D-05 am 03.09.2026, D-06 und D-11 am 26.12.2026)
 
 | ID | Entscheidung | Begruendung (Daten → Regel → Schluss) | Wirkung |
 | --- | --- | --- | --- |
-| D-01 | MCP2518FD-Breakout an SPI0 des Pi 5 (kein HAT), klassisches CAN 2.0B, 1 Mbit/s, Abtastpunkt 80 % auf allen Knoten | Radar-Objektliste = Burst bis 8 Frames (ca. 1 ms); MCP2515 hat 2 RX-Puffer und verlangt Abholung alle ca. 260 us; MCP2518FD hat 31 FIFOs und Hardware-Zeitstempel. Buslast (2 %) war nie das Problem. CAN FD scheidet aus, weil TWAI nur CAN 2.0 spricht; HAT scheidet aus wegen Hailo-8L/M.2. **Bestaetigt durch S-A vorher 2026-09-03 (Fall 1):** rx_over_errors Delta 6674 (A1) / 6001 (A2) je 10 min, bus_error 0, Verlust auf dem dritten Frame im Burst, 0x200 21,5 / 27,4 %. Umfang: genau 1 Modul am Pi; ESP32 behalten TWAI (Pinbudget +3 je Knoten nicht vorhanden, Bestandsfirmware inkl. Notstopppfad bliebe sonst nicht unangetastet) | G0, S-A, K3; SA-20 nur noch innerhalb eines Senders |
+| D-01 | SBC-CAN01 mit MCP2515 am Pi 5 beibehalten, klassisches CAN mit 1 Mbit/s. MCP2518FD nur als Option bei gemessenem Bedarf. | [K2b und Kriterien für eine Neubewertung](#d01). G1 bleibt bis zum Nachweis beider Profile und NFA-21 offen. | S-A, K3, G1, Messzeitbasis, spätere Erweiterungen |
 | D-02 | Dritter XIAO ESP32-S3 als Radar-ECU, reiner CAN-Knoten, Objektliste ueber CAN | Drive-ECU 11/11 Pins, Sensor-ECU >= 7/11; Radar braucht 5. Alle USB-Ports belegt → Knoten ohne USB, Versorgung aus 5-V-Rail, Flashen am Laptop. Entspricht dem Kfz-Muster Radarsteuergeraet mit Objektliste | K2 (Node RADAR_ECU, 0x300 ff.), S-B, K10 |
 | D-05 | Timeout des CAN-Kommandos im Modus `CAN_PRIMARY`: 300 ms. Entschieden in K1 am 2026-09-03 (Arbeitsplan K0–K2, K1.4), hier nachgetragen am 2026-12-25 | Der Fahrbefehl kommt zyklisch mit 50 Hz; 15 ausbleibende Nachrichten in Folge gelten als Ausfall der Quelle. Der Wert liegt unter dem Failsafe-Timeout von 500 ms, damit der schnellere Pfad schneller abgesichert ist (L1 Abschnitt 13.3) → 300 ms. Bestaetigung mit den Ankunftsluecken von 0x400 aus dem Modus `CAN_SHADOW` in K4 | Abschnitt 4; L1 SIA-17 und NFA-18 mit Abschnitt 13.5 |
 | D-06 | ID-Vergabe: Es gelten die Kennungen der Anforderungsliste L1. Die doppelt belegten Kennungen dieses Plans sind zusammengelegt oder neu nummeriert (Abschnitt 1.7). Neue Kennungen vergibt nur noch L1 | L1 und dieser Plan hatten ab FA-18, NFA-13, SA-11, SIA-11, T-10 und IT-11 dieselben Nummern verschieden belegt; nach Annahme A3 gelten die Kennungen aus K1 → Plan umbenannt, neue Anforderungen und Testfaelle in L1 v1.10 aufgenommen. Freigegeben am 2026-12-26 (VZ-2) | Alle Tabellen |

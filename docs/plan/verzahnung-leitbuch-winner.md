@@ -6,17 +6,17 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Verzahnungsdokument (Planung): ordnet Leitbuch, Anforderungsliste, Phasenplan, Entwicklungsumgebung und Weiterbildungsplan einander zu |
-| Version | 1.22 (Entwurf) |
+| Version | 1.23 (Entwurf) |
 | Datum | 2026-12-27 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent; Abschnitt 3 freigegeben am 2026-12-25, Freigabe des uebrigen Dokuments offen) |
-| Projektstand | Basis `86cebc8` mit Korrekturen AP00 bis AP07 am 27.12.2026. Zuletzt geflasht wurden 4.3.0 und 3.4.1. Die CAN-Messung K2b lief mit 4.3.0 und 3.3.0 unter ROS 2 Jazzy. |
-| Bezug | `docs/anforderungsliste-L1.md` (v1.17), `docs/plan/phasenplan-v2.md` (v2.10), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.17), Orientierung zum Winner-Handbuch in der Fachbibliothek |
+| Projektstand | Basis `86cebc8` mit Korrekturen AP00 bis AP07 am 27.12.2026. Die lokale Vorbereitung von AP08 baut auf `334a0e2` auf. Zuletzt geflasht wurden 4.3.0 und 3.4.1. Die CAN-Messung K2b lief mit 4.3.0 und 3.3.0 unter ROS 2 Jazzy. |
+| Bezug | `docs/anforderungsliste-L1.md` (v1.17), `docs/plan/phasenplan-v2.md` (v2.11), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.18), Orientierung zum Winner-Handbuch in der Fachbibliothek |
 | Abgrenzung | Neues Dokument. Der Lernplan `Verzahnung-Winner-AMR.md` mit den Transferpaketen, den `transfer/auftrag-k7v.md` und `docs/plan/bericht-k7v-phase0.md` zitieren, liegt nicht im Repository und lag bei der Erstellung nicht vor. Seine Kennungen (O6, A1/A3/A4, T1) werden hier weder verwendet noch neu vergeben |
 | Zweck | Eine Stelle, an der steht, welche Unterlage wofuer gilt, welches Winner-Kapitel zu welcher Stufe der Funktionskette, welchem Ausbaupaket und welcher Anforderung gehoert und in welcher Reihenfolge gelesen wird. Liefert die Kapitelzuordnung, auf die Annahme A4 des Phasenplans verweist |
 
 ## 1 Ergebnis in Kuerze
 
-- **Projektziel.** Autonomes Fahren im Raum nach Winner (2025). Der KLT dient als Intralogistikbeispiel. Die Station dient nur der Andockuntersuchung und hat keine Ladefunktion. Die Kurzform Winner (2025) bezieht sich auf die korrigierte Publikation der vierten Auflage von 2024. [Fundstellen und Zuordnung der Pruefungen](bericht-ap05.md#winner).
+- **Projektziel.** Autonomes Fahren im Raum nach Winner (2024). Der KLT dient als Intralogistikbeispiel. Die Station dient nur der Andockuntersuchung und hat keine Ladefunktion. Der Kurzbeleg nennt das Erscheinungsjahr der vierten Auflage. Die Korrektur erschien 2025. [Fundstellen und Zuordnung der Pruefungen](bericht-ap05.md#winner).
 - **Rahmen.** Das V-Modell aus Winner, Kapitel 4, ordnet die Unterlagen: Die Anforderungsliste L1 steht oben, Zielarchitektur und CAN-Signaldatenbank in der Mitte, der Quelltext unten. Auf gleicher Hoehe steht rechts der Test. Der Phasenplan legt die Reihenfolge fest und gehoert zu keiner Ebene (Abschnitt 3).
 - **Funktionskette.** Neun der zwoelf Projektstufen aus Z2 sind inhaltlich Abb. 20.1 zugeordnet. Die englische Stufenfolge ist eine Arbeitsgliederung (VZ-8). Environment, Trajectory Control und Vehicle sind ueber andere Kapitel zugeordnet. Jede Stufe hat jetzt Kapitel, Seiten, Paket und Anforderungen (Abschnitt 4).
 - **Lernweg.** Gelesen wird in der Reihenfolge der naechsten Projektschritte, nicht in Buchreihenfolge (Abschnitt 5).
@@ -29,11 +29,11 @@ Jede Unterlage hat genau eine Aufgabe:
 | Unterlage | Ort | Aufgabe | Stand |
 | --- | --- | --- | --- |
 | Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.17 vom 27.12.2026. 33 von 91 erfuellt, davon 27 von 70 MUSS |
-| Phasenplan v2 | `docs/plan/phasenplan-v2.md` | Reihenfolge der Ausbaupakete K0–K10 in zwei Makrozyklen, Gates G0–G4 | v2.10 vom 2026-12-27: Stand je Paket in Abschnitt 3.1; K0, K1 und K2 abgeschlossen; Vorarbeiten K7-V umgesetzt, Referenzaufnahmen und Tag `k7v-refbags-v1` offen; K3 bis K10 seit dem 21.12.2026 zurueckgestellt, daraus vorgezogen nur der CAN-Sendeplan |
+| Phasenplan v2 | `docs/plan/phasenplan-v2.md` | Reihenfolge der Ausbaupakete K0–K10 in zwei Makrozyklen, Gates G0–G4 | v2.11 vom 2026-12-27: Stand je Paket in Abschnitt 3.1; K0, K1 und K2 abgeschlossen; Vorarbeiten K7-V umgesetzt, Referenzaufnahmen und Tag `k7v-refbags-v1` offen; K3 bis K10 seit dem 21.12.2026 zurueckgestellt, daraus vorgezogen nur der CAN-Sendeplan |
 | Hardware, Software und Nachweise | `docs/reference/hardware-software.md` | Verbauter Stand, Versionen, aktuelle und fruehere Messwerte | 2026-12-27 |
 | ARM64-Dokument | `amr-fahrzeuglabor/amr-simulation/AMR-Mac-Lyrical-Start/`, lokal neben dem Repository | Entwicklungsumgebung, Umstieg auf Lyrical, Wartungsfristen bis 2031 | Stand 25.12.2026 |
 | Lyrical-Mac-Arbeitsplan | ebenda | Aufbau des Mac-Labors | 20.12.2026; laut To-do-Liste 1.6 abgeschlossen, gilt damit als Nachweis und nicht mehr als Anleitung |
-| To-do-Liste Lyrical und ARM64 | ebenda | Laufende Aufgaben und Freigaben | Version 1.17 vom 27.12.2026 |
+| To-do-Liste Lyrical und ARM64 | ebenda | Laufende Aufgaben und Freigaben | Version 1.18 vom 27.12.2026 |
 | Weiterbildungsplan Systementwicklung | ausserhalb des Repositorys | Lernweg in zehn Etappen und Abschlussprojekt | Ausgabe 6 vom 25.12.2026 |
 | Winner-Handbuch mit Orientierung | Fachbibliothek, ausserhalb des Repositorys | Leitbuch: Begriffe, Verfahren, Lernplan mit 46 Lernbloecken | Orientierung liegt vor, Kapitel 14 ist bearbeitet |
 
@@ -160,6 +160,20 @@ Die Orientierung zum Winner-Handbuch ordnet ihre 46 Lernbloecke (LB) nach der Wi
 
 Die Zeilen 5 bis 9 gelten erst, wenn die zurueckgestellten Pakete wieder aufgenommen werden. Die Reihenfolge ist ein Vorschlag dieses Dokuments.
 
+### 5.1 Vom Messwert zur Manoeverwahl
+
+**Beispiel aus dem Fahrzeuglabor.** Der AMR erreicht auf dem Weg zum KLT-Ziel eine Kreuzung. Ein anderer Wagen quert den Gang. Die Leitfrage ist, ob der AMR warten oder ausweichen soll. Der KLT beschreibt den Auftrag. Bewertet wird die autonome Fahrt im Raum.
+
+| Lernquelle | Konkrete Aufgabe | Woran sich das Ergebnis pruefen laesst |
+|---|---|---|
+| Schaffranek | Knoten und gewichtete Kanten fuer den Gangplan modellieren. Die Bewegung aus verrauschten Messungen mit einem Kalman-Filter schaetzen. | Rohdaten und Schaetzung mit derselben unabhaengigen Referenz vergleichen. Zeitstempel und Einheiten beibehalten. |
+| ACDC, Einheiten 02 bis 05 | Objekte erkennen, Fahrzeugpose bestimmen, Beobachtungen derselben Spur zuordnen und Bewegung an die Fahrzeugfuehrung uebergeben. | Stimmen Bezugssystem, Alter und Herkunft der Beobachtung zum Entscheidungszeitpunkt? |
+| AMR-Fahrzeuglabor | Die Messwege mit [AP08](bericht-ap08.md) pruefen. | IT-10 belegt zugeordnete Messzyklen, IT-18 den Vorrang bei der Befehlsauswahl. T-07 und IT-08 haben unterschiedliche Endpunkte. |
+| Spieker, Fischer und Stiller in Winner u. a. (2024), Kap. 42.4.5, S. 1174–1175 | Zulaessige Handlungsoptionen mit einer nachvollziehbaren Kostenfunktion vergleichen. | Fuer den AMR Wartezeit und Umweg gegenueberstellen. Der Sicherheitsstopp bleibt vorrangig. |
+| Botsch und Utschick (2020) | Bei beweglichen Hindernissen Ort und Zeit entlang der Trajektorie gemeinsam betrachten. | Ist die Kreuzung zu dem Zeitpunkt frei, zu dem der AMR sie erreichen wuerde? Bei geaenderter Objektbewegung neu bewerten. |
+
+[Quellen, Druckseiten und Abgrenzung des Beispiels](bericht-ap08.md#lernweg). Die beiden letzten Zeilen beschreiben die fachliche Uebertragung. AP08 erbringt noch keinen Fahrnachweis fuer diese Situation.
+
 ## 6 Abweichungen und offene Punkte
 
 Die Kennung VZ gilt nur in diesem Dokument. Stand der Befunde: 2026-12-26.
@@ -234,18 +248,20 @@ Version 1.21 (2026-12-27). Bezug auf L1 v1.16 und Phasenplan v2.9 zum lokalen AP
 
 Version 1.22 (2026-12-27). AP05 gleicht L1 v1.17, Phasenplan v2.10, To-do-Liste 1.17 und die korrigierte Ausgabe des Leitbuchs ab. VZ-15 klaert die Messdefinition. Fuer FA-13 fehlt weiterhin die vollstaendige Zuordnung der Messdaten gemaess AP04.
 
+Version 1.23 (2026-12-27). Phasenplan v2.11 und To-do-Liste 1.18 fuehren den MCP2515 als Bestand fuer K3 und G1. Der Netzteilbetrieb mit abgeklemmtem Akku umfasst nach J5 auch kabelgebundene Fahrversuche. Kurzbeleg des Leitbuchs nach Erscheinungsjahr 2024.
+
 ## 8 Bezugsdokumente und Quellen
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
 | L1 | Anforderungsliste L1 v1.17, 2026-12-27 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
-| PLAN | Phasenplan v2.10, 2026-12-27 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
+| PLAN | Phasenplan v2.11, 2026-12-27 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
 | IST | `docs/reference/hardware-software.md`, 2026-12-27 | Messstaende und Grenzen der Fahrzeugnachweise. Lokale Pruefungen je AP im zugehoerigen Bericht |
 | PR1 | `planung/testanleitung_pr1_100hz.md` | Messwerte vom 24. und 25.12.2026 |
 | K7-V | `transfer/auftrag-k7v.md`, `docs/plan/bericht-k7v-phase0.md` | Bezug auf den Lernplan, Befund B-V8, Winner 20.2.5 und 47.3.1 |
 | ZIEL | `docs/architecture/zielarchitektur.md`, `planung/roadmap.md`, `planung/DoD-checkliste-phasen.md` | Radaranbindung ueber SPI3 |
 | DBC | CAN-Signaldatenbank (`hardware/can-bus/amr_vehicle.dbc`) | Knoten RADAR_ECU, Kennungen 0x300 bis 0x308 und 0x3F0 |
-| TODO | To-do-Liste Lyrical und ARM64, Version 1.17, 2026-12-27 (ausserhalb des Repositorys) | Zurueckstellung K3 bis K10, Stand des Mac-Labors, OP-13 im Akku- und Netzteilbetrieb |
+| TODO | To-do-Liste Lyrical und ARM64, Version 1.18, 2026-12-27 (ausserhalb des Repositorys) | Zurueckstellung K3 bis K10, Stand des Mac-Labors, OP-13 im Akku- und Netzteilbetrieb |
 | WBP | Weiterbildungsplan Systementwicklung, Ausgabe 6, 2026-12-25 (ausserhalb des Repositorys) | Etappen 05, 06, 08, 09 und 10, Abschlussprojekt |
 | ORIENT | Orientierung zum Winner-Handbuch (Fachbibliothek, ausserhalb des Repositorys) | Lernbloecke LB 1 bis LB 46 |
 | WINNER | Winner, H.; Dietmayer, K. C. J.; Eckstein, L.; Jipp, M.; Maurer, M.; Stiller, C. (Hrsg.): Handbuch Assistiertes und Automatisiertes Fahren. 4. Aufl. Wiesbaden: Springer Vieweg, 2024, korrigierte Publikation 2025. DOI 10.1007/978-3-658-38486-9 | Leitbuch. Kapitel nach `INDEX.md` der Fachbibliothek. Ausgabe, Erratum und ausgewaehlte Stellen am 27.12.2026 im Original geprueft |

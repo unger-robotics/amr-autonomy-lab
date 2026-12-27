@@ -86,7 +86,7 @@ def test_missing_or_duplicate_row(
         ("l1", "\n| Testfall-ID |", "\n| Eintrag |", "Drei Testgruppen"),
         (
             "l1",
-            "Phasenplan 2.10, Abschnitt 6.2",
+            "Phasenplan 2.11, Abschnitt 6.2",
             "Phasenplan 2.9, Abschnitt 6.2",
             "Phasenplan-Version",
         ),
@@ -109,7 +109,7 @@ def test_missing_or_duplicate_row(
         ("l1", "| Erfuellt | 33 | 27 |", "| Erfuellt | 34 | 27 |", "Statustabelle"),
         ("l1", "| Summe | 91 | 70 |", "| Summe | 91 | 69 |", "Statustabelle"),
         ("guide", "33 von 91 erfuellt", "41 von 91 erfuellt", "Statusbezug"),
-        ("guide", "| PLAN | Phasenplan v2.10,", "| PLAN | Phasenplan v2.9,", "Version"),
+        ("guide", "| PLAN | Phasenplan v2.11,", "| PLAN | Phasenplan v2.9,", "Version"),
         ("setup", "pid_tuning =", "other_name =", "T-03 hat keinen"),
     ],
 )
@@ -130,10 +130,10 @@ def test_inconsistent_cell(
 
 def test_external_version(inventory: trace.Inventory) -> None:
     """Prüfe bei lokaler Angabe Version und Zahlen, ohne die private Liste zu kopieren."""
-    todo = 'version: "1.17"\nL1 1.17 meldet 33 von 91 erfüllt, davon 27 von 70 MUSS. Phasenplan 2.10 und Verzahnung 1.22 lokal.'
+    todo = 'version: "1.18"\nL1 1.17 meldet 33 von 91 erfüllt, davon 27 von 70 MUSS. Phasenplan 2.11 und Verzahnung 1.23 lokal.'
     trace.check(inventory, todo)
     with pytest.raises(ValueError, match="To-do-Version"):
-        trace.check(inventory, todo.replace("1.17", "1.1", 1))
+        trace.check(inventory, todo.replace("1.18", "1.1", 1))
     with pytest.raises(ValueError, match="Stand der lokalen"):
         trace.check(inventory, todo.replace("27 von 70", "31 von 70"))
 

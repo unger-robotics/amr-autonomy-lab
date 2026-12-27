@@ -1,6 +1,6 @@
 # AMR Autonomy Lab · Arbeitsplan für die Korrekturen
 
-**Arbeitsstand 1.8 · 27.12.2026 · [AP00](bericht-ap00.md), [AP01](bericht-ap01.md), [AP02](bericht-ap02.md), [AP03a–c](bericht-ap03.md), [AP04](bericht-ap04.md), [AP05](bericht-ap05.md), [AP06](bericht-ap06.md) und [AP07](bericht-ap07.md) lokal geprüft · AP03d offen · AP08 nicht begonnen · Keine Fahrfreigabe**
+**Arbeitsstand 1.9 · 27.12.2026 · [AP00](bericht-ap00.md), [AP01](bericht-ap01.md), [AP02](bericht-ap02.md), [AP03a–c](bericht-ap03.md), [AP04](bericht-ap04.md), [AP05](bericht-ap05.md), [AP06](bericht-ap06.md) und [AP07](bericht-ap07.md) lokal geprüft · AP03d offen · [AP08](bericht-ap08.md) lokal vorbereitet · AP09 nicht begonnen · Keine Fahrfreigabe**
 
 Ausgangsprüfung lokal im Nachbarprojekt `amr-auswertung/AMR-Pruefung-86cebc8` mit Prüfbericht, Prüfmatrix und Gegenproben. [GitHub-Stand 86cebc8](https://github.com/unger-robotics/amr-autonomy-lab/tree/86cebc81fe613c2ecda03ffcf2b67021431beaa2)
 
@@ -32,12 +32,12 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 | ☑ [AP05](#ap05) | P1 | L1, Paketmatrix, Gates, Projektgrenze, B5/B8 | AP00, Ergebnisse AP01–04 einarbeiten | [Abgleich lokal bestanden](bericht-ap05.md) mit [Prüfplan](pruefplan-ap05.md). Fahrzeugnachweise bleiben offen. |
 | ☑ [AP06](#ap06) | P1 | DBC, IT-08 und T-10, B3/B8 | AP00, gültiger Sendeplan | [Lokale Prüfung bestanden](bericht-ap06.md), [118 Signale abgeglichen](can-signale-ap06.md). SA-10 teilweise umgesetzt. |
 | ☑ [AP07](#ap07) | P1 | IT-10 und Diagnose, B6 | AP03a–c, AP06 und vereinbarte Signaldefinitionen | [Auswertung und Diagnose lokal geprüft](bericht-ap07.md). Fahrzeugmessung offen. |
-| ☐ [AP08](#ap08) | P1 | K3 und G1 belegen, B1–B8 | AP01–07 im benötigten Umfang, K3 wieder aufgenommen | Getrenntes Urteil über K3 und G1 |
+| ☐ [AP08](#ap08) | P1 | K3 und G1 belegen, B1–B8 | AP01–07 im benötigten Umfang, K3 wieder aufgenommen | [Messwerkzeuge lokal geprüft](bericht-ap08.md). K3 und G1 am Fahrzeug getrennt offen. |
 | ☐ [AP09](#ap09) | P2 | K4 und G2, B3/B5–B7 | K3 abgeschlossen und G1 bestanden | CAN-Schattenpfad geprüft, ohne Motorwirkung |
 | ☐ [AP10](#ap10) | P2 | K5, G3 und K6, B2/B4/B5/B7/B8 | G2, getrennte Freigaben je Stufe | Wirksamer CAN-Betrieb und Systemnachweis Z1 |
 | ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | Umfang und Nachweis der Funktionskette ausgewiesen |
 
-**Arbeitsgrenzen.** AP00–07 betreffen zunächst die lokale Vorbereitung mit Testdaten. Projektarbeiten, die bereits zu einem zurückgestellten K-Paket gehören, warten auf dessen Wiederaufnahme. AP03 trennt die Klärung am Schreibtisch von der späteren Hardwareabnahme. OP-13 bleibt für den Akkubetrieb offen. Der dokumentierte Sonderfall Labornetzteil mit abgeklemmtem Akku ersetzt keine Fahrfreigabe. Prüfstand, Bodenversuche, J5, Firmwarewechsel sowie Beschaffung sind eigene Entscheidungen.
+**Arbeitsgrenzen.** AP00–07 sind lokal bearbeitet. AP08 ist auf die lokale Messvorbereitung mit Testdaten begrenzt. Projektarbeiten, die bereits zu einem zurückgestellten K-Paket gehören, warten auf dessen Wiederaufnahme. AP03 trennt die Klärung am Schreibtisch von der späteren Hardwareabnahme. OP-13 bleibt für den Akkubetrieb offen. Der Betrieb am Labornetzteil mit abgeklemmtem Akku umfasst nach J5 auch kabelgebundene Fahrversuche. Prüfstand, Bodenversuche, J5, Firmwarewechsel sowie Beschaffung sind eigene Entscheidungen.
 
 <a id="ap00"></a>
 
@@ -184,7 +184,7 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 - **Matrixprüfung.** Auf der Referenz müssen 16 fehlende eindeutige IDs, davon zehn MUSS, sichtbar werden. Nach Korrektur sind alle 43 Ausbauanforderungen einschließlich Mehrfachzuordnung enthalten. Für jede der 70 MUSS-Anforderungen ist ein geeigneter Nachweis oder eine begründete offene Aufgabe sichtbar. Eine bewusst entfernte Zuordnung und eine doppelte ID müssen die Prüfung scheitern lassen.
 - **Testverzeichnis.** 38 Testfälle aus 21 + 12 + 5 von den 33 registrierten Programmen unterscheiden. T-03 und IT-01 zuordnen oder als Hilfsmittel erklären. Für NFA-08 und SIA-10 eine Test-ID oder einen nachvollziehbaren Inspektionsnachweis festlegen. Keine neuen L1-IDs im Arbeitsplan vergeben.
 - **Versionsprüfung.** Status aus den 91 Einzelzeilen ableiten. Die früheren Stände mit 39 und 41 erfüllten Anforderungen mit Datum kennzeichnen. Git-Stand, geflashte Version und Messergebnis separat führen. Die Verweise auf To-do 1.7/1.16, frühere Startprobleme und den tatsächlichen Publisher-Umfang der CAN-Brücke korrigieren. Die lokale To-do-Liste bleibt außerhalb des Repositorys.
-- **Projektziel vom Auftraggeber am 27.12.2026 geklärt.** Im Mittelpunkt steht das autonome Fahren im Raum nach [Winner (2025)](bericht-ap05.md#winner). Der Kleinladungsträger ist ein Beispiel aus der industriellen Intralogistik. Die Dockingstation dient ausschließlich zur Untersuchung des Andockens und hat keine Ladefunktion. Für Z1 und Z2 entfällt eine zusätzliche Abnahme des KLT-Transports.
+- **Projektziel vom Auftraggeber am 27.12.2026 geklärt.** Im Mittelpunkt steht das autonome Fahren im Raum nach [Winner (2024)](bericht-ap05.md#winner). Der Kleinladungsträger ist ein Beispiel aus der industriellen Intralogistik. Die Dockingstation dient ausschließlich zur Untersuchung des Andockens und hat keine Ladefunktion. Für Z1 und Z2 entfällt eine zusätzliche Abnahme des KLT-Transports.
 
 **Ergebnis.** [Prüfbericht AP05](bericht-ap05.md). Die Prüfung bestätigt die früheren 16 fehlenden IDs, darunter zehn MUSS. Nach dem Abgleich fehlen keine mehr. Die 70 MUSS haben jeweils einen Beleg, einen dokumentierten Fehlschlag oder einen offenen Prüfauftrag. Die Ergänzungen zu G1–G4 bleiben Vorschläge.
 
@@ -246,9 +246,13 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 | G1, T-10 und P-CAN2 | A1 ohne und A2 mit Objekterkennung jeweils 600 s. Je periodischer ID < 0,1 % Verlust. Zuwachs von `rx_over_errors` und `bus_error` jeweils null. NFA-19 je 120-s-Fenster separat ausweisen. Ungünstige Taktüberlagerung der Sender einbeziehen. |
 | G1, BA-05, IT-09 und NFA-21 | Objekterkennung, MJPEG mit Overlay, Gemini und Bedienung gleichzeitig nachgewiesen. Befehlslatenz < 300 ms, Heartbeat ≥ 5 Hz ohne Lücke > 500 ms, Totmannreaktion < 500 ms in separaten Ausfallfällen. Servoempfang am Steuergerät mit 10 Hz über 600 s und 6 000 zugeordneten Sollwerten nachweisen. |
 
-**D-01.** Der Phasenplan sieht den MCP2518FD vor. Die lokale To-do-Liste möchte den Wechsel nach A2 entscheiden. **Vorschlag** ist eine A2-Vergleichsmessung mit dem vorhandenen MCP2515 und die anschließende dokumentierte Entscheidung über Lastreserve, Zeitstempel und Radarbedarf. Bei Bestätigung des Wechsels A1/A2 auf der Zielhardware wiederholen. Bei Verzicht D-01, K3, P-CAN2-B und K4 konsistent ändern. Eine geänderte Bitzeit als Einflussgröße dokumentieren.
+**[D-01](phasenplan-v2.md#d01).** Der SBC-CAN01 mit MCP2515 bleibt im Einsatz. K2b belegt 600 s ohne Verlust mit dem DBC-Sendeplan in A1. Für P-CAN2-B A1 und A2 mit dem aktuellen Firmwarepaar auf demselben Controller prüfen. Ein MCP2518FD kommt erst bei konkretem Messbefund erneut zur Entscheidung. G1 erfordert die vollständigen Lastnachweise.
+
+**Versorgung.** Prüfstand und nach J5 auch kabelgebundene Fahrversuche sind am Labornetzteil mit abgeklemmtem Akku vorgesehen. OP-13 betrifft den Akku. Für die langen Leitungen Spannung am Fahrzeug und Netzteil unter Last sowie freien Kabelweg und Zug dokumentieren. Die lokale Vorbereitung umfasst keine Fahrt.
 
 **Ausgang.** G1 bewertet T-10 und das erweiterte IT-09. Für den Einstieg in K4 zusätzlich den vollständigen K3-Abschluss mit IT-10, IT-18, BA-04, BA-05 und dokumentierter Controllerentscheidung verlangen. Offene Pflichtbelege blockieren den Übergang. Der historische USB-Pufferbefund schließt NFA-21 nicht.
+
+**Lokale Vorbereitung.** [Prüfplan](pruefplan-ap08.md), [Testablauf](../../validation/AP08/README.md), [Prüfprotokoll](../../validation/AP08/pruefprotokoll.md) und [Ergebnisbericht](bericht-ap08.md). Für den verbauten SBC-CAN01 mit MCP2515 und die beiden XIAO ESP32-S3 sind die Messpunkte festgelegt. Die lokalen Tests verwendeten künstliche Eingaben. K3 bleibt zurückgestellt und G1 offen. D-01 bestätigt den vorhandenen MCP2515.
 
 <a id="ap09"></a>
 
@@ -312,6 +316,7 @@ Diese Auswahl stammt aus dem AMR-Projekt. Die Kursbefehle aus Schaffranek gelten
 | AP05 | `.venv/bin/python -B scripts/check_traceability.py` und `.venv/bin/python -Bm pytest -q tests/test_traceability.py tests/test_verzahnung.py` | 91 Einzelzeilen, 70 MUSS, 43 Ausbau-IDs, 62 Paketzuordnungen. Gegenproben und externe To-do-Version laut [Bericht](bericht-ap05.md) |
 | AP06 | `.venv/bin/python -Bm pytest -q tests/test_can_{measurement,timing,bridge,dbc_check}.py tests/test_firmware.py` | Für die Originalaufnahme `AMR_K2B` auf den lokalen Messordner setzen. [Ergebnisse](bericht-ap06.md) |
 | AP07 | `.venv/bin/python -Bm pytest -q tests/test_can_{shadow,bridge,health}.py` | [IT-10 und ROS-2-Diagnose](bericht-ap07.md). Kein Fahrzeugnachweis. |
+| AP08 | `.venv/bin/python -Bm pytest -q tests/test_ap08.py` und [lokaler Probelauf](../../validation/AP08/README.md) | K3 und G1 getrennt auswerten, Herkunft und Freigabe prüfen. |
 | Python-Prüfmittel und Regression | `make test-python`, bei Bedarf `make coverage-python`, danach `make check` | Ausgelassene Fälle mit Grund. Fehlende Entscheidungszweige durch aussagekräftige Tests ergänzen. |
 | DBC und Firmware | `make can-code`, `make test-c17`, `make test-cpp17`, danach `make test-c23`, `make test-cpp20` und bei betroffenen Speicherzugriffen `make asan` | C und C++ je Standard getrennt protokolliert. C17 und C++17 bilden die Basis. Vergleichsläufe ersetzen keinen Zielbuild. |
 | Paketabschluss | `make check` und `make test` ohne Filter. Bei Filtern über `FALL` die tatsächlichen Treffer je Testdatei und Sprachmodus prüfen. | Keine unerklärten Ausfälle und kein als Erfolg gezählter Leerlauf. Vor weiteren Läufen benötigte Berichte aus `build/lokal` sichern. |
@@ -345,4 +350,4 @@ Diese Auswahl stammt aus dem AMR-Projekt. Die Kursbefehle aus Schaffranek gelten
 - [Anforderungsliste L1](../anforderungsliste-L1.md) · [Phasenplan](phasenplan-v2.md) · [Verzahnung](verzahnung-leitbuch-winner.md) · [Jazzy-Migration](arbeitspaket-jazzy-migration.md) · [Hardware und Software](../reference/hardware-software.md)
 - [Fahrzeugtechnik, Robotik, Software und Standards](konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) · [Namenskonventionen](konventionen/namenskonventionen_fahrzeugtechnik_robotik.md) · [Kommentarkonventionen](konventionen/kommentar_konventionen_fahrzeugtechnik_robotik.md) · [Python, C und C++ lokal testen und mit Git sichern](konventionen/Python-C-Cpp-lokal-testen-mit-Git.md)
 
-**Stand nach AP07.** AP00 bis AP02, AP03a–c und AP04 bis AP07 sind lokal geprüft. AP03d und OP-13 bleiben offen. AP08 wurde nicht begonnen.
+**Stand nach der Vorbereitung von AP08.** AP00 bis AP02, AP03a–c und AP04 bis AP07 sind lokal geprüft. AP03d, OP-13 für den Akku und die Fahrzeugmessungen aus AP08 bleiben offen. AP09 wurde nicht begonnen.

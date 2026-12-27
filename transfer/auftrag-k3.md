@@ -1,54 +1,35 @@
-# Auftrag K3 – Sensor-ECU ueber CAN, Controllertausch, Arbiter, BA-05
+# Auftrag K3 – Sensor-ECU ueber CAN, Lastvergleich am MCP2515, Arbiter, BA-05
 
 | Feld | Inhalt |
 | --- | --- |
-| Dokumenttyp | Claude-Code-Auftrag und Ablauf fuer Ausbaupaket K3 (Phasenplan v2.2, Abschnitt 4) |
-| Version | 1.2 (Entwurf; Kennungen, Arbiter und Testnummern am 2026-12-26 an Phasenplan v2.6 und L1 v1.10 angeglichen, sonst Stand 2026-09-03) |
-| Datum | 2026-09-03 |
+| Dokumenttyp | Claude-Code-Auftrag und Ablauf fuer Ausbaupaket K3 (Phasenplan v2.11, Abschnitt 4) |
+| Version | 1.3 (D-01 und Messauftrag AP08 aktualisiert. K3 bleibt zurückgestellt.) |
+| Datum | 2026-12-27 |
 | Eingangsbedingung | G0 erfuellt: Tag k2-dbc-v1, T-09 65/65, P-CAN2 Teil A (Fall 1). Nachtraege aus der K2-Abnahme (0x131-Offset, C-Compile-Test, NFA-Abgleich) erledigt oder in Phase 0 enthalten |
 | Ausgangsbedingung | IT-10, IT-18, IT-09 (erweitert) bestanden; P-CAN2 Teil B mit dem G1-Kriterium zu NFA-19 erfuellt; BA-04 geklaert; BA-05 Ursache benannt und behoben; Tag k3-sensor-can-v1 |
 
 ## 1 Reihenfolge — wer macht was
 
-Die Reihenfolge ist nicht beliebig: Die Nachher-Messung (Teil B) muss mit **unveraenderter Firmware** laufen, sonst ist der Controller-Effekt nicht vom Offset-Effekt trennbar.
-
-```
-Jan                                    Claude Code
----------------------------------      ---------------------------------
-1  MCP2518FD einbauen, Overlay,        Phase 0  Bestandsaufnahme (read-only)
-   sample-point 0.8, V4 messen                  -> Bericht, STOPP, Freigabe
-2  P-CAN2 Teil B: A1 + A2 je 10 min    Phase 1  vehicle_can_gateway (Pi)
-   (Firmware = Baseline!)              Phase 3  Vorrang, SIA-15
-   -> G1/NFA-19: 0x200 < 0,1 %, Delta 0
-3  BA-05 Diagnoseleiter (3 Messungen)  Phase 4  BA-05-Fix nach Messwerten,
-   BA-04 mit Raedern am Boden                   IT-09 erweitert
-4  Freigabe Sensor-Flash               Phase 2  Sensor-Firmware: Offsets,
-                                                Pack-Funktionen, ggf. S-02
-5  T-01, T-07, IT-08 wiederholen,      Phase 5  Protokolle, Doku, Tests
-   P-CAN2 Teil C (optional, Offsets)
-6  Review, Tag k3-sensor-can-v1
-```
-
-Phase 0 bis 1 und 3 koennen sofort starten; sie aendern keine Firmware. Phase 2 wartet auf Schritt 2 und 4.
+[D-01](../docs/plan/phasenplan-v2.md#d01) bestätigt den MCP2515. Nach Wiederaufnahme von K3 den [AP08-Ablauf](../validation/AP08/README.md) verwenden. Der Messvergleich erfordert A1 und A2 am selben Stand. Der unten dokumentierte Entwicklungsauftrag für die spätere Integration ist keine Freigabe zum Start, zum Flashen oder zur Fahrt.
 
 ## 2 Jans Schritte im Detail
 
 | Nr. | Schritt | Nachweis |
 | --- | --- | --- |
-| J1 | Modul an SPI0 (dieselben sieben Leitungen), Terminierungs-Jumper nur am Busende; config.txt: alte mcp2515-Zeile raus, `dtoverlay=mcp251xfd,spi0-0,interrupt=<GPIO wie bisher>,oscillator=<Hz vom Modul>`; `ip link set can0 up type can bitrate 1000000 sample-point 0.8`; `dmesg | grep mcp251xfd`; `ip -details link show can0` zeigt mcp251xfd und sample-point 0.800 | Bit-Timing-Zeile + Overlay in P-CAN2-B |
-| J2 | V4: Widerstand CAN_H–CAN_L stromlos, Soll 60 Ohm — auch in Teil A nachtragen | P-CAN2-A, P-CAN2-B |
-| J3 | Teil B aus `~/amr-autonomy-lab`, ohne `sudo` (sonst gehoeren die Ergebnisdateien root): `./validation/P-CAN2/s_a_vorher.sh B1 600` (ohne Objekterkennung) und `B2` (mit), Auswertung mit s_a_analyse.py. Abnahme fuer G1 (NFA-19): 0x200 < 0,1 % in beiden Profilen, rx_over_errors Delta 0, bus_error Delta 0 | P-CAN2-B, Vorher-Nachher-Tabelle |
+| J1 | SBC-CAN01 mit MCP2515, Treiber, Overlay, 1 Mbit/s, Abtastpunkt und übrige Bitzeit am Pi dokumentieren. Konfiguration beibehalten. | P-CAN2-B |
+| J2 | V4 und Aufbau einschließlich Versorgung und Leitungen dokumentieren | P-CAN2-A, P-CAN2-B |
+| J3 | [Lastvergleich](messen_freigabe_k3.md) A1 und A2 je 600 s, 4.3.0/3.4.1 am MCP2515. Alle periodischen Kennungen auswerten. | P-CAN2-B, AP08 |
 | J4 | BA-05 Diagnoseleiter mit aktiver Objekterkennung: (1) `ros2 topic hz /servo_cmd`; (2) `ros2 topic hz /imu` parallel zu `candump can0,1F0:7FF`; (3) `top -H` je Thread fuer hailo_runner, micro_ros_agent, dashboard_bridge + Rate des Deadman-Topics | Drei Messwerte an Claude Code (Phase 4) |
 | J5 | BA-04: Roboter mit Raedern am Boden, 10 min Stand, `/cliff` muss false bleiben; T-05 wiederholen | T-05-Protokoll |
 | J6 | Freigabe Sensor-Flash erst nach J3 (Teil B liegt vor) | — |
 | J7 | Nach dem Flash: T-01 (Failsafe, SIA-04), T-07 (Kantenstopp auf dem Pi 5, SIA-01 < 50 ms) und IT-08 (CAN-Direktpfad, SIA-03 < 20 ms) wiederholen — das ist ein geaenderter Sicherheitspfad, kein Doku-Update | Testprotokolle |
-| J8 | Optional Teil C (`C1`, `C2`): dieselben Profile mit Offsets aktiv; zeigt den Offset-Effekt getrennt vom Controller | P-CAN2-C |
+| J8 | Nur bei späterer Änderung des Sendeplans beide Profile mit dem neuen Stand wiederholen. K2b enthält bereits die Offsets. | P-CAN2-C |
 
 ## 3 Claude-Code-Auftrag K3
 
 ```
-Implementiere ausschliesslich Ausbaupaket K3 gemaess Phasenplan v2.2 (Abschnitt 4,
-Paket K3, G1) und Auftrag K3 (docs/plan/auftrag-k3.md). K1 (signalbedarf.md,
+Implementiere ausschliesslich Ausbaupaket K3 gemaess Phasenplan v2.11 (Abschnitt 4,
+Paket K3, G1) und Auftrag K3 (transfer/auftrag-k3.md). K1 (signalbedarf.md,
 Anforderungsliste L1 Abschnitt 13) hat Vorrang vor Vorschlaegen dieses Auftrags;
 jede Abweichung im Bericht markieren.
 
@@ -105,8 +86,8 @@ Phase 1 – vehicle_can_gateway (Pi, ROS 2 Humble, Python):
    Diagnose-Topic /can/diag (rx_packets, rx_over_errors, bus_error aus
    /sys/class/net/can0/statistics, je 1 Hz).
  - Eigener Prozess mit erhoehter Prioritaet (nice -10; SCHED_FIFO nur wenn
-   Phase 0c es erlaubt). RX-Zeitstempel: SO_TIMESTAMPING Hardware, wenn
-   der Treiber mcp251xfd es liefert, sonst Software — im Topic mitfuehren.
+   Phase 0c es erlaubt). RX-Zeitstempel am Pi mit Zeitbasis und Unsicherheit ausweisen.
+   Der SPI-Empfang belegt keinen Sendezeitpunkt auf dem Bus.
  - Der Gateway SENDET in K3 nichts Neues. 0x150 nur, wenn der Bestand es
    heute schon sendet (Phase 0c). 0x160/0x170/0x400/0x410 bleiben aus (K4).
  - IT-10 can_shadow_test: je Signal Wert CAN vs. micro-ROS und
@@ -151,9 +132,8 @@ Phase 4 – BA-05 (erst nach meinen drei Messwerten aus der Diagnoseleiter):
    aktiver Objekterkennung.
 
 Phase 5 – Protokolle, Doku, Abgleich:
- - P-CAN2 Teil B und C: Vorlagen; s_a_vorher.sh/s_a_analyse.py fuer den
-   mcp251xfd-Treiber pruefen (Zaehlerpfade identisch?), Vorher-Nachher-
-   Tabelle A vs. B je ID.
+ - P-CAN2 Teil B auf dem MCP2515. A1 und A2 je ID auswerten.
+   Frühere Messungen und später geänderte Firmware getrennt ausweisen.
  - Phasenplan: Vorrangregel aus Phase 0f als D-10 (offen) aufnehmen. D-05
    (v2.5) und der Abgleich der Kennungen mit L1 (D-06, v2.6) sind erledigt.
  - Signalkatalog: Einleitungssatz "Bereiche sind Prioritaetsklassen, nicht
@@ -199,7 +179,7 @@ Noch nicht committen. Nicht flashen ohne Freigabe.
 
 | Nachweis | Kriterium | Quelle |
 | --- | --- | --- |
-| P-CAN2 Teil B | 0x200 < 0,1 % in B1 und B2; rx_over_errors Delta 0; bus_error Delta 0 | G1 (NFA-19) |
+| P-CAN2 Teil B | je periodischer ID < 0,1 % in A1 und A2 sowie jeweils Δrx_over_errors = Δbus_error = 0 | G1 (NFA-19) |
 | IT-10 | float32 gleich, sonst <= 1 Quantisierungsstufe; Zeitversatz Median <= 25 ms, 95-Prozent-Quantil <= 60 ms; alle sieben Sensorframes | NFA-16, NFA-20 |
 | IT-18 | 1 Publisher; Vorrang 100/100 | SIA-15 |
 | IT-09 erweitert | FA-13-Schwellwerte unter Lastprofil A2 | NFA-21 |
@@ -207,7 +187,7 @@ Noch nicht committen. Nicht flashen ohne Freigabe.
 | T-01, T-07, IT-08 | Failsafe, Kantenstopp und CAN-Direktpfad nach Sensor-Flash unveraendert | SIA-04, SIA-01, SIA-03 |
 | Bericht | S-02-Entscheidung, Vorrangregel-Vorschlag (D-10), NFA-Abgleich | D-06, Punkt 4/5 |
 
-G1 ist bestanden, wenn NFA-19 mit < 0,1 % ueber 10 min und NFA-21 erfuellt sind. Dann K4.
+G1 ist bestanden, wenn NFA-19 mit < 0,1 % ueber 10 min und NFA-21 erfuellt sind. Für K4 muss zusätzlich K3 abgeschlossen sein.
 
 ---
 

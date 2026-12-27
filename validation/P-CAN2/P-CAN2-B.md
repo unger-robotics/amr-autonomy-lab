@@ -1,22 +1,14 @@
-# Messprotokoll P-CAN2 Teil B: S-A nachher (MCP2518FD)
+# P-CAN2 Teil B · Lastvergleich am vorhandenen MCP2515
 
-Vorlage nach `docs/plan/arbeitsplan-k0-k2-s-a.md`, Abschnitt 4.6, Punkt 4: Teil B laeuft in
-K3 nach dem Tausch auf den MCP2518FD mit demselben Skript (`s_a_vorher.sh`) und denselben
-Profilen A1 und A2 wie Teil A (`P-CAN2-A.md`). Keine Fahrbewegung, kein CAN-TX durch die
-Messwerkzeuge.
+**Vorlage vom 27.12.2026 · A1 und A2 am aktuellen Stand offen.** [Phasenplan 2.11, D-01](../../docs/plan/phasenplan-v2.md#d01) ersetzt den früher vorgesehenen Controllerwechsel. Der Pi 5 behält den SBC-CAN01. Die Eingaben entstehen nach dem [Ablauf AP08](../AP08/README.md). [Das gemeinsame Prüfprotokoll](../AP08/pruefprotokoll.md) führt K3 und G1 zusammen. Hier die Befunde zum CAN-Empfang eintragen.
 
-Status: **Vorlage**, angelegt am 2026-12-20. Teil B ist noch nicht gemessen; am Pi ist
-weiterhin der MCP2515 eingebaut. Brueckenmessung K2b vom 2026-12-27 eingetragen.
+## Historische Vergleichsstände
 
-## Systemstand Teil A gegenueber heute
-
-Zwischen Teil A und Teil B aendert sich mehr als der Controller. Die Tabelle haelt jede
-geaenderte Groesse fest; die Brueckenmessungen (naechster Abschnitt) trennen sie vom
-Controllertausch.
+Die Tabelle dokumentiert die Änderungen zwischen [Teil A](P-CAN2-A.md) und dem Zwischenstand vom 20.12.2026. Die Unterschiede lassen sich keinem einzelnen Bauteil zuschreiben.
 
 | Groesse | Teil A (2026-09-03) | Stand 2026-12-20 | Quelle |
 | --- | --- | --- | --- |
-| CAN-Controller am Pi | MCP2515 (`mcp251x`) | MCP2515 (`mcp251x`), Tausch in K3 | `config.txt`, `ip -details link show can0` |
+| CAN-Controller am Pi | MCP2515 (`mcp251x`) | MCP2515 (`mcp251x`) | `config.txt`, `ip -details link show can0` |
 | Overlay-Zeile | `dtoverlay=mcp2515-can0,oscillator=16000000,interrupt=25,spimaxfrequency=1000000` | unveraendert | `/boot/firmware/config.txt` |
 | Bit-Timing | 1000000, sample-point 0.750, tq 125, prop-seg 2, phase-seg1/2 3/2, sjw 1 | bitrate 1000000 (uebrige Werte bei der Messung bestaetigen) | `ip -details link show can0` |
 | Kernel | `6.12.62+rpt-rpi-2712` | `6.18.65+rpt-rpi-2712` (Update 19.12.2026) | `uname -r`, `docs/update_strategy.md` Schicht 1 |
@@ -25,7 +17,7 @@ Controllertausch.
 | Firmware-Build auf den Knoten | Build vom 03.04.2026 (Gleichheit mit dem Geflashten nicht belegt) | Jazzy-Firmware mit Zeitabgleich (Quelltext `d33818d`, `board_microros_distro = jazzy`, `espressif32@6.13.0`, `micro_ros_platformio#cfee17f`), auf dem Pi gebaut und am 20.12.2026 um 18:37 geflasht (aufgebockt, Hash-Pruefung; Drive `e2993fc8…`, Sensor `a616b528…`; Sensor nach `servo_test` um 19:43 mit demselben Build zurueckgeflasht). `e318324` und `8a2e516` aendern kein Verhalten und sind nicht geflasht | `sha256sum firmware.bin`, Flash-Protokoll |
 | Plattform ROS 2 | Humble | Jazzy seit 20.12.2026 (E-J6), Humble entfernt; Rueckweg nur per Neubau ab `b45ada5` | `docs/plan/arbeitspaket-jazzy-migration.md`, E-J2 |
 
-Nachtrag 2026-12-27: Auf den Knoten laeuft Firmware 4.3.0 (Drive, `707be75b…`) und 3.3.0 (Sensor,
+Für K2b am 27.12.2026 lief auf den Knoten Firmware 4.3.0 (Drive, `707be75b…`) und 3.3.0 (Sensor,
 `7376d53d…`), beide am 27.12.2026 geflasht. Sie halten den Sendeplan der Signaldatenbank ein. Controller,
 Overlay-Zeile, Kernel und ROS-Image sind gegenueber dem 2026-12-20 unveraendert.
 
@@ -40,10 +32,11 @@ use_rviz:=False`, aufgebockt, kein `/cmd_vel`), 600 s.
 | A1-B2 | nach Abschluss WP-J | Kernel 6.18.65, Image `4d362f8bcb0a` (Jazzy), Jazzy-Firmware vom 20.12.2026 (Drive `e2993fc8…`, Sensor `a616b528…`) | | | | entfaellt: Firmware am 25.12.2026 ersetzt, an ihre Stelle tritt K2b |
 | K2b | 2026-12-27 16:05 | Kernel 6.18.65, Image `4d362f8bcb0a` (Jazzy), Firmware 4.3.0 und 3.3.0 mit Sendeplan | `20261227_1605_K2b` | 126008 / 0 / 0 | 0,00 (alle IDs 0,00) | Verlust und Ueberlauf verschwunden (Teil A1: 21,51 %, 6674) |
 
-Teil B wird gegen die letzte Brueckenmessung bewertet; der Vergleich mit Teil A1 zeigt
-zusaetzlich die Summe aller Aenderungen. Weil K2b schon 0 % Verlust zeigt, kann Teil B in Profil A1
-keine Verbesserung durch den Controllertausch mehr nachweisen, nur den Gleichstand. Profil A2 (mit
-Objekterkennung) ist mit dem Sendeplan noch nicht gemessen.
+## Messauftrag K3
+
+K2b belegt A1 mit 4.3.0/3.3.0. Für Teil B den dokumentierten Stand 4.3.0/3.4.1 am MCP2515 mit beiden Profilen je 600 s prüfen. Bitzeit einschließlich Abtastpunkt messen und zwischen den Läufen beibehalten. A2 umfasst IMX296, Hailo-8L, MJPEG mit Overlay, Gemini und Bedienung gleichzeitig. Unter Last die Leitung zum Labornetzteil und die Spannung am Fahrzeug dokumentieren. K2b ist keine Ersatzmessung für eines der neuen Profile.
+
+Nur den Empfang beobachten. Für jede der zwölf periodischen IDs die fünf 120-s-Fenster und die Gesamtrate aus dem AP08-Bericht übernehmen. Bei Überläufen oder Fehlern die Ursache bestimmen. Der Befund allein ist kein Beschaffungsauftrag.
 
 ## Protokoll Teil B
 
@@ -54,7 +47,7 @@ Objekterkennung) ist mit dem Sendeplan noch nicht gemessen.
 | Firmware-Build Drive / Sensor (sha256 `firmware.bin`, Flashdatum) | |
 | Versionsstrings im Repo (`@version`), Commit | |
 | Kernel / ROS-Image (Id) / ROS-Distribution | |
-| Overlay-Zeile config.txt (MCP2518FD) | |
+| SBC-CAN01, Treiber mcp251x, Overlay-Zeile config.txt | |
 | Bit-Timing (`ip -details`): bitrate, sample-point, tq, prop-seg, phase-seg1/2, sjw | |
 | Widerstand CAN_H-CAN_L stromlos [Ohm] (Soll 60) | |
 | Profil A1: Launch-Argumente, Aufbau, Host-Last | |
@@ -68,4 +61,5 @@ Objekterkennung) ist mit dem Sendeplan noch nicht gemessen.
 | Profil A2: Burst-Fenster und IDs als 3. Frame | |
 | Profil A2: Ueberlauf-Error-Frames im Log | |
 | Bewertung fuer G1, NFA-19 (< 0,1 % je ID ueber 10 min; rx_over_errors und Bus-Error Delta = 0) | |
+| Pfad zu Rohdaten, sha256.json, AP08-Bericht und IT-09-Nachweis | |
 | Unterschrift / Freigabe | offen |

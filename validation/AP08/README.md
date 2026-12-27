@@ -1,0 +1,125 @@
+# AP08 · Messablauf für K3 und G1
+
+[Arbeitsauftrag](../../docs/plan/arbeitsplan-korrekturen.md#ap08) · [Prüfplan](../../docs/plan/pruefplan-ap08.md) · [Protokoll zum Ausfüllen](pruefprotokoll.md) · [Lokaler Bericht](../../docs/plan/bericht-ap08.md)
+
+**Stand 27.12.2026 · lokal vorbereitet.** Die Werkzeuge senden keine Fahr- oder Stellbefehle. Der Versuch prüft die Übertragung und Reaktion auf dem Weg vom Sensor zur Fahrfunktion. Im Mittelpunkt steht autonomes Fahren im Raum nach Winner (2024). Die KLT-Aufgabe ist das Intralogistikbeispiel, die Station ohne Ladefunktion dient ausschließlich der Andockuntersuchung. Beides wird für AP08 nicht benötigt.
+
+## 1. Probelauf auf dem Mac
+
+Im Stammverzeichnis des Repositorys mit der vorhandenen Python-Umgebung ausführen. Die folgenden Befehle brauchen weder ROS noch Fahrzeug. Die erzeugten Dateien bleiben außerhalb des Repositorys.
+
+```bash
+work_dir="$(mktemp -d)"
+.venv/bin/python -Bm pytest -q tests/test_ap08.py
+.venv/bin/python -B scripts/ap08.py demo "$work_dir/demo" > "$work_dir/demo.md"
+.venv/bin/python -B scripts/ap08.py check "$work_dir/demo" --json > "$work_dir/demo.json"
+cat "$work_dir/demo.md"
+```
+
+Der [Generator](../../scripts/ap08_demo.py) erzeugt das vollständige Format mit künstlichen Werten, leeren CAN-Nutzdaten und Binärplatzhaltern. Die Prüfungen der Nutzwerte verwenden eigene IT-10-Spuren. `demo` ist ein Werkzeugtest. Für echte Daten mit `init` beginnen. Nie Demodaten umetikettieren.
+
+## 2. Aufbau und Messbereitschaft
+
+Die weiteren Abschnitte beschreiben spätere Versuche nach Wiederaufnahme von K3. Für Fahrten gilt gesondert J5. Für den passiven CAN-Vergleich bleiben die Räder frei und der Roboter auf dem Prüfstand. Die zehnminütige Bodenprobe im Stand ist ein eigener Versuch.
+
+| Messstelle | [Vorhandener Aufbau](../../docs/reference/hardware-software.md) | Was vor dem Lauf geklärt sein muss |
+|---|---|---|
+| Pi 5, 8 GB | SBC-CAN01, MCP2515, `can0`, `mcp251x`, klassisches CAN mit 1 Mbit/s | Tatsächliche Bitzeit, Treiber, Kernel, Image und Sendeplan ablesen. [D-01](../../docs/plan/phasenplan-v2.md#d01) behält diesen Controller bei. |
+| XIAO ESP32-S3 Nr. 1 | Drive 4.3.0, TWAI, SN65HVD230, Cytron MDD3A, zwei Antriebe | Messpunkt der Sperrentscheidung beider Antriebe, PWM und gemeinsame Zeitbasis für IT-08 am Prüfstand verfügbar? |
+| XIAO ESP32-S3 Nr. 2 | Sensor 3.4.1, TWAI, SN65HVD230, MH-B/YL-63, HC-SR04, MPU6050, INA260 | Montage, Untergrund, Quellmarken und unabhängige Referenz der Leistung erfassen. |
+| Servos | PCA9685 mit zwei MG996R an eigener 6-V-Versorgung | Zeit und Sollwerte beim Eintritt in `servo_cmd_callback` am zweiten XIAO erfassen. Die spätere Bewegung ist ein anderer Messpunkt. |
+| Umfeld und Rechenlast | RPLIDAR A1, IMX296, Hailo-8L, YOLOv8 | Stack und Lastquellen je Profil zeitgleich protokollieren. Aktive Verarbeitung belegen, etwa mit Framezählern und Zeitmarken. |
+
+**Messlücken vorab erkennen.** Der vorhandene Stand belegt keinen extern sichtbaren Sperrmarker. Die [Servo-Rückruffunktion](../../amr/mcu_firmware/sensor_node/src/main.cpp) stellt keine lückenlose Liste der Empfangszeiten bereit. Der optionale Trace aus [AP07](../../docs/plan/bericht-ap07.md) hält nur die letzten 256 Sendeversuche je Pfad. Vor der Abnahme sind passende unabhängige Messpunkte und ein nachvollziehbarer Export nötig. Fehlt ein Kanal, bleiben die betroffenen Prüfungen offen. Ein unvollständiger Lauf kann trotzdem ausgewertet werden.
+
+### Energieversorgung je Lauf
+
+Der Betreiber kann den AMR zwischen Versuchen vom Labornetzteil auf den Akku umstellen und umgekehrt. Bei Quellenwechsel neuen Lauf anlegen. Ein Umschalten unter Last wurde nicht untersucht.
+
+- **Labornetzteil mit langen Leitungen** für Entwicklung, Prüfstand und nach J5 auch kabelgebundene Fahrversuche. `power_source=bench_supply`, bei abgeklemmtem Akku `battery_disconnected=true`, einfache Leitungslänge in `cable_length_m`. OP-13 gilt hier nur für den separaten Akkubetrieb. Kabelführung, Spannungsverlauf und eventuelle Strombegrenzung festhalten. Beeinflusst die Leitung die Fahrt durch Zug oder Berührung, Versuch markieren und für die Fahrgenauigkeit wiederholen.
+- **Akku** mit `power_source=battery` und `battery_disconnected=false` kennzeichnen. Spannung und Strom liefert der INA260. Die [Dashboard-Bridge](../../amr/scripts/dashboard_bridge.py) schätzt den Ladezustand über `ocv_to_soc`. Restlaufzeit und Ladezustand sind Schätzungen. Am Netzteil ist die Prozentanzeige für den abgetrennten Akku bedeutungslos. Es ist kein BMS verbaut. [OP-13](../../docs/anforderungsliste-L1.md#op-13-system-shutdown-und-lasttrennung-bei-unterspannung-fehlen) und SIA-09 bleiben beim Akku unabhängig von der Anzeige offen.
+- **Optionale Diagnose** über `battery.jsonl` mit den unveränderten ROS-Werten in V und A. Für den Spannungsabfall eine zusätzliche `power.jsonl` aus zeitgleichen Messpaaren führen. Pro Zeile `t_us`, `supply_voltage_v`, `vehicle_voltage_v`, `supply_current_a`. Messorte angeben und feststellen, ob der INA260 im versorgten Strompfad liegt. Ein einzelner Sensor liefert keine Differenz zwischen Kabelanfang und Kabelende. Die Auswertung nennt Minimum, maximale paarweise Differenz und Spitzenstrom ohne neue Abnahmeschwelle.
+
+## 3. Einen neuen Lauf anlegen
+
+```bash
+work_dir="$(mktemp -d)"
+run_dir="$work_dir/messung"
+.venv/bin/python -B scripts/ap08.py init "$run_dir"
+cp validation/AP08/pruefprotokoll.md "$work_dir/protokoll.md"
+```
+
+Das [Hauptskript](../../scripts/ap08.py) erfasst Git, lokale Differenz, Betriebssystem, Python, DBC und Werkzeugprüfsummen. Der Mac-Stand allein identifiziert das Fahrzeug nicht. Für die spätere Messung die Stände auf Pi und Mac abgleichen und das Feld `software` unverändert lassen. Bei lokalen Abweichungen `git diff --binary HEAD` als `local.patch` beilegen und unversionierte Quellen mit dokumentieren. Private Rohdaten und Binärdateien geschützt und außerhalb von Git ablegen. Keine Schlüssel oder Sitzungstoken in den Aufnahmen speichern.
+
+In `run.json` ergänzen und mit den Originalbelegen abgleichen.
+
+| Felder | Inhalt |
+|---|---|
+| `run_id`, `operator`, `date`, `platform` | Eindeutige Kennung, Prüfer, Datum `JJJJ-MM-TT`, Systemstand und Aufbau |
+| `hardware`, `hardware_verified`, `controller`, `driver`, `bit_timing` | Vorgabe mit dem Bestand vergleichen. Erst danach bestätigen. Vollständigen Wert aus `meta.txt` übernehmen. |
+| `firmware_profile`, `image_sha256` | `4.3.0/3.4.1` und 64 kleine Hexziffern der Image-ID ohne Präfix. Tatsächliche Builddateien als `drive.bin` und `sensor.bin` mit Flashbeleg ablegen. |
+| `clock_alignment`, `ground_surface`, `stationary`, `owner` | Uhrabgleich und Unsicherheit, Oberfläche, Stillstand, pseudonymisierte steuernde Sitzung |
+| `scope_confirmed`, `deadline_us` | Erst nach Bestätigung von Signalumfang und Meldefrist eintragen. 3 000 000 µs sind der bisherige Vorschlag. |
+| `overlap_us`, `events.A1`, `events.A2` | Vorab begründete Grenze für den Empfangsabstand beider Sender. `none` nur bei belegter Ereignisfreiheit, `marked` mit separater `events.log` je Profil. Sonst offen lassen. |
+
+## 4. Passive Aufnahme und Datenformat
+
+[ap08_record.py](../../scripts/ap08_record.py) benötigt nur im Modus `ros` ein bereits vorhandenes ROS-2-System. Die folgenden Beispiele sind für eine spätere Aufnahme im vorbereiteten Jazzy-System. `run_dir` ist dort der lokale Aufnahmeordner. `uncertainty_us` ist die vorher bestimmte Gesamtunsicherheit der Zeitdifferenz. Der Beobachter wartet zwei Sekunden auf die Knotensuche. Pro Aufruf eine neue Datei wählen.
+
+```bash
+python3 scripts/ap08_record.py ros "$run_dir/ground.jsonl" --condition ground --duration-s 600 --uncertainty-us "$uncertainty_us"
+python3 scripts/ap08_record.py ros "$run_dir/battery.jsonl" --condition battery --duration-s 600 --uncertainty-us "$uncertainty_us"
+```
+
+Die Aufrufe zeigen **einzelne** Beobachter. Für zeitgleiche Spuren getrennte Prozesse im selben Zeitfenster vorsehen. `edge`, `priority` und `health` entsprechend mit eigener Beobachtungsdauer erfassen. Der Beobachter gibt keine Befehle aus und verursacht keine Ausfälle. Ein vollständiges Zeitfenster ohne eingegangene Daten belegt keine Funktion.
+
+JSONL bedeutet ein JSON-Objekt pro Zeile. `start` markiert `t_us=0` mit monotoner Uhr und `start_ns`. Jede weitere Zeile trägt eine Empfangszeit `t_us` relativ zu diesem Start. `end` trägt die Dauer und `complete`. Abbruch und Rücksprung der Uhr sind unzulässig. Zeitmarken anderer Geräte vorher mit belegtem Abgleich auf dieselbe Achse übertragen. Für externe Spuren das Original samt Zuordnung behalten. Beispiel für eine bereits aufbereitete Analysatorspur auf dem Mac aus einem unabhängigen Exportordner `export_dir`.
+
+```bash
+.venv/bin/python -B scripts/ap08_record.py import "$run_dir/direct.jsonl" < "$export_dir/direct.jsonl"
+```
+
+`import` prüft die JSON-Zeilen und legt die Zieldatei exklusiv an. Die fachliche Prüfung folgt mit `check`.
+
+## 5. K3 getrennt prüfen
+
+| Reihenfolge | Durchführung und Eingabe | Urteil |
+|---|---|---|
+| 1 · BA-04, T-05 | `ground.jsonl` mit Bodenkontakt im Stand 600 s. Sensorlage, Oberfläche und Beleuchtung protokollieren. | Kein positives `/cliff`, keine Bewegungsvorgabe. Bei nominal 20 Hz ist eine Lücke über 100 ms lokal unzureichend belegt. |
+| 2 · T-07 | `edge.jsonl` mit freiem Zustand, wirksamer Vorgabe, genau einer positiven Flanke und Rückkehr. Zustand ohne Bodenkontakt separat am gesicherten Aufbau prüfen. | Erster vollständiger Nullbefehl auf `/cmd_vel` nach `/cliff` unter 50 ms. Kein erneuter Fahrtbefehl bei anstehender Kante. Bremsweg separat nach J5. |
+| 3 · IT-08 | `direct.jsonl` je Versuch eine Zeile nach dem Format unten. Analysatordaten beilegen. | Ende des ersten positiven `0x120` bis zur Sperrentscheidung beider Antriebe unter 20 ms ohne ROS. |
+| 4 · IT-10 | `reference.jsonl` und `can.jsonl` nach [AP07](../../docs/validation.md#it-10) mit derselben Laufkennung, Bootkennung und Quellzyklus je Signal. | Elf Sensorwerte einschließlich INA260-Leistung. Lokal mindestens 20 Paare je Signal. Median ≤ 25 ms und p95 ≤ 60 ms, Werte nach AP07. Keine Zuordnung allein nach Ankunft oder Wert. |
+| 5 · SA-15, SIA-18 | `health.jsonl` über `/can/health` und getrennte `markers.jsonl` aus unabhängiger Beobachtung. Nach stabiler Initialisierung alle Ausfälle und Rückkehr dokumentieren. | Zwölf Empfangsalter, Buszustand, mindestens 1 Hz, Frist ab externer Markierung. |
+| 6 · IT-18 | `priority.jsonl` je Betriebsart. Vor jeder der 100 Flanken frische unterschiedliche Vorgaben von Joystick und Nav2 sowie wirksame manuelle Ausgabe. Beide Quellen auch während der Sperre beobachten. Danach Kante zurücknehmen. | Nur `cliff_safety_node` auf `/cmd_vel`, 100/100 manuell vor Nav2 und sicherer Nullausgang bei Kante. Graphabfragen alle 0,5 s sind Stichproben. Startkonfiguration und Publisher zusätzlich durchsehen. |
+
+Für `direct.jsonl` die Werte `trigger=first_positive_0x120_end`, `endpoint=drive_inhibit`, `clock=analyzer`, `ros_active=false`, `enabled_before=true` und `both_inhibited` aus dem Versuch belegen. `sensor_us`, `frame_end_us`, `inhibit_us`, `pwm_zero_us` liegen auf derselben Analysatoruhr. Auflösung `resolution_us` höchstens 1 000 µs. `uncertainty_us` berücksichtigt Auflösung, Marker und Dekodierung. Für T-07 und IT-08 muss die obere Schranke unter der Grenze liegen. Ab der Grenze mit der unteren Schranke gilt FAIL. Bei Überschneidung bleibt die Messung offen. `0x220` im 80-ms-Raster ist für IT-08 ungeeignet.
+
+Für `markers.jsonl` je Ereignis `kind=marker`, `t_us` relativ zum Start der Diagnosespur und `lost` als Liste angeben. Reihenfolge `[]`, `["sensor"]`, `[]`, `["drive"]`, `[]`, `["drive","sensor"]`, `[]`. Nach jeder Marke mindestens die bestätigte Frist und eine weitere Diagnose abwarten. Die Marke eines Ausfalls orientiert sich am letzten gültigen Lebenszeichen. Dieselbe Diagnose darf nie Auslöser und Ergebnis sein.
+
+## 6. G1 unter kombinierter Last prüfen
+
+1. **A1** mit Gesamtstack ohne Objekterkennung aufnehmen. **A2** mit demselben Stand und zusätzlicher Objekterkennung, MJPEG mit Overlay, Gemini und Bedienung gleichzeitig. Je 600 s getrennt, ohne Überlappung. Das vorhandene [passive CAN-Skript](../P-CAN2/s_a_vorher.sh) verwendet die Argumente `A1 600 can0` bzw. `A2 600 can0` und schreibt in einen minutenbasierten Ordner neben dem Skript. Vorher sicherstellen, dass dieser Ordner neu ist. Vollständigkeit des Logs kontrollieren, auch wenn der Shell-Aufruf erfolgreich war.
+2. Unter `A1/` und `A2/` jeweils `candump.log`, `meta.txt`, `stats_before.txt`, `stats_after.txt` und die zugehörigen JSON-Zähler ablegen. Bei markierten Sofortmeldungen die tatsächlichen Logzeilen in `events.log` übernehmen. In `load.jsonl` für jede Sekunde `second` 0 bis 599 und `epoch_s` ab `meta.start` eintragen. `stack`, `detection`, `mjpeg`, `overlay`, `gemini`, `operator` sind belegte Wahrheitswerte der jeweils aktiven Last. Quellprotokolle der Dienste beilegen.
+3. **T-10** je periodischer Kennung < 0,1 % Verlust je Lauf, keine Zunahme von `rx_over_errors` oder `bus_error`. NFA-19 mit ≤ 1 % je 120 s und NFA-15 mit σ ≤ 20 % der Periode getrennt ausweisen. Der kleinste Empfangsabstand am Pi beschreibt die SPI-Empfangsfolge. Ungünstige Taktüberlagerung der Sender zusätzlich am Bus oder durch unabhängige Zeitmarken belegen. 500 µs sind nur ein Demonstrationswert.
+4. **IT-09** während A2 mit `A2/controls.jsonl`. Die erste Zeile enthält `kind=origin`, `epoch_s` wie `meta.start` und `duration_us=600000000`. Der Abgleich auf ganze Sekunden ersetzt keine Uhrkalibrierung. Alle Einträge liegen auf der vereinbarten Achse `0 ≤ t_us < 600000000`. Rohspuren von WebSocket-Versand, ROS-Empfang und Sensor-ECU samt Zuordnung sichern. Den lokalen Client und WLAN getrennt dokumentieren.
+5. **Ausfallversuche** mit derselben Last separat fahren. In `deadman.jsonl` die Fälle `silent`, `viewer` und `disconnect` unter `case` festhalten. `moving_before`, `load_active`, `heartbeat_us` und `command_us` der steuernden Sitzung, bei `viewer` zusätzlich `viewer_us` der Fremdsitzung, erster Nullbefehl `zero_us` und `zero_topic=/cmd_vel`. Vom späteren gültigen Lebenszeichen oder Fahrbefehl des Inhabers bis null jeweils < 500 ms. Fremde Sitzung verlängert die Zeit nicht.
+
+| `kind` in der A2-Spur | Weitere Felder | Auswertung |
+|---|---|---|
+| `heartbeat` | `session` | Inhaber ≥ 5 Hz über 600 s, keine Lücke > 500 ms einschließlich der Ränder |
+| `cmd_tx`, `cmd_rx` | `seq` 0–99, `velocity_x_mps`, `yaw_rate_radps`, beim Versand `session`, beim Empfang `endpoint=/cmd_vel` | 100 vollständige Paare mit übereinstimmenden Sollwerten. Maximum < 300 ms |
+| `servo_tx`, `servo_rx` | `seq` 0–5999, `pan_deg`, `tilt_deg`, beim Versand `session`, beim Empfang `endpoint=sensor_ecu` | 6 000 eindeutige Paare in Reihenfolge bei 10 Hz. Ein Versand je 100 ms. Bei Abweichung von zehn Empfängen je Sekunde den Takt gesondert prüfen. |
+
+Die Sequenz stammt aus belegter Zuordnung beider Enden. Ein nachträgliches Durchnummerieren getrennter Listen ist unzulässig. Die passiven CAN-Spuren werden zusätzlich auf `0x400`, `0x150` und `0x410` geprüft. Die Abwesenheit solcher Frames in den Aufnahmen belegt allein keine Sperre in allen Betriebsarten.
+
+## 7. Prüfsummen und Auswertung
+
+```bash
+.venv/bin/python -B scripts/ap08.py seal "$run_dir"
+.venv/bin/python -B scripts/ap08.py check "$run_dir" > "$work_dir/ergebnis.md"
+.venv/bin/python -B scripts/ap08.py check "$run_dir" --json > "$work_dir/ergebnis.json"
+```
+
+`seal` schreibt einmalig `sha256.json` für alle Eingaben. Prüfsummen separat sichern. Sie erkennen Änderungen gegenüber diesem Verzeichnis und bestätigen keine physische Herkunft. Berichte und ausgefülltes Formular außerhalb des versiegelten Ordners ablegen. Für eine Wiederholung einen neuen Ordner verwenden. Bei Abbruch Ursache, letzte gültige Marke und fehlende Kanäle dokumentieren.
+
+`check` liefert 0 für bestandene technische Prüfungen, 1 bei einem belegten Fehler und 2 bei unvollständiger oder veränderter Evidenz ohne festgestellten Fehler. Fehler der Dateiintegrität stoppen die Auswertung vor den Teilurteilen. K3 und G1 getrennt ins [Protokoll](pruefprotokoll.md) übernehmen. Die Software belässt die Freigabe auf `OPEN`.

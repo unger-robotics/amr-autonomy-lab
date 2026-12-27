@@ -10,7 +10,7 @@ Projektarbeit nach VDI 2206: Ein Autonomer Mobiler Roboter (AMR / Autonomous Mob
 
 ![AMR Draufsicht](hardware/media/amr-draufsicht_web.png)
 
-**Projektziel.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner et al. (*Handbuch Assistiertes und Automatisiertes Fahren*, 4. Auflage 2024, korrigierte Publikation 2025). Der AMR soll seine Position bestimmen, das Umfeld erfassen und seine Fahrt planen und ausfuehren. Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Die Dockingstation dient ausschliesslich zur Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
+**Projektziel.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner (2024). Der AMR soll seine Position bestimmen, das Umfeld erfassen und seine Fahrt planen und ausfuehren. Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Die Dockingstation dient ausschliesslich zur Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
 
 ## Kfz-Analogie
 
@@ -175,7 +175,7 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 ## Projektstand
 
-**Stand vom 27.12.2026.** [Arbeitsplan AP00 bis AP07](docs/plan/arbeitsplan-korrekturen.md) auf Basis von `86cebc8`. [AP06](docs/plan/bericht-ap06.md) bestätigt im K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. AP03d und die Fahrzeugmessungen bleiben offen. Die [Anforderungsliste L1 1.17](docs/anforderungsliste-L1.md) fuehrt 33 von 91 als erfuellt, darunter 27 von 70 MUSS. K0 bis K2 sind abgeschlossen. G1 und die Fahrfreigabe sind offen. [Phasenplan 2.10](docs/plan/phasenplan-v2.md) und [Versionen und Messstaende](docs/reference/hardware-software.md) trennen Planung und Fahrzeugnachweise.
+**Stand vom 27.12.2026.** [Arbeitsplan](docs/plan/arbeitsplan-korrekturen.md) bis AP07 bei `334a0e2`. [AP08](docs/plan/bericht-ap08.md) ist lokal vorbereitet. [Messablauf und Protokoll](validation/AP08/README.md) verwenden den verbauten MCP2515. [AP06](docs/plan/bericht-ap06.md) bestätigt im K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. AP03d und die Fahrzeugmessungen bleiben offen. Die [Anforderungsliste L1 1.17](docs/anforderungsliste-L1.md) fuehrt 33 von 91 als erfuellt, darunter 27 von 70 MUSS. K0 bis K2 sind abgeschlossen. G1 und die Fahrfreigabe sind offen. [Phasenplan 2.11](docs/plan/phasenplan-v2.md) und [Versionen und Messstaende](docs/reference/hardware-software.md) trennen Planung und Fahrzeugnachweise.
 
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).

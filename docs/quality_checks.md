@@ -184,6 +184,7 @@ Die Tests laufen auf dem Host ohne Hardware (`.venv/bin/python -m pytest tests/`
 | `tests/test_lifecycle_start.py` | Baustein `amr/scripts/lifecycle_start.py` mit echtem launch und nachgestelltem Lifecycle-Knoten: verlorenes Ereignis (mit Gegenprobe des frueheren Musters), verlorene Antworten, langsames und scheiterndes Konfigurieren, Absturz, Strg+C; braucht ROS 2, laeuft nur mit `make test-linux` |
 | `tests/test_verzahnung.py` | Zuordnung von Leitbuch, Anforderungsliste L1 und Phasenplan: Kennungen, Pfade, Projektstand, Versionen, Buchseiten, Umlaute; je Regel eine Negativprobe. Buchseiten nur mit `AMR_FACHBIBLIOTHEK`, Projektstand nicht in einem flachen Klon |
 | `tests/test_zeitkette.py` | Zeitkette vom letzten Fahrbefehl bis zum Stillstand (L1 Abschnitt 13.5): Timeouts wie in `config_drive.h` und `ros_topics.hpp`, Rechenregel, Schwellwerte von NFA-18, SIA-12, SIA-17 und SIA-21; je Regel mindestens eine Negativprobe |
+| `tests/test_ap08.py` | Passiver Beobachter, Messgrenzen, Quellenkonflikte, A1/A2, Servozuordnung, Ausfallversuche und getrennte K3- und G1-Auswertung mit künstlichen Eingaben |
 | `tests/test_can_bridge.py` | CAN-Bridge `amr/scripts/can_bridge_node.py` gegen die Signaldatenbank: Kennungen, Skalierungen, zu kurze Rahmen, Servobefehl; `rclpy` und der Socket durch Attrappen ersetzt |
 | `tests/test_nav_cmd_gap.py` | ROS-freie Auswertung von `amr/scripts/nav_cmd_gap_test.py` (Luecken zwischen Fahrbefehlen aus Nav2) mit synthetischen Daten |
 

@@ -1,5 +1,7 @@
 # Messprotokoll P-CAN2 Teil A: S-A vorher (Bestand, MCP2515)
 
+> **Historischer Messstand vom 03.09.2026.** Die Messwerte bleiben erhalten. Die damalige Tauschentscheidung wurde am 27.12.2026 durch [D-01](../../docs/plan/phasenplan-v2.md#d01) ersetzt. [Teil B](P-CAN2-B.md) verwendet den MCP2515.
+
 Vorlage nach `docs/plan/arbeitsplan-k0-k2-s-a.md`, Abschnitt 4.6. Zwei Lastprofile
 (A1 ohne, A2 mit Objekterkennung), je 10 min, System unveraendert. Keine Fahrbewegung,
 kein CAN-TX durch die Messwerkzeuge.
