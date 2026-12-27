@@ -107,6 +107,7 @@ my_bot/
     imu_test.py                        # Gyro-Drift und Accelerometer-Bias Test (*)
     kinematic_test.py                  # Kinematik-Verifikation (*)
     launch_guard.py                    # Waechter: beendet den Stack, wenn launch wegfaellt (*)
+    lifecycle_start.py                 # Baustein der Startdatei: aktiviert SLAM Toolbox (*)
     motor_test.py                      # Motor-Deadzone-Test (*)
     nav_cmd_gap_test.py                # Luecken auf /cmd_vel_nav, liest nur mit (*)
     nav_square_test.py                 # Quadratfahrt-Test (*)

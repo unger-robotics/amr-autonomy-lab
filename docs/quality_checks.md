@@ -46,7 +46,7 @@ make test FALL=Battery                       # nur passende Testfaelle, in allen
 | `make asan` | C- und C++-Tests mit AddressSanitizer und UndefinedBehaviorSanitizer |
 | `make coverage` | Zeilenabdeckung mit HTML-Berichten in `build/lokal/coverage`; einzeln mit `coverage-python`, `coverage-c`, `coverage-cpp`. C und C++ nur auf dem Mac (Werkzeuge von Xcode) |
 | `make tidy` | clang-tidy mit Fehlerregeln, Abbruch bei Befund; `make tidy ALLE=1` listet auch die Stilhinweise nach `.clang-tidy`, ohne Abbruch |
-| `make test-linux` | Tests zu `launch_guard` im Jazzy-Container; auf dem Mac ueberspringt `make test` sie |
+| `make test-linux` | Tests zu `launch_guard` und `lifecycle_start` im Jazzy-Container; auf dem Mac ueberspringt `make test` sie |
 | `make clean` | `build/lokal` loeschen |
 
 Die Ziele laufen gleichzeitig. Ohne Fehler erscheint eine Zeile je Testdatei, sonst die ganze Ausgabe. Voraussetzung auf dem Mac: `.venv` nach `requirements-dev.txt` und `brew install cmake googletest llvm`.
@@ -142,12 +142,13 @@ Die Tests laufen auf dem Host ohne Hardware (`.venv/bin/python -m pytest tests/`
 | `tests/test_firmware.py` | Treiber und Schutzfunktionen beider ESP32-S3-Knoten (C++) mit virtueller Uhr und nachgebildeten Controllern fuer I2C, CAN und USB |
 | `tests/test_cliff_safety_node.py` | Sperren in `amr/scripts/cliff_safety_node.py`, vor allem veraltete Sensorwerte, fehlendes Navigationsziel und ausgefallener Navigator; dazu das Messprogramm zu T-07 (`amr/scripts/cliff_latency_test.py`) gegen den Sicherheitsknoten und gegen gestoerte Fassungen; `rclpy` durch Attrappen ersetzt |
 | `tests/test_launch_guard.py` | Waechter `amr/scripts/launch_guard.py` mit nachgestelltem launch: Reihenfolge beim Beenden (Agenten zuletzt), haengender Knoten, nach SIGHUP schon aufraeumender Knoten, fremder Start, Strg+C; nur unter Linux, sonst uebersprungen |
+| `tests/test_lifecycle_start.py` | Baustein `amr/scripts/lifecycle_start.py` mit echtem launch und nachgestelltem Lifecycle-Knoten: verlorenes Ereignis (mit Gegenprobe des frueheren Musters), verlorene Antworten, langsames und scheiterndes Konfigurieren, Absturz, Strg+C; braucht ROS 2, laeuft nur mit `make test-linux` |
 | `tests/test_verzahnung.py` | Zuordnung von Leitbuch, Anforderungsliste L1 und Phasenplan: Kennungen, Pfade, Projektstand, Versionen, Buchseiten, Umlaute; je Regel eine Negativprobe. Buchseiten nur mit `AMR_FACHBIBLIOTHEK`, Projektstand nicht in einem flachen Klon |
 | `tests/test_zeitkette.py` | Zeitkette vom letzten Fahrbefehl bis zum Stillstand (L1 Abschnitt 13.5): Timeouts wie in `config_drive.h` und `ros_topics.hpp`, Rechenregel, Schwellwerte von NFA-18, SIA-12, SIA-17 und SIA-21; je Regel mindestens eine Negativprobe |
 | `tests/test_can_bridge.py` | CAN-Bridge `amr/scripts/can_bridge_node.py` gegen die Signaldatenbank: Kennungen, Skalierungen, zu kurze Rahmen, Servobefehl; `rclpy` und der Socket durch Attrappen ersetzt |
 | `tests/test_nav_cmd_gap.py` | ROS-freie Auswertung von `amr/scripts/nav_cmd_gap_test.py` (Luecken zwischen Fahrbefehlen aus Nav2) mit synthetischen Daten |
 
-GitHub Actions fuehrt alle Suiten ueber `.github/workflows/can-dbc-check.yml` aus (Workflow "Host-Tests").
+GitHub Actions fuehrt die Suiten ueber `.github/workflows/can-dbc-check.yml` aus (Workflow "Host-Tests"), ohne `tests/test_lifecycle_start.py`, weil dort ROS 2 fehlt.
 
 ## Automatisierte Tests (GoogleTest)
 

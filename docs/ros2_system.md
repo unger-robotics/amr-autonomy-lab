@@ -226,6 +226,8 @@ Mess- und Auswertewerkzeuge: `baseline_snapshot` (K0-Baseline), `bag_check` (Pru
 
 Waechter: `launch_guard` (kein ROS-Knoten, startet mit `full_stack.launch.py`) beendet den Stack geordnet, wenn `ros2 launch` selbst wegfaellt
 
+Baustein ohne Entry-Point: `lifecycle_start.py` laeuft in `ros2 launch` und aktiviert SLAM Toolbox. Er fragt den Zustand des Knotens ab und wiederholt, bis dieser aktiv ist, statt auf eine einzelne Nachricht auf `/slam_toolbox/transition_event` zu warten. Meldung im Log: `/slam_toolbox: aktiv nach ... s`
+
 ---
 
 ## 7. Cliff-Safety und Hindernisstopp

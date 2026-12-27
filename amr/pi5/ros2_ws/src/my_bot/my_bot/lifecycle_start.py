@@ -1,0 +1,1 @@
+../../../../../scripts/lifecycle_start.py

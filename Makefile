@@ -9,7 +9,7 @@
 # make asan                    C und C++ mit ASan und UBSan testen
 # make coverage                Zeilenabdeckung mit HTML-Berichten (auch coverage-python, -c, -cpp)
 # make tidy                    clang-tidy: Fehlerregeln, mit ALLE=1 auch Stilhinweise aus .clang-tidy
-# make test-linux              Tests zu launch_guard im Jazzy-Container (auf dem Mac uebersprungen)
+# make test-linux              Tests zu launch_guard und lifecycle_start im Jazzy-Container (sonst uebersprungen)
 # make clean                   Nur build/lokal entfernen
 #
 # make check SRC=amr/scripts/launch_guard.py    Eine Datei pruefen (.py, .c, .cpp, .h, .hpp)
@@ -204,14 +204,17 @@ coverage-c17 coverage-cpp17:
 	  echo "$(COV)/$$n/index.html"; \
 	done
 
-# launch_guard liest /proc. cantools fehlt im Image, deshalb ohne conftest.py. Die Dateien kommen per
-# tar: Ein eingebundenes Verzeichnis liefert unter Docker Desktop kurz nach dem Speichern alte Staende.
+# launch_guard liest /proc, lifecycle_start braucht ROS 2. cantools fehlt im Image, deshalb ohne
+# conftest.py. Die Dateien kommen per tar: Ein eingebundenes Verzeichnis liefert unter Docker Desktop
+# kurz nach dem Speichern alte Staende.
+LINUXTESTS := launch_guard lifecycle_start
 test-linux:
-	@COPYFILE_DISABLE=1 tar --no-xattrs -cf - amr/scripts/launch_guard.py tests/test_launch_guard.py | \
+	@COPYFILE_DISABLE=1 tar --no-xattrs -cf - $(foreach n,$(LINUXTESTS),amr/scripts/$(n).py tests/test_$(n).py) | \
 	docker run --rm -i --network none --entrypoint bash $(IMAGE) -c '\
 	  mkdir /tmp/repo && cd /tmp/repo && tar xf - || exit 1; \
+	  source /opt/ros/*/setup.bash; export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST; \
 	  t="python3 -m pytest -p no:cacheprovider --noconftest -q"; export t PYTHONDONTWRITEBYTECODE=1; \
-	  $$t --collect-only tests/test_launch_guard.py 2>/dev/null | grep :: > /tmp/faelle; \
+	  $$t --collect-only $(LINUXTESTS:%=tests/test_%.py) 2>/dev/null | grep :: > /tmp/faelle; \
 	  test -s /tmp/faelle || { echo "Keine Tests gefunden"; exit 1; }; \
 	  xargs -P 4 -I{} bash -c "o=\$$(\$$t \"{}\" 2>&1) && echo \"ok {}\" || { echo \"\$$o\"; exit 1; }" < /tmp/faelle'
 

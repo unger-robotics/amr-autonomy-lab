@@ -39,10 +39,8 @@ from launch.events.process import SignalProcess
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import LifecycleNode, Node
-from launch_ros.event_handlers import OnStateTransition
-from launch_ros.events.lifecycle import ChangeState
 from launch_ros.substitutions import ExecutableInPackage, FindPackageShare
-from lifecycle_msgs.msg import Transition
+from my_bot.lifecycle_start import activate_on_start
 
 
 def generate_launch_description():
@@ -265,7 +263,7 @@ def generate_launch_description():
     # --- 2. SLAM Toolbox (async Online-Modus) ---
     # SLAM Toolbox 2.8 (Jazzy) ist ein Lifecycle-Knoten: ohne Konfigurieren und
     # Aktivieren bleibt er "unconfigured" (keine Karte, kein map -> odom).
-    # Ablauf wie slam_toolbox/launch/online_async_launch.py (autostart).
+    # Beides uebernimmt activate_on_start, ohne auf ein einzelnes Ereignis zu warten.
     slam_toolbox_node = LifecycleNode(
         package="slam_toolbox",
         executable="async_slam_toolbox_node",
@@ -278,29 +276,7 @@ def generate_launch_description():
         ],
         condition=IfCondition(LaunchConfiguration("use_slam")),
     )
-    slam_configure = EmitEvent(
-        event=ChangeState(
-            lifecycle_node_matcher=matches_action(slam_toolbox_node),
-            transition_id=Transition.TRANSITION_CONFIGURE,
-        ),
-        condition=IfCondition(LaunchConfiguration("use_slam")),
-    )
-    slam_activate = RegisterEventHandler(
-        OnStateTransition(
-            target_lifecycle_node=slam_toolbox_node,
-            start_state="configuring",
-            goal_state="inactive",
-            entities=[
-                EmitEvent(
-                    event=ChangeState(
-                        lifecycle_node_matcher=matches_action(slam_toolbox_node),
-                        transition_id=Transition.TRANSITION_ACTIVATE,
-                    )
-                )
-            ],
-        ),
-        condition=IfCondition(LaunchConfiguration("use_slam")),
-    )
+    slam_activate = activate_on_start(slam_toolbox_node)
 
     # --- 3. Nav2 Navigation Stack ---
     # Eigene Nav2-Launch ohne collision_monitor, docking_server und route_server
@@ -661,9 +637,8 @@ def generate_launch_description():
             micro_ros_agent_drive,
             micro_ros_agent_sensor,
             odom_to_tf_node,
-            slam_toolbox_node,
-            slam_configure,
             slam_activate,
+            slam_toolbox_node,
             nav2_with_remap,
             nav2_without_remap,
             rviz_node,
