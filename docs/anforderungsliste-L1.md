@@ -826,6 +826,14 @@ knapp unter einer Quantisierungsstufe, stets in Richtung Null.
 **Schwelle: hoechstens eine Quantisierungsstufe.** Groessere Abweichungen sind
 nicht durch das Encoding erklaerbar.
 
+**K4 · Fahrbefehl (AP09, Spezifikation).** Im Rahmen `VCU_DRIVE_COMMAND`
+(0x400, 8 Byte) sind `target_velocity` und `target_yaw_rate` vorzeichenbehaftete
+16-Bit-Werte. Die serielle Vorgabe in m/s bzw. rad/s jeweils mit 1000
+multiplizieren und in Richtung null abschneiden. Eine Stufe entspricht 0,001 m/s
+bzw. 0,001 rad/s. Die Sollgierrate hat damit eine andere Aufloesung als der
+IMU-Messwert. Freigabe und Stellgrenze muessen exakt uebereinstimmen.
+Modus, Zaehler und CRC separat pruefen.
+
 ### 12.3 Klasse C: Zustandssignal
 
 | Signal | Uebertragung | Zulaessige Abweichung |
@@ -835,8 +843,8 @@ nicht durch das Encoding erklaerbar.
 
 ### 12.4 Zeitversatz (NFA-20)
 
-Die beiden Pfade senden dasselbe Signal zu unterschiedlichen Zeitpunkten: Die
-CAN-Uebertragung erfolgt aus den Echtzeit-Aufgaben auf Kern 1, die
+Beim Sensorpfad senden beide Wege dasselbe Signal zu unterschiedlichen Zeitpunkten.
+Die CAN-Uebertragung erfolgt aus den Echtzeit-Aufgaben auf Kern 1, die
 Referenzuebertragung aus der Kommunikationsschleife auf Kern 0. Ein Vergleich
 ohne Zeitzuordnung misst daher den Zeitversatz und nicht das Encoding.
 
@@ -844,8 +852,14 @@ Je Signal wird derselbe Messwert vor der Aufteilung auf beide Pfade markiert. Zu
 
 | Kenngroesse | Unveraenderte Grenze | Messpunkt |
 |---|---|---|
-| Median | <= 25 ms | Betrag der Ankunftsdifferenz beider Pfade auf derselben monotonen Uhr am Pi |
+| Median | <= 25 ms | Betrag der Ankunftsdifferenz beider Pfade auf derselben monotonen Uhr am Empfaenger (Sensoren am Pi, Befehle am Fahrkern) |
 | p95 | <= 60 ms | Empirisches 95-Prozent-Quantil je Signal, Rang aufgerundet |
+
+Fuer K4 den Quellzyklus auf dem Pi vor der Aufteilung markieren und die
+Empfaenge beider Befehle am Fahrkern zuordnen. Der umlaufende 4-Bit-Zaehler
+allein reicht nicht aus. Ein exakter Takt erfordert beide Sollwerte ohne
+Stufendifferenz im Zeitfenster. Bezugsmenge ist die vorab festgelegte Zahl
+der Solltakte. K4 fordert mindestens 99,9 % exakt und weniger als 0,1 % Verlust.
 
 Die fruehere Abschaetzung aus 10 Hz und einer halben Periode beschreibt den zeitlich naechsten Nachbarn. Sie begruendet keine Obergrenze fuer denselben Quellzyklus. Batterie mit 2 Hz und Batteriesperre mit 1 Hz plus Sofortmeldung separat pruefen. Fuer die Fahrzeugabnahme bleiben der Signalsatz, der Mindestumfang und die Eignung der Zeitgrenzen auch bei langsamen Signalen zu bestaetigen.
 
@@ -924,7 +938,10 @@ SERVICE  <-->  SERIAL_REFERENCE       (nur im Stillstand)
 | alle Modi | Kantensignal ueber CAN, sofern scharf geschaltet | 200 ms | Alle Fahrtrichtungen und Drehungen sperren (SIA-12) |
 
 Die Frist ist ab Erreichen des Wertes abgelaufen. Die erste faellige
-Pruefung setzt die Sperre. Abschaltung und Stillstand folgen in Abschnitt 13.5.
+Pruefung loest die jeweilige Reaktion aus. In `CAN_SHADOW` wird der Ausfall
+von 0x400 ab 300 ms seit dem letzten gueltigen CAN-Empfang am Fahrkern
+fuer D-05 nur protokolliert. Die Frist am Eingang des Gateways beginnt
+unabhaengig davon. Abschaltung und Stillstand folgen in Abschnitt 13.5.
 
 **SIA-12 (lokale Arbeitsregel).** Vor dem ersten Kantenframe bleibt die
 CAN-Ausfallueberwachung in SERIAL_REFERENCE und CAN_SHADOW inaktiv.
@@ -958,10 +975,11 @@ Quelle in ROS 2 ausfaellt. Deshalb ueberwacht das Gateway seinen Eingang selbst
   ein Uhrensprung auf dem Pi 5 sie nicht verfaelscht.
 * **Nullbefehl statt Sendepause.** Stellte das Gateway das Senden ein, liefe
   danach noch der Timeout von `CAN_PRIMARY` ab.
-* **Weiterfahrt.** Kommt wieder ein Fahrbefehl, faehrt der Roboter ohne
-  Moduswechsel weiter. Das ist gewollt: Im Stand muss keine Quelle senden, eine
-  Pause ist also kein Fehler. Setzt eine Quelle waehrend der Fahrt kurz aus,
-  haelt der Roboter an und faehrt danach von selbst weiter.
+* **Neuer Eingang.** Der naechste gueltige Befehl ersetzt die Gateway-Null
+  ohne Moduswechsel. In `CAN_SHADOW` bleibt allein die serielle Referenz
+  wirksam. Aus dem CAN-Sollwert folgt keine Aussage ueber die Bewegung.
+  Eine bestehende FAILSAFE-Sperre bleibt bis zur Beseitigung der Ursache
+  und zur ausdruecklichen Entriegelung erhalten.
 
 ### 13.4 Abgrenzung zum urspruenglichen Entwurf
 
@@ -983,8 +1001,8 @@ Moduswechsel und kein Automatismus (SIA-16).
 
 ### 13.5 Zeitkette vom letzten Fahrbefehl bis zum Stillstand
 
-Solange ein Timeout laeuft, faehrt der Roboter mit dem letzten Sollwert
-weiter. Erst danach schaltet der Fahrkern den Antrieb ab, und erst danach
+Bei Ausfall der aktiven Befehlsquelle gilt der letzte Sollwert bis zum
+Ablauf ihrer Frist, sofern keine andere Sperre greift. Erst danach schaltet der Fahrkern den Antrieb ab, und erst danach
 laufen die Raeder aus. Eine Zeit bis zum Stillstand kann deshalb nie so kurz
 sein wie der Timeout selbst. Alle Zeiten zaehlen ab dem Zeitpunkt, zu dem die
 Quelle den letzten gueltigen Fahrbefehl oder Kantenframe sendet. Die Kette
@@ -997,12 +1015,15 @@ hat vier Abschnitte:
 | Abschaltung | Ausfall festgestellt | Motor-PWM = 0 | hoechstens 50 ms | SIA-17 (Fahrbefehl), SIA-12 (Kantensignal) |
 | Auslauf | Motor-PWM = 0 | v = 0 und omega = 0 | hoechstens 200 ms aus 0,2 m/s | NFA-18 |
 
-Daraus ergeben sich die Schwellwerte:
+Die Zeile zum Gateway-Eingang beschreibt die Abschaltung bei wirksamem
+`CAN_PRIMARY`. In `CAN_SHADOW` endet die Beobachtung des Gateway-Ausfalls
+beim ersten Nullbefehl auf dem Bus. Fuer die Abschaltung gilt hier die
+Zeile der seriellen Quelle.
 
 | Ueberwachte Quelle | Verarbeitung | Timeout | Abschaltzeit | Stillstandszeit |
 |---|---|---|---|---|
 | Fahrbefehl in `SERIAL_REFERENCE` | 150 ms | 500 ms | <= 700 ms (SIA-17) | <= 900 ms (NFA-18) |
-| Fahrbefehl in `CAN_SHADOW` | 150 ms | 500 ms | <= 700 ms (SIA-17) | <= 900 ms (NFA-18) |
+| Serieller Fahrbefehl in `CAN_SHADOW` | 150 ms | 500 ms | <= 700 ms (SIA-17) | <= 900 ms (NFA-18) |
 | Fahrbefehl in `CAN_PRIMARY` | 0 ms | 300 ms | <= 350 ms (SIA-17) | <= 550 ms (NFA-18) |
 | Eingang des Gateways (Fahrbefehl aus ROS 2) | 50 ms | 300 ms | <= 400 ms (SIA-21) | <= 600 ms (Rechenwert) |
 | Kantensignal ueber CAN | 0 ms | 200 ms | <= 250 ms (SIA-12) | keine eigene Anforderung |
@@ -1021,8 +1042,11 @@ Grundtakt.
 
 **Verarbeitung, 50 ms am Eingang des Gateways.** Sie enthaelt die Uebertragung in
 ROS 2, den naechsten Sendetakt des Gateways (20 ms) und den Bus. Mit der Frist
-von 300 ms steht der erste Nullbefehl nach hoechstens 350 ms auf dem Bus. Der
-Fahrkern setzt die Motor-PWM bei einem Nullbefehl ohne Rampe auf null. Mit einer
+von 300 ms ab gueltigem Empfang im Gateway steht der erste Nullbefehl nach
+hoechstens 350 ms ab Versand des letzten gueltigen Befehls auf `/cmd_vel`
+auf dem Bus. In `CAN_SHADOW` endet dieser Nachweis am Bus. Nur bei wirksamem
+`CAN_PRIMARY` setzt der Fahrkern wegen dieses CAN-Nullbefehls die Motor-PWM
+ohne Rampe auf null. Mit einer
 Sendepause statt des Nullbefehls waeren es rund 300 + 350 = 650 ms bis zur
 Abschaltung.
 
@@ -1044,7 +1068,7 @@ Geschwindigkeit ist der Auslauf laenger.
 **Weg in dieser Zeit, Rechenbeispiel fuer 0,2 m/s.** Bis zur Abschaltung legt
 der Roboter im Modus `CAN_PRIMARY` hoechstens 0,2 m/s x 0,35 s = 7 cm zurueck,
 im Modus `SERIAL_REFERENCE` hoechstens 0,2 m/s x 0,70 s = 14 cm. Faellt die
-Quelle vor dem Gateway aus, sind es hoechstens 0,2 m/s x 0,40 s = 8 cm. Dazu kommen
+Quelle vor dem Gateway in `CAN_PRIMARY` aus, sind es hoechstens 0,2 m/s x 0,40 s = 8 cm. Dazu kommen
 hoechstens rund 2 cm Auslauf. Den groessten Teil des Wegs bestimmt der
 Timeout.
 

@@ -1,6 +1,6 @@
 # AMR Autonomy Lab · Arbeitsplan für die Korrekturen
 
-**Arbeitsstand 1.9 · 27.12.2026 · [AP00](bericht-ap00.md), [AP01](bericht-ap01.md), [AP02](bericht-ap02.md), [AP03a–c](bericht-ap03.md), [AP04](bericht-ap04.md), [AP05](bericht-ap05.md), [AP06](bericht-ap06.md) und [AP07](bericht-ap07.md) lokal geprüft · AP03d offen · [AP08](bericht-ap08.md) lokal vorbereitet · AP09 nicht begonnen · Keine Fahrfreigabe**
+**Arbeitsstand 1.10 · 27.12.2026 · [AP00](bericht-ap00.md), [AP01](bericht-ap01.md), [AP02](bericht-ap02.md), [AP03a–c](bericht-ap03.md), [AP04](bericht-ap04.md), [AP05](bericht-ap05.md), [AP06](bericht-ap06.md) und [AP07](bericht-ap07.md) lokal geprüft · AP03d offen · [AP08](bericht-ap08.md) und [AP09](bericht-ap09.md) lokal vorbereitet · AP10 nicht begonnen · Keine Fahrfreigabe**
 
 Ausgangsprüfung lokal im Nachbarprojekt `amr-auswertung/AMR-Pruefung-86cebc8` mit Prüfbericht, Prüfmatrix und Gegenproben. [GitHub-Stand 86cebc8](https://github.com/unger-robotics/amr-autonomy-lab/tree/86cebc81fe613c2ecda03ffcf2b67021431beaa2)
 
@@ -33,11 +33,11 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 | ☑ [AP06](#ap06) | P1 | DBC, IT-08 und T-10, B3/B8 | AP00, gültiger Sendeplan | [Lokale Prüfung bestanden](bericht-ap06.md), [118 Signale abgeglichen](can-signale-ap06.md). SA-10 teilweise umgesetzt. |
 | ☑ [AP07](#ap07) | P1 | IT-10 und Diagnose, B6 | AP03a–c, AP06 und vereinbarte Signaldefinitionen | [Auswertung und Diagnose lokal geprüft](bericht-ap07.md). Fahrzeugmessung offen. |
 | ☐ [AP08](#ap08) | P1 | K3 und G1 belegen, B1–B8 | AP01–07 im benötigten Umfang, K3 wieder aufgenommen | [Messwerkzeuge lokal geprüft](bericht-ap08.md). K3 und G1 am Fahrzeug getrennt offen. |
-| ☐ [AP09](#ap09) | P2 | K4 und G2, B3/B5–B7 | K3 abgeschlossen und G1 bestanden | CAN-Schattenpfad geprüft, ohne Motorwirkung |
+| ☐ [AP09](#ap09) | P2 | K4 und G2, B3/B5–B7 | K3 abgeschlossen, G1 bestanden und IT-18 belegt | [Auswertung lokal geprüft](bericht-ap09.md). CAN-Schattenpfad und fehlende Motorwirkung am Fahrzeug offen. |
 | ☐ [AP10](#ap10) | P2 | K5, G3 und K6, B2/B4/B5/B7/B8 | G2, getrennte Freigaben je Stufe | Wirksamer CAN-Betrieb und Systemnachweis Z1 |
 | ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | Umfang und Nachweis der Funktionskette ausgewiesen |
 
-**Arbeitsgrenzen.** AP00–07 sind lokal bearbeitet. AP08 ist auf die lokale Messvorbereitung mit Testdaten begrenzt. Projektarbeiten, die bereits zu einem zurückgestellten K-Paket gehören, warten auf dessen Wiederaufnahme. AP03 trennt die Klärung am Schreibtisch von der späteren Hardwareabnahme. OP-13 bleibt für den Akkubetrieb offen. Der Betrieb am Labornetzteil mit abgeklemmtem Akku umfasst nach J5 auch kabelgebundene Fahrversuche. Prüfstand, Bodenversuche, J5, Firmwarewechsel sowie Beschaffung sind eigene Entscheidungen.
+**Arbeitsgrenzen.** AP00–07 sind lokal bearbeitet. AP08 und AP09 sind auf die lokale Messvorbereitung mit Testdaten begrenzt. Projektarbeiten, die bereits zu einem zurückgestellten K-Paket gehören, warten auf dessen Wiederaufnahme. AP03 trennt die Klärung am Schreibtisch von der späteren Hardwareabnahme. OP-13 bleibt für den Akkubetrieb offen. Der Betrieb am Labornetzteil mit abgeklemmtem Akku umfasst nach J5 auch kabelgebundene Fahrversuche. Prüfstand, Bodenversuche, J5, Firmwarewechsel sowie Beschaffung sind eigene Entscheidungen.
 
 <a id="ap00"></a>
 
@@ -258,14 +258,16 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 
 ### AP09 · K4 und G2 um den Nachweis des Schattenpfads ergänzen
 
-**B3/B5–B7 · SA-11/19, SIA-17/19/20/21, NFA-14/16/20.** Die serielle Referenz bleibt allein wirksam. Der CAN-Sollwert wird nur berechnet und verglichen. Die widersprüchliche Formulierung zur Motorabschaltung im Schattenbetrieb in K4 mit L1 § 13 abstimmen.
+**B3/B5–B7 · SA-11/19, SIA-17/19/20/21, NFA-14/16/20.** Die serielle Referenz bleibt allein wirksam. Der CAN-Sollwert wird nur berechnet und verglichen. Nach K4 und L1 § 13 löst der Ausfall des CAN-Schattenpfads ausschließlich eine Diagnose aus. Die Abschaltzeit in diesem Modus bezieht sich auf den seriellen Pfad.
 
 - **IT-10** um den Befehlspfad ergänzen. Höchstens eine Quantisierungsstufe Abweichung, in mindestens 99,9 % der Takte exakt null Stufen, Verlust < 0,1 %. Zusätzlich die Zeitgrenzen aus AP07 prüfen.
 - **T-11 als Ergänzung zu G2** vorsehen. Auch bei unregelmäßigem oder ruhendem ROS-Eingang 50 Hz ± 10 % und 8 Byte prüfen. Latenz vom Pi bis zur berechneten Stellgröße mit p95 ≤ 40 ms als Vorprüfung ausweisen. Die wirksame Stellgröße folgt in K5.
 - **T-14** mit Prüfsummenfehlern, Zählersprüngen und Wiederholungen planen. 100/100 Fehler erkannt, keine Fahrreaktion des Schattenpfads. Bei fünf Sekunden blockierter Dashboard-Bridge zählt ausschließlich das Gateway lückenlos weiter.
 - **T-15** trennt den Ausfall des ROS-Eingangs vom Ausfall der CAN-Nachricht. Vor dem ersten Befehl und nach der 300-ms-Eingangsfrist sendet das Gateway zyklisch null, spätestens nach 350 ms auf dem Bus. Die eigenständige 300-ms-CAN-Frist aus D-05 separat prüfen. D-11 erlaubt die Rückkehr nach einem gültigen Gateway-Nullbefehl. FAILSAFE benötigt eine explizite Entriegelung.
 
-**Abnahme.** IT-10, T-14, T-15 und der IT-18-Nachweis aus K3 liegen vor. Zusätzlich wird T-11 vorgeschlagen. Jede unbeabsichtigte Wirkung des Schattenpfads blockiert G2. Die Tests dürfen keine mechanische Abschaltung aus einem berechneten Wert ableiten.
+**Abnahmekriterien.** IT-10, T-14 und T-15 müssen bestanden sein und der IT-18-Nachweis aus K3 muss vorliegen. Zusätzlich wird T-11 vorgeschlagen. Jede unbeabsichtigte Wirkung des Schattenpfads blockiert G2. Die Tests dürfen keine mechanische Abschaltung aus einem berechneten Wert ableiten.
+
+**Lokale Vorbereitung.** [Prüfplan](pruefplan-ap09.md), [Testablauf](../../validation/P-CAN3/README.md), [Prüfprotokoll](../../validation/P-CAN3/pruefprotokoll.md) und [Ergebnisbericht mit Kursbezug](bericht-ap09.md). Der Mac prüft gespeicherte Sollwerte und Zeitmarken. Der Fahrzeugversuch wartet auf K3, G1 und IT-18. G2 bleibt offen.
 
 <a id="ap10"></a>
 
@@ -317,6 +319,7 @@ Diese Auswahl stammt aus dem AMR-Projekt. Die Kursbefehle aus Schaffranek gelten
 | AP06 | `.venv/bin/python -Bm pytest -q tests/test_can_{measurement,timing,bridge,dbc_check}.py tests/test_firmware.py` | Für die Originalaufnahme `AMR_K2B` auf den lokalen Messordner setzen. [Ergebnisse](bericht-ap06.md) |
 | AP07 | `.venv/bin/python -Bm pytest -q tests/test_can_{shadow,bridge,health}.py` | [IT-10 und ROS-2-Diagnose](bericht-ap07.md). Kein Fahrzeugnachweis. |
 | AP08 | `.venv/bin/python -Bm pytest -q tests/test_ap08.py` und [lokaler Probelauf](../../validation/AP08/README.md) | K3 und G1 getrennt auswerten, Herkunft und Freigabe prüfen. |
+| AP09 | `.venv/bin/python -Bm pytest -q tests/test_ap09.py` und [P-CAN3-Probelauf](../../validation/P-CAN3/README.md) | IT-10, T-11 als Vorschlag, T-14 und T-15 mit künstlichen Daten. |
 | Python-Prüfmittel und Regression | `make test-python`, bei Bedarf `make coverage-python`, danach `make check` | Ausgelassene Fälle mit Grund. Fehlende Entscheidungszweige durch aussagekräftige Tests ergänzen. |
 | DBC und Firmware | `make can-code`, `make test-c17`, `make test-cpp17`, danach `make test-c23`, `make test-cpp20` und bei betroffenen Speicherzugriffen `make asan` | C und C++ je Standard getrennt protokolliert. C17 und C++17 bilden die Basis. Vergleichsläufe ersetzen keinen Zielbuild. |
 | Paketabschluss | `make check` und `make test` ohne Filter. Bei Filtern über `FALL` die tatsächlichen Treffer je Testdatei und Sprachmodus prüfen. | Keine unerklärten Ausfälle und kein als Erfolg gezählter Leerlauf. Vor weiteren Läufen benötigte Berichte aus `build/lokal` sichern. |
@@ -350,4 +353,4 @@ Diese Auswahl stammt aus dem AMR-Projekt. Die Kursbefehle aus Schaffranek gelten
 - [Anforderungsliste L1](../anforderungsliste-L1.md) · [Phasenplan](phasenplan-v2.md) · [Verzahnung](verzahnung-leitbuch-winner.md) · [Jazzy-Migration](arbeitspaket-jazzy-migration.md) · [Hardware und Software](../reference/hardware-software.md)
 - [Fahrzeugtechnik, Robotik, Software und Standards](konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) · [Namenskonventionen](konventionen/namenskonventionen_fahrzeugtechnik_robotik.md) · [Kommentarkonventionen](konventionen/kommentar_konventionen_fahrzeugtechnik_robotik.md) · [Python, C und C++ lokal testen und mit Git sichern](konventionen/Python-C-Cpp-lokal-testen-mit-Git.md)
 
-**Stand nach der Vorbereitung von AP08.** AP00 bis AP02, AP03a–c und AP04 bis AP07 sind lokal geprüft. AP03d, OP-13 für den Akku und die Fahrzeugmessungen aus AP08 bleiben offen. AP09 wurde nicht begonnen.
+**Stand nach der Vorbereitung von AP08 und AP09.** AP00 bis AP02, AP03a–c und AP04 bis AP07 sind lokal geprüft. AP03d, OP-13 für den Akku und die Fahrzeugmessungen aus AP08 und AP09 bleiben offen. AP10 wurde nicht begonnen.

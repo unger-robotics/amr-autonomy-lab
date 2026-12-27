@@ -25,6 +25,12 @@ Der [verbaute Aufbau](reference/hardware-software.md) bestimmt die Messpunkte. F
 
 Im Repository liegen der Ablauf in `validation/AP08/README.md`, das Formular in `validation/AP08/pruefprotokoll.md` und der lokale Bericht in `docs/plan/bericht-ap08.md`. `.venv/bin/python -Bm pytest -q tests/test_ap08.py` prüft die Auswertung ohne Fahrzeug. Das Messskript `scripts/ap08_record.py` beobachtet ROS passiv oder übernimmt externe JSONL-Spuren. `scripts/ap08.py` erzeugt mit `demo` künstliche Daten und prüft mit `check` einen versiegelten Lauf. Die optionale Aufnahme `--condition battery` liest Spannung und Strom am INA260 über `/battery`. Bei Versorgungswechsel einen neuen Lauf anlegen. Testdaten ergeben keine Fahrzeugfreigabe.
 
+## AP09
+
+`scripts/ap09.py` prüft Dateien für den geplanten Modus `CAN_SHADOW`. IT-10 vergleicht Geschwindigkeit und Gierrate am Fahrkern. T-14 behandelt fehlerhafte Rahmen und eine blockierte Dashboard-Bridge. T-15 unterscheidet den ROS-Eingang am Gateway vom CAN-Empfang am Fahrkern. T-11 ist als Ergänzung zu G2 vorgeschlagen.
+
+Der Ablauf und das leere Protokoll liegen unter `validation/P-CAN3/`, der lokale Bericht unter `docs/plan/bericht-ap09.md`. `.venv/bin/python -Bm pytest -q tests/test_ap09.py` prüft die Auswertung ohne Fahrzeug. Die installierte Drive-Firmware 4.3.0 unterstützt den geplanten Modus noch nicht. G2 bleibt offen.
+
 ## Stoppzeiten und Betriebsarten
 
 Der lokale Entwurf AP03 ergaenzt [L1](anforderungsliste-L1.md) und die

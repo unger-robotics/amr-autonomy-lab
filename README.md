@@ -177,6 +177,8 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 **Stand vom 27.12.2026.** [Arbeitsplan](docs/plan/arbeitsplan-korrekturen.md) bis AP07 bei `334a0e2`. [AP08](docs/plan/bericht-ap08.md) ist lokal vorbereitet. [Messablauf und Protokoll](validation/AP08/README.md) verwenden den verbauten MCP2515. [AP06](docs/plan/bericht-ap06.md) bestätigt im K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. AP03d und die Fahrzeugmessungen bleiben offen. Die [Anforderungsliste L1 1.17](docs/anforderungsliste-L1.md) fuehrt 33 von 91 als erfuellt, darunter 27 von 70 MUSS. K0 bis K2 sind abgeschlossen. G1 und die Fahrfreigabe sind offen. [Phasenplan 2.11](docs/plan/phasenplan-v2.md) und [Versionen und Messstaende](docs/reference/hardware-software.md) trennen Planung und Fahrzeugnachweise.
 
+[AP09](docs/plan/bericht-ap09.md) ist lokal vorbereitet. [P-CAN3](validation/P-CAN3/README.md) prüft den CAN-Schattenpfad anhand von Dateien. Die serielle Steuerung bleibt allein wirksam. K4 wartet auf K3, G1 und IT-18. G2 ist offen.
+
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).
 - **Firmware:** Drive-Knoten 4.3.0 und Sensor-Knoten 3.4.1, geflasht am 27.12.2026. Neu sind der CAN-Sendeplan und im Sensor-Knoten engere Servogrenzen mit sanfter Rampe, die Servos fahren nacheinander (`validation/Servo/README.md`). 100-Hz-Grundtakt, gepruefte I2C-Zugriffe und Unterspannungssperre (`docs/firmware/freertos.md`) sind mit der Vorversion 4.2.0/3.2.0 aufgebockt abgenommen.
