@@ -11,7 +11,7 @@ Stand 27.12.2026
 
 Diese Seite nennt nur verbaute Hardware und umgesetzte Software mit ihrer Version. Was geprueft ist und mit welchem Stand, zeigt Abschnitt 3.
 
-**Stand für AP08.** Git `334a0e2` enthält AP00 bis AP07. Die Messvorbereitung auf dem Mac verwendet den hier dokumentierten Aufbau mit SBC-CAN01 und MCP2515. D-01 bestätigt den MCP2515. Der MCP2518FD bleibt eine Option bei nachgewiesenem Bedarf. Für AP08 wurden weder Hardware noch Firmware verändert. Die letzte dokumentierte Flash-Kombination ist 4.3.0 (`3502628`) und 3.4.1 (`3d31ac4`). Das Ergebnis von K2b gilt fuer 4.3.0 und 3.3.0 (`f03aa97`) ohne Objekterkennung. Fuer die Bewertung gilt [L1 1.17](../anforderungsliste-L1.md).
+**Prüfstand vom 28.12.2026.** Für AP08 bis AP11 bleibt der SBC-CAN01 mit MCP2515 die Grundlage. D-01 behält den MCP2515 bei. Der MCP2518FD bleibt eine Option bei nachgewiesenem Bedarf. Zuletzt dokumentiert sind Drive 4.3.0 (`3502628`) und Sensor 3.4.1 (`3d31ac4`). K2b lief mit 4.3.0 und 3.3.0 (`f03aa97`) ohne Objekterkennung. Die späteren Quelländerungen aus AP03 und AP07 sind durch diese Versionsnummern allein nicht am Fahrzeug nachgewiesen. [Gesamtprüfung](../validation.md#gesamtpruefung) · [L1](../anforderungsliste-L1.md)
 
 ## 1 Verbaute Hardware
 
@@ -27,7 +27,7 @@ Diese Seite nennt nur verbaute Hardware und umgesetzte Software mit ihrer Versio
 | Vision | Raspberry Pi Global Shutter Camera IMX296 mit 6-mm-CS-Objektiv, Hailo-8L (AI Kit, PCIe) | YOLOv8 mit 5 Hz auf dem Host |
 | Audio | ReSpeaker Mic Array v2 (DoA, VAD), MAX98357A (I2S-Verstaerker) | Sprachsteuerung und TTS |
 | CAN | SBC-CAN01 (MCP2515) am Pi 5, je ein SN65HVD230 an beiden ESP32-S3 | 1 Mbit/s |
-| Energie | Samsung INR18650-35E 3S1P, 11,1 V Nennspannung, 3,35 Ah | Hauptsicherung 10 A, Hauptschalter, **kein BMS** |
+| Energie | Labornetzteil mit langen Leitungen oder Samsung INR18650-35E 3S1P, 11,1 V Nennspannung, 3,35 Ah | Hauptsicherung 10 A, Hauptschalter, **kein BMS** |
 | DC/DC-Wandler | F23J5V5A1S-C (5 V/5 A fuer den Pi), Pololu D36V50F6 (6 V/5,5 A fuer die Servos) | |
 
 **Aktueller Versuchsaufbau laut Betreiber.** Die Energiequelle kann zwischen Versuchen gewechselt werden. Der AMR kann am Akku oder am Labornetzteil mit langen Leitungen betrieben werden. Das Netzteil ermöglicht Prüfstand und kabelgebundene Fahrversuche. Bei abgeklemmtem Akku blockiert OP-13 diese Arbeiten nicht. Für Fahrten gilt die gesonderte Freigabe J5. Leitungslänge, Spannung am Fahrzeug unter Last und möglicher Kabelzug gehören zum Messprotokoll. Die Angaben zum Akku beschreiben den separaten Akkubetrieb.
@@ -80,7 +80,7 @@ Wo die Tabelle nichts anderes nennt, stammen die Messungen vom 25.12.2026, Proto
 | Audio-Ausgabe | 4 von 4 Kennungen auf `/audio/play` empfangen, Ton nicht protokolliert |
 | Servos Pan/Tilt (27.12.2026, Sensor-Knoten 3.4.1) | alle vier Grenzen halten, 30 bis 35° mit einer Achse in 0,33 bis 0,47 s, beide Achsen nacheinander in 0,93 bis 1,00 s |
 | micro-ROS-Agent endet beim Verbindungsaufbau | 10 von 10 Faellen ohne Watchdog-Neustart, danach wieder verbunden |
-| Frueherer Softwaretest ohne Hardware (`tests/`) | AP03, 27.12.2026. 447 Python-Faelle auf dem Mac bestanden, 19 dort ausgelassen und alle 19 im lokalen Linux-Container mit ROS 2 Jazzy bestanden. C17 und C23 jeweils 6, C++17 und C++20 jeweils 36 bestanden. |
+| Softwaretest ohne Fahrzeug (`tests/`) | Gesamtprüfung vom 28.12.2026. 859 Python-Fälle auf dem Mac und weitere 19 im isolierten Linux-Container bestanden. C17 und C23 jeweils 8, C++17 und C++20 jeweils 47 bestanden. |
 
 FA-13 ist teilweise belegt. Bei den 100 Messwerten aus P5 fehlt die Einzelzuordnung von Befehl und Antwort. IT-09 mit Sitzungspruefung und WLAN steht aus. Die Servozeiten messen Bewegungsdauer und belegen keine Befehlslatenz nach FA-29.
 

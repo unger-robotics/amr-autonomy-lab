@@ -1,6 +1,8 @@
-# Testanleitung K7-V J5: Referenzaufnahmen a bis c
+# K7-V · Referenzaufnahmen a bis c
 
-Anleitung fuer die Aufnahme der Referenzszenen a, b und c auf dem Pi 5 (Schritt J5 aus `transfer/auftrag-k7v.md`). Szenenkatalog, Topicliste und Werkzeuge stehen in `docs/ros2/referenz-bags.md`, Stand und Befunde in `docs/plan/bericht-k7v-phase1-4.md`.
+[Auftrag K7-V](../transfer/auftrag-k7v.md) · [Szenenkatalog und Werkzeuge](../docs/ros2/referenz-bags.md) · [Bestandsprüfung AP11](../docs/plan/bericht-ap11.md)
+
+**Vorbereitung vom 28.12.2026.** Die drei Szenen sind offen. Bei `a_stand` und `c_person` steht der Roboter. Nur `b_nav2` ist eine Fahrt und benötigt die gesonderte Freigabe für die Fahrversuche J5. Die Standprüfung BA-04 (T-05) hat ein eigenes Protokoll und dauert 600 s.
 
 ---
 
@@ -14,7 +16,7 @@ Anleitung fuer die Aufnahme der Referenzszenen a, b und c auf dem Pi 5 (Schritt 
 ## Voraussetzungen
 
 - Pi 5 mit aktuellem Repo-Stand (`git pull`, `git status` ohne Aenderungen), `~/amr_bags` vorhanden
-- Akku geladen
+- Versorgung je Lauf dokumentieren. Labornetzteil mit abgeklemmtem Akku möglich, auch bei freigegebener Fahrt mit gesicherter Kabelführung. OP-13 bleibt für den Akku offen.
 - Beide ESP32-S3 per USB angeschlossen, Kamera-Bridge aktiv (`camera-v4l2-bridge.service`)
 - Material: Hindernis fuer Szene a, Klebeband, Massband, Kamera oder Handy fuer Fotos
 - Fuer Szene b: freie, ebene Strecke von mindestens 2,5 m ohne Kanten und Stufen
@@ -45,14 +47,10 @@ Anleitung fuer die Aufnahme der Referenzszenen a, b und c auf dem Pi 5 (Schritt 
 ### Szene b: Nav2-Fahrt
 
 - Start- und Zielmarke im Abstand von 2 m mit Klebeband markieren. Roboter auf die Startmarke stellen, Front entlang der Strecke.
-- Nach dem Stackstart den Roboter nicht mehr beruehren. Die Karte beginnt an der Startpose; das Ziel `x = 2,0` liegt damit 2 m geradeaus.
+- Startpose in `map` vor der Zielvorgabe prüfen. Das Beispielziel unten gilt nur, wenn der Start am Ursprung in Richtung der positiven x-Achse liegt.
 - Fahrgeschwindigkeit 0,15 m/s (`desired_linear_vel`), Fahrt ca. 15 s.
 
-**Sicherheit:** Waehrend der Nav2-Fahrt wirkt die Sicherheitslogik nicht zuverlaessig. Neben `cliff_safety_node` publiziert auch `velocity_smoother` auf `/cmd_vel` (BA-03, SIA-15 offen bis K9). Deshalb:
-
-- Strecke frei von Hindernissen, Kanten und Stufen; niemand im Fahrweg.
-- Abbruch: Ctrl+C im Terminal mit dem Fahrziel (T5) bricht das Ziel ab.
-- Bereit sein, von Hand einzugreifen.
+**Vor der Fahrt** die Freigabe und den wirksamen Abbruchweg dokumentieren. Bei aktivierter Sicherheitslogik muss `cliff_safety_node` allein auf `/cmd_vel` publizieren. Die Zuordnung von Joystick und Nav2 sowie der Stopp sind im eingesetzten Stand zu belegen. Bei unklarer Quelle, fehlendem Stoppnachweis oder fehlender Freigabe entfällt die Fahrt. Ein abgebrochener Terminalprozess belegt keinen Stillstand.
 
 ### Aufbau dokumentieren
 
@@ -119,7 +117,7 @@ Laeuft noch ein Agent (B-V11), ihn mit `docker exec amr_ros2 pkill -INT -f micro
 
 ## Durchgang 2: Szene b
 
-Roboter auf die Startmarke stellen.
+Erst nach Freigabe der Fahrversuche J5 den Roboter auf die Startmarke stellen.
 
 ```bash
 # T1: ESP32-Reset wie in Durchgang 1 (nach jedem Stopp noetig, micro-ROS verbindet nicht neu)
@@ -186,11 +184,4 @@ Bezug: Messvorschlag 1 in `docs/plan/bericht-k7v-phase1-4.md`, Anhang C.2.
 
 ## Abschluss
 
-```bash
-cd ~/amr-autonomy-lab
-git add validation/P-AD1/
-git commit -m "test(k7v): Referenzaufnahmen a bis c (J5)"
-git push
-```
-
-Danach folgt J6: Berichte pruefen, Abweichungen markieren, Aufbau-Notizen uebernehmen, Tag `k7v-refbags-v1` setzen und im Phasenplan "Stand" auf "erledigt" aendern.
+Je Szene Metadaten und Bericht prüfen, Abweichungen und Aufbau dokumentieren und die Aufnahme eindeutig zuordnen. Die Rohdateien bleiben außerhalb des Repositorys. Der [AP11-Ablauf](../validation/P-AD2/ap11.md) beschreibt das vorgeschlagene Prüfsummenmanifest. Erst nach fachlicher Prüfung aller drei Szenen den Berichtsstand für `k7v-refbags-v1` festlegen. Veröffentlichung und Tag bleiben eigene Schritte.

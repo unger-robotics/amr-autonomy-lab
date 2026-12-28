@@ -3,8 +3,8 @@
 | Feld | Inhalt |
 | --- | --- |
 | Dokumenttyp | Claude-Code-Auftrag und Ablauf fuer Ausbaupaket K3 (Phasenplan v2.11, Abschnitt 4) |
-| Version | 1.3 (D-01 und Messauftrag AP08 aktualisiert. K3 bleibt zurückgestellt.) |
-| Datum | 2026-12-27 |
+| Version | 1.4 (Standprüfung und Fahrversuche getrennt. K3 bleibt zurückgestellt.) |
+| Datum | 2026-12-28 |
 | Eingangsbedingung | G0 erfuellt: Tag k2-dbc-v1, T-09 65/65, P-CAN2 Teil A (Fall 1). Nachtraege aus der K2-Abnahme (0x131-Offset, C-Compile-Test, NFA-Abgleich) erledigt oder in Phase 0 enthalten |
 | Ausgangsbedingung | IT-10, IT-18, IT-09 (erweitert) bestanden; P-CAN2 Teil B mit dem G1-Kriterium zu NFA-19 erfuellt; BA-04 geklaert; BA-05 Ursache benannt und behoben; Tag k3-sensor-can-v1 |
 
@@ -12,20 +12,24 @@
 
 [D-01](../docs/plan/phasenplan-v2.md#d01) bestätigt den MCP2515. Nach Wiederaufnahme von K3 den [AP08-Ablauf](../validation/AP08/README.md) verwenden. Der Messvergleich erfordert A1 und A2 am selben Stand. Der unten dokumentierte Entwicklungsauftrag für die spätere Integration ist keine Freigabe zum Start, zum Flashen oder zur Fahrt.
 
+**Standprüfung BA-04 (T-05)** bedeutet zehn Minuten mit Bodenkontakt ohne Fahrt. **J5** bezeichnet ausschließlich die [Fahrversuche unter Jazzy](../docs/plan/arbeitspaket-jazzy-migration.md). Die Standprüfung gibt keine Fahrt frei.
+
 ## 2 Jans Schritte im Detail
 
-| Nr. | Schritt | Nachweis |
+| Prüfung | Schritt | Nachweis |
 | --- | --- | --- |
-| J1 | SBC-CAN01 mit MCP2515, Treiber, Overlay, 1 Mbit/s, Abtastpunkt und übrige Bitzeit am Pi dokumentieren. Konfiguration beibehalten. | P-CAN2-B |
-| J2 | V4 und Aufbau einschließlich Versorgung und Leitungen dokumentieren | P-CAN2-A, P-CAN2-B |
-| J3 | [Lastvergleich](messen_freigabe_k3.md) A1 und A2 je 600 s, 4.3.0/3.4.1 am MCP2515. Alle periodischen Kennungen auswerten. | P-CAN2-B, AP08 |
-| J4 | BA-05 Diagnoseleiter mit aktiver Objekterkennung: (1) `ros2 topic hz /servo_cmd`; (2) `ros2 topic hz /imu` parallel zu `candump can0,1F0:7FF`; (3) `top -H` je Thread fuer hailo_runner, micro_ros_agent, dashboard_bridge + Rate des Deadman-Topics | Drei Messwerte an Claude Code (Phase 4) |
-| J5 | BA-04: Roboter mit Raedern am Boden, 10 min Stand, `/cliff` muss false bleiben; T-05 wiederholen | T-05-Protokoll |
-| J6 | Freigabe Sensor-Flash erst nach J3 (Teil B liegt vor) | — |
-| J7 | Nach dem Flash: T-01 (Failsafe, SIA-04), T-07 (Kantenstopp auf dem Pi 5, SIA-01 < 50 ms) und IT-08 (CAN-Direktpfad, SIA-03 < 20 ms) wiederholen — das ist ein geaenderter Sicherheitspfad, kein Doku-Update | Testprotokolle |
-| J8 | Nur bei späterer Änderung des Sendeplans beide Profile mit dem neuen Stand wiederholen. K2b enthält bereits die Offsets. | P-CAN2-C |
+| CAN-Aufbau | SBC-CAN01 mit MCP2515, Treiber, Overlay, 1 Mbit/s, Abtastpunkt und übrige Bitzeit am Pi dokumentieren. Konfiguration beibehalten. | P-CAN2-B |
+| Versorgung | V4 und Aufbau einschließlich Versorgung und Leitungen dokumentieren | P-CAN2-A, P-CAN2-B |
+| Lastvergleich | [Lastvergleich](messen_freigabe_k3.md) A1 und A2 je 600 s, 4.3.0/3.4.1 am MCP2515. Alle periodischen Kennungen auswerten. | P-CAN2-B, AP08 |
+| BA-05 | BA-05 Diagnoseleiter mit aktiver Objekterkennung: (1) `ros2 topic hz /servo_cmd`; (2) `ros2 topic hz /imu` parallel zu `candump can0,1F0:7FF`; (3) `top -H` je Thread fuer hailo_runner, micro_ros_agent, dashboard_bridge + Rate des Deadman-Topics | Drei Messwerte an Claude Code (Phase 4) |
+| BA-04 (T-05) | Standprüfung mit Bodenkontakt, 600 s ohne Bewegungsvorgabe und ohne positiven `/cliff`-Wert. Zustandswechsel ohne Kontakt getrennt prüfen. | [Standprotokoll](../validation/AP08/pruefprotokoll.md) |
+| Freigabe | Freigabe Sensor-Flash erst nach dem Lastvergleich (Teil B liegt vor) | — |
+| Wiederholung | Nach dem Flash: T-01 (Failsafe, SIA-04), T-07 (Kantenstopp auf dem Pi 5, SIA-01 < 50 ms) und IT-08 (CAN-Direktpfad, SIA-03 < 20 ms) wiederholen — das ist ein geaenderter Sicherheitspfad, kein Doku-Update | Testprotokolle |
+| Sendeplan | Nur bei späterer Änderung des Sendeplans beide Profile mit dem neuen Stand wiederholen. K2b enthält bereits die Offsets. | P-CAN2-C |
 
-## 3 Claude-Code-Auftrag K3
+## 3 Entwicklungsauftrag K3
+
+Vor der Wiederaufnahme die [Sitzungsüberwachung aus AP01](../docs/plan/bericht-ap01.md), die [Vorrangregel D-10 aus AP02](../docs/plan/bericht-ap02.md#d10) und die [passive CAN-Brücke aus AP07](../docs/plan/bericht-ap07.md) am tatsächlichen Stand prüfen. Die folgenden Phasen beschreiben den geplanten Ausbau.
 
 ```
 Implementiere ausschliesslich Ausbaupaket K3 gemaess Phasenplan v2.11 (Abschnitt 4,
@@ -63,8 +67,8 @@ Phase 0 – Bestandsaufnahme (nur lesen, nichts aendern):
     Heartbeat-Topics (Browser oder dashboard_bridge?), Rate, Executor-Typ
     der Bridge (Single/MultiThreaded), synchrone Aufrufe (Gemini, MJPEG) im
     selben Callback-Pfad wie /servo_cmd und Heartbeat?
- e) twist_mux: im Image vorhanden (ros-humble-twist-mux)? Heutige Publisher
-    auf /cmd_vel (BA-03: zwei) mit Knotennamen.
+ e) twist_mux: im Image vorhanden (ros-jazzy-twist-mux)? Tatsaechliche Publisher
+    auf /cmd_vel mit Knotennamen erfassen (IT-18).
  f) Semantik der Pi-Frames aus L1 13.1/13.3 und der DBC: 0x160
     VCU_EMERGENCY_STOP (rastend? Freigabe wie?), 0x170 VCU_HEARTBEAT,
     alive_counter in 0x400. Formuliere eine Vorrangregel als Vorschlag
@@ -75,16 +79,16 @@ Phase 0 – Bestandsaufnahme (nur lesen, nichts aendern):
     geschehen). Ergebnis berichten.
  -> Bericht a–g, dann STOPP.
 
-Phase 1 – vehicle_can_gateway (Pi, ROS 2 Humble, Python):
+Phase 1 – vehicle_can_gateway (Pi, ROS 2 Jazzy, Python):
  - can_bridge_node.py zu vehicle_can_gateway weiterentwickeln: DBC ueber
    cantools laden (cantools ins Docker-Image), alle SENSOR_ECU-Frames
    (0x110, 0x120, 0x130, 0x131, 0x140, 0x141, 0x1F0) dekodieren und auf
-   Topics /can/sensor/<name> veroeffentlichen — PARALLEL zu den micro-ROS-
+   den vorhandenen Topics unter /can/ veroeffentlichen — PARALLEL zu den micro-ROS-
    Topics, nichts ersetzen, nichts umbenennen.
  - Heartbeat-Ueberwachung 0x1F0 und 0x2F0: Zustand ECU_OK / ECU_LOST nach
    <= 3 ausgebliebenen Zyklen (SIA-18), als Topic /can/ecu_state und im
-   Diagnose-Topic /can/diag (rx_packets, rx_over_errors, bus_error aus
-   /sys/class/net/can0/statistics, je 1 Hz).
+   Diagnose-Topic /can/health (SA-15, mindestens 1 Hz, Busfehlerzustand
+   und Frame-Alter je ID). Quelle der Fehlerzaehler am Pi belegen.
  - Eigener Prozess mit erhoehter Prioritaet (nice -10; SCHED_FIFO nur wenn
    Phase 0c es erlaubt). RX-Zeitstempel am Pi mit Zeitbasis und Unsicherheit ausweisen.
    Der SPI-Empfang belegt keinen Sendezeitpunkt auf dem Bus.
@@ -123,10 +127,10 @@ Phase 3 – Vorrang der Kommandoquellen (BA-03, SIA-15):
 Phase 4 – BA-05 (erst nach meinen drei Messwerten aus der Diagnoseleiter):
  - Fix je Befund: blockierender Callback -> eigener Thread/Async,
    MultiThreadedExecutor; Scheduling -> nice/chrt fuer Agents und Bridge,
-   taskset fuer hailo_runner, MJPEG-Drossel bei aktiver Detektion;
-   Browser -> Heartbeat serverseitig erzeugen.
- - Heartbeat-Erzeugung raus aus der Bedien- und Leitstandsebene in einen
-   eigenen Timer/Prozess (Vorbereitung SIA-20).
+   taskset fuer hailo_runner, MJPEG-Drossel bei aktiver Detektion.
+ - FA-13 nur durch Lebenszeichen oder Fahrbefehle der steuernden Sitzung
+   erneuern. Ein Gateway-Heartbeat gemaess SIA-20 darf einen abgebrochenen
+   Client-Kontakt weder ersetzen noch verdecken.
  - IT-09 um Lastprofil A2 erweitern (NFA-21): Latenz < 300 ms, Deadman
    >= 5 Hz ohne Luecke > 500 ms, /servo_cmd 10/10 Hz ueber 10 min bei
    aktiver Objekterkennung.
@@ -134,7 +138,7 @@ Phase 4 – BA-05 (erst nach meinen drei Messwerten aus der Diagnoseleiter):
 Phase 5 – Protokolle, Doku, Abgleich:
  - P-CAN2 Teil B auf dem MCP2515. A1 und A2 je ID auswerten.
    Frühere Messungen und später geänderte Firmware getrennt ausweisen.
- - Phasenplan: Vorrangregel aus Phase 0f als D-10 (offen) aufnehmen. D-05
+ - Phasenplan: D-10 mit IT-18 pruefen. Phase 0f getrennt dokumentieren. D-05
    (v2.5) und der Abgleich der Kennungen mit L1 (D-06, v2.6) sind erledigt.
  - Signalkatalog: Einleitungssatz "Bereiche sind Prioritaetsklassen, nicht
    Sender" (0x150/0x160/0x170 sind PI_VCU-Frames im 0x1xx-Bereich).
@@ -185,7 +189,7 @@ Noch nicht committen. Nicht flashen ohne Freigabe.
 | IT-09 erweitert | FA-13-Schwellwerte unter Lastprofil A2 | NFA-21 |
 | T-05 | 0 Cliff-Fehlalarme in 10 min mit Bodenkontakt | BA-04 |
 | T-01, T-07, IT-08 | Failsafe, Kantenstopp und CAN-Direktpfad nach Sensor-Flash unveraendert | SIA-04, SIA-01, SIA-03 |
-| Bericht | S-02-Entscheidung, Vorrangregel-Vorschlag (D-10), NFA-Abgleich | D-06, Punkt 4/5 |
+| Bericht | S-02-Entscheidung, D-10 aus AP02 und CAN-Regel aus Phase 0f getrennt bewerten, NFA-Abgleich | D-06, Punkt 4/5 |
 
 G1 ist bestanden, wenn NFA-19 mit < 0,1 % ueber 10 min und NFA-21 erfuellt sind. Für K4 muss zusätzlich K3 abgeschlossen sein.
 

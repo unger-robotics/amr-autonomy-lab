@@ -175,7 +175,13 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 ## Projektstand
 
-**Stand vom 27.12.2026.** [Arbeitsplan](docs/plan/arbeitsplan-korrekturen.md) bis AP07 bei `334a0e2`. [AP08](docs/plan/bericht-ap08.md) ist lokal vorbereitet. [Messablauf und Protokoll](validation/AP08/README.md) verwenden den verbauten MCP2515. [AP06](docs/plan/bericht-ap06.md) bestätigt im K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. AP03d und die Fahrzeugmessungen bleiben offen. Die [Anforderungsliste L1 1.17](docs/anforderungsliste-L1.md) fuehrt 33 von 91 als erfuellt, darunter 27 von 70 MUSS. K0 bis K2 sind abgeschlossen. G1 und die Fahrfreigabe sind offen. [Phasenplan 2.11](docs/plan/phasenplan-v2.md) und [Versionen und Messstaende](docs/reference/hardware-software.md) trennen Planung und Fahrzeugnachweise.
+**28.12.2026 · [Gesamtprüfung AP00–AP11](docs/plan/gesamtpruefung-ap00-ap11.md) · [Nächste Schritte mit und ohne Roboter](docs/plan/naechste-schritte.md)**
+
+K0 bis K2 sind abgeschlossen. [L1 1.17](docs/anforderungsliste-L1.md) weist 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS. Die [Korrekturen AP00–AP07](docs/plan/arbeitsplan-korrekturen.md) sind lokal geprüft, der Akkuschutz AP03d bleibt offen. AP08–AP11 sind lokal vorbereitet. Für die Abnahme gelten der [Phasenplan](docs/plan/phasenplan-v2.md) und der [jeweilige Messstand](docs/reference/hardware-software.md).
+
+**Zuerst am Mac** die Belege für Stillstand und Befehlsvorrang in [AP08](validation/AP08/README.md) nachschärfen. Die erste Sitzung mit Roboter umfasst die Bestandsaufnahme und die **Standprüfung BA-04 (T-05)** mit 600 s Bodenkontakt ohne Fahrt. **J5** bezeichnet ausschließlich die separat freizugebenden Fahrversuche unter Jazzy. G1 und die Fahrfreigabe bleiben offen.
+
+[AP06](docs/plan/bericht-ap06.md) bestätigt im historischen K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. Für [AP08](docs/plan/bericht-ap08.md) fehlen A1 und A2 auf dem aktuellen Aufbau mit MCP2515 und die vollständige Lastmessung.
 
 [AP09](docs/plan/bericht-ap09.md) ist lokal vorbereitet. [P-CAN3](validation/P-CAN3/README.md) prüft den CAN-Schattenpfad anhand von Dateien. Die serielle Steuerung bleibt allein wirksam. K4 wartet auf K3, G1 und IT-18. G2 ist offen.
 
@@ -202,6 +208,9 @@ Der AMR ist eine Lernplattform und kein sicherheitsbewertetes Produkt.
 - **API-Schluessel:** Nur in `amr/docker/.env` (per `.gitignore` ausgeschlossen) oder in der Shell-Umgebung ablegen, nie im Repository.
 
 ## Schnellstart
+
+Für die [Prüfung ohne Roboter](docs/plan/naechste-schritte.md) genügen die lokale Entwicklungsumgebung und die Testdaten. Die folgenden Schritte betreffen die Inbetriebnahme am Fahrzeug. Das Aktualisieren des Repositorys allein erfordert keinen Flash.
+
 
 ### Voraussetzungen
 

@@ -22,7 +22,7 @@ description: >-
 
 ### Stand der Umsetzung
 
-**Lokaler Entwurf vom 27.12.2026.** Die Einzelzeilen in den Abschnitten 4 bis 7 bestimmen die Verteilung. `python3 scripts/check_traceability.py --status` erzeugt die Tabelle. Der Projektstand bezieht sich auf `main` bei `86cebc8` als Basis der Korrekturen AP00 bis AP07. Die lokalen Aenderungen sind nicht aufgespielt.
+**Arbeitsentwurf 1.17 vom 27.12.2026, geprüft am 28.12.2026.** Die Einzelzeilen in den Abschnitten 4 bis 7 bestimmen die Verteilung. `python3 scripts/check_traceability.py --status` erzeugt die Tabelle. Die [Gesamtprüfung AP00 bis AP11](validation.md#gesamtpruefung) bestätigt die Zählung. Der Quellstand `334a0e2` umfasst AP00 bis AP07. Die lokale Vorbereitung bis `fca5b98` ergänzt Prüfmittel und ändert keinen Fahrzeugnachweis.
 
 | Status | Alle | MUSS | FA | NFA | SA | SIA |
 |---|---|---|---|---|---|---|
@@ -573,6 +573,8 @@ physischen Aufbau protokollieren und den Kantensensor bei definiertem
 Untergrund gegen den Bestandswert aus Phase 2 pruefen (dort 0 Fehlalarme in 60
 Messwerten).
 
+Die Standprüfung BA-04 (T-05) verlangt 600 s mit Bodenkontakt ohne Fehlalarm. Der Stillstand ist getrennt zu belegen. J5 bezeichnet die gesonderten Fahrversuche unter Jazzy.
+
 ### OP-12: Abgleich der Pruefkriterien fuer Navigation und Bedienung
 
 AP04 und AP05 gleichen FA-03 und FA-16 mit der lokalen DoD-Checkliste ab. Fuer FA-13 gilt lokal die maximale Befehlslatenz unter 300 ms mit vollstaendiger Zuordnung. Klick im Browser, Empfang auf `/cmd_vel` und Motoranlauf sind verschiedene Messpunkte. Offen bleibt die fachliche Bestaetigung der Latenzkennzahl vor der Wiederholungsmessung. Zustaendig ist die Bedien- und Leitstandsebene in K3. Der Lastversuch NFA-21 bleibt eigenstaendig.
@@ -608,7 +610,7 @@ Fahrversuche bleibt in jedem Fall noetig. Am Akku trennt nur der
 Hauptschalter von Hand, SIA-09 bleibt deshalb "Nicht umgesetzt".
 
 **Versuchsaufbau vom 27.12.2026.** Die langen Leitungen des Labornetzteils
-ermöglichen auch kabelgebundene Fahrversuche nach J5. Für diesen Aufbau
+ermöglichen auch kabelgebundene Fahrversuche nach Freigabe für J5. Für diesen Aufbau
 bei abgeklemmtem Akku ist kein BMS erforderlich. Die Auswertung trennt
 Versorgungseinflüsse und mechanischen Kabelzug von der Fahrfunktion.
 SV-03 zur Akkulaufzeit bleibt dem Akkubetrieb zugeordnet.

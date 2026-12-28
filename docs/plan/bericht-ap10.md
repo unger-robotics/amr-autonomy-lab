@@ -8,7 +8,7 @@
 
 Die lokale Vorbereitung für AP10a bis AP10c ist geprüft. Ein isoliertes [C++-Modell](../../tests/gtest/ap10_mode.hpp) untersucht die fünf Betriebsarten. Der [Dateiauswerter](../../scripts/ap10.py) trennt Prüfstand, Boden und Systemtest. Es gab keinen Zugriff auf den Roboter, keinen Flashvorgang, keine Änderung an der Betriebssoftware und keine Fahrt.
 
-**Die Zahlen im Probelauf sind synthetisch.** Sie zeigen, wie die Auswertung entscheidet. Für K5 fehlen G2, die Zielimplementierung und IT-11 am Prüfstand. Für die Bodenversuche ist zudem die eigene Freigabe einschließlich J5 offen. G3, SV-04 und die dokumentierte Systemabnahme Z1 bleiben offen. Die Bewertung in L1 bleibt bei 33 von 91 erfüllten Anforderungen, davon 27 von 70 MUSS.
+**Die Zahlen im Probelauf sind synthetisch.** Sie zeigen, wie die Auswertung entscheidet. Für K5 fehlen G2, die Zielimplementierung und IT-11 am Prüfstand. Für die Fahrversuche J5 und den Bodenversuch mit CAN steht die Freigabe aus. G3, SV-04 und die dokumentierte Systemabnahme Z1 bleiben offen. Die Bewertung in L1 bleibt bei 33 von 91 erfüllten Anforderungen, davon 27 von 70 MUSS.
 
 ## AP10a · Betriebsarten und Stoppzeiten
 

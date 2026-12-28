@@ -20,7 +20,7 @@ Der [Generator](../../scripts/ap08_demo.py) erzeugt das vollständige Format mit
 
 ## 2. Aufbau und Messbereitschaft
 
-Die weiteren Abschnitte beschreiben spätere Versuche nach Wiederaufnahme von K3. Für Fahrten gilt gesondert J5. Für den passiven CAN-Vergleich bleiben die Räder frei und der Roboter auf dem Prüfstand. Die zehnminütige Bodenprobe im Stand ist ein eigener Versuch.
+Die folgenden Versuche gehören zur Wiederaufnahme von K3. Beim passiven CAN-Vergleich bleiben die Räder frei. Für die **Standprüfung BA-04 (T-05)** bleibt der Roboter zehn Minuten mit Bodenkontakt stehen. Die **Fahrversuche J5** brauchen eine eigene Freigabe. Die [Gesamtprüfung](../../docs/plan/gesamtpruefung-ap00-ap11.md) nennt die noch fehlenden Messbelege.
 
 | Messstelle | [Vorhandener Aufbau](../../docs/reference/hardware-software.md) | Was vor dem Lauf geklärt sein muss |
 |---|---|---|
@@ -36,7 +36,7 @@ Die weiteren Abschnitte beschreiben spätere Versuche nach Wiederaufnahme von K3
 
 Der Betreiber kann den AMR zwischen Versuchen vom Labornetzteil auf den Akku umstellen und umgekehrt. Bei Quellenwechsel neuen Lauf anlegen. Ein Umschalten unter Last wurde nicht untersucht.
 
-- **Labornetzteil mit langen Leitungen** für Entwicklung, Prüfstand und nach J5 auch kabelgebundene Fahrversuche. `power_source=bench_supply`, bei abgeklemmtem Akku `battery_disconnected=true`, einfache Leitungslänge in `cable_length_m`. OP-13 gilt hier nur für den separaten Akkubetrieb. Kabelführung, Spannungsverlauf und eventuelle Strombegrenzung festhalten. Beeinflusst die Leitung die Fahrt durch Zug oder Berührung, Versuch markieren und für die Fahrgenauigkeit wiederholen.
+- **Labornetzteil mit langen Leitungen** für Entwicklung, Prüfstand und nach Freigabe für J5 auch kabelgebundene Fahrversuche. `power_source=bench_supply`, bei abgeklemmtem Akku `battery_disconnected=true`, einfache Leitungslänge in `cable_length_m`. OP-13 gilt hier nur für den separaten Akkubetrieb. Kabelführung, Spannungsverlauf und eventuelle Strombegrenzung festhalten. Beeinflusst die Leitung die Fahrt durch Zug oder Berührung, Versuch markieren und für die Fahrgenauigkeit wiederholen.
 - **Akku** mit `power_source=battery` und `battery_disconnected=false` kennzeichnen. Spannung und Strom liefert der INA260. Die [Dashboard-Bridge](../../amr/scripts/dashboard_bridge.py) schätzt den Ladezustand über `ocv_to_soc`. Restlaufzeit und Ladezustand sind Schätzungen. Am Netzteil ist die Prozentanzeige für den abgetrennten Akku bedeutungslos. Es ist kein BMS verbaut. [OP-13](../../docs/anforderungsliste-L1.md#op-13-system-shutdown-und-lasttrennung-bei-unterspannung-fehlen) und SIA-09 bleiben beim Akku unabhängig von der Anzeige offen.
 - **Optionale Diagnose** über `battery.jsonl` mit den unveränderten ROS-Werten in V und A. Für den Spannungsabfall eine zusätzliche `power.jsonl` aus zeitgleichen Messpaaren führen. Pro Zeile `t_us`, `supply_voltage_v`, `vehicle_voltage_v`, `supply_current_a`. Messorte angeben und feststellen, ob der INA260 im versorgten Strompfad liegt. Ein einzelner Sensor liefert keine Differenz zwischen Kabelanfang und Kabelende. Die Auswertung nennt Minimum, maximale paarweise Differenz und Spitzenstrom ohne neue Abnahmeschwelle.
 
@@ -85,12 +85,14 @@ JSONL bedeutet ein JSON-Objekt pro Zeile. `start` markiert `t_us=0` mit monotone
 
 | Reihenfolge | Durchführung und Eingabe | Urteil |
 |---|---|---|
-| 1 · BA-04, T-05 | `ground.jsonl` mit Bodenkontakt im Stand 600 s. Sensorlage, Oberfläche und Beleuchtung protokollieren. | Kein positives `/cliff`, keine Bewegungsvorgabe. Bei nominal 20 Hz ist eine Lücke über 100 ms lokal unzureichend belegt. |
-| 2 · T-07 | `edge.jsonl` mit freiem Zustand, wirksamer Vorgabe, genau einer positiven Flanke und Rückkehr. Zustand ohne Bodenkontakt separat am gesicherten Aufbau prüfen. | Erster vollständiger Nullbefehl auf `/cmd_vel` nach `/cliff` unter 50 ms. Kein erneuter Fahrtbefehl bei anstehender Kante. Bremsweg separat nach J5. |
+| 1 · Standprüfung BA-04 (T-05) | `ground.jsonl` mit Bodenkontakt im Stand 600 s. Sensorlage, Oberfläche und Beleuchtung protokollieren. | Kein positives `/cliff`, keine Bewegungsvorgabe. Bei nominal 20 Hz ist eine Lücke über 100 ms lokal unzureichend belegt. |
+| 2 · T-07 | `edge.jsonl` mit freiem Zustand, wirksamer Vorgabe, genau einer positiven Flanke und Rückkehr. Zustand ohne Bodenkontakt separat am gesicherten Aufbau prüfen. | Erster vollständiger Nullbefehl auf `/cmd_vel` nach `/cliff` unter 50 ms. Kein erneuter Fahrtbefehl bei anstehender Kante. Bremsweg separat nach Freigabe für J5. |
 | 3 · IT-08 | `direct.jsonl` je Versuch eine Zeile nach dem Format unten. Analysatordaten beilegen. | Ende des ersten positiven `0x120` bis zur Sperrentscheidung beider Antriebe unter 20 ms ohne ROS. |
 | 4 · IT-10 | `reference.jsonl` und `can.jsonl` nach [AP07](../../docs/validation.md#it-10) mit derselben Laufkennung, Bootkennung und Quellzyklus je Signal. | Elf Sensorwerte einschließlich INA260-Leistung. Lokal mindestens 20 Paare je Signal. Median ≤ 25 ms und p95 ≤ 60 ms, Werte nach AP07. Keine Zuordnung allein nach Ankunft oder Wert. |
 | 5 · SA-15, SIA-18 | `health.jsonl` über `/can/health` und getrennte `markers.jsonl` aus unabhängiger Beobachtung. Nach stabiler Initialisierung alle Ausfälle und Rückkehr dokumentieren. | Zwölf Empfangsalter, Buszustand, mindestens 1 Hz, Frist ab externer Markierung. |
 | 6 · IT-18 | `priority.jsonl` je Betriebsart. Vor jeder der 100 Flanken frische unterschiedliche Vorgaben von Joystick und Nav2 sowie wirksame manuelle Ausgabe. Beide Quellen auch während der Sperre beobachten. Danach Kante zurücknehmen. | Nur `cliff_safety_node` auf `/cmd_vel`, 100/100 manuell vor Nav2 und sicherer Nullausgang bei Kante. Graphabfragen alle 0,5 s sind Stichproben. Startkonfiguration und Publisher zusätzlich durchsehen. |
+
+**Grenzen der aktuellen Auswertung.** Bei T-05 die Bestätigung des Stillstands beilegen. Eine fehlende `cmd`-Spur allein belegt ihn nicht. Bei IT-18 die Reaktion nach dem zweiten Eingang vor der Kante nachweisen. Nur eine vorherige manuelle Ausgabe reicht dafür nicht. [Gegenproben 1 und 2](../../docs/plan/gesamtpruefung-ap00-ap11.md#gegenproben)
 
 Für `direct.jsonl` die Werte `trigger=first_positive_0x120_end`, `endpoint=drive_inhibit`, `clock=analyzer`, `ros_active=false`, `enabled_before=true` und `both_inhibited` aus dem Versuch belegen. `sensor_us`, `frame_end_us`, `inhibit_us`, `pwm_zero_us` liegen auf derselben Analysatoruhr. Auflösung `resolution_us` höchstens 1 000 µs. `uncertainty_us` berücksichtigt Auflösung, Marker und Dekodierung. Für T-07 und IT-08 muss die obere Schranke unter der Grenze liegen. Ab der Grenze mit der unteren Schranke gilt FAIL. Bei Überschneidung bleibt die Messung offen. `0x220` im 80-ms-Raster ist für IT-08 ungeeignet.
 

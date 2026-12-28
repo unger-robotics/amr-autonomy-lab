@@ -8,7 +8,7 @@
 | Autor | Jan (Bericht erstellt mit Claude Code) |
 | Bezug | `docs/plan/bericht-k7v-phase0.md` (Phase 0, Befunde B-V1 bis B-V11), `docs/plan/phasenplan-v2.md` (v2.2, K7), `docs/anforderungsliste-L1.md` (v1.1) |
 | Freigaben | J2 am 2026-10-08, ohne Streichungen. Auf Rueckfrage festgelegt: B-V9 erst messen; ein gemeinsamer Stacklauf fuer den Phase-2-Nachweis und die Probeaufnahme. Stacklauf am 2026-10-08, 23:32 bis 23:36 MESZ, Roboter aufgebockt, keine Fahrbefehle |
-| Status | Phase 1–4 umgesetzt, geprueft und in vier Commits abgelegt (Abschnitt 2.6). Nachtrag 2026-10-09: J3 auf iMac und MacBook erledigt (Anhang B), B-V11 und B-V12 eingegrenzt (Anhang C), Nebenbefunde behoben (Anhang D), Tags `baseline-k0` und `k0-complete` auf GitHub. Offen sind J5 (Szenen a bis c) und J6 (Review, Tag `k7v-refbags-v1`) |
+| Status | Phase 1–4 umgesetzt, geprueft und in vier Commits abgelegt (Abschnitt 2.6). Nachtrag 2026-10-09: J3 auf iMac und MacBook erledigt (Anhang B), B-V11 und B-V12 eingegrenzt (Anhang C), Nebenbefunde behoben (Anhang D), Tags `baseline-k0` und `k0-complete` auf GitHub. Offen sind die Aufnahmen a bis c und J6 (Review, Tag `k7v-refbags-v1`) |
 
 ## 1 Kurzfassung
 
@@ -108,7 +108,7 @@ Mit J2 freigegeben sind die Punkte 1 bis 9 und 11 aus Abschnitt 5 des Phase-0-Be
 6. **Aufnahmeskript, Bericht:** Das Skript ruft `bag_check` gleich mit auf und legt den Bericht in `validation/P-AD1/` ab.
 7. **Folgeaenderungen:** In der Doku sind Mounts und die Zahl der Executables nachgezogen, dazu kommen `validation/P-AD1/README.md`, die Zeile in `CLAUDE.md` und `[mypy-yaml.*]` in `mypy.ini`.
 8. **`amr_ros2`:** Der Container wurde in Phase 1 neu angelegt, aber nicht gestartet. Die ROS-Logs des alten Containers liegen in `~/amr_logs/amr_ros2_bis_20261008/`; darin ist das Launch-Protokoll zu B-V11.
-9. **Phasenplan:** Er nennt "Stand" statt "erledigt", weil die Referenz-Bags a bis c (J5) und der Tag (J6) noch offen sind.
+9. **Phasenplan:** Er nennt "Stand" statt "erledigt", weil die Referenz-Bags a bis c und der Tag (J6) noch offen sind.
 10. **`/tf`:** Sollrate und Luecken werden je Kante bewertet, nicht auf Topic-Ebene, weil auf `/tf` zwei Publisher senden.
 
 ### 2.6 Commits und Tag
@@ -120,7 +120,7 @@ Auf Anweisung vom 2026-10-08 sind vier Commits angelegt, je einer pro Phase:
 3. `feat(bags): Referenzaufnahmen und bag_check (K7-V Phase 3)` mit Katalog, Skripten, Entry-Point, `validation/P-AD1/` und Tests.
 4. `docs(k7v): Doku und Abschlussbericht Phase 1-4 (K7-V Phase 4)` mit den uebrigen Doku-Dateien, `.gitignore` und `CLAUDE.md`.
 
-Den Tag `k7v-refbags-v1` setzt Jan erst nach J5/J6, also nach den Szenen a bis c und dem Review.
+Den Tag `k7v-refbags-v1` setzt Jan erst nach den Szenen a bis c und dem Review (J6).
 
 ## 3 Messwerte: Stempelabstand je Sensor
 
@@ -164,7 +164,7 @@ Die Werte stimmen mit Phase 0 c ueberein (`/scan` 135,1 ms, map->odom -302,1 ms)
 | --- | --- | --- |
 | J3 | dev-Compose auf iMac (x86_64) | **Erledigt am 2026-10-09** (Anhang B.1) |
 | J3 | dev-Compose auf dem MacBook (arm64) | **Erledigt am 2026-10-09** (Anhang B.2) |
-| J5 | Szenen a, b und c mit `amr/scripts/record_reference_bags.sh <szene> 60` | Vorher ESP32-Reset (B-V11). Launch-Argumente genau wie im Katalog; a und c mit `use_camera:=True use_dashboard:=True use_vision:=True`, b mit Standardargumenten. Das Nav2-Ziel in b setzt Jan selbst. Ablauf Schritt fuer Schritt: `planung/testanleitung_k7v_j5.md` |
+| K7-V | Szenen a, b und c mit `amr/scripts/record_reference_bags.sh <szene> 60` | Vorher ESP32-Reset (B-V11). Launch-Argumente genau wie im Katalog; a und c mit `use_camera:=True use_dashboard:=True use_vision:=True`, b mit Standardargumenten. Das Nav2-Ziel in b setzt Jan selbst. Ablauf Schritt fuer Schritt: [Anleitung](../../planung/testanleitung_k7v.md) |
 | J6 | Berichte in `validation/P-AD1/` pruefen, Abweichungen markieren, Tag `k7v-refbags-v1` setzen | Dann im Phasenplan "Stand" zu "erledigt" aendern |
 | – | Tags `baseline-k0` und `k0-complete` nach GitHub | **Erledigt am 2026-10-09** (vom Pi gepusht) |
 | – | Optional: Fix B-V11 und Messvorschlag B-V12 auf dem Pi pruefen | Anhang C; je Lauf mit Freigabe und Benennung des Aufbaus |

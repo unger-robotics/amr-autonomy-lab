@@ -42,7 +42,7 @@ Der folgende Negativtest muss mit Rückgabewert 2 enden. Das leere Formular darf
 
 - [Verbauter Stand](../../docs/reference/hardware-software.md) mit Raspberry Pi 5, SBC-CAN01 (MCP2515 über SPI, `mcp251x`, `can0`, 1 Mbit/s), zwei XIAO ESP32-S3 mit TWAI und SN65HVD230. Der MCP2515 bleibt nach D-01 erhalten.
 - XIAO #1 ist der Fahrkern mit Cytron MDD3A und zwei JGA25-370. XIAO #2 erfasst unter anderem die INA260-Messwerte. Ausgangsstand 4.3.0/3.4.1. Die ältere K2b-Messung mit 3.3.0 belegt keinen Schattenbetrieb.
-- Quelle je Lauf protokollieren. Beim Labornetzteil mit abgeklemmtem Akku Leitungslänge und Spannung am Fahrzeug berücksichtigen. Bei Akkuwechsel neuer Lauf. Strom und Spannung mit Vorzeichen sichern. Die Ladezustandsanzeige ist eine Schätzung. OP-13 für den Akku bleibt ohne BMS offen und hindert die lokale Vorbereitung nicht. Kabelgebundene Bodenversuche bleiben an J5 gebunden.
+- Quelle je Lauf protokollieren. Beim Labornetzteil mit abgeklemmtem Akku Leitungslänge und Spannung am Fahrzeug berücksichtigen. Bei Akkuwechsel neuer Lauf. Strom und Spannung mit Vorzeichen sichern. Die Ladezustandsanzeige ist eine Schätzung. OP-13 für den Akku bleibt ohne BMS offen und hindert die lokale Vorbereitung nicht. Kabelgebundene Fahrversuche erfordern die Freigabe für J5.
 - Nach der Sicherheitslogik am Pi den gemeinsamen Quellzyklus **vor** der Aufteilung markieren. Empfang beider Wege und Quellenwahl am Fahrkern unabhängig erfassen. Den Berechnungsabschluss des Schattenpfads getrennt markieren. Eine Änderung am Ausgang der Quellenwahl, an PWM oder Radbewegung durch den Schattenpfad sperrt G2.
 - Für Buszeit und Laufzeit externe Busbeobachtung bzw. belegten Uhrenabgleich verwenden. Pi-Sendeaufruf, SPI-Treiberzeit und Empfang auf dem Bus sind unterschiedliche Messpunkte. Uhrversatz, Drift, Auflösung und Unsicherheit festhalten. Überlappt die Unsicherheit eine Grenze, bleibt der Nachweis offen.
 
@@ -56,6 +56,8 @@ Der folgende Negativtest muss mit Rückgabewert 2 enden. Das leere Formular darf
 6. **T-15 am Fahrkern** prüft getrennte Ausfälle bei jeweils frischer anderer Quelle. Fehlender CAN-Befehl ab 300 ms bewirkt nur eine Diagnose. Ausfall der seriellen Quelle sperrt ab 500 ms. Ein Entriegelungsversuch bei bestehender Ursache und die bloße Rückkehr frischer Daten dürfen die Sperre nicht lösen. Erst nach Wegfall der Ursache explizit entriegeln.
 
 Die Vorzeichenwechsel, die Einzelabstände und die exakten Grenzpaare bei 299 999/300 000 und 499 999/500 000 µs sind lokale Prüfvorgaben. Beim realen 10-ms-Grundtakt den ersten fälligen Prüftakt beobachten und die tatsächliche Auflösung ausweisen. Keine Mikrosekundenwerte interpolieren. Ohne passende Marker bleibt die automatische Prüfung unvollständig. Die Beurteilung einer realen Stellwirkung braucht unabhängig aufgezeichnete Ausgangsdaten.
+
+**Auswertungsgrenze.** Die Taktprüfung nutzt `stream`, die berechnete Latenz `comparison`. Für eine gemeinsame Aussage bei 50 Hz zusätzlich die Taktung und den Bezug beider Reihen prüfen. [Gegenprobe 3](../../docs/plan/gesamtpruefung-ap00-ap11.md#gegenproben)
 
 ## 4. Datenvertrag des lokalen Auswerters
 

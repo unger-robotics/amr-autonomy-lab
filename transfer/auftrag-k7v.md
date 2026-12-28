@@ -12,7 +12,7 @@
 
 ## 0 Zweck
 
-K7 verlangt Schnittstellen mit Zeitstempel = Sensorzeit (SA-14) und ein gemessenes Latenzbudget (FA-22, T-12). Dafuer fehlen heute drei Dinge:
+K7 verlangt Schnittstellen mit Sensorzeit nach SA-22 und ein gemessenes Latenzbudget nach FA-31 und T-16. Die Nummern folgen D-06. Die [Gesamtprüfung](../docs/plan/gesamtpruefung-ap00-ap11.md) trennt die vorhandene Werkzeugkette von den drei noch ausstehenden Referenzszenen. Der ursprüngliche Auftrag umfasste drei Teile.
 
 - eine Umgebung, in der die Kette ohne Roboter laeuft (Bag-Wiedergabe auf Mac/iMac),
 - die Erfassungszeit der Kamera-Detektionen,
@@ -43,7 +43,7 @@ Jan                                    Claude Code
 4  Pi: Image neu bauen nur falls       Phase 2  Erfassungszeit + Sequenznummer
    Phase 2 das Dockerfile aendert               im Detektions-JSON
 5  Referenz-Bags (a), (b), (c)         Phase 3  record_reference_bags.sh,
-   aufnehmen (J5)                               bag_check.py
+   aufnehmen                                    bag_check.py
 6  bag_check-Berichte pruefen,         Phase 4  Doku, Lint, Tests, Bericht
    Review, Tag k7v-refbags-v1
 ```
@@ -58,7 +58,7 @@ Phase 0 und 1 koennen sofort starten. Phase 2 aendert nur den Host-Runner und de
 | J2 | Phase-0-Bericht lesen, Freigabe fuer Phase 1-4 geben oder Punkte streichen | Freigabe im Chat |
 | J3 | Auf Mac (arm64) und iMac (x86_64): `docker compose -f docker-compose.dev.yml build`, dann `colcon build --packages-select my_bot` und `ros2 bag info` auf einer Test-Aufnahme | Konsolenausgabe beider Rechner |
 | J4 | Nur falls Phase 2 das Dockerfile aendert: `docker compose build` auf dem Pi (ca. 15-20 min), danach `./verify.sh` | verify.sh gruen |
-| J5 | Referenzszenen auf dem Pi aufnehmen (Abschnitt 4). Szene (b) faehrt Jan selbst per Nav2-Ziel; Claude Code loest keine Fahrbewegung aus | drei Bag-Ordner unter ~/amr_bags/ |
+| K7-V | [Referenzaufnahmen](../planung/testanleitung_k7v.md) auf dem Pi. Bei a und c steht der Roboter. Für b ist die gesonderte Fahrfreigabe erforderlich. Jan setzt das Nav2-Ziel selbst. | drei Bag-Ordner unter `$HOME/amr_bags/` |
 | J6 | bag_check-Berichte pruefen, Abweichungen markieren, Tag setzen | bag_check-Berichte im Protokollordner |
 
 ## 3 Claude-Code-Auftrag K7-V

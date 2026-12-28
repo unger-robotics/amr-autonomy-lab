@@ -10,7 +10,8 @@
 |---|---|
 | Laufkennung, Datum, Uhrzeit mit Zeitzone, Prüfer | |
 | Herkunft und Versuchsziel | ☐ Testdaten ☐ Prüfstand ☐ Boden im Stand ☐ gesondert freigegebene Fahrt |
-| Freigabe für diesen Versuch, bei Fahrten J5 mit Datum und Verantwortlichem | |
+| Freigabe für den Prüfstand bzw. die Standprüfung mit Datum und Verantwortlichem | |
+| Nur bei Fahrversuchen J5, gesonderte Freigabe mit Datum und Verantwortlichem | |
 | Git auf Mac und Pi, Abweichungen, DBC, Werkzeugstände und SHA-256 | |
 | Drive und Sensor, Build-Hashes, tatsächlicher Flashbeleg, Messmarker aktiv | |
 | Pi, Kernel, Jazzy-Image und Digest, Startargumente | |
@@ -41,13 +42,13 @@
 
 | Prüfung | Soll | Ist und Rohdatenpfad | Urteil |
 |---|---|---|---|
-| T-05, BA-04 | 600 s Stand mit Bodenkontakt, 0 Fehlalarme. Ohne Kontakt definierter Wechsel und Rückkehr | | offen |
+| Standprüfung BA-04 (T-05) | 600 s mit Bodenkontakt, 0 Fehlalarme. Stillstand unabhängig belegen. Ohne Kontakt definierter Wechsel und Rückkehr | | offen |
 | T-07, SIA-01 | Erstes positives `/cliff` bis erster Nullbefehl auf `/cmd_vel` < 50 ms mit Unsicherheit | | offen |
 | IT-08, SIA-03 | Ohne ROS von Ende `0x120` bis Sperrentscheidung beider Antriebe < 20 ms mit Unsicherheit | | offen |
 | IT-10 | Quellzyklen und unabhängige Referenzen vollständig. Je Signal Werte, Median ≤ 25 ms und p95 ≤ 60 ms | | offen |
 | SA-15 | Zwölf Frame-Alter und Buszustand, mindestens 1 Hz unter Last | | offen |
 | SIA-18 | Beide Einzelausfälle, gemeinsamer Ausfall und Rückkehr innerhalb der vorab vereinbarten Prüfbedingungen | | offen |
-| IT-18 | Pro Betriebsart genau ein Publisher und 100/100 Vorrangfälle. Manueller Vorlauf wirksam, Stopp vor allen Quellen | | offen |
+| IT-18 | Pro Betriebsart genau ein Publisher und 100/100 Vorrangfälle. Reaktion nach beiden Eingängen vor der Kante belegt, Sperre hat Vorrang | | offen |
 | Passiver Betrieb | Aufnahmen ohne `0x400`, `0x150`, `0x410`. Wirksame Befehlsquelle und Startkonfiguration geprüft | | offen |
 
 ### Zeitmarken je direktem Kantenversuch

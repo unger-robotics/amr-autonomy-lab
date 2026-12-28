@@ -15,7 +15,7 @@
 | Sensoren, Betriebsart, Quelle, Transformationen, Kalibrierung | offen |
 | Uhr je Quelle, Abgleich, Drift, Unsicherheit, Sequenzlücken | offen |
 | Fahrweg, Bezugsrahmen, unabhängige Referenz, zeitliche Zuordnung | offen |
-| Falls Fahrzeugversuch, Prüfstandfreigabe bzw. J5 und Abbruchbedingungen | offen |
+| Versuchsart und Abbruchbedingungen, Freigabe des Prüfstands bzw. der Fahrversuche J5 | offen |
 | Versorgung, INA260, Spannung unter Last, Strom, Leitungsführung, ggf. OP-13 | offen |
 
 ## P-AD1 und T-16
@@ -23,7 +23,7 @@
 | Nachweis | Einzutragende Beobachtung | Befund und Beleg |
 |---|---|---|
 | K7-V a_stand | 60 s Soll, stehender AMR, Ziel frontal bei ca. 1 m, Szene ohne Person, Ist-Dauer und Pflicht-Topics | offen |
-| K7-V b_nav2 | 60 s Soll, dokumentierter Weg ca. 2 m, Plan, Ziel, Bewegung und Stillstand, Ist-Dauer und Pflicht-Topics | offen |
+| K7-V b_nav2 | Nur nach Freigabe der Fahrversuche J5. 60 s Soll, dokumentierter Weg ca. 2 m, Plan, Ziel, Bewegung und Stillstand, Ist-Dauer und Pflicht-Topics | offen |
 | K7-V c_person | 60 s Soll, stehender AMR, drei Querungen bei ca. 1,5 m, Kamera- und Detektionszeit, Ist-Dauer und Pflicht-Topics | offen |
 | K7-V Zuordnung | Je Szene eindeutige Rohdateien, Metadaten, Bericht, Manifest und Commit des Tags `k7v-refbags-v1`. Proben separat. | offen |
 | K7 T-12 · SA-13/18 | Ein- und Ausschaltung, `base_link` nach `radar_link`, `/radar/targets`, ≥ 10 Hz, 0 Rohdatenframes auf CAN | offen |

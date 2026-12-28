@@ -11,6 +11,8 @@ Referenzaufnahmen erlauben Entwicklung und Pruefung, ohne dass der Roboter laeuf
 
 Grundlage sind der Auftrag K7-V (`transfer/auftrag-k7v.md`) und der Phase-0-Bericht (`docs/plan/bericht-k7v-phase0.md`).
 
+**Inventar am 28.12.2026.** Drei lokale Proben sind geprüft. Die Referenzen a, b und c und das Tag `k7v-refbags-v1` fehlen. Bei a und c steht der Roboter. Für b gilt die gesonderte Freigabe der Fahrversuche J5. Die [Aufnahmeanleitung](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/testanleitung_k7v.md) beschreibt beide Durchgänge.
+
 ## Szenen
 
 | Szene | Ablauf | Dauer | Launch-Argumente zusaetzlich zum Standard |

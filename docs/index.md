@@ -25,7 +25,7 @@ Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
 
 | Ebene | Hardware | Aufgabe | Software |
 |-------|----------|---------|----------|
-| **Echtzeit** | Seeed XIAO ESP32-S3 | Motorsteuerung, Sensorik, Cliff-Detection | FreeRTOS + micro-ROS (C/C++) |
+| **Echtzeit** | Zwei Seeed XIAO ESP32-S3 | Motorsteuerung, Sensorik, Cliff-Detection | FreeRTOS + micro-ROS (C/C++) |
 | **High-Level** | Raspberry Pi 5 (8 GB) | Navigation, SLAM, Planung | ROS 2 Jazzy (Python/C++) |
 
 ## Kerndaten
@@ -34,7 +34,13 @@ Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
 - **Sensorik:** RPLIDAR A1 (360 Grad LiDAR), MPU-6050 (IMU), HC-SR04 (Ultraschall), IR-Cliff-Sensor
 - **KI-Beschleuniger:** Hailo-8L (13 TOPS)
 - **Kamera:** Pan/Tilt mit TowerPro MG996R Servos (11 kg cm @ 6 V)
-- **Akku:** 3S Li-Ion (Samsung INR18650-35E, Nennspannung 11,1 V)
+- **Versorgung im Labor** über Labornetzteil mit langen Leitungen oder wechselweise 3S-Akku. Der INA260 misst Strom und Spannung. [Aufbau und Grenzen der Anzeige](reference/hardware-software.md)
+
+## Stand der Validierung
+
+Am 28.12.2026 sind K0 bis K2 abgeschlossen. Die [Anforderungsliste](anforderungsliste-L1.md) weist 33 von 91 als erfüllt aus. [AP00 bis AP11](validation.md#gesamtpruefung) wurden zusammen geprüft. Für AP08 bis AP11 liegen lokal geprüfte Werkzeuge und Testdaten vor. Beim CAN-Vergleich bleibt der MCP2515 verbaut.
+
+Die **Standprüfung BA-04 (T-05)** dauert zehn Minuten mit Bodenkontakt. **J5** bezeichnet die Fahrversuche unter Jazzy. Ihre Freigabe steht aus.
 
 ## Schnellstart
 

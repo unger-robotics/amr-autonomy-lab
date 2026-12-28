@@ -245,7 +245,7 @@ Frage: Womit kann gestartet werden, was wird wann gebraucht?
 | BGT60TR13C-Shield (SHIELDBGT60TR13CTOBO1) | offen; vor Kauf AN600 lesen: Board-to-Board-Stecker fuer Baseboard MCU7, Versorgungsfreigabe, IO-Pegel; Alternative DEMO-Kit mit Baseboard und Radar Fusion GUI | S-B | K10 | K2–K9 komplett; Kette laeuft mit Radar-Simulator |
 | Eigene Servoversorgung | vorhanden | — | — | — |
 
-**Versorgung und Fahrversuche.** Für jeden Versuch kann zwischen Akku und Labornetzteil gewählt werden. Nach einem Wechsel beginnt ein neuer Messlauf. Der INA260 liefert Strom und Spannung zur Überwachung. Das Dashboard schätzt den Ladezustand im Akkubetrieb. Für Entwicklung, Prüfstand und kabelgebundene Fahrversuche steht das Labornetzteil mit langen Leitungen zur Verfügung. Bei abgeklemmtem Akku ist OP-13 hierfür keine Voraussetzung. Die Fahrfreigabe J5 bleibt separat. Für einen freigegebenen Bodenversuch den nutzbaren Fahrbereich, die Kabelführung sowie die Spannung am Fahrzeug unter Last dokumentieren. Eine durch Zug oder Kontakt beeinflusste Bahn eignet sich nicht für die Bewertung von Drift, Bremsweg oder Andocken. Diese Versuche separat kennzeichnen und unbeeinflusst wiederholen. Die Versorgung per Kabel belegt weder Akkulaufzeit noch Zellschutz. Ein BMS ist vorerst nicht verbaut.
+**Versorgung und Fahrversuche.** Für jeden Versuch kann zwischen Akku und Labornetzteil gewählt werden. Nach einem Wechsel beginnt ein neuer Messlauf. Der INA260 liefert Strom und Spannung zur Überwachung. Das Dashboard schätzt den Ladezustand im Akkubetrieb. Für Entwicklung, Prüfstand und kabelgebundene Fahrversuche steht das Labornetzteil mit langen Leitungen zur Verfügung. Bei abgeklemmtem Akku ist OP-13 hierfür keine Voraussetzung. Die Freigabe für die Fahrversuche J5 bleibt separat. Für einen freigegebenen Bodenversuch den nutzbaren Fahrbereich, die Kabelführung sowie die Spannung am Fahrzeug unter Last dokumentieren. Eine durch Zug oder Kontakt beeinflusste Bahn eignet sich nicht für die Bewertung von Drift, Bremsweg oder Andocken. Diese Versuche separat kennzeichnen und unbeeinflusst wiederholen. Die Versorgung per Kabel belegt weder Akkulaufzeit noch Zellschutz. Ein BMS ist vorerst nicht verbaut.
 
 Pinbudget XIAO ESP32-S3 (11 GPIO am Header, Funktionszaehlung aus der Doku, A6):
 
@@ -295,9 +295,13 @@ K6 CAN = Runtime, USB = Service   S-B Radar-Spike (3. XIAO, jederzeit)
 
 MZ2 laeuft bis zum Umschaltpunkt ueber den bestehenden micro-ROS-Pfad; der Ketten-Ausgang wird als eigene Kommandoquelle in den Arbiter vor der Sicherheitslogik (SIA-15) eingespeist. Nach K5 wechselt nur die Transportschicht; die Kette kennt ausschliesslich den Vertrag.
 
-### 3.1 Stand der Umsetzung (2026-12-27)
+### 3.1 Stand der Umsetzung (2026-12-28)
 
-Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 meldet 33 von 91 erfuellt, davon 27 von 70 MUSS. Die 41 von 91 aus Git `86cebc8` sind der Stand vor den lokalen Korrekturen. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist nur der Sendeplan der Signaldatenbank.
+[Gesamtprüfung der Korrekturen](gesamtpruefung-ap00-ap11.md) · [Nächste Schritte](naechste-schritte.md)
+
+Die **Standprüfung BA-04 (T-05)** dauert 600 s mit Bodenkontakt ohne Fahrt. **J5** bezeichnet die Fahrversuche unter Jazzy und bedarf eigener Freigabe. Bei den Referenzaufnahmen K7-V ist nur Szene b eine Fahrt.
+
+Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 meldet 33 von 91 erfuellt, davon 27 von 70 MUSS. Die 41 von 91 aus Git `86cebc8` sind der Stand vor den lokalen Korrekturen. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist der Sendeplan der Signaldatenbank. Die lokalen Prüfmittel für AP08 bis AP11 ändern die Paketabschlüsse nicht.
 
 | Paket | Stand | Vorhanden | Offen |
 | --- | --- | --- | --- |

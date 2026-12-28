@@ -12,7 +12,7 @@ Diese Vorlage je Versuchsreihe in den Messordner kopieren. Pro Phase, Wiederholu
 |---|---|
 | Datum, Prüfer, Gegenprüfung, Versuchsort, Lauf-ID, künstlich oder aufgenommen | — |
 | G2 und Freigabe des Prüfstands mit Belegen | offen |
-| IT-11 im Stand, J5 und eigene Freigabe am Boden mit Belegen | offen |
+| IT-11 auf dem Prüfstand, Freigabe für die Fahrversuche J5 und für den geprüften CAN-Betrieb | offen |
 | G3 vor K6 mit Freigabe und dokumentiertem Umfang | offen |
 | Pi-Image, Git, Gateway, DBC, Drive- und Sensor-Build, Boot-IDs und Prüfsummen | — |
 | Pi 5 mit MCP2515, SPI, CAN-Bitrate, Treiber, beide XIAO, Busfehler vor und nach Lauf | — |
