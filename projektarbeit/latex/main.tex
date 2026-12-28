@@ -20,10 +20,13 @@
 
 % Zusammenfassung
 \abstractpage{
-Die vorliegende Arbeit dokumentiert die Konzeption, den Entwurf und die experimentelle Validierung eines kostengünstigen autonomen mobilen Roboters (AMR) für strukturierte Innenräume.
+Wie lässt sich auf einem kostengünstigen mobilen Roboter prüfen, dass ein Fahrbefehl zur Situation passt? Im AMR-Fahrzeuglabor arbeiten zwei XIAO ESP32-S3 mit einem Raspberry Pi 5 unter ROS 2 Jazzy zusammen. Im Mittelpunkt steht das autonome Fahren im Raum. Der Transport eines Kleinladungsträgers veranschaulicht einen Auftrag aus der Intralogistik. Das Andocken ist eine eigene Untersuchung an einer Station ohne Ladefunktion.
 
-Im Zentrum steht eine funktional geschichtete Architektur, die eine strikte Trennung zwischen zeitkritischen Regelungsaufgaben und rechenintensiven Navigationsfunktionen realisiert. Der fahrkritische Kern basiert auf einer verteilten Architektur mit zwei ESP32-S3-Mikrocontrollern, während die übergeordnete Lokalisierung und Kartierung sowie die Missionsplanung auf einem Raspberry Pi 5 unter ROS 2 ausgeführt werden. Ein wesentliches Merkmal des Systems ist die integrierte Sicherheits- und Freigabelogik, die den Vorrang des sicheren Zustands vor Navigationskommandos technisch sicherstellt. Die Validierung belegt eine reproduzierbare Grundbewegung sowie eine belastbare Hindernisvermeidung und schafft damit eine stabile Grundlage für künftige Erweiterungen in der intelligenten Interaktion.
+Die Projektarbeit trennt frühere Fahrversuche, aktuelle Softwareprüfungen und offene Nachweise. Vier dokumentierte Nav2-Zielanfahrten halten die Fehlerschranken je Ziel ein. Beim Andocken überschritt eine von zehn Fahrten die zulässige seitliche Abweichung.
+
+Schritt 1 von AP08 prüft am Mac zwei Fehlerquellen in der Auswertung. Für die Standprüfung werden Kantenmeldungen, Befehle und Radbewegung getrennt bewertet. Bei konkurrierenden Vorgaben muss der Vorrang der Handsteuerung auch nach dem zweiten Eingang belegt sein. Die Tests verwenden künstliche Daten. Die Bestätigung am Roboter steht aus.
 }
+
 \clearpage
 
 % Hauptteil
@@ -36,10 +39,24 @@ Im Zentrum steht eine funktional geschichtete Architektur, die eine strikte Tren
 \include{kap7}
 
 \appendix
-\listoffigures
 \listoftables
 
-\begin{thebibliography}{99}
+\begin{thebibliography}{9}
+  \bibitem{winner2024}
+  H. Winner, K. C. J. Dietmayer, L. Eckstein, M. Jipp, M. Maurer und C. Stiller (Hrsg.).
+  \emph{Handbuch Assistiertes und Automatisiertes Fahren}.
+  4. Auflage, Springer Vieweg, Wiesbaden, 2024. Korrigierte Publikation 2025.
+  \href{https://doi.org/10.1007/978-3-658-38486-9}{DOI 10.1007/978-3-658-38486-9}.
+
+  \bibitem{l1}
+  AMR-Fahrzeuglabor.
+  \href{https://github.com/unger-robotics/amr-autonomy-lab/blob/9f9ca56/docs/anforderungsliste-L1.md}{Anforderungsliste L1, Version 1.17}.
+  Einzelkriterien und Nachweisstand, 27.12.2026.
+
+  \bibitem{ap08}
+  AMR-Fahrzeuglabor.
+  \href{https://github.com/unger-robotics/amr-autonomy-lab/blob/9f9ca56/docs/plan/bericht-ap08.md}{AP08, Schritt 1. Stillstand und Befehlsvorrang}.
+  Lokaler Prüfbericht, 28.12.2026.
 \end{thebibliography}
 
 \end{document}

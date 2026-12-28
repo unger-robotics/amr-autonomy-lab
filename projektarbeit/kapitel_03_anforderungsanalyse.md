@@ -1,6 +1,6 @@
 # 3. Anforderungsanalyse
 
-**Einordnung für den AMR, 28.12.2026.** Dieses Kapitel erklärt die Herleitung. Die [Anforderungsliste L1](../docs/anforderungsliste-L1.md) führt die verbindlichen Prüfkriterien und den jeweiligen Nachweisstand. Die ursprünglichen Kürzel F01–F07 und N01–N05 sind Kapitelverweise. Abschnitt 3.5 ordnet sie L1 zu. Die ältere LaTeX-Fassung beschreibt den damaligen Projektstand.
+**Einordnung für den AMR, 28.12.2026.** Dieses Kapitel erklärt die Herleitung. Die [Anforderungsliste L1](../docs/anforderungsliste-L1.md) führt die verbindlichen Prüfkriterien und den jeweiligen Nachweisstand. Die ursprünglichen Kürzel F01–F07 und N01–N05 sind Kapitelverweise. Abschnitt 3.5 ordnet sie L1 zu. Die [LaTeX-Fassung](latex/kap3.tex) verwendet dieselben Zuordnungen.
 
 ## 3.1 Leitfrage, Einsatzszenario und Systemgrenze
 
@@ -110,5 +110,7 @@ Die Kapitelkürzel bündeln mehrere Anforderungen. Priorität und Abnahme richte
 | N03 | Kommunikation und Ausfall | NFA-10, SIA-04, SIA-17 |
 | N04 | Beobachtbarkeit | FA-12, SA-15 |
 | N05 | Erweiterbare Interaktion | FA-17 als Anwendungsfall |
+
+Für die Standprüfung verknüpft der Test T-05 in K3 den offenen Punkt OP-11 mit dem Befund BA-04. Der Zähler für Fehlalarme und der Stillstandsbeleg beantworten unterschiedliche Fragen. Entsprechend prüft IT-18 für SIA-15 sowohl die Quelle des Fahrbefehls als auch die wirksame Ausgabe im Konfliktfall. [Abschnitt 6.6](kapitel_06_validierung.md) stellt die Gegenproben vor.
 
 Der Ausbau für das autonome Fahren ergänzt die Navigation um Wahrnehmung, Umfeldmodell, Prognose, Manöverwahl und Trajektorie (FA-18 bis FA-22). Der [Arbeitsplan](../docs/plan/naechste-schritte.md) zeigt die nächsten Prüfungen mit und ohne Roboter.

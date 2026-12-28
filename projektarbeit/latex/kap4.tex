@@ -64,7 +64,7 @@ Die Aufteilung der Low-Level-Ebene auf zwei ESP32-S3 ist die zentrale Entwurfsen
 
 Für die Kommunikation zwischen Host und Low-Level-Ebene wurde micro-ROS über UART gewählt. Die serielle Kopplung reduziert den Integrationsaufwand, erlaubt eine direkte Einbindung der Mikrocontroller in das ROS-2-System und vermeidet die zusätzliche Unsicherheit einer drahtlosen Übertragung im Regelpfad.
 
-Zusätzlich verbindet ein CAN-Bus mit $1\,\mathrm{Mbit/s}$ (ISO 11898, SN65HVD230-Transceiver) die beiden ESP32-S3-Knoten direkt miteinander. Dieser Dual-Path erlaubt sicherheitsrelevante Signale wie Cliff-Erkennung und Unterspannungsabschaltung unabhängig vom Host und micro-ROS Agent zu übertragen. Der CAN-Bus bildet damit einen redundanten Sicherheitspfad neben der UART-basierten micro-ROS-Kommunikation.
+Über CAN mit 1 Mbit/s kommunizieren beide XIAO ESP32-S3 über je einen SN65HVD230. Der Raspberry Pi 5 empfängt die Daten über den SBC-CAN01 mit MCP2515. Das Kantensignal erreicht den Fahrkern direkt über CAN. Der serielle Pfad über micro-ROS bleibt für Fahrbefehle wirksam.
 
 Der Differentialantrieb ist für enge Innenräume die zweckmäßige Wahl. Das Konzept benötigt wenig mechanische Komplexität, unterstützt Rotation auf engem Raum und lässt sich mit überschaubarem Rechenaufwand modellieren. Mecanum- und Ackermann-Konzepte würden den mechanischen und regelungstechnischen Aufwand erhöhen, ohne für die Zielumgebung einen zwingenden Vorteil zu liefern.
 
@@ -115,16 +115,7 @@ Der Sensor-Knoten verarbeitet die Sensor- und Sicherheitsbasis. Er liest IMU, Ul
 
 Die hostseitige Ebene bündelt Kartenaufbau, Re-Lokalisierung, Zielplanung, Benutzeroberfläche und Audio. Diese Aufteilung erlaubt eine klare Trennung zwischen hardwarenaher Reaktion und rechenintensiver Verarbeitung. Zugleich vermeidet sie eine proprietäre Nebenarchitektur, weil beide Mikrocontroller als eingebundene ROS-2-Teilnehmer auftreten.
 
-Die Kommandokette bildet ein zentrales Entwurfselement. Sie verhindert, dass Bedienung oder Sprache rohe Motorbefehle direkt in den Fahrkern einspeisen. Zulässig ist nur eine freigegebene Kette:
-
-\begin{align*}
-  \text{Interaktion} &\rightarrow \text{Freigabelogik} \rightarrow \text{Missionskommando} \\
-                     &\rightarrow \text{Navigation oder manuelle Bedienung} \rightarrow \text{/cmd\_vel} \rightarrow \text{Fahrkern}
-\end{align*}
-
-Nicht zulässig ist eine direkte Kette der Form:
-
-$$\text{Sprachbefehl} \rightarrow \text{direkte Motoransteuerung}$$
+Der Joystick liefert seine Vorgabe auf \texttt{/dashboard\_cmd\_vel}, die Navigation auf \texttt{/nav\_cmd\_vel}. Der \texttt{cliff\_safety\_node} prüft die Freigabe und publiziert als einziger Knoten auf \texttt{/cmd\_vel}. Eine spätere Sprachsteuerung darf nur einen freigegebenen Missionsauftrag auslösen.
 
 Diese Trennung gibt der Sicherheitslogik und der Freigabelogik einen festen Ort in der Architektur. Ein Stopp-Kommando hat Vorrang vor Fahr- und Missionskommandos. Nicht freigegebene Eingaben werden blockiert oder in einen sicheren Zustand überführt.
 
@@ -134,7 +125,7 @@ Die Daten- und Befehlsflüsse folgen dem Prinzip „Zustand nach oben, Freigabe 
 
 Für die Navigation entstehen mindestens drei logisch getrennte Befehlsquellen: autonome Fahrbefehle der Navigation, manuelle Fahrbefehle der Benutzeroberfläche und Stopp- oder Schutzkommandos der Sicherheitslogik. Die Architektur führt diese Quellen nicht unkontrolliert zusammen, sondern über eine Freigabelogik mit eindeutigem Vorrang. Die Sicherheitslogik steht oberhalb der regulären Fahrvorgaben. Eine erkannte Kante darf daher eine aktive Zielanfahrt unmittelbar unterbrechen.
 
-Der Cliff-Sicherheitsmultiplexer bildet diese Regel technisch ab. Er verarbeitet den Status des Cliff-Sensors und übersteuert bei Bedarf eingehende Fahrbefehle. Das Ergebnis ist kein konkurrierender Fahrkanal, sondern eine übergeordnete Schutzinstanz. Damit trennt das System bewusst zwischen Navigationsfehlern, die Recovery-Verhalten auslösen können, und Schutzereignissen, die unmittelbar zum Halt führen müssen.
+Der Sicherheitsknoten sperrt die Ausgabe von Bewegungsvorgaben bei einer Kante oder einem Ultraschallabstand unter 100 mm. Erst oberhalb von 140 mm wird die Abstandssperre wieder aufgehoben. Eine weiterhin gemeldete Kante hat Vorrang. Ein Nullbefehl am Ausgang und der mechanische Stillstand sind getrennte Beobachtungen.
 
 Die Freigabelogik regelt zusätzlich die Übergänge zwischen Betriebsarten. Navigation darf nur freigegebene Missionskommandos ausführen. Manuelle Eingriffe der Benutzeroberfläche dürfen den Fahrzustand beeinflussen, aber keine Schutzmechanismen umgehen. Sprachkommandos dürfen nur freigegebene Missionskommandos erzeugen. Dadurch bleibt die gesamte Befehlskette auch bei späteren Erweiterungen nachvollziehbar.
 

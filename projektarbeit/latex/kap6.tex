@@ -2,7 +2,7 @@
 
 \section{Leitfrage, Prüfumfang und Datengrundlage}
 
-Die Leitfrage dieses Kapitels lautet: In welchem Maß erfüllt das implementierte System die Kernanforderungen an Fahrkern, Sensor- und Sicherheitsbasis, Lokalisierung und Kartierung, Navigation sowie Sicherheitslogik unter den Randbedingungen eines Innenraums?
+Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Abschnitt 6.6 behandelt die lokale Prüfung vom 28.12.2026 ohne Roboter.
 
 Die Validierung stützt sich auf projektinterne Messdaten aus einem $10\,\mathrm{m} \times 10\,\mathrm{m}$ großen Testareal (mehrere Räume) mit statischen und dynamischen Hindernissen. Die Referenzpositionen wurden mit einem Laserdistanzmessgerät erfasst. Für die Offline-Analyse zeichnete \texttt{rosbag2} die Topics \texttt{/odom}, \texttt{/scan}, \texttt{/cmd\_vel} und \texttt{/tf} auf. Die Datengrundlage verbindet damit Bewegungsdaten des Fahrkerns mit Zustandsdaten aus Lokalisierung und Kartierung sowie der Navigation.
 
@@ -12,9 +12,9 @@ Tabelle 6.1 ordnet die Messgrößen den Kernzielen der Arbeit zu.
 
 \begin{table}[htbp]
   \centering
-  \caption{Zuordnung der Messgrößen zu den Kernzielen (Tabelle 6.1)}
+  \caption{Zuordnung der Messgrößen zu den Kernzielen}
   \small
-  \begin{tabularx}{\textwidth}{l l L}
+  \begin{tabularx}{\textwidth}{@{}L L L@{}}
     \toprule
     \textbf{Prüfbereich} & \textbf{Messgröße} & \textbf{Kriterium} \\
     \midrule
@@ -53,9 +53,9 @@ Das Ergebnis zeigt: Der Fahrkern erreicht nach Kalibrierung sowohl für Geradeau
 
 \subsection{Reaktionszeit der Sicherheitskette}
 
-Die Sicherheitskette wurde über manuelle Kantenüberfahrten bei einer Fahrgeschwindigkeit von $0{,}2\,\mathrm{m/s}$ geprüft. Gemessen wurde die vollständige End-to-End-Latenz von der Detektion am Kanten-Sensor über das Topic \texttt{/cliff}, die Verarbeitung im \texttt{cliff\_safety\_node} und den daraus resultierenden Stoppbefehl an den Drive-Knoten. Die gesamte Reaktionszeit betrug $2{,}0\,\mathrm{ms}$ bei einem Bremsweg von $1{,}0\,\mathrm{cm}$.
+T-07 misst auf dem Raspberry Pi vom Empfang von \texttt{/cliff} bis zum ersten Nullbefehl auf \texttt{/cmd\_vel}. Am 26.12.2026 dauerte dies bei drei Versuchen auf dem aufgebockten Fahrzeug höchstens 1,9 ms. Der Grenzwert beträgt weniger als 50 ms.
 
-Das Ergebnis erfüllt die zentrale Forderung der Sensor- und Sicherheitsbasis: Ein erkannter Gefahrenzustand führt reproduzierbar in einen sicheren Halt. Die End-to-End-Latenz von $2{,}0\,\mathrm{ms}$ liegt deutlich unter einem regulären Replanning-Zyklus der Navigation. Für Kantenereignisse greift damit der Schutzpfad vor dem Komfortpfad.
+Der Bremsweg von 1,0 cm aus 0,2 m/s stammt aus der Messung vom 09.03.2026 unter ROS 2 Humble mit Fahrfirmware 4.0.0. Für die Wiederholung am Boden unter Jazzy ist eine eigene Fahrfreigabe (J5) erforderlich. Der direkte CAN-Pfad wird in IT-08 gesondert beurteilt.
 
 \subsection{Einzelbewertung der Sensorik}
 
@@ -65,15 +65,13 @@ Die Sensor- und Sicherheitsbasis umfasst neben dem Kanten-Sensor weitere Subsyst
 Der Ultraschallsensor erreichte eine Messrate von $9{,}2\,\mathrm{Hz}$ bei einem nutzbaren Bereich von $0{,}02$ bis $4{,}0\,\mathrm{m}$ und einem Öffnungswinkel von $0{,}26\,\mathrm{rad}$. Bei einem Referenzabstand von $23\,\mathrm{cm}$ betrug die Genauigkeit $0{,}8\,\%$ mit einer Wiederholbarkeit von $\sigma = 1{,}6\,\mathrm{mm}$. Die ISR-basierte Auswertung vermeidet blockierende Wartezeiten in der Sensor-Task und belastet die IMU-Abtastung nicht.
 
 \paragraph{Cliff-Sensor (MH-B IR).}
-Der Cliff-Sensor erreichte eine Rate von $16{,}8\,\mathrm{Hz}$ bei null Fehlalarmen über die gesamte Testreihe. Die Erkennungszeit für einen Kantenübergang betrug $1\,\mathrm{ms}$. Das Ergebnis bestätigt die Eignung als sicherheitskritischer Eingang für die Cliff-Safety-Kette.
+Die frühere Messreihe ergab 16,8 Hz und null Fehlalarme bei 60 Bodenproben. Für die Standprüfung BA-04 fehlen die durchgehende Zeitreihe über 600 s mit Bodenkontakt sowie der unabhängige Stillstandsbeleg.
 
 \paragraph{IMU (MPU-6050).}
 Die IMU lieferte eine Datenrate von $30$ bis $35\,\mathrm{Hz}$. Die Gyro-Drift betrug $0{,}463\,\mathrm{deg/min}$, der Beschleunigungs-Bias $0{,}43\,\mathrm{m/s^2}$. In einem $90^\circ$-Rotationstest erreichte der Fahrkern $88{,}5^\circ$, was einem Fehler von $1{,}45^\circ$ entspricht. Der gemessene Gyro-Drift bleibt für die Heading-Korrektur im Innenraumbetrieb tragbar, da die SLAM-Korrektur langfristige Drift kompensiert.
 
 \paragraph{Batterie (INA260).}
-Die Batterieüberwachung erfasst Spannung, Strom und Leistung mit $2\,\mathrm{Hz}$ über den I2C-Bus. Die Unterspannungsabschaltung bei $9{,}5\,\mathrm{V}$ mit einer Hysterese von $0{,}3\,\mathrm{V}$ wurde im Betrieb verifiziert und löst einen CAN-basierten Shutdown aus.
-
-Zusammen mit der Cliff-Safety-Kette belegen diese Einzelmessungen, dass die Sensor- und Sicherheitsbasis alle sicherheitskritischen Eingänge mit ausreichender Rate und Genauigkeit bereitstellt.
+Der INA260 erfasst Spannung, Strom und Leistung. Die Telemetrie erlaubt die Beobachtung der Versorgung. Für den Akkubetrieb stehen Einzelzellüberwachung und der Nachweis einer unabhängigen Lasttrennung aus (SIA-09, OP-13).
 
 \section{Validierung von Lokalisierung, Kartierung und Navigation}
 
@@ -85,9 +83,7 @@ Beide Testfälle unterschreiten das Akzeptanzkriterium. Die Differenz zwischen T
 
 \subsection{Zielanfahrt und Bahnverfolgung}
 
-Die Qualität der Zielanfahrt wurde über Punkt-zu-Punkt-Fahrten bewertet (Messprotokoll Phase 4, T4.1). Die mittlere Positionsabweichung betrug $1{,}01\,\mathrm{cm}$, die mittlere Winkelabweichung $1{,}94^\circ$.
-
-Diese Werte zeigen eine für die Innenraumanwendung hohe Zielgenauigkeit. Die Abweichungen liegen deutlich unter den Akzeptanzkriterien ($< 10\,\mathrm{cm}$ bzw.\ $< 8{,}6^\circ$) und belegen eine zuverlässige Navigation zwischen definierten Zielpunkten. Die Zielanfahrt bestätigt zugleich, dass die zuvor kalibrierte Odometrie, die IMU-Korrektur und die globale Kartenreferenz im Betrieb zusammenwirken.
+Am 15.03.2026 erfüllten in IT-05 alle vier Nav2-Zielposen im Kartenrahmen \texttt{map} beide Grenzen der FA-03. Der größte Positionsfehler betrug 0,0217 m bei zulässigen 0,03 m. Der größte absolute Gierfehler betrug 0,0366 rad bei zulässigen 0,05 rad. Für die Quadratfahrt IT-06 im Rahmen \texttt{odom} fehlen die Einzelwerte. FA-03 bleibt teilweise erfüllt.
 
 \subsection{Hindernisvermeidung und Recovery-Verhalten}
 
@@ -99,7 +95,7 @@ Das Ergebnis zeigt zwei Punkte. Erstens arbeitet die lokale Bahnverfolgung auch 
 
 Die Sicherheitslogik wurde in einer gezielt erzeugten Konfliktsituation geprüft. Die Navigation plante einen formal gültigen Pfad über eine geöffnete Bodenluke. Sobald der Kanten-Sensor am Sensor-Knoten auslöste, überstimmte der \texttt{cliff\_safety\_node} die anliegenden Navigationskommandos. Das Fahrzeug kam $3\,\mathrm{cm}$ vor der Absturzkante zum Stillstand.
 
-Die Messung belegt den Vorrang des sicheren Zustands vor einer weiterhin gültigen Bewegungsplanung. Für die Architektur ist dieses Ergebnis zentral: Nicht das zuletzt berechnete Bewegungsziel entscheidet über die Aktorik, sondern die Sicherheitslogik mit höherer Priorität. Damit bestätigt der Versuch die vorgesehene Hierarchie aus Navigation, Sicherheitslogik und Fahrkern.
+Der einzelne Konfliktversuch veranschaulicht die Reaktion an einer Kante. IT-18 verlangt zusätzlich genau einen Publisher und 100 vollständig beobachtete Vorrangfälle pro geprüfter Betriebsart.
 
 \section{Einordnung der Bedien- und Leitstandsebene sowie der Systemlast}
 
@@ -117,55 +113,45 @@ Die Vision-Pipeline gehört zur erweiterten Interaktions- und Wahrnehmungsebene 
 
 Damit erfüllt die lokale Bildverarbeitung das vorgegebene Zeitkriterium. Das Ergebnis rechtfertigt die Einordnung der Vision-Pipeline als echtzeitnahe Erweiterung. Gleichwohl bleibt die Funktion außerhalb des zwingenden Sicherheits- und Navigationskerns, da aus der Objekterkennung keine direkte, unüberwachte Motoransteuerung folgt.
 
-\subsection{Docking als Erweiterungsfunktion}
+\subsection{Andocken an der Station ohne Ladefunktion}
 
-Das Docking-Verfahren verbindet ArUco-Marker-Erkennung mit der Vision-Pipeline. Nach Optimierung der Dreifach-Bedingung (Ultraschall $\leq 0{,}30\,\mathrm{m}$, Marker sichtbar, lateraler Versatz $\leq 5\,\mathrm{cm}$) erreichten alle $10$ Docking-Versuche die vorgegebene Toleranz. Der mittlere laterale Versatz betrug $0{,}73\,\mathrm{cm}$, der mittlere Orientierungsfehler $14{,}1^\circ$.
+FA-16 verlangt mindestens 80\,\% erfolgreiche Versuche. Bei jeder erfolgreichen Anfahrt muss der ungerundete Betrag des seitlichen Versatzes unter 2 cm bleiben. Die Station hat keine Ladefunktion.
 
-Die verbesserte Erfolgsquote von $100\,\%$ gegenüber der initialen Messung ($80\,\%$) resultiert aus der Verkürzung der Docking-Distanz von $0{,}60\,\mathrm{m}$ auf $0{,}30\,\mathrm{m}$ und der Einführung einer Fehlausrichtungs-Recovery mit Rückwärtsfahrt und Neuausrichtung. Die höhere Orientierungsstreuung ($14{,}1^\circ$ gegenüber $2{,}8^\circ$) deutet darauf hin, dass die engere Distanz den lateralen Versatz auf Kosten der Winkelgenauigkeit verbessert. Als Erweiterungsfunktion ist das Ergebnis aussagekräftig, weil es die Grenzen monokularer Bildauswertung unter variabler Beleuchtung offenlegt.
+Am 15.03.2026 gelangen zehn von zehn Anfahrten. Der Mittelwert der Beträge lag bei 0,726 cm. Versuch 9 erreichte jedoch einen Versatz von $-3{,}18\,\mathrm{cm}$. Damit ist IT-07 trotz der hohen Erfolgsquote durchgefallen.
 
-\section{Soll-Ist-Vergleich der Anforderungen}
+\section{AP08, Schritt 1. Stillstand und Befehlsvorrang}
 
-Tabelle 6.2 fasst die Anforderungen aus Kapitel 3 mit dem Stand der vorliegenden Messdaten zusammen. Die Bewertung unterscheidet bewusst zwischen „erfüllt", „teilweise erfüllt" und „nicht geprüft". Diese Unterscheidung trennt belegte Ergebnisse von plausiblen, aber noch unvollständig vermessenen Annahmen.
+Die Tests am Mac verwenden künstliche Daten. Beide Gegenproben ergaben zunächst fälschlich PASS. Nach der Korrektur ergeben sie INCOMPLETE. Ein beobachteter Fehler führt zu FAIL. Die Testfälle und das Verfahren sind im Prüfbericht dokumentiert \cite{ap08}.
+
+\paragraph{Standprüfung.}
+Bei T-05 werden Fehlalarme, Bewegungsvorgaben und Radodometrie über 600 s getrennt geprüft. Im vollständigen Beispiel ergaben 12 000 Kantenmeldungen null Fehlalarme. 12 000 Odometriewerte zeigten weder Fahrt noch Drehung. Ohne die Odometrie bleibt der Stillstand offen, auch wenn keine Fahrbefehle vorliegen. Zusätzlich muss der beobachtete Stillstand mit Bodenkontakt bestätigt werden.
+
+Für T-05 ist der größte zulässige Messabstand von 100 ms eine lokale Regel zur Beurteilung der Datenqualität. Sie gilt auch für den Beginn und das Ende der Empfangsspuren. Zusätzlich prüft die Auswertung die Zeitmarken des Fahrkerns. Ein wiederholter alter Nullwert kann so keinen Stillstand vortäuschen.
+
+\pagebreak
+\paragraph{Befehlsvorrang.}
+Bei IT-18 kam in 50 Fällen die erste Vorgabe von Nav2 und in 50 Fällen vom Joystick. Eine manuelle Ausgabe bei 35 ms nach dem Joystick bei 30 ms belegt noch keinen Vorrang gegenüber Nav2 bei 40 ms. Vor der Kante bei 50 ms muss eine passende Ausgabe nach beiden Eingängen erkennbar sein oder die Ausgabe von Nav2 nachweislich ausbleiben. Im zweiten Fall müssen die frühe manuelle Ausgabe und der erste Nullbefehl nach der Kante vom selben Endpunkt mit unmittelbar aufeinanderfolgenden Sendenummern kommen. Im vollständigen Beispiel bestanden 100 von 100 Fällen. Ein einziger unbelegter Fall verhindert das Bestehen.
+
+Die Aufzeichnung zeigt, welche Befehle der Beobachter empfangen hat. Die interne Entscheidung des Knotens bleibt unbeobachtet. Sind Zeitfolge, Quelle oder Sendenummern für die Unterdrückung unklar, bleibt der Fall offen. Eine falsche Ausgabe hat Vorrang vor anderen fehlenden Belegen.
+
+\section{Bewertung nach L1}
+
+Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS-Anforderungen. K0 bis K2 sind abgeschlossen. K3 und G1 werden getrennt bewertet und bleiben am Fahrzeug offen. Die folgende Auswahl bezieht sich auf L1 \cite{l1}.
 
 \begin{table}[htbp]
-  \centering
-  \caption{Soll-Ist-Vergleich der Anforderungen (Tabelle 6.2)}
+  \caption{Nachweisstand ausgewählter Anforderungen und offener Punkte}
+  \renewcommand{\arraystretch}{1.3}
   \small
-  \begin{tabularx}{\textwidth}{l L l L}
+  \begin{tabularx}{\linewidth}{@{}l L L@{}}
     \toprule
-    \textbf{ID} & \textbf{Anforderung} & \textbf{Bewertung} & \textbf{Begründung} \\
+    Bezug & Beobachtung & Bewertung \\
     \midrule
-    F01 & Fahrkern mit reproduzierbarer Grundbewegung & erfüllt & Geradeausfahrt und $360^\circ$-Rotation sind nach Kalibrierung mit IMU-Korrektur belegt. Lateraler Fehler $2{,}1\,\mathrm{cm}$, Heading-Fehler $0{,}06^\circ$, Rotationsfehler $1{,}88^\circ$. \\
-    \addlinespace
-    F02 & Sensor- und Sicherheitsbasis mit priorisierten Schutzfunktionen & erfüllt & End-to-End-Latenz der Cliff-Safety-Kette $2{,}0\,\mathrm{ms}$, Bremsweg $1{,}0\,\mathrm{cm}$. Ultraschall ($9{,}2\,\mathrm{Hz}$, $0{,}8\,\%$ Fehler), Cliff ($16{,}8\,\mathrm{Hz}$, $0$ Fehlalarme), IMU ($30$--$35\,\mathrm{Hz}$, $1{,}45^\circ$ Rotationsfehler) und Batterie einzeln bewertet. \\
-    \addlinespace
-    F03 & Lokalisierung und Kartierung für den Innenraum & erfüllt & ATE (RMSE): T3.1 $0{,}190\,\mathrm{m}$ / T3.2 $0{,}030\,\mathrm{m}$; ATE (MAE): T3.1 $0{,}161\,\mathrm{m}$. Beide unterschreiten das Kriterium von $0{,}20\,\mathrm{m}$. \\
-    \addlinespace
-    F04 & Navigation mit Missionslogik und Recovery-Verhalten & teilweise erfüllt & Zielanfahrt, Hindernisvermeidung und Recovery-Verhalten sind belegt. Die Recovery-Verfahren lösen $80\,\%$ der Blockaden, aber nicht alle. \\
-    \addlinespace
-    F05 & Bedien- und Leitstandsebene als Betriebswerkzeug & erfüllt & Testfälle T5.1--T5.5 (Messprotokoll Phase~5) belegen cmd\_vel-Latenz, Telemetrie-Vollständigkeit, Deadman-Timer, Audio-Feedback und Notaus. Alle 5/5 Testfälle bestanden. \\
-    \addlinespace
-    F06 & Freigabelogik mit sicheren Zustandsübergängen & teilweise erfüllt & Der Vorrang des sicheren Zustands ist über den Cliff-Versuch belegt. Eine vollständige Prüfung aller Kommandoklassen liegt nicht vor. \\
-    \addlinespace
-    F07 & Sprachschnittstelle als anschlussfähige Erweiterung & nicht geprüft & Die Sprachschnittstelle ist architektonisch vorbereitet, aber nicht Gegenstand der Kernvalidierung. \\
-    \addlinespace
-    N01 & Deterministische Verarbeitung im Fahrkern & erfüllt & $50\,\mathrm{Hz}$ Regeltakt, Jitter unter $2\,\mathrm{ms}$, geringe Paketverluste. \\
-    \addlinespace
-    N02 & Modulare und wartbare Systemstruktur & nicht geprüft & Die Architektur ist umgesetzt, wurde in diesem Kapitel aber nicht mit einem separaten Wartbarkeitskriterium vermessen. \\
-    \addlinespace
-    N03 & Robuste Kommunikation und Fehlerbehandlung & teilweise erfüllt & Geringer Datenverlust ist belegt. Ein vollständiger Wiederanlauftest der Kommunikationskette wird in diesem Kapitel nicht dokumentiert. \\
-    \addlinespace
-    N04 & Beobachtbarkeit und Nachvollziehbarkeit & teilweise erfüllt & \texttt{rosbag2}, Telemetrie und Lastdaten zeigen Beobachtbarkeit. Ein explizites Diagnosekriterium wurde nicht separat vermessen. \\
-    \addlinespace
-    N05 & Erweiterbarkeit der Interaktionsschicht & nicht geprüft & Die Architektur erlaubt Vision, Audio und Sprachschnittstelle, wurde dafür aber nicht mit einem formalen Kriterium getestet. \\
+    NFA-01 & PID mit 50 Hz, Jitter unter 2 ms & Regelrate und Jitter belegt. \\
+    FA-03 & IT-05 mit vier Zielposen bestanden & Einzelwerte von IT-06 fehlen. \\
+    FA-16 & IT-07 mit zehn Andockerfolgen & Versuch 9 überschreitet die Einzelgrenze. \\
+    OP-11 & Standprüfung T-05 lokal geprüft & 600 s am Boden ausstehend. \\
+    SIA-15 & IT-18 mit beiden Eingangsfolgen lokal geprüft & Ein Publisher und 100 von 100 Fällen am Fahrzeug zu belegen. \\
+    NFA-19, NFA-21 & MCP2515 verbleibt am Pi 5 & Lastvergleich und Bedienung unter gleichzeitiger Last offen. \\
     \bottomrule
   \end{tabularx}
 \end{table}
-
-\section{Schlussfolgerung aus der Validierung}
-
-Die Validierung zeigt ein klares Gesamtbild. Der Prototyp erfüllt die Kernziele für den Fahrkern mit reproduzierbarer Grundbewegung, für die Sensor- und Sicherheitsbasis, für Lokalisierung und Kartierung, für die sichere Navigation auf Kartenbasis und für die deterministische Verarbeitung im Fahrkern. Die Sicherheitslogik greift im Konfliktfall zuverlässig vor der Navigation ein. Damit ist die zentrale Architekturentscheidung der Arbeit technisch bestätigt.
-
-Die Sensor- und Sicherheitsbasis ist durch die Einzelbewertung von Ultraschall, Cliff-Sensor, IMU und Batterieüberwachung vollständig belegt. Die End-to-End-Latenz der Cliff-Safety-Kette von $2{,}0\,\mathrm{ms}$ und der Bremsweg von $1{,}0\,\mathrm{cm}$ bei $0{,}2\,\mathrm{m/s}$ bestätigen die Schutzfunktion unter realistischen Betriebsbedingungen. Die Bedien- und Leitstandsebene ist mit allen fünf Testfällen (T5.1--T5.5) vollständig validiert. Die Sprachschnittstelle bleibt eine vorbereitete Erweiterung und gehört folgerichtig nicht zum belegten Kernumfang.
-
-Für die Projektarbeit folgt daraus ein belastbarer Schluss: Das System erreicht eine funktionsfähige und sicher priorisierte Innenraum-Mobilität auf Basis einer verteilten, kostengünstigen Architektur. Fahrkern und Sensor- und Sicherheitsbasis erfüllen nach Kalibrierung und IMU-Korrektur sämtliche Akzeptanzkriterien. Die größten Verbesserungshebel liegen nicht mehr im Fahrkern oder in der Sensorik, sondern in der Robustheit des Recovery-Verhaltens und in der systematischen Vermessung der erweiterten Interaktionsschicht.

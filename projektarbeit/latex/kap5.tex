@@ -42,9 +42,7 @@ versorgt. Die beiden ESP32-S3-Knoten beziehen ihre Versorgung über USB; die Boa
 
 $$U = 3{,}3\,\mathrm{V}$$
 
-über interne Regler. Der Motortreiber schaltet die Akkuspannung direkt auf die Antriebe. Der Leistungsbereich liegt damit im Bereich von
-
-$$U = 10{,}8\,\mathrm{V}\ \text{bis}\ 12{,}6\,\mathrm{V}$$
+über interne Regler. Für den Prüfstand ist das Labornetzteil mit langen Leitungen und abgeklemmtem Akku vorgesehen. Alternativ ist das Fahrzeug für einen 3S1P-Akku ausgelegt. Der INA260 liefert Strom und Spannung, das Dashboard schätzt den Ladezustand im Akkubetrieb. Ein BMS ist derzeit nicht verbaut. Der Nachweis der Einzelzellüberwachung und Lasttrennung bleibt offen (OP-13).
 
 Ein gemeinsamer Sternpunkt für die Masse reduziert Ausgleichsströme und erschwert Masseschleifen zwischen Host, Mikrocontrollern und Leistungsstufe.
 
@@ -56,9 +54,7 @@ Die Firmware wurde in zwei getrennten PlatformIO-Projekten umgesetzt. Jedes Proj
 
 Der Drive-Knoten realisiert den Fahrkern. Er verarbeitet Encoder-Signale, berechnet Odometrie und setzt freigegebene Geschwindigkeitsvorgaben in PWM-Signale für den Motortreiber um. Die Software ist in hardwarenahe und regelungstechnische Komponenten gegliedert, darunter \texttt{robot\_hal.hpp}, \texttt{pid\_controller.hpp} und \texttt{diff\_drive\_kinematics.hpp}.
 
-Die Regelaufgabe läuft auf Core 1 als \texttt{controlTask} mit einer Zyklusfrequenz von
-
-$$f_{\mathrm{ctrl}} = 50\,\mathrm{Hz}$$
+Der Grundtakt des Fahrkerns beträgt 100 Hz. Die PID-Regelung läuft mit 50 Hz.
 
 Die Encoder-Impulse werden per Interrupt erfasst. Der Regler nutzt die Parametrierung
 
@@ -90,15 +86,7 @@ Core 0 publiziert IMU-Daten auf \texttt{/imu} mit einer Sollfrequenz von
 
 $$f_{\mathrm{imu,soll}} = 50\,\mathrm{Hz}$$
 
-Die tatsächlich erreichte Frequenz beträgt aufgrund von I2C-Bus-Contention etwa $33\,\mathrm{Hz}$.
-
-Batteriedaten auf \texttt{/battery} mit
-
-$$f_{\mathrm{battery}} = 2\,\mathrm{Hz}$$
-
-und den Kantenstatus auf \texttt{/cliff} mit
-
-$$f_{\mathrm{cliff}} = 20\,\mathrm{Hz}$$
+Der frühere Versuch ergab etwa 33 Hz. Im 600-s-Dauerlauf auf dem aufgebockten Roboter unter Jazzy erreichte \texttt{/imu} 48,9 Hz. Der Sensorknoten publiziert auf \texttt{/battery} mit 2 Hz und auf \texttt{/cliff} mit 20 Hz.
 
 Aktorkommandos, etwa für Servos, werden nicht direkt im Kommunikations-Callback ausgeführt. Stattdessen nutzt der Knoten ein Deferred-Pattern: Der Callback schreibt nur den Sollzustand in den Arbeitsspeicher, die eigentliche I2C-Ausgabe erfolgt in der regulären Ablaufsteuerung. Dieses Muster reduziert Jitter und vermeidet blockierende Buszugriffe im Callback-Kontext.
 
@@ -106,7 +94,7 @@ Der Ultraschallsensor HC-SR04 nutzt eine ISR-basierte, nicht blockierende Messun
 
 \section{Hostseitige ROS-2-Integration}
 
-Die hostseitige Software läuft auf dem Raspberry Pi 5 mit ROS 2 Humble in einer Container-Umgebung. Diese Ebene bündelt Lokalisierung und Kartierung, Navigation, Benutzeroberfläche, Sicherheitslogik und vorbereitete Interaktionsfunktionen. Die Implementierung hält damit die Trennung zwischen Low-Level-Regelung und rechenintensiver Verarbeitung aus dem Systementwurf ein.
+Die hostseitige Software läuft auf dem Raspberry Pi 5 mit ROS 2 Jazzy in einer Container-Umgebung. Diese Ebene bündelt Lokalisierung und Kartierung, Navigation, Benutzeroberfläche, Sicherheitslogik und vorbereitete Interaktionsfunktionen. Die Implementierung hält damit die Trennung zwischen Low-Level-Regelung und rechenintensiver Verarbeitung aus dem Systementwurf ein.
 
 \subsection{micro-ROS-Anbindung der Low-Level-Knoten}
 
@@ -116,7 +104,7 @@ Zusätzlich synchronisiert \texttt{rmw\_uros\_sync\_session(1000)} die Zeitbasis
 
 \subsection{CAN-Bus als redundanter Kommunikationspfad}
 
-Zusätzlich zur UART-basierten micro-ROS-Anbindung übertragen beide ESP32-S3-Knoten ihre Daten parallel über einen CAN-Bus mit $1\,\mathrm{Mbit/s}$ (ISO 11898, SN65HVD230-Transceiver). Die CAN-Sends laufen auf Core 1, damit sie unabhängig vom micro-ROS Agent arbeiten. Der Sensor-Knoten sendet Cliff-Signale (CAN-ID 0x120, 20 Hz) und Unterspannungsereignisse (CAN-ID 0x141) direkt an den Drive-Knoten. Der Drive-Knoten empfängt diese Frames im Regelungs-Task und setzt bei Schutzauslösung die Sollgeschwindigkeiten auf null. Dieser Pfad arbeitet unabhängig vom Raspberry Pi und bildet damit einen hardwarenahen Sicherheitspfad. Auf dem Raspberry Pi empfängt ein optionaler \texttt{can\_bridge\_node} die CAN-Frames via SocketCAN und republiziert sie als ROS-2-Topics.
+Beide Mikrocontroller übertragen zusätzlich zur seriellen Verbindung Messwerte über CAN. Die Kennung \texttt{0x120} übermittelt den Kantenzustand direkt an den Fahrkern. Für IT-08 zählt die Zeit vom Ende des ersten positiven Rahmens bis zur Sperrentscheidung. Die spätere Nullmeldung über \texttt{0x220} hat einen anderen Messpunkt. Am Raspberry Pi 5 bleibt der MCP2515 verbaut.
 
 \subsection{Integration von Lokalisierung und Kartierung sowie Navigation}
 
@@ -130,21 +118,11 @@ Die Implementierung enthält eine eigene Sicherheitslogik, die reguläre Fahrkom
 
 \subsection{Cliff-Sicherheitsmultiplexer}
 
-Der \texttt{cliff\_safety\_node} bildet den sicherheitsnahen Multiplexer für Kanten- und Hinderniserkennung. Er abonniert \texttt{/cliff} sowie \texttt{/range/front} und überwacht gleichzeitig die eingehenden Fahrkommandos. Erkennt der Sensor-Knoten eine Kante oder unterschreitet die Ultraschall-Distanz $100\,\mathrm{mm}$, unterbricht der Multiplexer den regulären Kommandopfad und sendet stattdessen einen Stopp auf das finale Topic \texttt{/cmd\_vel}. Die Freigabe erfolgt erst bei einer Distanz über $140\,\mathrm{mm}$ (Hysterese).
-
-Der sichere Halt entspricht im Auslösefall der Vorgabe
-
-$$v = 0\,\mathrm{m/s}$$
-
-Diese Umsetzung verschiebt die Kantenerkennung bewusst vor reguläre Navigationsentscheidungen. Eine erkannte Kante ist kein normaler Navigationsfehler, sondern ein Schutzereignis mit Vorrang.
+Der \texttt{cliff\_safety\_node} überwacht \texttt{/cliff} und \texttt{/range/front}. Bei einer Sperre verlangt die Sicherheitslogik eine Längsgeschwindigkeit und eine Gierrate von null. IT-18 prüft den Ausgang \texttt{/cmd\_vel}. T-05 betrachtet zusätzlich die unabhängige Messung der Raddrehung über \texttt{/odom}.
 
 \subsection{Freigegebene Kommandokette}
 
-Die Implementierung folgt nicht dem Muster direkter Motoransteuerung durch beliebige Eingaben. Stattdessen entsteht der Fahrbefehl aus einer freigegebenen Kommandokette. Autonome Navigation, manuelle Bedienung und spätere Sprachbefehle bleiben logisch getrennte Eingangsquellen. Erst nach Freigabe darf ein Ziel- oder Moduskommando in einen Fahrbefehl überführt werden.
-
-Die zulässige Kette lautet damit konzeptionell:
-
-$$\text{Interaktion} \rightarrow \text{Freigabelogik} \rightarrow \text{Missionskommando} \rightarrow \text{Navigation oder Bedienung} \rightarrow /\text{cmd\_vel} \rightarrow \text{Fahrkern}.$$
+Bei aktiver Sicherheitslogik führt die manuelle Vorgabe bis zur ausdrücklichen Rückgabe an die Navigation. Auch ein manueller Nullbefehl hält die Führung. Bei manuellem Vorrang verwirft der Knoten eine neue Nav2-Vorgabe ohne erneute Ausgabe. Die Schutzfunktionen haben weiterhin Vorrang.
 
 Diese Struktur verhindert, dass eine spätere Sprachschnittstelle die Sicherheitslogik umgeht. Gleichzeitig bleibt die Bedien- und Leitstandsebene handlungsfähig, weil sie den Betriebszustand beobachten und freigegebene Kommandos auslösen kann.
 
@@ -174,15 +152,7 @@ erreichbar. Diese Aufteilung trennt zustandsarme Telemetrie von bandbreiteninten
 
 Die Benutzeroberfläche visualisiert LiDAR-Daten, Kamerabild, Telemetrie und manuelle Bedienelemente. Damit bildet sie die in der Roadmap geforderte Bedien- und Leitstandsebene mit Diagnosefunktion ab. Die manuelle Steuerung erfolgt über einen Joystick. Zusätzlich stehen Zustandsanzeigen zur Verfügung, die den aktuellen Betriebszustand nachvollziehbar machen.
 
-Ein dreistufiger Deadman-Mechanismus sichert die Teleoperation ab. Die erste Stufe liegt im Browser und sendet beim Loslassen des Joysticks sofort einen Stopp. Die zweite Stufe liegt in der Dashboard-Brücke und stoppt die Ausgabe bei ausbleibendem WebSocket-Heartbeat nach mehr als
-
-$$300\,\mathrm{ms}$$
-
-Die dritte Stufe liegt in der Firmware und greift bei ausbleibenden \texttt{cmd\_vel}-Nachrichten nach mehr als
-
-$$500\,\mathrm{ms}$$
-
-ein. Die drei Stufen wirken nacheinander und erhöhen damit die Robustheit der manuellen Bedienung.
+Beim Loslassen des Joysticks sendet der Browser einen Stopp. Fällt die steuernde Sitzung aus, zählt für FA-13 die Zeit vom letzten gültigen Heartbeat oder Fahrbefehl dieser Sitzung bis zum Nullbefehl. Maßgeblich ist das spätere Ereignis. Die Frist beträgt weniger als 500 ms. Eine beobachtende Sitzung verlängert diese Frist nicht. Die Fristüberwachung im Fahrkern ist ein eigener Schutzmechanismus.
 
 \section{Erweiterungen für Vision, Audio und Sprachschnittstelle}
 
@@ -202,9 +172,7 @@ Zusätzlich ist eine asynchrone Semantikstufe mit \texttt{gemini\_semantic\_node
 
 Der Audiopfad unterstützt definierte Rückmeldungen an die Bedien- und Leitstandsebene. Die Roadmap ordnet zusätzlich eine Sprachschnittstelle mit ReSpeaker Mic Array v2.0 der Ebene der intelligenten Interaktion zu. Für die Projektarbeit ist entscheidend, dass diese Erweiterung architektonisch vorbereitet bleibt: Sprachbefehle dürfen ausschließlich über Intent-Erkennung, Freigabelogik und Missionskommando auf das System wirken.
 
-Damit gilt auch für die Erweiterung der Grundsatz, dass Sprachverarbeitung keine direkte Motoransteuerung auslösen darf. Die spätere Integrationskette lautet daher:
-
-$$\text{Sprachbefehl} \rightarrow \text{Intent} \rightarrow \text{Freigabelogik} \rightarrow \text{Missionskommando} \rightarrow \text{Navigation, Leitstand oder Audio}.$$
+Die spätere Sprachschnittstelle soll aus einer Äußerung eine Absicht ableiten. Die Freigabelogik entscheidet, ob daraus ein Missionsauftrag für Navigation, Leitstand oder Audio entstehen darf. Eine direkte Motoransteuerung ist ausgeschlossen.
 
 \section{Ergebnis der Implementierung}
 

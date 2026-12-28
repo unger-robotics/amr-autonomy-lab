@@ -4,7 +4,7 @@
 
 Die Leitfrage dieses Kapitels lautet: Welche Anforderungen muss ein kostengünstiges autonomes mobiles Robotersystem erfüllen, damit Fahrkern, Sensor- und Sicherheitsbasis, Lokalisierung und Kartierung, Navigation sowie Bedien- und Leitstandsebene in einem Innenraum belastbar zusammenarbeiten?
 
-Das Einsatzszenario dieser Arbeit ist der autonome Transport kleiner Nutzlasten zwischen definierten Zielpunkten in einem strukturierten Innenraum. Die Referenzumgebung entspricht einer wohnungs- oder laborähnlichen Fläche mit Engstellen, Möbeln, Wänden und wechselnden Hindernissen. Damit verlagert sich der Schwerpunkt gegenüber einem klassischen Industrie-Szenario: Nicht maximaler Materialdurchsatz, sondern reproduzierbare Navigation, sichere Bewegungsfreigabe und nachvollziehbare Systemreaktionen stehen im Vordergrund.
+Der AMR soll in einem strukturierten Innenraum zwischen definierten Zielen fahren und auf wechselnde Hindernisse reagieren. Die Ausbauziele Z1 und Z2 setzen keine Fahrt mit Nutzlast voraus. Der Ansatz des Anforderungsbaums \cite[Abb.~6.7]{winner2024} verbindet das Ziel über die technische Funktion mit einem Nachweis. So führt die Forderung nach eindeutigem Befehlsvorrang über SIA-15 und K3 bis zum Integrationstest IT-18.
 
 Der Anwendungsfall gliedert sich in fünf aufeinanderfolgende Schritte. Zunächst erzeugt das System eine Karte oder nutzt eine vorhandene Karte zur Re-Lokalisierung. Anschließend nimmt die Bedien- und Leitstandsebene ein Missionskommando entgegen, etwa eine Zielanfahrt zu einem definierten Punkt. Danach plant die Navigation einen globalen Pfad und übergibt Sollgrößen an den Fahrkern. Während der Fahrt überwacht die Sensor- und Sicherheitsbasis den Nahbereich, den Energiezustand und sicherheitsnahe Ereignisse. Nach Erreichen des Zielpunkts meldet die Benutzeroberfläche das Ergebnis und erlaubt einen Folgeauftrag oder einen sicheren Halt.
 
@@ -20,19 +20,15 @@ Als Sensorik dienen ein LiDAR für die 2D-Umgebungserfassung, eine inertiale Mes
 
 \subsection{Software- und Kommunikationsrandbedingungen}
 
-Die Host-Software basiert auf ROS 2 Humble. Da das Zielsystem Debian Trixie nutzt, läuft der ROS-2-Stack in einer Container-Umgebung. Die Mikrocontroller werden über micro-ROS als ROS-2-Teilnehmer eingebunden. Für die Kommunikation zwischen Host und Mikrocontrollern kommt eine serielle UART-Verbindung über USB-CDC zum Einsatz. Die Anforderung folgt nicht aus Bequemlichkeit, sondern aus dem Bedarf an reproduzierbaren Laufzeiten. Eine drahtlose Verbindung würde die zeitliche Streuung der Kommandokette erhöhen und die Bewertung des Fahrkerns erschweren. Die bisherige Fassung von Kapitel 3 setzt für den Regelkreis einen Arbeitstakt von $50\,\mathrm{Hz}$ an.
+Auf dem Raspberry Pi 5 läuft ROS 2 Jazzy im Container. Die Mikrocontroller sind seriell über micro-ROS angebunden. CAN über den MCP2515 liefert bereits Telemetrie. Das Kantensignal erreicht den Fahrkern direkt über CAN. Der serielle Pfad bleibt für Fahrbefehle wirksam.
 
-Die Softwarearchitektur trennt Interaktion, Freigabelogik, Missionskommando, Navigation und Fahrkern. Daraus folgt eine verbindliche Befehlskette:
-
-$$\text{Interaktion} \rightarrow \text{Freigabelogik} \rightarrow \text{Missionskommando} \rightarrow \text{Navigation} \rightarrow \text{Fahrkern}$$
-
-Jede Anforderung, die Kommandos erzeugt oder verarbeitet, muss diese Kette einhalten.
+Joystick und Navigation liefern ihre Vorgaben an die Sicherheitslogik. Nur diese darf auf \texttt{/cmd\_vel} publizieren (SIA-15). Der direkte Kantenstopp im Fahrkern (SIA-03) arbeitet unabhängig davon.
 
 \subsection{Umgebungs- und Sicherheitsrandbedingungen}
 
 Die Arbeit betrachtet einen ebenen Innenraum mit bekannten oder kartierbaren Strukturen. Zulässig sind Wände, Möbel, Türen, Engstellen und bewegliche Hindernisse wie Personen. Nicht zulässig sind Außenflächen, nasse Untergründe, starke Steigungen oder ungesicherte Treppenfahrten. Eine erkannte Kante ist kein zu passierendes Hindernis, sondern ein Abbruchkriterium für die Bewegung.
 
-Die Zielgeschwindigkeit beträgt $0{,}4\,\mathrm{m/s}$. Dieser Wert begrenzt die maximale Dynamik und reduziert zugleich die Anforderungen an Sensorreichweite, Bremsweg und Kollisionsvermeidung. Für Zielanfahrten gelten als Orientierungswerte eine laterale Zielabweichung von höchstens $0{,}10\,\mathrm{m}$ und ein Orientierungsfehler von höchstens $8^\circ$. Diese Größen dienen im weiteren Verlauf als Referenz für funktionale Anforderungen und Akzeptanzkriterien.
+Für autonome Fahrten gilt höchstens $0{,}15\,\mathrm{m/s}$ (NFA-05), für manuelle Fahrten höchstens $0{,}40\,\mathrm{m/s}$ (NFA-06). FA-03 verlangt an jedem Ziel einen Positionsfehler von höchstens $0{,}03\,\mathrm{m}$ und einen absoluten Gierfehler von höchstens $0{,}05\,\mathrm{rad}$.
 
 \section{Funktionale Anforderungen}
 
@@ -54,7 +50,7 @@ Die Navigation muss definierte Zielpunkte sicher anfahren. Dazu gehören globale
 
 \subsection{F05 — Bedien- und Leitstandsebene als Betriebswerkzeug}
 
-Die Bedien- und Leitstandsebene muss Zustände sichtbar machen und definierte Eingriffe erlauben. Dazu gehören Telemetrie, Statusanzeigen, Kamerabild oder Videostream, manuelle Kommandos in freigegebenen Betriebsarten und Audio-Rückmeldungen. Die Benutzeroberfläche dient nicht nur der Bedienung, sondern auch der Diagnose und Versuchsdokumentation. Die vorhandenen Schnittstellen \texttt{/cmd\_vel}, \texttt{/servo\_cmd}, \texttt{/hardware\_cmd} und \texttt{/audio/play} bilden dafür die technische Grundlage. Diese Forderung leitet sich aus Ebene B und Phase 5 der Roadmap ab.
+Die Bedien- und Leitstandsebene muss Zustände sichtbar machen und definierte Eingriffe erlauben. Dazu gehören Telemetrie, Statusanzeigen, Kamerabild oder Videostream, manuelle Kommandos in freigegebenen Betriebsarten und Audio-Rückmeldungen. Die Benutzeroberfläche dient nicht nur der Bedienung, sondern auch der Diagnose und Versuchsdokumentation. Die vorhandenen Schnittstellen \texttt{/dashboard\_cmd\_vel}, \texttt{/servo\_cmd}, \texttt{/hardware\_cmd} und \texttt{/audio/play} bilden dafür die technische Grundlage. Diese Forderung leitet sich aus Ebene B und Phase 5 der Roadmap ab.
 
 \subsection{F06 — Freigabelogik mit sicheren Zustandsübergängen}
 
@@ -68,7 +64,7 @@ Die Sprachschnittstelle soll Sprachsignale in definierte Intents überführen un
 
 \subsection{N01 — Deterministische Verarbeitung im Fahrkern}
 
-Der Fahrkern muss Sollwerte und Messwerte mit hinreichend konstanter Zykluszeit verarbeiten. Für die Motorregelung gilt ein Arbeitstakt von $50\,\mathrm{Hz}$. Die zeitliche Streuung darf den Regelkreis nicht instabil machen. Blockierende I2C-Zugriffe oder nicht deterministische Nebenaufgaben dürfen den Fahrkern nicht unterbrechen. Die bisherige Ausgangsfassung fordert hierfür einen Jitter von weniger als $2\,\mathrm{ms}$.
+Der Fahrkern arbeitet mit einem Grundtakt von $100\,\mathrm{Hz}$. Die PID-Regelung muss mindestens $50\,\mathrm{Hz}$ bei einem Jitter unter $2\,\mathrm{ms}$ erreichen (NFA-01). Die Übertragungszeiten werden getrennt gemessen.
 
 \subsection{N02 — Modulare und wartbare Systemstruktur}
 
@@ -86,41 +82,34 @@ Zustände, Sensordaten, Betriebsarten und Fehlerereignisse müssen so bereitgest
 
 Die Architektur muss spätere Erweiterungen wie Sprachschnittstelle, Audio-Rückmeldung oder zusätzliche semantische Module aufnehmen können, ohne die Kernlogik des Fahrkerns zu verändern. Erweiterbarkeit bedeutet in diesem Kontext nicht beliebige Offenheit, sondern kontrollierte Kopplung über Freigabelogik und Missionskommandos.
 
-\section{Priorisierte Anforderungsliste nach MoSCoW}
+\clearpage
+\section{Zuordnung zur Anforderungsliste L1}
+
+Die Kapitelkürzel bündeln Funktionen. Die Anforderungsliste L1 \cite{l1} legt für jede einzelne Anforderung Priorität, Messgröße, Grenzwert und Nachweisstand fest.
 
 \begin{table}[htbp]
-  \centering
-  \caption{Priorisierte Anforderungsliste nach MoSCoW}
-  \small
-  \begin{tabularx}{\textwidth}{l L c c L}
+  \caption{Zuordnung der Kapitelkürzel zu den Prüfkriterien}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\linewidth}{@{}l L L@{}}
     \toprule
-    \textbf{ID} & \textbf{Anforderung} & \textbf{Typ} & \textbf{Prio.} & \textbf{Akzeptanzkriterium} \\
+    Kürzel & Gegenstand & Beispiele in L1 \\
     \midrule
-    F01 & Fahrkern mit reproduzierbarer Grundbewegung & F & M & Geradeausfahrt über $1\,\mathrm{m}$ reproduzierbar; Rotation um $360^\circ$ reproduzierbar; kein ungewolltes Nachlaufen nach Stopp. \\
-    \addlinespace
-    F02 & Sensor- und Sicherheitsbasis mit priorisierten Schutzfunktionen & F & M & IMU, Ultraschall, Kanten-Erkennung und Batterieüberwachung liefern nutzbare Signale; erkannte Kante führt reproduzierbar zum sicheren Halt. \\
-    \addlinespace
-    F03 & Lokalisierung und Kartierung für den Innenraum & F & M & Karte mit Zielauflösung von $5\,\mathrm{cm}$ erzeugbar; Re-Lokalisierung nach Neustart möglich; keine ausgeprägten Doppelkonturen. \\
-    \addlinespace
-    F04 & Navigation mit Missionslogik und Recovery-Verhalten & F & M & $10$ definierte Zielanfahrten ohne Kollision; Zielradius dokumentiert; Fehlfahrten und Recovery-Verhalten nachvollziehbar protokolliert. \\
-    \addlinespace
-    F05 & Bedien- und Leitstandsebene als Betriebswerkzeug & F & M & Telemetrie, Statusanzeige, manuelle Kommandos und Audio-Rückmeldung sind verfügbar; Zustände sind über die Benutzeroberfläche nachvollziehbar. \\
-    \addlinespace
-    F06 & Freigabelogik mit sicheren Zustandsübergängen & F & M & Nicht freigegebene Kommandos werden blockiert; Stopp hat Vorrang; Kommandokette folgt dem Schema Interaktion $\rightarrow$ Freigabelogik $\rightarrow$ Missionskommando. \\
-    \addlinespace
-    F07 & Sprachschnittstelle als anschlussfähige Erweiterung & F & C & Sprachbefehl wird in Intent und Missionskommando überführt; direkte rohe Motoransteuerung aus Sprache ist ausgeschlossen. \\
-    \addlinespace
-    N01 & Deterministische Verarbeitung im Fahrkern & NF & M & Regelzyklus mit $50\,\mathrm{Hz}$; Jitter kleiner als $2\,\mathrm{ms}$; Sensorzugriffe blockieren die Motorregelung nicht dauerhaft. \\
-    \addlinespace
-    N02 & Modulare und wartbare Systemstruktur & NF & S & Funktionen sind in getrennten ROS-2-Knoten und Launch-Dateien organisiert; fachliche Ebenen bleiben entkoppelt. \\
-    \addlinespace
-    N03 & Robuste Kommunikation und Fehlerbehandlung & NF & M & Kommunikationsausfall wird erkannt; System fällt in sicheren Zustand; Wiederanlauf der UART-basierten micro-ROS-Kette ist möglich. \\
-    \addlinespace
-    N04 & Beobachtbarkeit und Nachvollziehbarkeit & NF & S & Zustände, Sensordaten und Fehlerereignisse sind protokollierbar und über die Benutzeroberfläche zugänglich. \\
-    \addlinespace
-    N05 & Erweiterbarkeit der Interaktionsschicht & NF & S & Audio- und Sprachfunktionen lassen sich ergänzen, ohne Fahrkern oder Sicherheitslogik strukturell umzubauen. \\
+    F01 & Grundbewegung & FA-06, FA-07 \\
+    F02 & Sensorik und Schutz & SA-06, SIA-01 bis SIA-03, SIA-08 \\
+    F03 & Karte und Lokalisierung & FA-01, FA-02, FA-09, SA-05 \\
+    F04 & Navigation und Recovery & FA-03 bis FA-05, FA-10, FA-11 \\
+    F05 & Bedienung und Anzeige & FA-12 bis FA-15 \\
+    F06 & Vorrang und Freigabe & SIA-15, FA-13 \\
+    F07 & Sprachauftrag & FA-17 \\
+    N01 & Regeltakt & NFA-01 \\
+    N02 & Aufteilung und Schnittstellen & SA-01, SA-02, SA-04 \\
+    N03 & Kommunikation und Ausfall & NFA-10, SIA-04, SIA-17 \\
+    N04 & Beobachtbarkeit & FA-12, SA-15 \\
+    N05 & Erweiterbare Interaktion & FA-17 als Anwendungsfall \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Die MoSCoW-Priorisierung folgt einer klaren Regel. Must-Anforderungen bilden die Kernvalidierung der Arbeit. Should-Anforderungen verbessern Wartbarkeit, Diagnose und spätere Systemqualität. Could-Anforderungen markieren geplante Erweiterungen, insbesondere an der Interaktionsschicht. Damit entsteht eine Anforderungsbasis, die die Roadmap-Themen in eine projektarbeitstaugliche Form überführt und zugleich die spätere Validierung in Kapitel 6 vorbereitet.
+Für die Standprüfung verknüpft der Test T-05 in K3 den offenen Punkt OP-11 mit dem Befund BA-04. Der Zähler für Fehlalarme und der Stillstandsbeleg beantworten unterschiedliche Fragen. Entsprechend prüft IT-18 für SIA-15 sowohl die Quelle des Fahrbefehls als auch die wirksame Ausgabe im Konfliktfall. Abschnitt 6.6 stellt die Gegenproben vor.
+
+FA-18 bis FA-22 erweitern die Navigation um Wahrnehmung, Umfeldmodell, Prognose, Manöverwahl und Trajektorie. Beim Beispiel eines querenden Wagens werden zunächst unzulässige Manöver ausgeschlossen. Erst dann lassen sich Warten und Ausweichen bewerten \cite[Abschn.~42.4.5, S.~1174--1175]{winner2024}.

@@ -2,7 +2,7 @@
 
 ## 7.1 Beantwortung der Leitfrage und der Projektfragen
 
-Die Leitfrage dieser Arbeit lautet, ob sich ein kostenguenstiges autonomes mobiles Robotersystem so auslegen laesst, dass Fahrkern, Sensor- und Sicherheitsbasis, Lokalisierung und Kartierung, Navigation sowie Bedien- und Leitstandsebene im Innenraum reproduzierbar zusammenarbeiten. Die Ergebnisse aus Kapitel 6 beantworten diese Leitfrage im Kern positiv. Der Prototyp erreicht eine funktionsfaehige und sicher priorisierte Innenraum-Mobilitaet auf Basis einer verteilten Architektur aus zwei ESP32-S3-Mikrocontrollern und einem Raspberry Pi 5. Gleichzeitig zeigt die Validierung, dass nicht alle Akzeptanzkriterien in gleicher Tiefe nachgewiesen sind und dass erweiterte Funktionen nicht mit dem gleichen Reifegrad vorliegen wie der fahrkritische Kern.
+Wie weit lässt sich das autonome Fahren im Raum mit dem Versuchsfahrzeug bereits belegen? Die bisherigen Versuche zeigen reproduzierbare Grundbewegungen und vier erfolgreiche Zielanfahrten. Die Versuche stammen aus unterschiedlichen Ausbauständen. Die Gesamtbewertung erfordert weitere Messungen am aktuellen Fahrzeug.
 
 Die Arbeit zielt damit nicht auf den vollstaendigen Nachweis industrieller Serienreife, sondern auf den belastbaren Nachweis einer tragfaehigen Systemarchitektur fuer einen kostenguenstigen Innenraum-AMR. Diese Einordnung entspricht auch der Roadmap: Zuerst muessen Fahrkern, Sensor- und Sicherheitsbasis, Lokalisierung und Kartierung, Navigation sowie Bedien- und Leitstandsebene belastbar arbeiten. Erst danach folgen Erweiterungen wie Vision oder Sprachschnittstelle.
 
@@ -14,25 +14,25 @@ PF1 ist damit positiv beantwortet. Eine verteilte Echtzeitarchitektur mit UART-b
 
 ### PF2 — Sensor- und Sicherheitsbasis sowie Lokalisierung und Kartierung
 
-Die zweite Projektfrage untersucht, welchen Beitrag Odometrie-Kalibrierung, IMU-Integration, Kanten-Erkennung und LiDAR-basierte Kartierung zur belastbaren Zustands- und Umgebungsbasis leisten. Die Validierung zeigt drei zentrale Ergebnisse. Erstens reduzierte die UMBmark-Kalibrierung den systematischen Odometriefehler um den Faktor $10$ bis $20$. Zweitens sank der laterale Drift auf einer Referenzfahrt ueber $1{,}0\,\mathrm{m}$ mit IMU-Korrektur von $3{,}6\,\mathrm{cm}$ auf $2{,}1\,\mathrm{cm}$, waehrend der Gierfehler von $5{,}57^\circ$ auf $0{,}06^\circ$ sank. Drittens erreichte die Kartierung in T3.1 einen ATE (RMSE) von $0{,}190\,\mathrm{m}$ und einen ATE (MAE) von $0{,}161\,\mathrm{m}$; in T3.2 sank der ATE (RMSE) auf $0{,}030\,\mathrm{m}$. Beide Testfaelle blieben damit unter dem Akzeptanzkriterium von $0{,}20\,\mathrm{m}$. Zusaetzlich reagierte die Sicherheitskette bei einem Kantenereignis in $2{,}0\,\mathrm{ms}$ End-to-End-Latenz und unterschritt damit das Akzeptanzkriterium von $50\,\mathrm{ms}$ um mehr als eine Groessenordnung.
+Die zweite Projektfrage betrifft die Verbindung von Eigenbewegung, Umgebungserfassung und Schutzreaktionen. Bei der Referenzfahrt über einen Meter sank mit IMU-Korrektur der seitliche Fehler von 3,6 auf 2,1 cm. Die Odometrie unterstützt auch die Standprüfung. Sie zeigt die vom Encoder erfasste Radbewegung. Ein Verschieben des Fahrzeugs ohne Raddrehung bleibt dabei unerkannt.
 
-PF2 ist damit positiv beantwortet. Odometrie-Kalibrierung, IMU-Stuetzung, LiDAR-basierte Kartierung und priorisierte Sicherheitslogik bilden gemeinsam eine belastbare Grundlage fuer den Innenraumbetrieb. Die Einzelbewertung aller Sensorgruppen ist mit $11/11$ bestandenen Testfaellen vollstaendig abgeschlossen.
+Bei einer Kante sind die Ausgabe des Nullbefehls, die Sperrentscheidung im Fahrkern und der mechanische Stillstand drei unterschiedliche Messpunkte. Für BA-04 steht die zehnminütige Prüfung mit Bodenkontakt aus.
 
 ### PF3 — Navigation und Bedien- und Leitstandsebene
 
-Die dritte Projektfrage untersucht, ob sich auf dieser Basis eine Systemarchitektur aufbauen laesst, die Zielanfahrten, Recovery-Verhalten, Telemetrie, manuelle Eingriffe und Audio-Rueckmeldungen zusammenfuehrt, ohne die Freigabelogik zu unterlaufen. Die Validierung zeigt fuer die Navigation eine mittlere Positionsabweichung von $1{,}01\,\mathrm{cm}$ und eine mittlere Winkelabweichung von $1{,}94^\circ$ (Messprotokoll Phase 4, T4.1). Der Nav2-Stack umfuhr statische Hindernisse mit einem minimalen Passierabstand von $12\,\mathrm{cm}$. Die Recovery-Verfahren loesten $80\,\%$ der Blockaden eigenstaendig. In einer gezielt erzeugten Konfliktsituation ueberstimmte die Sicherheitslogik die gueltige Bewegungsplanung, und das System kam $3\,\mathrm{cm}$ vor einer Absturzkante zum Stillstand. Diese Messwerte belegen, dass die Navigation funktional arbeitet und dass der sichere Zustand Vorrang vor dem zuletzt berechneten Bewegungsziel hat.
+Die dritte Projektfrage verbindet Navigation und Bedienung. Für IT-05 liegen vier Zielposen mit eingehaltenen Toleranzen vor. Beim Andocken verletzte eine Fahrt die Einzelgrenze von FA-16. Für die Bedienung fehlt der integrierte Vorrangnachweis mit 100 von 100 Konfliktfällen je Betriebsart.
 
 Fuer die Bedien- und Leitstandsebene belegen die Testfaelle T5.1-T5.5 (Messprotokoll Phase 5) die cmd\_vel-Latenz, Telemetrie-Vollstaendigkeit, Deadman-Timer, Audio-Feedback und Notaus. Alle fuenf Testfaelle wurden bestanden. PF3 ist damit positiv beantwortet. Die Freigabelogik ist architektonisch richtig eingeordnet, aber noch nicht ueber alle Kommandoklassen systematisch vermessen.
 
 ### Kernaussage der Arbeit
 
-Die Arbeit zeigt, dass eine kostenguenstige AMR-Architektur fuer strukturierte Innenraeume technisch tragfaehig ist, wenn der Fahrkern deterministisch ausgelegt, die Sensor- und Sicherheitsbasis priorisiert behandelt und die Bedien- und Leitstandsebene klar von der fahrkritischen Kette getrennt wird. Der belastbare Erkenntnisgewinn liegt damit weniger in einer einzelnen Demonstrationsfunktion als in der hierarchischen Kopplung der Systemebenen.
+Für das autonome Fahren muss vom wahrgenommenen Hindernis über die Entscheidung bis zur Fahrzeugreaktion nachvollziehbar sein, welche Information wann vorlag. Der KLT liefert dafür einen Anwendungsfall. Eine gute mittlere Zielgenauigkeit allein beantwortet die Frage nach dem Verhalten im Einzelversuch nicht.
 
 ## 7.2 Kritische Wuerdigung und Limitationen
 
 ### Vollstaendigkeit des Nachweises
 
-Die Validierung bestaetigt den fahrkritischen Kern, aber nicht alle Anforderungen mit gleicher Tiefe. Fuer den Fahrkern wurde die $360^\circ$-Rotation mit einem Ergebnis von $358{,}1^\circ$ (Restfehler $1{,}88^\circ$) erfolgreich validiert. Eine systematische Vermessung des Nachlaufs nach dem Stopp steht hingegen noch aus. In der Sensor- und Sicherheitsbasis sind alle $11/11$ Sensorik-Testfaelle bestanden, einschliesslich Ultraschall, Cliff-Sensor, IMU-Drift, IMU-Bias und Rotationsgenauigkeit. Die Bedien- und Leitstandsebene ist mit fuenf bestandenen Testfaellen (T5.1-T5.5) funktional validiert; eine vertiefte Untersuchung der Bedienqualitaet im Sinne einer Usability-Studie steht noch aus. Die Sprachschnittstelle ist in der Roadmap als Erweiterung beschrieben, gehoert aber nicht zum validierten Kernumfang dieser Arbeit.
+AP08 prüft im ersten Schritt die Messwerkzeuge für T-05 und IT-18. Die künstlichen Zeitreihen sichern die Urteilsbildung ab. Die Prüfung am Fahrzeug ist offen. Die Bewertung der Busübertragung und Bedienung unter Last in G1 erfolgt getrennt vom K3-Abschluss.
 
 ### Technische Grenzen des Prototyps
 
@@ -50,7 +50,7 @@ Die Ergebnisse gelten fuer strukturierte Innenraeume mit kontrollierbaren Randbe
 
 ### Kernpfad der Roadmap vervollstaendigen
 
-Der naechste Entwicklungsschritt sollte nicht mit zusaetzlichen Demonstrationsfunktionen beginnen, sondern mit der vollstaendigen Schliessung des Kernpfads. Dazu gehoeren eine systematische Vermessung des Nachlaufverhaltens im Fahrkern sowie eine formale Pruefung aller relevanten Zustandsuebergaenge der Freigabelogik. Fuer die Navigation ist insbesondere das Recovery-Verhalten weiter zu verbessern, bis Fehlfahrten, Sackgassen und lokale Blockaden reproduzierbar beherrscht werden. Diese Reihenfolge entspricht der Roadmap-Logik, in der quantitative Stabilitaet vor zusaetzlicher Systemkomplexitaet steht.
+Der Arbeitsplan trennt die lokale Vorbereitung von den Messungen am Fahrzeug. Für einen ersten Termin sind die Bestandsaufnahme und nach gesonderter Freigabe die Standprüfung vorgesehen. Die Freigabe für Fahrversuche unter Jazzy (J5) bleibt eine eigene Entscheidung.
 
 ### Bedien- und Leitstandsebene systematisch ausbauen
 
@@ -66,4 +66,4 @@ Fuer einen robusteren Dauerbetrieb sind eine eigene Leiterplatine, definierte St
 
 ## 7.4 Schluss
 
-Die Arbeit liefert den Nachweis, dass ein kostenguenstiger Innenraum-AMR auf Basis einer verteilten Open-Source-Architektur technisch tragfaehig aufgebaut und in seinen Kernfunktionen experimentell belegt werden kann. Der Fahrkern arbeitet deterministisch, die Sensor- und Sicherheitsbasis priorisiert sichere Zustaende, Lokalisierung und Kartierung schaffen eine belastbare Umgebungsreferenz, und die Navigation erreicht eine praxistaugliche Zielanfahrt im Innenraum. Offene Punkte liegen vor allem in der vollstaendigen Abdeckung aller Akzeptanzkriterien und in der Robustheit erweiterter Interaktionsfunktionen. Genau daraus folgt der weitere Entwicklungsweg: zuerst den Kernpfad vollstaendig schliessen, danach multimodale Erweiterungen wie Vision und Sprachschnittstelle kontrolliert und freigabelogisch abgesichert integrieren.
+Der Prüfstand erleichtert es, die Ursachen eines Fehlurteils einzugrenzen. Bei einer fehlenden Messspur bleibt die Aussage offen. Ein tatsächlich beobachteter Fehler bleibt auch bei vielen erfolgreichen Wiederholungen sichtbar. Für den AMR sind diese Unterscheidungen die Grundlage der weiteren Versuche zur autonomen Fahrt im Raum.

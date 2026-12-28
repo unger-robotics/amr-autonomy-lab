@@ -8,8 +8,8 @@
 \ProcessOptions\relax
 
 \LoadClass[
-  fontsize=11.5pt,
-  paper=a4,
+  fontsize=11pt,
+  a4paper,
   parskip=half,
   headings=normal,
   toc=listof,
@@ -55,7 +55,7 @@
 \RequirePackage{booktabs}
 \RequirePackage{tabularx}
 \newcolumntype{L}{>{\raggedright\arraybackslash\hspace{0pt}}X}
-\RequirePackage{hyperref}
+\RequirePackage[hidelinks]{hyperref}
 \RequirePackage{microtype}
 
 % Titelseite (Nur Titel)
@@ -63,16 +63,23 @@
   \begin{titlepage}
     \pagecolor{amrBase}
     \sffamily
-    \noindent\textcolor{amrAccent}{\rule{\textwidth}{1pt}}
-
-    \vspace*{0.28\textheight}
+    \color{amrAccent}
+    \hrule height 1pt
+    \vspace*{0.25\textheight}
 
     \begin{center}
-      {\color{amrAccent}\Huge\bfseries Autonomous Mobile Robot (AMR)\par}
+      {\Huge\bfseries Autonomous Mobile Robot\par}
+      \medskip
+      {\Large Autonomes Fahren im Raum\par}
+      \vspace{2em}
+      {\large AMR-Fahrzeuglabor\par}
+      \medskip
+      Projektstand vom 28. Dezember 2026
     \end{center}
 
     \vfill
-    \noindent\textcolor{amrAccent}{\rule{\textwidth}{1pt}}
+    \hrule height 1pt
+
   \end{titlepage}%
   \pagecolor{white}
   \color{black}

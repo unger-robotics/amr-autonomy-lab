@@ -2,7 +2,7 @@
 #  Makefile – amr LaTeX-Projekt
 # =============================================================================
 #  Verwendung:
-#    make            → PDF erzeugen (2× pdflatex für Verweise)
+#    make            → PDF erzeugen (3× pdflatex für Verweise und Inhaltsverzeichnis)
 #    make once       → 1× pdflatex (Schnelldurchlauf)
 #    make clean      → Hilfsdateien löschen
 #    make distclean  → alles außer Quellen löschen
@@ -34,6 +34,8 @@ $(MAIN).pdf: $(SOURCES)
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 	@echo "=== 2. Durchlauf (Verweise) ==="
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
+	@echo "=== 3. Durchlauf (Seitenzahlen nach Aufbau des Inhaltsverzeichnisses) ==="
+	$(TEX) $(TEXFLAGS) $(MAIN).tex
 	@echo "=== Fertig: $@ ==="
 
 # Schnelldurchlauf (1×, ohne Verweise)
@@ -55,7 +57,7 @@ watch:
 # -------------------------  Prüfungen  ---------------------------------------
 check: $(MAIN).log
 	@echo "=== Warnungen ==="
-	@grep -i "warning" $(MAIN).log || echo "(keine)"
+	@grep -i "warning:" $(MAIN).log || echo "(keine)"
 	@echo ""
 	@echo "=== Underfull/Overfull Boxes ==="
 	@grep -c "Overfull" $(MAIN).log || true
@@ -89,7 +91,7 @@ help:
 	@echo ""
 	@echo "  amr – Build-Targets"
 	@echo "  ================================"
-	@echo "  make            PDF erzeugen (2× pdflatex)"
+	@echo "  make            PDF erzeugen (3× pdflatex)"
 	@echo "  make once       Schnelldurchlauf (1×)"
 	@echo "  make watch      Kontinuierlich bauen (latexmk)"
 	@echo "  make check      Warnungen/Fehler anzeigen"
