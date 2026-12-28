@@ -79,7 +79,7 @@ make test
 | Dokumentation | 380 Tests für Zuordnung, Zeitbezug und AP08 bis AP11 einschließlich Pfadfilter bestanden. `mkdocs build --strict` erfolgreich. L1 unverändert bei 33/91, davon 27/70 MUSS. |
 | Gesamtlauf | 949 Python-Tests auf dem Mac, 19 dort ausgelassene Linux- und ROS-Tests im lokalen netzlosen Jazzy-Container bestanden. C17 und C23 je 8, C++17 und C++20 je 47 bestanden. Gezielte Tests sind enthalten. |
 
-Die Werkzeuge prüfen künstliche Eingaben. Fahrzeugsoftware, L1-Status, Grenzwerte und Freigaben bleiben unverändert. [Schritt 4](naechste-schritte.md) hat noch nicht begonnen.
+Die Werkzeuge prüfen künstliche Eingaben. Fahrzeugsoftware, L1-Status, Grenzwerte und Freigaben bleiben unverändert. [Schritt 4](bericht-ap08.md#schritt-4) dokumentiert die spätere Vorprobe am aufgebockten AMR. Die Messung am Boden steht aus.
 
 ## Schnittstellen zwischen den Arbeitspaketen
 

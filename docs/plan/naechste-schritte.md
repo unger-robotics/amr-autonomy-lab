@@ -1,6 +1,6 @@
 # Arbeitsplan nach AP00 bis AP11
 
-**28.12.2026 · Schritte [1](bericht-ap08.md#schritt-1), [2](bericht-ap08.md#schritt-2) und [3](gesamtpruefung-ap00-ap11.md#schritt-3) am Mac abgeschlossen · Schritt 4 noch nicht begonnen · Fahrzeugnachweise offen**
+**28.12.2026 · Schritte [1](bericht-ap08.md#schritt-1), [2](bericht-ap08.md#schritt-2) und [3](gesamtpruefung-ap00-ap11.md#schritt-3) am Mac abgeschlossen · [Schritt 4](bericht-ap08.md#schritt-4) teilweise durchgeführt · 600 s am Boden offen**
 
 | Frage | Maßgebliche Unterlage |
 |---|---|
@@ -8,7 +8,7 @@
 | Wann darf ein Ausbaupaket beginnen? | [Phasenplan](phasenplan-v2.md#paketstand) mit Voraussetzungen und [Gates](phasenplan-v2.md#gates) |
 | Was ist als Nächstes zu tun? | Dieser Arbeitsplan. Der [Korrekturauftrag AP00–AP11](arbeitsplan-korrekturen.md) enthält die Details und die [Gesamtprüfung](gesamtpruefung-ap00-ap11.md#gegenproben) die fünf Gegenproben. |
 
-**Reihenfolge.** Die lokalen Gegenproben sind abgeschlossen. Schritt 4 am Fahrzeug setzt die Freigabe der Standprüfung voraus. Für Schritt 5 muss K3 wieder aufgenommen werden. Schritt 6 erfordert Jans gesonderte Fahrfreigabe. K3 bis K10 sind zurückgestellt. Zeitangaben sind Schätzungen pro Durchgang.
+**Reihenfolge.** Die lokalen Gegenproben sind abgeschlossen. In Schritt 4 war nur die Vorprobe auf dem Bock freigegeben. Die Standprüfung am Boden braucht einen gesonderten Termin. Für Schritt 5 muss K3 wieder aufgenommen werden. Schritt 6 erfordert Jans gesonderte Fahrfreigabe. K3 bis K10 sind zurückgestellt. Zeitangaben sind Schätzungen pro Durchgang.
 
 **Beispiel für Schritt 3.** Ein Transportwagen quert den Weg. [FA-20 bis FA-22](../anforderungsliste-L1.md) führen über K9a–c zu [AP11](arbeitsplan-korrekturen.md#ap11). Für die Gegenprobe müssen zehn unterschiedliche Modellfälle nachweisbar sein. [Bezug zu den Abbildungen im Handbuch](verzahnung-leitbuch-winner.md#abbildungen)
 
@@ -33,7 +33,7 @@ Die [Prüfergebnisse und Grenzen](bericht-ap08.md#schritt-1) gelten für die Mes
 - [x] [Installationsstand und lokale Kandidaten](bericht-ap08.md#schritt-2) getrennt, Mac-Dateien gesichert und Rücklesen geprüft. Jeder Versionswechsel erhält eine neue Laufkennung.
 - [x] OP-12 ist entschieden. Das Maximum der 100 zugeordneten Befehlslatenzen muss unter 300 ms liegen. Für die CAN-Sender ist eine unabhängige Messung erforderlich. Drei Sekunden bleiben ein Vorschlag für SIA-18.
 
-**Offen am Fahrzeug.** Vor einem Neubau den vollständigen Pi-Stand und beide Flashbelege sichern. Reale Messkanäle und Uhren prüfen. Nach kurzer CAN-Vorprobe den Grenzwert vor A1/A2 festlegen. Meldefrist für SIA-18 vor dem Nachweis bestätigen. Fehlende Belege sperren die jeweilige Abnahme.
+**Offen am Fahrzeug.** Schritt 4 sichert beide Flashbelege. Vor einem Neubau den Rückweg einschließlich Jazzy-Image und Buildoptionen vervollständigen. Reale Messkanäle und Uhren prüfen. Nach kurzer CAN-Vorprobe den Grenzwert vor A1/A2 festlegen. Meldefrist für SIA-18 vor dem Nachweis bestätigen. Fehlende Belege sperren die jeweilige Abnahme.
 
 ### 3 · Gegenproben für AP09 bis AP11 und GitHub
 
@@ -56,7 +56,9 @@ make test
 
 ## Mit Roboter, ohne Fahrt
 
-### 4 · Erste Sitzung mit Jan · etwa 45–60 Minuten
+### 4 · Bestandsaufnahme und Standprüfung BA-04
+
+**28.12.2026 · teilweise erledigt.** [Bestand und aufgebockte Vorprobe](bericht-ap08.md#schritt-4) sind dokumentiert. Der Kartenwechsel ergab `false → true → false`. Vor dem Bodenlauf die Lücken in beiden Messkanälen untersuchen und die Datenabdeckung in einer kurzen Kontrollaufnahme prüfen. Für den Bodenlauf eine neue Kennung und `ground` verwenden. Das Fahrzeug blieb aufgebockt. Schritt 5 hat nicht begonnen.
 
 | Reihenfolge | Handlung | Abschluss oder Abbruch |
 |---|---|---|

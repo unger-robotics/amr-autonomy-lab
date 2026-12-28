@@ -282,7 +282,7 @@ G0 liefert den gemeinsamen Schnittstellenstand. Z2 kann mit dem Simulator arbeit
 
 [Gesamtprüfung der Korrekturen](gesamtpruefung-ap00-ap11.md) · [Nächste Schritte](naechste-schritte.md)
 
-Die **Standprüfung BA-04 (T-05)** dauert 600 s mit Bodenkontakt ohne Fahrt. **J5** bezeichnet die Fahrversuche unter Jazzy und bedarf eigener Freigabe. Bei den Referenzaufnahmen K7-V ist nur Szene b eine Fahrt.
+Die **Standprüfung BA-04 (T-05)** dauert 600 s mit Bodenkontakt ohne Fahrt. Die [aufgebockte Vorprobe vom 28.12.](bericht-ap08.md#schritt-4) lässt diesen Nachweis offen. **J5** bezeichnet die Fahrversuche unter Jazzy und bedarf eigener Freigabe. Bei den Referenzaufnahmen K7-V ist nur Szene b eine Fahrt.
 
 Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 meldet 33 von 91 erfuellt, davon 27 von 70 MUSS. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist der Sendeplan der Signaldatenbank. Die lokalen Prüfmittel für AP08 bis AP11 ändern die Paketabschlüsse nicht.
 

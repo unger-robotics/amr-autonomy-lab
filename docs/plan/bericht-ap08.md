@@ -1,8 +1,73 @@
-# AP08 · Lokale Vorbereitung der Fahrzeugmessungen
+# AP08 · Messvorbereitung und Vorprobe am Fahrzeug
 
-**28.12.2026 · AP08 Schritte 1 und 2 am Mac abgeschlossen · K3 und G1 am Fahrzeug offen**
+**28.12.2026 · Schritte 1 und 2 am Mac abgeschlossen · Schritt 4 teilweise durchgeführt · K3 und G1 offen**
 
 [Korrekturauftrag](arbeitsplan-korrekturen.md#ap08) · [Prüfplan](pruefplan-ap08.md) · [Testabläufe](../../validation/AP08/README.md) · [Prüfprotokoll](../../validation/AP08/pruefprotokoll.md) · [Phasenplan 2.11](phasenplan-v2.md#d01)
+
+<a id="schritt-4"></a>
+
+## Schritt 4 · Bestand und aufgebockte Vorprobe zu BA-04
+
+**28.12.2026 · Teilprüfung am Roboter.** Freigegeben war die getrennte Vorprobe auf dem Bock. Die 600 s mit Bodenkontakt, die Fehlalarmzahl auf Vinyl und der lückenlose Stillstandsbeleg bleiben offen. OP-11, T-05, K3 und G1 bleiben offen. Keine Fahrt, kein Fahrbefehl, kein Flash und kein Beginn von Schritt 5.
+
+### Bestand und Rücksicherung
+
+| Gegenstand | Am Aufbau festgestellt |
+|---|---|
+| Raspberry Pi 5 Rev. 1.1 | Kernel `6.18.65+rpt-rpi-2712`, Git `86cebc8` sauber. Auf dem Mac vor der Messung `657bc71` sauber. Die DBC auf dem Pi stimmt mit der in [Schritt 2](#schritt-2) zu `86cebc8` genannten Datei überein und weicht vom Mac ab. |
+| ROS 2 Jazzy | `amr-ros2-jazzy:latest`, Image-ID `sha256:4d362f8bcb0ae67de9c62f15c8328795cc6ec582003eacab29b06740f2fc72c7`. Der reguläre Container `amr_ros2` mit `/entrypoint.sh bash` blieb beendet. |
+| Messung | Separater Container aus diesem Image mit `--network none`, schreibgeschütztem Root-Dateisystem und ROS-Domäne 0. Nur die beiden seriellen micro-ROS-Agenten an `/dev/amr_drive` und `/dev/amr_sensor` mit je 921 600 Baud sowie passive Beobachter. Kein Gesamtstack und kein CAN-Socket des Messwerkzeugs. |
+| CAN | `can0` UP, ERROR-ACTIVE, MCP2515, Treiber `mcp251x`, 1 Mbit/s, Abtastpunkt 75 %. Acht Zeitquanten zu 125 ns mit Sync/Prop/Phase1/Phase2 = 1/2/3/2, SJW 1, BRP 1. Overlay 16 MHz, IRQ 25, SPI maximal 1 MHz. Abschlusswiderstand nicht gemessen. |
+| Zähler | Bei der Bestandsaufnahme stieg `rx_errors` von 271 auf 374. Um 20:41:49 Uhr stand auch `rx_over_errors` bei 374, TX bei 0. Der reguläre Stack war aus. Kein Lastprofil und kein Urteil zu G1 oder zum Controllerwechsel. |
+
+**Letzter belegter Flash vom 27.12.2026.** USB-Zuordnung, Größe und Erfolgsvermerk der beiden Schreibprotokolle stimmen mit den archivierten App-Dateien überein. Die Zuordnung der Build-Commits folgt dem [Updateverlauf](../update_strategy.md). Ein neuer Auslesevergleich des Flashspeichers und ein unabhängiger Nachweis der Buildoptionen fehlen.
+
+| Knoten | App in Byte | SHA-256 der gesicherten App |
+|---|---:|---|
+| Drive 4.3.0 · `3502628` | 366 688 | `707be75b8fad3322ebe89a334388931d16e9518162cbceb101e379e189bcd478` |
+| Sensor 3.4.1 · `3d31ac4` | 405 440 | `487fd569e0704d722d1f0ffdb77f97b97156396bba40c40c49de7f39ae60d6a8` |
+
+Die Drive-Datei im Pi-Archiv entspricht dem Pi-Build. Die Mac-Datei ist 176 Byte größer. Die Sensor-Datei im Wartungsarchiv stimmt byteweise mit der Mac-Sicherung überein. Im Buildverzeichnis des Pi liegt dagegen eine ältere Datei mit 404 832 Byte. Für die Sicherung zählen die Dateien aus `nachher`. Das `verify.log` des Sensors bezieht sich auf die Vorgängerversion. Die gleichnamige Datei im Messordner des Fahrkerns ist eine historische CAN-Aufzeichnung.
+
+Beide Apps, ELF-Dateien und Protokolle wurden privat am Mac gesichert und alle neun kopierten Dateien gegen die Pi-Prüfsummen geprüft. Das Root-Dateisystem-Archiv vom 19.12. bestand die SHA-256- und gzip-Prüfung. Es ist älter als das Image vom 20.12. und die Firmware vom 27.12. Ein vollständiger Rückweg einschließlich Image-Archiv und Wiederherstellungstest bleibt vor einem Umbau zu belegen.
+
+### Aufbau und Zeitreihen
+
+AMR auf einem Holzblock, IR-Sensor vorn nach unten, weiße Karte als Reflexionsfläche, kaltweiße LED-Beleuchtung. Der angegebene Vinylboden war außerhalb des Prüfaufbaus. Labornetzteil auf 12 V mit 5 A Begrenzung eingestellt, etwa 3 m Kabel, Akku abgeklemmt, Leerlaufanzeige ca. 0,8 A. Die INA260-Werte stammen aus `/battery`. Ohne zeitgleiche Messung an beiden Kabelenden bleibt der Spannungsabfall offen.
+
+Die erste Aufnahme enthielt nur Anfang und Ende. Nach dem Wechsel zur Benutzerkennung der Agenten und einem eigenen ROS-Logverzeichnis waren die Quellen sichtbar. `esp32_sensors` lieferte `/cliff` und `/battery`, `esp32_bot` die Radodometrie. Bei den Graphabfragen gab es keine Quelle auf `/cmd_vel`. Ein kurzer Empfangstest von 5 s diente der Diagnose.
+
+Die Fenster A und B mit unveränderter Karte überlappten sich um 1,291 s und werden getrennt ausgewertet. Der erste manuelle Wechsel erfolgte laut Rückmeldung erst nach dem Ende von B. Bei der Wiederholung meldeten sich die Controller nach dem Agentenstart zunächst nicht an. Nach dem [USB-Reset über DTR/RTS](../serial_port_management.md) waren beide wieder erreichbar. Fenster C gehört zu dieser neuen Sitzung.
+
+| Fenster (MEZ) | Dauer | `/cliff` gesamt / positiv | `/odom` | `/cmd_vel` | INA260 über `/battery` |
+|---|---:|---:|---:|---:|---|
+| A · `card` ab ca. 20:47:56 | 150 s | 2 989 / 0 | 2 921 | 0 | 296 Werte, 11,408–11,569 V und +0,759 bis +1,043 A |
+| B · `return` ab ca. 20:50:24 | 180 s | 3 589 / 0 | 3 548 | 0 | 356 Werte, 11,435–11,579 V und +0,746 bis +0,929 A |
+| C · `switch` ab ca. 20:58:19 | 229,145646 s | 4 568 / 210 | 4 508 | 0 | 452 Werte, 11,406–11,566 V und +0,762 bis +1,051 A |
+
+**Signalwechsel erfasst.** In C kam nach 3 724 Meldungen `false` die erste Meldung `true` bei 186,886733 s ab Messbeginn. Nach 210 positiven Meldungen kehrte das Signal bei 197,453233 s zu `false` zurück. Das ergibt 10,566500 s zwischen den beiden empfangenen Flanken. Es folgten 634 Meldungen `false`. Jan bestätigte rund zehn Sekunden ohne Karte und stillstehende Räder. Die Karte simulierte eine nahe Reflexionsfläche. Ihr Entzug liefert einen Funktionsbeleg für diesen Aufbau. Ein physischer Schaltzeitpunkt und eine Reaktionszeit sind daraus nicht abzulesen.
+
+| Größte Lücke in ms (Anzahl > 100 ms) | A | B | C |
+|---|---:|---:|---:|
+| `/cliff` am Pi | 314,765 (4) | 160,225 (7) | 166,606 (12) |
+| `/odom` am Pi | 359,440 (58) | 155,931 (39) | 155,806 (55) |
+| `/odom` Quellstempel | 153,998 (53) | 123,021 (35) | 123,002 (49) |
+
+In C gab es auch zwischen zwei positiven Kantenmeldungen eine Lücke von 117,955 ms. Die registrierte Folge belegt den Wechsel und die Rückkehr. Für eine durchgängige Aussage über den Zustand zwischen den Messwerten reicht sie nicht.
+
+**Datenabdeckung.** Alle empfangenen Geschwindigkeiten und Gierraten waren null. Kein Beobachter erfasste eine Nachricht auf `/cmd_vel`. Für die Standprüfung zählt jede Lücke über 100 ms. Bei `/odom` werden auch die Zeitstempel des Fahrkerns geprüft. Die Lücken im Empfang und in der Quellzeit sind verschiedene Befunde. Im Fenster B lagen beispielsweise zwischen zwei empfangenen Werten 155,931 ms, zwischen ihren Quellstempeln nur 54,995 ms. Die Ursache bleibt offen.
+
+Die größte Empfangslücke in A fiel in die kurze Überlappung mit B. Auch außerhalb der Überlappung gibt es Lücken. Vor dem Bodenlauf mit genau einem Beobachter je Kanal die Zeitabstände auf beiden Seiten vergleichen. Bereits in C mit einem einzigen Beobachter überschreiten beide Kanäle die Grenze. Die 100-ms-Regel bleibt unverändert.
+
+### Nachvollziehbarkeit und Grenzen
+
+- Der [Rekorder](../../scripts/ap08_record.py) kennt jetzt `raised`. Die erste Messvariante verwendete dafür eine Kopie mit geänderter Versuchskennung. Fenster C nutzte einen passiven Beobachter mit gemeinsamer Startzeit für beide Dateien. Die Messung endete nach Rückmeldung. Die Rohdateien und die eingesetzten Skripte wurden privat mit SHA-256 gesichert.
+- Die monotone Pi-Uhr liefert das Empfangsraster in µs. Die 1 µs in A und B stehen allein für die Quantisierung. Die Gesamtunsicherheit bleibt unbekannt. Für C ist sie als `null` vermerkt. Aus den Abständen der Meldungen folgt keine physische Reaktionszeit.
+- Zwei neue [Regressionstests](../../tests/test_ap08.py) prüfen die Übergabe der Kennung und den Ausschluss einer vollständigen aufgebockten Spur aus T-05 und T-07. Im isolierten Mac-Container kamen 30 künstliche Kantenmeldungen, 30 Odometriewerte und keine Befehle an.
+- `make check`, `make konventionen` und `make test` am Mac bestanden. 951 Python-Tests einschließlich 100 zu AP08, je 8 Tests mit C17 und C23 sowie je 47 mit C++17 und C++20. Die 19 auf dem Mac ausgelassenen Fälle bestanden separat unter `make test-linux`.
+- Die Rückverfolgung und 382 gezielte Tests bestanden. `mkdocs build --strict` erzeugte die Dokumentation. Der Messcontainer wurde entfernt, der Pi blieb auf `86cebc8`. Die DBC blieb unverändert.
+- SHA-256 von `switch.jsonl` für den späteren Vergleich mit dem privaten Original ist `f2c5bdee9675a15be642462b78074d029c88845998678c0cec846f6a8c1493d6`. Die zugehörige Datei `switch_battery.jsonl` hat `2bc5c47ae5ffb5232996a84d26b7321dea3f82773b682a1056ea3f5f7e57472a`.
+- **Rest von Schritt 4.** Nach Klärung der Zeitlücken einen gesondert freigegebenen 600-s-Lauf mit Bodenkontakt, Sichtbeobachtung und null Fehlalarmen durchführen. Sensorhöhe und Untergrund festhalten. Für eine Aussage zum Spannungsabfall gleichzeitig an beiden Kabelenden messen. Kein Übergang zu Schritt 5.
 
 <a id="schritt-2"></a>
 
@@ -163,4 +228,4 @@ Der kleinste künstliche Abstand beim Senderwechsel lag bei 150 µs. Die 500-µs
 - Sicherheitsreaktion im Fahrkern unabhängig vom 80-ms-PWM-Bericht messen. Reale Messmarke, Auflösung und Unsicherheit nachweisen.
 - Signalumfang und Ausfallfrist bestätigen. Quellzyklen und unabhängige Leistung am Fahrzeug zuordnen. 6 000 reale Servoempfänge am zweiten XIAO belegen.
 - A1 und A2 am aktuellen Stand, WLAN, Totmannfälle, IT-18 und Bodenprobe nach den getrennten Freigaben durchführen. Bei Kabelbetrieb den mechanischen Einfluss kennzeichnen.
-- K3 und G1 getrennt prüfen. AP08 ist lokal vorbereitet. K4 bleibt blockiert.
+- K3 und G1 getrennt prüfen. Aus Schritt 4 liegt eine aufgebockte Vorprobe vor. K4 bleibt blockiert.

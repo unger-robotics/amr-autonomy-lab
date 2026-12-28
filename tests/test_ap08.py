@@ -2,9 +2,11 @@
 
 import json
 import shutil
+import sys
 from collections.abc import Callable
 from io import StringIO
 from pathlib import Path
+from typing import TextIO
 
 import ap08
 import ap08_checks as checks
@@ -337,6 +339,32 @@ def test_record_clock_and_abort() -> None:
     with pytest.raises(ValueError, match="vorzeitig"):
         ap08_record.record(stream, "edge", 100, 1, lambda _emit, _finish: None, lambda: now_ns)
     assert not json.loads(stream.getvalue().splitlines()[-1])["complete"]
+
+
+def test_raised_is_not_a_ground_or_stop_trial() -> None:
+    """Verwirf selbst 600 lückenlose Sekunden am Bock als T-05 und T-07."""
+    rows = demo.ground()
+    rows[0]["condition"] = "raised"
+    with pytest.raises(ValueError, match="Bodenkontakt"):
+        checks.ground(rows)
+    with pytest.raises(ValueError, match="Kantenversuch"):
+        checks.cliff_stop(rows)
+
+
+def test_raised_recording(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Übergebe die Vorprobe als eigenen Aufbau an den passiven Beobachter."""
+    output = tmp_path / "card.jsonl"
+
+    def observe(stream: TextIO, condition: str, duration_us: int, uncertainty_us: int) -> None:
+        """Ersetze für den lokalen Test nur den ROS-Empfänger."""
+        assert (condition, duration_us, uncertainty_us) == ("raised", 5_000_000, 1)
+        stream.write(condition)
+
+    args = ["ap08_record.py", "ros", str(output), "--condition", "raised"]
+    monkeypatch.setattr(sys, "argv", [*args, "--duration-s", "5", "--uncertainty-us", "1"])
+    monkeypatch.setattr(ap08_record, "_ros", observe)
+    assert ap08_record.main() == 0
+    assert output.read_text(encoding="utf-8") == "raised"
 
 
 def test_invalid_import() -> None:

@@ -78,6 +78,8 @@ python3 scripts/ap08_record.py ros "$run_dir/ground.jsonl" --condition ground --
 python3 scripts/ap08_record.py ros "$run_dir/battery.jsonl" --condition battery --duration-s 600 --uncertainty-us "$uncertainty_us"
 ```
 
+**Getrennte Vorprobe auf dem Bock.** Für eine Reflexionsprobe am vorderen IR-Sensor eine eigene Datei mit `--condition raised` wählen. Im gesicherten Stand die Lage der Reflexionsfläche, jeden Wechsel und die Rückkehr mit Zeitbezug festhalten. `raised` erfasst wie `ground` die Topics `/cliff`, `/odom` und `/cmd_vel`. Ein aufgebockter AMR kann bei einer nahen Karte `false` melden. Ein erwartetes `true` setzt eine geeignete freie Sicht ohne reflektierenden Hintergrund voraus. Die Vorprobe bleibt auch nach 600 s vom Bodenlauf T-05 und vom aktiven Stoppversuch T-07 getrennt.
+
 Die Aufrufe zeigen **einzelne** Beobachter. Für zeitgleiche Spuren getrennte Prozesse im selben Zeitfenster vorsehen. `edge`, `priority` und `health` entsprechend mit eigener Beobachtungsdauer erfassen. Der Beobachter gibt keine Befehle aus und verursacht keine Ausfälle. Ein vollständiges Zeitfenster ohne eingegangene Daten belegt keine Funktion.
 
 JSONL bedeutet ein JSON-Objekt pro Zeile. `start` markiert `t_us=0` mit monotoner Uhr und `start_ns`. Jede weitere Zeile trägt eine Empfangszeit `t_us` relativ zu diesem Start. `end` trägt die Dauer und `complete`. Abbruch und Rücksprung der Uhr sind unzulässig. Zeitmarken anderer Geräte vorher mit belegtem Abgleich auf dieselbe Achse übertragen. Für externe Spuren das Original samt Zuordnung behalten. Beispiel für eine bereits aufbereitete Analysatorspur auf dem Mac aus einem unabhängigen Exportordner `export_dir`.

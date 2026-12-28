@@ -18,7 +18,7 @@ description: >-
 | Dokumenttyp         | Anforderungsliste nach VDI 2206, Stufe L1 (Lastenheft)             |
 | Version             | 1.17 (AP05 bis AP07, Arbeitsentwurf, Abschnitt 11.2)   |
 | Datum               | 2026-12-27 (Erstfassung 2026-03-22)                                 |
-| Nachtrag            | 28.12.2026 · OP-12 für FA-13 entschieden, Nachweisstand unverändert |
+| Nachtrag            | 28.12.2026 · Vorprobe zu OP-11, OP-12 für FA-13 entschieden, Nachweisstand unverändert |
 | Autor               | Jan                                                                 |
 | VDI-2206-Stufe      | L1 – Anforderungen definieren                                      |
 | Projektfragen       | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Navigation und Bedien- und Leitstandsebene) |
@@ -575,6 +575,8 @@ Untergrund gegen den Bestandswert aus Phase 2 pruefen (dort 0 Fehlalarme in 60
 Messwerten).
 
 Die Standprüfung BA-04 ist ein Teil von T-05. Über 600 s mit Bodenkontakt müssen der Stillstand und null Fehlalarme getrennt belegt sein. SIA-01 prüft die Reaktion des Pi auf eine Kante, SIA-03 die Sperre im Fahrkern über CAN. Der Bremsweg gehört zu den gesonderten Fahrversuchen J5.
+
+**28.12.2026 · OP-11 bleibt offen.** In der [Vorprobe am aufgebockten AMR](validation.md#ap08) lag eine weiße Karte unter dem vorderen IR-Sensor. Der Kartenwechsel ergab `false → true → false`. Damit lässt sich die Fehlalarmzahl auf Vinyl noch nicht bestimmen. Zusätzlich überschritten die Empfangslücken bei `/cliff` und `/odom` die lokale Abdeckungsregel von 100 ms. Die Ursache des historischen Dauersignals bleibt ungeklärt.
 
 ### OP-12: Abgleich der Pruefkriterien fuer Navigation und Bedienung
 

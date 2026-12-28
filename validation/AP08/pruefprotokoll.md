@@ -83,6 +83,7 @@ Für jedes externe Gerät Identifikation, Kanalbelegung sowie gemeinsame Zeitmar
 
 | Prüfung | Soll | Ist und Rohdatenpfad | Urteil |
 |---|---|---|---|
+| Aufgebockte Vorprobe (`raised`) | Reflexionsfläche, Hintergrund und Wechsel mit Zeitmarken festhalten. `/cliff`, `/odom`, `/cmd_vel` und Lücken je Spur getrennt ausweisen. Kein Bodenurteil | | offen |
 | Standprüfung BA-04 (T-05) | Bodenkontakt und Stillstand 600 s beobachtet, Untergrund dokumentiert. Ohne Kontakt definierter Wechsel und Rückkehr separat | | offen |
 | T-05 · Kantenmeldungen und Befehle | Anzahl Meldungen, größte Lücke in ms, 0 Fehlalarme. Anzahl Befehle, davon 0 Bewegungsvorgaben | | offen |
 | T-05 · Radodometrie | Quelle und Anzahl, Längsgeschwindigkeit und Gierrate null, größte Empfangs- und Quellzeitlücke in ms, Zeitmarken streng steigend | | offen |

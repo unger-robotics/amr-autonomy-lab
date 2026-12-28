@@ -215,7 +215,7 @@ def _ros(stream: TextIO, condition: str, duration_us: int, uncertainty_us: int) 
                 qos_profile_sensor_data,
             )
             node.create_subscription(Twist, "/cmd_vel", callback("cmd"), qos_profile_sensor_data)
-        if condition == "ground":
+        if condition in ("ground", "raised"):
             node.create_subscription(Odometry, "/odom", odometry, qos_profile_sensor_data)
         if condition == "priority":
             for topic, kind in (("/dashboard_cmd_vel", "joystick"), ("/nav_cmd_vel", "navigation")):
@@ -243,7 +243,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", choices=("import", "ros"))
     parser.add_argument("output", type=Path)
-    parser.add_argument("--condition", choices=("ground", "edge", "health", "priority", "battery"))
+    parser.add_argument(
+        "--condition",
+        choices=("ground", "raised", "edge", "health", "priority", "battery"),
+        help="ground für Bodenkontakt, raised für die aufgebockte Vorprobe ohne Bodenurteil",
+    )
     parser.add_argument("--duration-s", type=int)
     parser.add_argument("--uncertainty-us", type=int)
     args = parser.parse_args()
