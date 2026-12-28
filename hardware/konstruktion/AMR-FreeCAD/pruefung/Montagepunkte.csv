@@ -1,0 +1,29 @@
+﻿Platte;Gruppe;x [mm];y [mm];bisheriger Ø [mm];Mitte liegt in;Randabstand [mm];alter Querschnitt frei
+Grundplatte;Motorhalter;9,0;45,0;3,2;Blech;5,201;nein
+Grundplatte;Motorhalter;-9,0;45,0;3,2;Blech;0,4;nein
+Grundplatte;Motorhalter;9,0;62,0;3,2;Öffnung;0,6;nein
+Grundplatte;Motorhalter;-9,0;62,0;3,2;Blech;1,15;nein
+Grundplatte;Kugelrolle;128,0;19,5;3,2;Blech;12,492;nein
+Grundplatte;Bolzen vorn;52,0;53,0;3,2;Blech;2,4;nein
+Grundplatte;Bolzen hinten;-41,0;53,0;3,2;Blech;2,4;nein
+Grundplatte;Ultraschall;171,0;29,0;3,2;außerhalb;3,039;nein
+Grundplatte;Kamera;149,0;2,0;3,2;Blech;2,43;nein
+Grundplatte;Kamera;135,0;2,0;3,2;Öffnung;5,0;ja
+Grundplatte;Motorhalter;9,0;-45,0;3,2;Blech;5,201;nein
+Grundplatte;Motorhalter;-9,0;-45,0;3,2;Blech;0,4;nein
+Grundplatte;Motorhalter;9,0;-62,0;3,2;Öffnung;0,6;nein
+Grundplatte;Motorhalter;-9,0;-62,0;3,2;Blech;1,15;nein
+Grundplatte;Kugelrolle;128,0;-19,5;3,2;Blech;6,5;nein
+Grundplatte;Bolzen vorn;52,0;-53,0;3,2;Blech;2,4;nein
+Grundplatte;Bolzen hinten;-41,0;-53,0;3,2;Blech;2,4;nein
+Grundplatte;Ultraschall;171,0;-29,0;3,2;außerhalb;3,039;nein
+Grundplatte;Kamera;149,0;-18,0;3,2;Blech;5,507;nein
+Grundplatte;Kamera;135,0;-18,0;3,2;Blech;5,0;nein
+Mittelplatte;Bolzen vorn;52,0;53,0;3,2;Blech;2,4;nein
+Mittelplatte;Bolzen hinten;-41,0;53,0;3,2;Blech;3,4;nein
+Mittelplatte;LiDAR vorn;34,0;29,0;3,2;Öffnung;1,6;ja
+Mittelplatte;LiDAR hinten;-37,0;21,0;3,2;Blech;4,9;nein
+Mittelplatte;Bolzen vorn;52,0;-53,0;3,2;Blech;2,4;nein
+Mittelplatte;Bolzen hinten;-41,0;-53,0;3,2;Blech;3,4;nein
+Mittelplatte;LiDAR vorn;34,0;-29,0;3,2;Öffnung;1,6;ja
+Mittelplatte;LiDAR hinten;-37,0;-21,0;3,2;Blech;4,9;nein

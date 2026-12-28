@@ -1,0 +1,12 @@
+"""Nach jeder Massaenderung ausfuehren: rechnet das ganze Modell neu.
+
+Noetig, weil FreeCAD 26.3 nach dem Oeffnen einer Datei die Koerper nicht von selbst nachzieht.
+"""
+import FreeCAD as App
+
+doc = App.ActiveDocument
+for o in doc.Objects:
+    o.touch()
+doc.recompute()
+fehler = [o.Label for o in doc.Objects if not o.isValid()]
+App.Console.PrintMessage("AMR neu berechnet. Fehler: %s\n" % (", ".join(fehler) or "keine"))

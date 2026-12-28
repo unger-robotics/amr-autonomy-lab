@@ -61,6 +61,15 @@ repos:
         args: [--allow-multiple-documents, --unsafe]
       - id: check-added-large-files
         args: [--maxkb=500]
-        exclude: ^(hardware/.*\.(pdf|png|HEIC|heic|svg)|hardware/amr_architecture\.png)$
+        # Fuenf weitere Ausnahmen fuer das AMR-Modell und seine Ableitungen.
+        exclude: >-
+          (?x)^hardware/(
+              .*\.(pdf|png|HEIC|heic|svg)
+              |media/konstruktion/amr-fahrt\.gif
+              |konstruktion/AMR-FreeCAD/(
+                  AMR\.FCStd|ableitung/blender/AMR_Animation\.blend
+                  |ableitung/geometrie\.json|simulation/AMR_Offline\.html
+              )
+          )$
       - id: check-merge-conflict
       - id: check-symlinks

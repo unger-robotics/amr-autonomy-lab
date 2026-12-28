@@ -1,0 +1,6 @@
+*.FCStd[0-9]*
+*.FCBak
+*.blend[0-9]*
+/ableitung/blender/bilder_*/
+/protokoll/
+/test/*/

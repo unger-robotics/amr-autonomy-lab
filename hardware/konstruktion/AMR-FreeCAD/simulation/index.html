@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMR-Fahrsimulation</title>
+<meta name="description" content="Probiere sechs Fahrmanöver mit dem FreeCAD-Modell des AMR aus. Vergleiche Radgeschwindigkeiten, Wendekreis und Fahrspur.">
+<style>
+:root{color-scheme:dark;--bg:#0B131E;--panel:#111C2B;--panel2:#0E1826;--line:#1D2C40;--cyan:#00E5FF;--green:#00FF66;--orange:#FF8A3D;--txt:#E6EEF5;--mut:#8FA3B8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+h1,h2,button,.k{font-family:Oswald,"Arial Narrow",sans-serif}
+h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.1;font-weight:600}
+h2{margin:0 0 10px;font-size:21px;font-weight:600}
+p{margin:0;max-width:68ch}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{margin-top:8px;font-size:14px}nav a{color:var(--cyan);text-underline-offset:3px}nav a:hover{color:white}
+header{padding-block:18px 14px}
+header p{color:var(--mut);margin-top:4px}
+#buehne{position:relative;height:min(62vh,640px);min-height:340px;background:#0E1826;border-block:1px solid var(--line);overflow:hidden}
+#buehne canvas{display:block;width:100%;height:100%;touch-action:none}
+#warten{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:16px}
+.marke{position:absolute;left:0;top:0;font-size:13px;white-space:nowrap;pointer-events:none;text-shadow:0 0 6px #0B131E,0 0 6px #0B131E;will-change:transform}
+#werte{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:2px 26px;padding:10px max(16px,3vw);background:linear-gradient(transparent,#0B131EE6 45%);pointer-events:none}
+#werte div{display:grid}
+#werte .k{color:var(--mut);font-size:13px}
+@media(max-width:640px){#werte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}#werte b{font-size:15px!important}#buehne{height:66vh}}
+#werte b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<header class="w">
+  <h1>AMR-Fahrsimulation</h1>
+  <p>Wähle ein Manöver oder ändere Geschwindigkeit und Drehrate. Vergleiche die Drehzahlen der beiden Räder.</p>
+  <nav aria-label="Zum Modell"><a href="https://www.messlabor.cloud/#amr-modell">Messlabor</a> · <a href="https://github.com/unger-robotics/amr-autonomy-lab#konstruktion">FreeCAD und Zeichnungen</a> · <a href="https://www.messlabor.cloud/assets/amr-fahrt.mp4">Film (10 s)</a></nav>
+</header>
+<div id="buehne">
+  <canvas id="bild" tabindex="0" aria-label="3D-Ansicht des fahrenden AMR, mit der Maus drehbar"></canvas>
+  <div id="warten">3D-Modell wird geladen …</div>
+  <div class="marke" id="m-pol">Momentanpol</div>
+  <div class="marke" id="m-nav"></div>
+  <div class="marke" id="m-huelle"></div>
+  <div id="werte" aria-live="off">
+    <div><span class="k">Geschwindigkeit</span><b id="a-v">0</b></div>
+    <div><span class="k">Drehrate</span><b id="a-w">0</b></div>
+    <div><span class="k">Rad links</span><b id="a-l">0</b></div>
+    <div><span class="k">Rad rechts</span><b id="a-r">0</b></div>
+    <div><span class="k">Kurvenradius</span><b id="a-R">–</b></div>
+    <div><span class="k">Weg</span><b id="a-s">0</b></div>
+  </div>
+</div>
+<style>
+#regler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 36px;padding-block:20px}
+label.r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+label.r span{color:var(--mut)}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--cyan);cursor:pointer}
+.reihe{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--txt);font-size:17px;font-weight:500;cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button[aria-pressed=true]{background:var(--cyan);color:#0B131E;border-color:var(--cyan)}
+label.c{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding-right:14px;cursor:pointer}
+label.c input{width:20px;height:20px;accent-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:640px){#regler{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="regler" class="w" aria-label="Fahrbefehl">
+  <div class="reihe" id="faelle"></div>
+  <label class="r" for="sv"><span>Geschwindigkeit v</span><output id="ov" for="sv"></output><input id="sv" type="range" min="-0.4" max="0.4" step="0.01" value="0.2"></label>
+  <label class="r" for="sw"><span>Drehrate ω (plus = links herum)</span><output id="ow" for="sw"></output><input id="sw" type="range" min="-2" max="2" step="0.05" value="0.6"></label>
+  <div class="reihe">
+    <label class="c" for="cp"><input type="checkbox" id="cp" checked>Momentanpol</label>
+    <label class="c" for="cs"><input type="checkbox" id="cs" checked>Fahrspur</label>
+    <label class="c" for="ch"><input type="checkbox" id="ch">Hüllkreis und Nav2-Radius</label>
+    <label class="c" for="cf"><input type="checkbox" id="cf" checked>Kamera folgt</label>
+    <button id="neu" type="button">Zurück zum Start</button>
+  </div>
+</section>
+<style>
+#stand{margin-top:12px}
+#m-pol,#m-nav{color:var(--orange)}#m-huelle{color:var(--cyan)}
+#rechnung{background:var(--panel2);border-top:1px solid var(--line);padding-block:26px 34px}
+#rechnung .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 44px}
+.f{margin:12px 0;padding:12px 14px;background:var(--panel);border-radius:10px;overflow-x:auto;white-space:nowrap}
+.f b{color:var(--cyan)}
+#rechnung p+p{margin-top:10px}
+table{border-collapse:collapse;width:100%}
+td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.klein{color:var(--mut);font-size:14px}
+@media(max-width:760px){#rechnung .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="rechnung"><div class="w">
+  <div>
+    <h2>So rechnet die Simulation</h2>
+    <p>In der Kurve legt das äußere Rad den längeren Weg zurück. Der Differentialantrieb regelt die Drehzahl für jedes Rad einzeln.</p>
+    <div class="f" id="fl"></div>
+    <div class="f" id="fr"></div>
+    <p>Der <b>Momentanpol</b> ist der Punkt, um den sich das Fahrzeug gerade dreht. Er liegt immer auf der verlängerten Radachse, im Abstand v / ω. Drehen beide Räder gleich schnell, liegt er unendlich weit weg.</p>
+    <p class="klein">Das Modell fährt auf einer Ebene ohne Schlupf. Es berücksichtigt die eingestellte Beschleunigungsrampe, vernachlässigt aber Trägheit und Reibung.</p>
+  </div>
+  <div>
+    <h2>Werte aus dem FreeCAD-Modell</h2>
+    <table><tbody id="masse"></tbody></table>
+    <p class="klein" id="stand"></p>
+    <p class="klein">Testmodell mit geschätztem Lochbild. Die Simulation steuert kein Fahrzeug.</p>
+  </div>
+</div></section>
+<script type="importmap">{"imports":{"three":"../scripts/three-0.186.0/three.module.min.js","../scripts/three-0.186.0/three.core.js":"../scripts/three-0.186.0/three.core.min.js","three/addons/controls/OrbitControls.js":"../scripts/three-0.186.0/OrbitControls.js","three/addons/environments/RoomEnvironment.js":"../scripts/three-0.186.0/RoomEnvironment.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=i=>document.getElementById(i), de=(x,n=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−');
+const FAELLE=[['Geradeaus',.2,0],['Linkskurve',.2,.6],['Drehen am Stand',0,1.2],['Ein Rad steht',null,1],['Rückwärts rechts',-.15,.5],['Halt',0,0]];
+
+const G=await fetch('../ableitung/geometrie.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{$('warten').textContent='Die Modelldaten ließen sich nicht laden ('+e.message+'). Bitte die Seite neu laden.';throw e});
+const M=G.masse, r=M.rad_d/2000, b=M.spur/1000, ARAD=M.a_rad, VMAX=M.v_max/1000;   // mm/s im Modell -> m/s
+$('sv').min=-VMAX; $('sv').max=VMAX;
+
+/* Szene in Metern, z nach oben wie im Fahrzeug-KS */
+const canvas=$('bild');
+let ren;
+try { ren=new THREE.WebGLRenderer({canvas,antialias:true}) }
+catch(e) { $('warten').textContent='Für das 3D-Modell muss WebGL 2 im Browser verfügbar sein. Der Film zeigt Aufbau und Fahrt.'; throw e }
+ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFShadowMap; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.15;
+const sz=new THREE.Scene(); sz.background=new THREE.Color('#0E1826'); sz.fog=new THREE.Fog('#0E1826',1.6,4.2);
+sz.environment=new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(),.04).texture; sz.environmentIntensity=.75;
+const cam=new THREE.PerspectiveCamera(38,1,.02,12); cam.up.set(0,0,1); cam.position.set(.47,.66,.50);
+const orb=new OrbitControls(cam,canvas); orb.target.set(.05,.07,.08); orb.enableDamping=true; orb.maxPolarAngle=1.5; orb.minDistance=.3; orb.maxDistance=3;
+const sonne=new THREE.DirectionalLight('#fff4e4',2.6); sonne.castShadow=true; sonne.shadow.mapSize.set(2048,2048); sonne.shadow.radius=5; sonne.shadow.bias=-.0004;
+Object.assign(sonne.shadow.camera,{left:-.45,right:.45,top:.45,bottom:-.45,near:.1,far:3}); sz.add(sonne,sonne.target);
+const boden=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshStandardMaterial({color:'#0F1B2B',roughness:.95,metalness:0,envMapIntensity:.25})); boden.receiveShadow=true; sz.add(boden);
+const fein=new THREE.GridHelper(8,80,'#1F5C72','#1F4258'), grob=new THREE.GridHelper(8,16,'#1AA7BF','#197F96');
+for(const [g,z] of [[fein,.0006],[grob,.0009]]){g.rotation.x=Math.PI/2; g.position.z=z; sz.add(g)}
+
+/* Fahrzeug aus den Netzen des Modells */
+const mat={}, werkstoff=t=>{const n=t.name, f=(k,o)=>mat[k]??=new THREE.MeshStandardMaterial(o);
+  if(/Bolzen|Distanz/.test(n))return f('messing',{color:'#D9AE5C',metalness:1,roughness:.32});
+  if(/Felge/.test(n))return f('felge',{color:'#1187E8',metalness:.75,roughness:.3});
+  if(/Reifen/.test(n))return f('gummi',{color:'#1b1c1f',roughness:.92});
+  if(/platte$/.test(n)&&/Grund|Mittel|Ober/.test(n))return f('alu',{color:'#2b323c',metalness:.55,roughness:.45});
+  if(/Motor$|Welle|^Kugel|UsKapsel|Teller|Kuehler|Buchse/.test(n))return f('stahl',{color:'#C4C9D0',metalness:.95,roughness:.32});
+  const c=new THREE.Color().setRGB(...t.farbe,THREE.SRGBColorSpace); return f(c.getHexString(),{color:c,roughness:.55,metalness:.05})};
+const auto=new THREE.Group(), gel={}; sz.add(auto);
+for(const [n,p] of Object.entries(G.drehpunkte)){const g=new THREE.Group(); g.position.set(...p).multiplyScalar(.001); auto.add(g); gel[n]=g}
+for(const t of G.teile){
+  const ge=new THREE.BufferGeometry(); ge.setAttribute('position',new THREE.Float32BufferAttribute(t.v.map(x=>x/1000),3)); ge.setIndex(t.i);
+  const flach=ge.toNonIndexed(); flach.computeVertexNormals(); glaetten(flach,.55);
+  const m=new THREE.Mesh(flach,werkstoff(t)); m.castShadow=m.receiveShadow=true; gel[t.gruppe].add(m)}
+function glaetten(ge,grenz){ /* Normalen nur ueber flache Kanten mitteln, sonst wirken Bleche rund */
+  const p=ge.attributes.position,n=ge.attributes.normal,k=new Map(),c=Math.cos(grenz);
+  for(let i=0;i<p.count;i++){const s=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*2e5)).join();(k.get(s)??k.set(s,[]).get(s)).push(i)}
+  const a=n.array.slice();
+  for(const l of k.values())for(const i of l){let x=0,y=0,z=0;for(const j of l)if(a[i*3]*a[j*3]+a[i*3+1]*a[j*3+1]+a[i*3+2]*a[j*3+2]>c){x+=a[j*3];y+=a[j*3+1];z+=a[j*3+2]}const q=Math.hypot(x,y,z)||1;n.setXYZ(i,x/q,y/q,z/q)}}
+
+/* Hilfsbilder: Spur, Pol, Kreise, Geschwindigkeitspfeile */
+const N=4000, spurPkt=new Float32Array(N*3), spurGeo=new THREE.BufferGeometry(); spurGeo.setAttribute('position',new THREE.BufferAttribute(spurPkt,3)); let nSpur=0;
+const spur=new THREE.Line(spurGeo,new THREE.LineBasicMaterial({color:'#00FF66'})); spur.frustumCulled=false; sz.add(spur);
+const kreis=(rad,f,d=.0022)=>{const m=new THREE.Mesh(new THREE.RingGeometry(rad-d,rad+d,96),new THREE.MeshBasicMaterial({color:f,side:2})); m.position.z=.0016; return m};
+const pol=new THREE.Group(), polPkt=new THREE.Mesh(new THREE.SphereGeometry(.008,24,16),new THREE.MeshBasicMaterial({color:'#FF8A3D',depthTest:false}));
+const strahlGeo=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3)), strahl=new THREE.Line(strahlGeo,new THREE.LineBasicMaterial({color:'#FF8A3D',depthTest:false})); strahl.frustumCulled=false; polPkt.renderOrder=strahl.renderOrder=5;
+pol.add(polPkt,strahl); auto.add(pol);
+const NAV=.15, HUELLE=G.auswertung.radius_huelle/1000, nav=kreis(NAV,'#FF8A3D'), hue=kreis(HUELLE,'#00E5FF'); auto.add(nav,hue);
+const pfeil=[1,-1].map(s=>{const p=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(0,s*(b/2+.03),r),.1,'#00E5FF',.03,.018); auto.add(p); return p});
+
+/* Fahrzustand */
+const Z={x:0,y:0,th:0,wl:0,wr:0,pl:0,pr:0,s:0}; let soll={v:.2,w:.6}, lauf=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const grenze=x=>Math.max(-VMAX/r*1.35,Math.min(VMAX/r*1.35,x));
+function schritt(dt){
+  const zl=grenze((soll.v-soll.w*b/2)/r), zr=grenze((soll.v+soll.w*b/2)/r), a=ARAD*dt;
+  Z.wl+=Math.max(-a,Math.min(a,zl-Z.wl)); Z.wr+=Math.max(-a,Math.min(a,zr-Z.wr));
+  const v=r*(Z.wl+Z.wr)/2, w=r*(Z.wr-Z.wl)/b;
+  Z.x+=v*Math.cos(Z.th+w*dt/2)*dt; Z.y+=v*Math.sin(Z.th+w*dt/2)*dt; Z.th+=w*dt; Z.pl+=Z.wl*dt; Z.pr+=Z.wr*dt; Z.s+=Math.abs(v)*dt;
+  return [v,w]}
+function neu(){Object.assign(Z,{x:0,y:0,th:0,wl:0,wr:0,pl:0,pr:0,s:0}); nSpur=0; orb.target.set(.05,.07,.08); cam.position.set(.47,.66,.50); alt.set(0,0,0)}
+const alt=new THREE.Vector3(), jetzt=new THREE.Vector3(), q=new THREE.Vector3();
+function marke(el,x,y,z,an){el.hidden=!an; if(!an)return; q.set(x,y,z).applyMatrix4(auto.matrixWorld).project(cam); const B=canvas.clientWidth,H=canvas.clientHeight,px=(q.x+1)/2*B,py=(1-q.y)/2*H; el.hidden=q.z>1||px<4||px>B-el.offsetWidth-16||py<16||py>H-70; el.style.transform=`translate(${px+10}px,${py-22}px)`}
+let letzt=0;
+function bild(t){
+  const dt=Math.max(0,Math.min(.05,(t-letzt)/1000||0)); letzt=t; let v=0,w=0;
+  if(lauf)for(let i=0;i<5;i++)[v,w]=schritt(dt/5); else {v=r*(Z.wl+Z.wr)/2;w=r*(Z.wr-Z.wl)/b}
+  auto.position.set(Z.x,Z.y,0); auto.rotation.z=Z.th; gel.rad_links.rotation.y=Z.pl; gel.rad_rechts.rotation.y=Z.pr; gel.kugel.rotation.y=Z.s/(M.kugel_d/2000);
+  gel.kamerakopf.rotation.z=Math.max(-.5,Math.min(.5,w*.35));                    // Kamera blickt in die Kurve
+  auto.updateMatrixWorld();
+  jetzt.set(Z.x,Z.y,0); if($('cf').checked){q.copy(jetzt).sub(alt); cam.position.add(q); orb.target.add(q)} alt.copy(jetzt);
+  for(const g of [fein,grob]){g.position.x=Math.round(Z.x*2)/2; g.position.y=Math.round(Z.y*2)/2} boden.position.set(Z.x,Z.y,0);
+  sonne.target.position.copy(jetzt); sonne.position.set(Z.x+.5,Z.y-.7,1.3);
+  const i=nSpur*3; if(lauf&&(!nSpur||Math.hypot(spurPkt[i-3]-Z.x,spurPkt[i-2]-Z.y)>.004)){if(nSpur===N){spurPkt.copyWithin(0,3);nSpur--} spurPkt.set([Z.x,Z.y,.0022],nSpur*3); nSpur++; spurGeo.attributes.position.needsUpdate=true} spurGeo.setDrawRange(0,nSpur); spur.visible=$('cs').checked;
+  const R=Math.abs(w)>.01?v/w:Infinity, zeig=$('cp').checked&&Math.abs(R)<3; pol.visible=zeig;
+  if(zeig){polPkt.position.set(0,R,.008); strahlGeo.attributes.position.array.set([0,R>0?-b/2:b/2,.003,0,R,.003]); strahlGeo.attributes.position.needsUpdate=true}
+  nav.visible=hue.visible=$('ch').checked;
+  pfeil.forEach((p,k)=>{const u=r*(k?Z.wr:Z.wl); p.visible=Math.abs(u)>.012; p.setDirection(q.set(Math.sign(u)||1,0,0)); p.setLength(.03+Math.abs(u)*.5,.026,.016)});
+  orb.update(); ren.render(sz,cam);
+  marke($('m-pol'),0,R,.01,zeig); marke($('m-nav'),-NAV*.7,-NAV*.7,0,nav.visible); marke($('m-huelle'),HUELLE*.7,-HUELLE*.7,0,hue.visible);
+  const upm=x=>de(x*30/Math.PI,0)+' U/min';
+  $('a-v').textContent=de(v)+' m/s'; $('a-w').textContent=de(w)+' rad/s'; $('a-l').textContent=upm(Z.wl); $('a-r').textContent=upm(Z.wr);
+  $('a-R').textContent=Math.abs(R)>9?'gerade':de(Math.abs(R)*1000,0)+' mm'; $('a-s').textContent=de(Z.s)+' m';
+}
+const ro=new ResizeObserver(()=>{const B=$('buehne').clientWidth,H=$('buehne').clientHeight; ren.setPixelRatio(Math.min(2,devicePixelRatio)); ren.setSize(B,H,false); cam.aspect=B/H; cam.fov=B<560?48:38; cam.updateProjectionMatrix()}); ro.observe($('buehne'));
+
+/* Bedienung */
+function zeige(){soll={v:+$('sv').value,w:+$('sw').value}; $('ov').textContent=de(soll.v)+' m/s'; $('ow').textContent=de(soll.w)+' rad/s';
+  document.querySelectorAll('#faelle button').forEach((k,i)=>{const f=FAELLE[i],fv=f[1]??f[2]*b/2; k.setAttribute('aria-pressed',Math.abs(fv-soll.v)<.006&&Math.abs(f[2]-soll.w)<.03)})}
+$('faelle').innerHTML=FAELLE.map(f=>`<button type="button">${f[0]}</button>`).join('');
+$('faelle').addEventListener('click',e=>{const i=[...$('faelle').children].indexOf(e.target.closest('button')); if(i<0)return; const f=FAELLE[i]; $('sw').value=f[2]; $('sv').step=.001; $('sv').value=f[1]??f[2]*b/2; lauf=true; zeige()});
+for(const k of ['sv','sw'])$(k).addEventListener('input',()=>{lauf=true; zeige()});
+$('neu').addEventListener('click',()=>{neu(); lauf=true});
+canvas.addEventListener('keydown',e=>{const d={ArrowUp:['sv',.05],ArrowDown:['sv',-.05],ArrowLeft:['sw',.2],ArrowRight:['sw',-.2]}[e.key]; if(!d)return; e.preventDefault(); $(d[0]).value=+$(d[0]).value+d[1]; lauf=true; zeige()});
+
+/* Texte aus dem Modell */
+$('m-nav').textContent='Nav2 rechnet mit '+de(NAV*1000,0)+' mm'; $('m-huelle').textContent='Modell braucht '+de(HUELLE*1000,0)+' mm';
+$('fl').innerHTML=`ω links = (v − ω · <b>${de(b*1000,0)} mm</b> / 2) / <b>${de(r*1000,3)} mm</b>`; $('fr').innerHTML=`ω rechts = (v + ω · <b>${de(b*1000,0)} mm</b> / 2) / <b>${de(r*1000,3)} mm</b>`;
+const zeile=(a,w)=>{const tr=document.createElement('tr'); for(const x of [a,w]){const td=document.createElement('td'); td.textContent=x; tr.append(td)} $('masse').append(tr)};
+[['Raddurchmesser',de(M.rad_d)+' mm'],['Spurbreite',de(M.spur,0)+' mm'],['Rampe je Rad',de(ARAD,0)+' rad/s²'],['Höchstgeschwindigkeit',de(VMAX)+' m/s'],['Länge × Breite × Höhe',[G.auswertung.laenge_ges,G.auswertung.breite_ges,M.hoehe_ges].map(x=>de(x,0)).join(' × ')+' mm'],['Hüllkreis um die Radachse',de(HUELLE*1000,0)+' mm Radius']].forEach(z=>zeile(...z));
+$('stand').textContent=`Quelle ${G.quelle}, Modellstand ${G.stand}. Nach einer Maßänderung im Modell muss diese Seite neu erzeugt werden.`;
+zeige(); $('warten').remove(); ren.setAnimationLoop(bild);
+window.__sim={Z,schritt,neu,setz:(v,w)=>{soll={v,w}},r,b,halt:()=>ren.setAnimationLoop(null),bild,cam,orb,lauf:x=>{lauf=x}};
+</script>
+</body>
+</html>

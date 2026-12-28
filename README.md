@@ -12,6 +12,18 @@ Projektarbeit nach VDI 2206: Ein Autonomer Mobiler Roboter (AMR / Autonomous Mob
 
 **Projektziel.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner (2024). Der AMR soll seine Position bestimmen, das Umfeld erfassen und seine Fahrt planen und ausfuehren. Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Die Dockingstation dient ausschliesslich zur Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
 
+## Konstruktion
+
+![Der AMR setzt sich aus den Baugruppen zusammen, faehrt eine Kurve und dreht auf der Stelle.](hardware/media/konstruktion/amr-fahrt.gif)
+
+**[Fahrsimulation starten](https://www.messlabor.cloud/amr-simulation.html)** · [Film ansehen (10 s)](https://www.messlabor.cloud/assets/amr-fahrt.mp4) · [FreeCAD-Modell und Blender-Szene](hardware/konstruktion/AMR-FreeCAD/) · [Drei A3-Zeichnungen](hardware/konstruktion/AMR-FreeCAD/ableitung/zeichnung/AMR_Zeichnung_A3.pdf)
+
+Wie schnell dreht sich das rechte Rad in einer Linkskurve? Die Simulation zeigt beide Raddrehzahlen, den Momentanpol und die Fahrspur. Im Fahrfall **Ein Rad steht** dreht sich der AMR um das linke Rad. Alle sechs Fahrfaelle laufen im Browser ohne Verbindung zum Fahrzeug.
+
+[![Zusammenbau des AMR mit Seitenansicht, Vorderansicht, Draufsicht und raeumlicher Ansicht](hardware/media/konstruktion/amr-zusammenbau.png)](hardware/konstruktion/AMR-FreeCAD/ableitung/zeichnung/AMR_Zeichnung_A3.pdf)
+
+**Testmodell** mit einer 228 × 148 × 2 mm grossen Aluminiumplatte und zwei gekuerzten Platten. Lochpositionen und Zuschnitt sind vorlaeufig. Die [Montagepruefung](hardware/konstruktion/AMR-FreeCAD/Montagevergleich.svg) zeigt, welche Befestigungen am Fahrzeug zu messen sind. Eine Fertigungsfreigabe und ein Festigkeitsnachweis stehen aus.
+
 ## Kfz-Analogie
 
 Das AMR operiert in einer strukturierten Indoor-Umgebung (Operational Design Domain, ODD). Die SAE-Level gelten nur fuer einzelne Fahrfunktionen und hier als Analogie: Die Fahrt mit Nav2 ist fuer Level 4 ausgelegt, aber nicht nachgewiesen; die Fernsteuerung entspricht Level 0 (Einordnung in `docs/anforderungsliste-L1.md`, Einsatzszenario). Die Dreischicht-Architektur bildet die Steuergeraete-Topologie eines modernen Kfz ab: Fahrkern (Antriebsstrang), Bedien- und Leitstandsebene (Kombiinstrument) und intelligente Interaktion (ADAS). Jede Anforderung benennt eine Funktion, einen messbaren Schwellwert und einen Nachweis — wie ein Kfz-Sicherheitsziel mit Fehlertoleranzzeit und Pruefvorschrift nach ISO 26262.
