@@ -50,7 +50,7 @@ Die Ergebnisse gelten fuer strukturierte Innenraeume mit kontrollierbaren Randbe
 
 ### Kernpfad der Roadmap vervollstaendigen
 
-Der Arbeitsplan trennt die lokale Vorbereitung von den Messungen am Fahrzeug. Die Bestandsaufnahme und die Vorprobe auf dem Bock sind dokumentiert. Vor dem Bodenversuch müssen die Zeitlücken geklärt und die gleichzeitige Erfassung von Kantensignal und Radodometrie überprüft werden. Die Freigabe für Fahrversuche unter Jazzy (J5) bleibt eine eigene Entscheidung.
+Der Arbeitsplan trennt die lokale Vorbereitung von den Messungen am Fahrzeug. Die Bestandsaufnahme und die Vorprobe auf dem Bock sind dokumentiert. Vor dem Bodenversuch soll eine kurze Kontrollaufnahme zeigen, ob die Pausen bereits beim Empfang in der Middleware auftreten oder erst bei der Verarbeitung im Beobachter. Dazu sind die Empfangszeiten mit den Callback-Zeiten und den Protokollen der micro-ROS-Agenten abzugleichen. Die Freigabe für Fahrversuche unter Jazzy (J5) bleibt eine eigene Entscheidung.
 
 ### Bedien- und Leitstandsebene systematisch ausbauen
 

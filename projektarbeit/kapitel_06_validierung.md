@@ -139,7 +139,7 @@ Der erste Termin mit dem AMR galt dem Versionsstand und einer Vorprobe am aufgeb
 
 Unter dem vorderen IR-Sensor lag eine weiße Karte. Der AMR blieb bei kaltweißem LED-Licht auf dem Bock. Das Labornetzteil war auf 12 V und 5 A eingestellt, der Akku abgeklemmt. Bei etwa 3 m Kabellänge meldete der INA260 in der Wiederholung 11,406 bis 11,566 V und +0,762 bis +1,051 A. Ohne zeitgleiche Messung am Netzteil bleibt der Spannungsabfall über das Kabel offen.
 
-Der erste Kartenwechsel lag außerhalb der Aufnahme. Für die Wiederholung endete die Aufzeichnung erst nach der Rückmeldung vor Ort. Beim Entfernen der Karte wechselte das Signal von `false` auf `true`, nach dem Zurücklegen wieder auf `false`. Zwischen den empfangenen Flanken lagen 10,5665 s. Das entspricht ungefähr der beobachteten Dauer ohne Karte. Die Reaktionszeit des Sensors bleibt unbekannt.
+Die ersten Messfenster A und B überlappten sich um 1,291 s. Der erste Kartenwechsel lag außerhalb beider Fenster. Für die Wiederholung endete die Aufzeichnung erst nach der Rückmeldung vor Ort. Beim Entfernen der Karte wechselte das Signal von `false` auf `true`, nach dem Zurücklegen wieder auf `false`. Zwischen den empfangenen Flanken lagen 10,5665 s. Das entspricht ungefähr der beobachteten Dauer ohne Karte. Die Reaktionszeit des Sensors bleibt unbekannt.
 
 [Messfenster C](../docs/plan/bericht-ap08.md#schritt-4) dauerte 229,146 s.
 
@@ -150,6 +150,10 @@ Der erste Kartenwechsel lag außerhalb der Aufnahme. Für die Wiederholung endet
 | `/odom` an der Quelle | Zeitstempel streng steigend | 123,002 ms |
 
 Die Räder blieben laut Beobachtung stehen. Alle empfangenen Geschwindigkeiten und Gierraten waren null. Es gingen keine Fahrbefehle ein. Der Sensor reagierte auf den Kartenwechsel. Bei beiden Messkanälen überschritten die Empfangslücken jedoch die lokale Grenze von 100 ms. Für BA-04 fehlen weiterhin 600 s mit Bodenkontakt, lückenlose Messwerte und der Nachweis von null Fehlalarmen.
+
+**[Zeitlücken über 100 ms](../docs/plan/bericht-ap08.md#zeitluecken).** Während der längsten Pause von 359,440 ms bei `/odom` in Fenster A erfasste der zweite Beobachter in B zwei Zwischenwerte. Bei ihm betrug der größte Abstand in diesem Ausschnitt 53,087 ms. Ein voller Empfangspuffer kann den Unterschied erklären. Was die Verarbeitung in A verzögerte, bleibt offen.
+
+In den drei Fenstern lagen 152 Empfangsabstände von `/odom` über 100 ms. Auf 151 dieser Abstände folgte der nächste Wert nach höchstens 22,641 ms. In 136 Fällen überschritt der Abstand der Quellstempel die Grenze erst beim nächsten Wertepaar. In 22 von 23 langen Pausen bei `/cliff` traf mindestens ein Odometriewert ein. In sieben Abschnitten blieben beide Kanäle länger als 100 ms still. Ohne Quellzeit des Kantensignals lässt sich die Ursache der Kantenlücken nicht eindeutig bestimmen.
 
 ## 6.10 Bewertung nach L1
 
@@ -178,4 +182,4 @@ make -C projektarbeit/latex check
 
 Das [Makefile](latex/Makefile) findet den lokalen Vorlagenordner in der Laborstruktur oder im parallelen Checkout `schreiben_md_pdf/latex`. Für einen anderen Ort beim ersten Befehl `AMR_NOTES_DIR="/pfad/zu/schreiben_md_pdf/latex"` ergänzen. XeLaTeX liest Oswald, Pagella, JetBrains Mono, das runde Logo und den QR-Code direkt aus diesem Ordner. Es gelten die [Lizenzen der Vorlage](https://github.com/unger-robotics/schreiben_md_pdf/blob/491767dde6806f467435a1be5552a573e8802b00/LICENSE). Mit `AMR_NOTES_DIR=` entsteht eine Ausgabe mit TeX-Live-Schriften ohne Logo und QR-Code.
 
-**Prüfung vom 28.12.2026.** Drei XeLaTeX-Durchläufe über Make und ein unabhängiger Bau mit `latexmk -xelatex` und den gleichen Schriftsuchpfaden ergaben 46 A4-Seiten mit identischem extrahiertem Text. Auch ohne Vorlagenordner entstanden 46 Seiten. In der Laborfassung beginnen die Abschnitte 6.6 und 6.7 auf den Seiten 37 und 38. Schritt 3 und die Vorprobe aus Schritt 4 beginnen auf Seite 39. Die Messtabelle und die Bewertung nach L1 stehen auf Seite 40. Die erzeugte `projektarbeit/latex/main.pdf` bleibt lokal.
+**Prüfung vom 28.12.2026.** Drei XeLaTeX-Durchläufe über Make und ein unabhängiger Bau mit `latexmk -xelatex` und den gleichen Schriftsuchpfaden ergaben 46 A4-Seiten mit identischem extrahiertem Text. Auch ohne Vorlagenordner entstanden 46 Seiten. In der Laborfassung beginnen die Abschnitte 6.6 und 6.7 auf den Seiten 37 und 38. Schritt 3 und die Vorprobe aus Schritt 4 beginnen auf Seite 39. Die Messtabelle, die Diagnose der Zeitlücken und die Bewertung nach L1 stehen auf Seite 40. Seite 46 verlinkt den Prüfbericht zum Stand `612fda3`. Die erzeugte `projektarbeit/latex/main.pdf` bleibt lokal.

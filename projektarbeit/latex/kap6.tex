@@ -162,7 +162,7 @@ Der erste Termin mit dem AMR galt dem Versionsstand und einer Vorprobe am aufgeb
 
 Unter dem vorderen IR-Sensor lag eine weiße Karte. Der AMR blieb bei kaltweißem LED-Licht auf dem Bock. Das Labornetzteil war auf 12 V und 5 A eingestellt, der Akku abgeklemmt. Bei etwa 3 m Kabellänge meldete der INA260 in der Wiederholung 11,406 bis 11,566 V und +0,762 bis +1,051 A. Ohne zeitgleiche Messung am Netzteil bleibt der Spannungsabfall über das Kabel offen.
 
-Der erste Kartenwechsel lag außerhalb der Aufnahme. Für die Wiederholung endete die Aufzeichnung erst nach der Rückmeldung vor Ort. Beim Entfernen der Karte wechselte das Signal von \texttt{false} auf \texttt{true}, nach dem Zurücklegen wieder auf \texttt{false}. Zwischen den empfangenen Flanken lagen 10,5665 s. Das entspricht ungefähr der beobachteten Dauer ohne Karte. Die Reaktionszeit des Sensors bleibt unbekannt.
+Die ersten Messfenster A und B überlappten sich um 1,291 s. Der erste Kartenwechsel lag außerhalb beider Fenster. Für die Wiederholung endete die Aufzeichnung erst nach der Rückmeldung vor Ort. Beim Entfernen der Karte wechselte das Signal von \texttt{false} auf \texttt{true}, nach dem Zurücklegen wieder auf \texttt{false}. Zwischen den empfangenen Flanken lagen 10,5665 s. Das entspricht ungefähr der beobachteten Dauer ohne Karte. Die Reaktionszeit des Sensors bleibt unbekannt.
 
 \begin{table}[htbp]
   \caption{Aufgebockte Vorprobe, Fenster C über 229,146 s \cite{schrittvier}}
@@ -178,6 +178,10 @@ Der erste Kartenwechsel lag außerhalb der Aufnahme. Für die Wiederholung endet
 
 \par\needspace{5\baselineskip}
 Die Räder blieben laut Beobachtung stehen. Alle empfangenen Geschwindigkeiten und Gierraten waren null. Es gingen keine Fahrbefehle ein. Der Sensor reagierte auf den Kartenwechsel. Bei beiden Messkanälen überschritten die Empfangslücken jedoch die lokale Grenze von 100~ms. Für BA-04 fehlen weiterhin 600~s mit Bodenkontakt, lückenlose Messwerte und der Nachweis von null Fehlalarmen.
+
+\textbf{Zeitlücken über 100~ms.} Während der längsten Pause von 359,440~ms bei \texttt{/odom} in Fenster A erfasste der zweite Beobachter in B zwei Zwischenwerte. Bei ihm betrug der größte Abstand in diesem Ausschnitt 53,087~ms. Ein voller Empfangspuffer kann den Unterschied erklären. Was die Verarbeitung in A verzögerte, bleibt offen.
+
+In den drei Fenstern lagen 152 Empfangsabstände von \texttt{/odom} über 100~ms. Auf 151 dieser Abstände folgte der nächste Wert nach höchstens 22,641~ms. In 136 Fällen überschritt der Abstand der Quellstempel die Grenze erst beim nächsten Wertepaar. In 22 von 23 langen Pausen bei \texttt{/cliff} traf mindestens ein Odometriewert ein. In sieben Abschnitten blieben beide Kanäle länger als 100~ms still. Ohne Quellzeit des Kantensignals lässt sich die Ursache der Kantenlücken nicht eindeutig bestimmen~\cite{zeitluecken}.
 
 \section{Bewertung nach L1}
 
