@@ -2,7 +2,7 @@
 
 ## 6.1 Leitfrage, Pruefumfang und Datengrundlage
 
-Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Abschnitt 6.6 behandelt die lokale Prüfung vom 28.12.2026 ohne Roboter.
+Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Die Abschnitte 6.6 und 6.7 behandeln die lokalen Prüfungen vom 28.12.2026 ohne Roboter.
 
 Die Validierung stuetzt sich auf projektinterne Messdaten aus einem Testareal von $10\,\mathrm{m} \times 10\,\mathrm{m}$ Gesamtflaeche (mehrere Raeume) mit statischen und dynamischen Hindernissen. Die Referenzpositionen wurden mit einem Laserdistanzmessgeraet erfasst. Fuer die Offline-Analyse zeichnete `rosbag2` die Topics `/odom`, `/scan`, `/cmd_vel` und `/tf` auf. Die Datengrundlage verbindet damit Bewegungsdaten des Fahrkerns mit Zustandsdaten aus Lokalisierung und Kartierung sowie der Navigation.
 
@@ -111,7 +111,19 @@ Für T-05 ist der größte zulässige Messabstand von 100 ms eine lokale Regel z
 
 Die Aufzeichnung zeigt, welche Befehle der Beobachter empfangen hat. Die interne Entscheidung des Knotens bleibt unbeobachtet. Sind Zeitfolge, Quelle oder Sendenummern für die Unterdrückung unklar, bleibt der Fall offen. Eine falsche Ausgabe hat Vorrang vor anderen fehlenden Belegen.
 
-## 6.7 Bewertung nach L1
+## 6.7 AP08, Schritt 2. Messbarkeit und Versionsstand
+
+Der [Versionsvergleich](../docs/plan/bericht-ap08.md#schritt-2) zeigt, warum die Versionsnummer allein für eine Wiederholung nicht genügt. Die lokale Drive-Datei hat 366 864 Byte. Der auf dem Pi gebaute und als geflasht dokumentierte Stand 4.3.0 hatte 366 688 Byte. Bei Sensor 3.4.1 stimmen Länge und der bekannte Anfang der Prüfsumme überein. Für beide Steuergeräte fehlen die vollständigen Flashbelege. Bei einem Versionswechsel beginnt ein neuer Lauf mit eigener Kennung.
+
+**Kantenstopp.** Für IT-08 zählt die Zeit vom Ende des ersten positiven CAN-Rahmens `0x120` bis zur Sperre beider Antriebe. Im künstlichen Beispiel betrug sie 5,30 ± 0,05 ms. Links erreichte die PWM 0,50 ms nach der Sperre null, rechts nach 0,70 ms. Diese beiden Zeiten werden gesondert erfasst. Der Sperrzeitpunkt selbst muss am Fahrzeug noch sichtbar gemacht werden.
+
+**Bedienung.** Für FA-13 zählt das ungerundete Maximum aller 100 eindeutig zugeordneten Befehle vom WebSocket-Versand bis zum Empfang auf `/cmd_vel`. Bei 99 kurzen Latenzen und einmal 400 ms scheitert IT-09. Bereits 300 ms verfehlen die Grenze. Die 6 000 Servoempfänge in 600 s benötigen eine eigene Aufzeichnung am zweiten XIAO.
+
+**Quellzyklen.** Der AP07-Puffer hält je Pfad 256 Einträge. Allein die beiden IMU-Rahmen mit je 50 Hz belegen diesen Platz in 2,56 s. Für einen längeren Vergleich müssen die Quellzyklen auf beiden Wegen fortlaufend erfasst werden. Im Kurzexport ließen sich drei künstliche Zyklen eindeutig paaren. Der Nachweis einer lückenlosen Aufnahme am Fahrzeug steht aus.
+
+**Buslast und Diagnose.** Den Abstand der Rahmenanfänge von Drive und Sensor muss ein unabhängiges Gerät am Bus messen. Erst nach einer kurzen Vorprobe wird die Grenze für A1 und A2 festgelegt. Die vorgeschlagenen drei Sekunden für die Ausfallmeldung nach SIA-18 sind noch offen.
+
+## 6.8 Bewertung nach L1
 
 Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS-Anforderungen. K0 bis K2 sind abgeschlossen. K3 und G1 werden getrennt bewertet und bleiben am Fahrzeug offen. Für die einzelnen Abnahmen gilt die [Anforderungsliste](../docs/anforderungsliste-L1.md).
 
@@ -120,10 +132,11 @@ Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von
 | NFA-01 | PID mit 50 Hz, Jitter unter 2 ms | Regelrate und Jitter belegt. |
 | FA-03 | IT-05 mit vier Zielposen bestanden | Einzelwerte von IT-06 fehlen. |
 | FA-16 | IT-07 mit zehn Andockerfolgen | Versuch 9 überschreitet die Einzelgrenze. |
+| FA-13, OP-12 | Maximum unter 300 ms festgelegt | 100 Einzelpaare unter Last ausstehend. |
 | OP-11 | Standprüfung T-05 lokal geprüft | 600 s am Boden ausstehend. |
 | SIA-15 | IT-18 mit beiden Eingangsfolgen lokal geprüft | Ein Publisher und 100 von 100 Fällen am Fahrzeug zu belegen. |
 | NFA-19, NFA-21 | MCP2515 verbleibt am Pi 5 | Lastvergleich und Bedienung unter gleichzeitiger Last offen. |
 
 ### Abgleich mit der LaTeX-Fassung
 
-Die [Projektarbeit](latex/main.tex) lässt sich mit `make -C projektarbeit/latex` vom Repository-Stamm aus bauen. Beim Neuaufbau benötigen die Seitenzahlen des mehrseitigen Inhaltsverzeichnisses einen dritten Durchlauf. Am 28.12.2026 ergaben ein sauberer Make-Bau und `latexmk -pdf` jeweils 44 A4-Seiten mit identischem extrahiertem Text. Die Abschnitte 6.6 und 6.7 stehen auf den Seiten 37 und 38. Die erzeugte PDF bleibt lokal.
+Die [Projektarbeit](latex/main.tex) lässt sich mit `make -C projektarbeit/latex` vom Repository-Stamm aus bauen. Beim Neuaufbau benötigen die Seitenzahlen des mehrseitigen Inhaltsverzeichnisses einen dritten Durchlauf. Am 28.12.2026 ergaben ein sauberer Make-Bau und `latexmk -pdf` jeweils 45 A4-Seiten mit identischem extrahiertem Text. Die Abschnitte 6.6 bis 6.8 beginnen auf den Seiten 37, 38 und 39. Die erzeugte PDF bleibt lokal.
