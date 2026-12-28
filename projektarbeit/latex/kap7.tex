@@ -32,7 +32,7 @@ Für das autonome Fahren muss vom wahrgenommenen Hindernis über die Entscheidun
 
 \subsection{Vollständigkeit des Nachweises}
 
-AP08 prüft Stillstand und Befehlsvorrang mit künstlichen Zeitreihen. AP09 bis AP11 zeigen, wie vermischte Messreihen, doppelt verwendete Motorreaktionen oder kopierte Querungen ein positives Ergebnis vortäuschen können. Der anschließende Versionsvergleich ergab eine Abweichung von 176 Byte beim Fahrkern. Vor einer Wiederholung am Roboter sind die installierten Dateien und die Messpunkte zu belegen. Die Bewertung der Busübertragung und Bedienung unter Last in G1 erfolgt getrennt vom K3-Abschluss.
+AP08 prüft Stillstand und Befehlsvorrang mit künstlichen Zeitreihen. AP09 bis AP11 zeigen, wie vermischte Messreihen, doppelt verwendete Motorreaktionen oder kopierte Querungen ein positives Ergebnis vortäuschen können. Für den Fahrkern konnte die zum Flashprotokoll passende Datei auf dem Pi gesichert werden. Die lokale Datei ist 176 Byte größer. Die Messung auf dem Bock zeigte Lücken im Empfang und in den Zeitstempeln der Odometrie. Die Bewertung der Busübertragung und Bedienung unter Last in G1 erfolgt getrennt vom K3-Abschluss.
 
 \subsection{Technische Grenzen des Prototyps}
 
@@ -50,7 +50,7 @@ Die Ergebnisse gelten für strukturierte Innenräume mit kontrollierbaren Randbe
 
 \subsection{Kernpfad der Roadmap vervollständigen}
 
-Der Arbeitsplan trennt die lokale Vorbereitung von den Messungen am Fahrzeug. Für einen ersten Termin sind die Bestandsaufnahme und nach gesonderter Freigabe die Standprüfung vorgesehen. Die Freigabe für Fahrversuche unter Jazzy (J5) bleibt eine eigene Entscheidung.
+Der Arbeitsplan trennt die lokale Vorbereitung von den Messungen am Fahrzeug. Die Bestandsaufnahme und die Vorprobe auf dem Bock sind dokumentiert. Vor dem Bodenversuch müssen die Zeitlücken geklärt und die gleichzeitige Erfassung von Kantensignal und Radodometrie überprüft werden. Die Freigabe für Fahrversuche unter Jazzy (J5) bleibt eine eigene Entscheidung.
 
 \subsection{Bedien- und Leitstandsebene systematisch ausbauen}
 

@@ -133,7 +133,25 @@ Drei [Gegenproben](../docs/plan/gesamtpruefung-ap00-ap11.md#schritt-3) prüfen, 
 
 **AP11 – Querender Transportwagen.** Der Wagen beginnt jede Querung an einer anderen Position. Die Auswertung vergleicht alle 21 Stützstellen mit der vorgegebenen Bahn. Neun Kopien der ersten Bahn belegen nur eine von zehn Varianten. Zwischen den Stützstellen prüft die Auswertung den kleinsten Abstand der beiden bewegten Körper. So erkennt sie auch eine Kollision zwischen zwei freien Messpunkten.
 
-## 6.9 Bewertung nach L1
+## 6.9 Schritt 4. Bestandsaufnahme und Vorprobe auf dem Bock
+
+Der erste Termin mit dem AMR galt dem Versionsstand und einer Vorprobe am aufgebockten Fahrzeug. Der Pi 5 stand auf `86cebc8`, der Mac auf `657bc71`. Die Wartungsarchive enthalten die zum letzten Flashprotokoll passenden Dateien für Drive 4.3.0 und Sensor 3.4.1. Die Sensor-Datei stimmt mit der Mac-Sicherung überein. Das Auslesen des Flashspeichers und ein Versionswechsel gehörten nicht zum Versuch.
+
+Unter dem vorderen IR-Sensor lag eine weiße Karte. Der AMR blieb bei kaltweißem LED-Licht auf dem Bock. Das Labornetzteil war auf 12 V und 5 A eingestellt, der Akku abgeklemmt. Bei etwa 3 m Kabellänge meldete der INA260 in der Wiederholung 11,406 bis 11,566 V und +0,762 bis +1,051 A. Ohne zeitgleiche Messung am Netzteil bleibt der Spannungsabfall über das Kabel offen.
+
+Der erste Kartenwechsel lag außerhalb der Aufnahme. Für die Wiederholung endete die Aufzeichnung erst nach der Rückmeldung vor Ort. Beim Entfernen der Karte wechselte das Signal von `false` auf `true`, nach dem Zurücklegen wieder auf `false`. Zwischen den empfangenen Flanken lagen 10,5665 s. Das entspricht ungefähr der beobachteten Dauer ohne Karte. Die Reaktionszeit des Sensors bleibt unbekannt.
+
+[Messfenster C](../docs/plan/bericht-ap08.md#schritt-4) dauerte 229,146 s.
+
+| Messkanal | Beobachtung | Größte Lücke |
+|---|---|---:|
+| `/cliff` am Pi | 4 568 Werte, davon 210 positiv | 166,606 ms |
+| `/odom` am Pi | 4 508 Werte | 155,806 ms |
+| `/odom` an der Quelle | Zeitstempel streng steigend | 123,002 ms |
+
+Die Räder blieben laut Beobachtung stehen. Alle empfangenen Geschwindigkeiten und Gierraten waren null. Es gingen keine Fahrbefehle ein. Der Sensor reagierte auf den Kartenwechsel. Bei beiden Messkanälen überschritten die Empfangslücken jedoch die lokale Grenze von 100 ms. Für BA-04 fehlen weiterhin 600 s mit Bodenkontakt, lückenlose Messwerte und der Nachweis von null Fehlalarmen.
+
+## 6.10 Bewertung nach L1
 
 Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS-Anforderungen. K0 bis K2 sind abgeschlossen. K3 und G1 werden getrennt bewertet und bleiben am Fahrzeug offen. Für die einzelnen Abnahmen gilt die [Anforderungsliste](../docs/anforderungsliste-L1.md).
 
@@ -143,10 +161,10 @@ Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von
 | FA-03 | IT-05 mit vier Zielposen bestanden | Einzelwerte von IT-06 fehlen. |
 | FA-16 | IT-07 mit zehn Andockerfolgen | Versuch 9 überschreitet die Einzelgrenze. |
 | FA-13, OP-12 | Maximum unter 300 ms festgelegt | 100 Einzelpaare unter Last ausstehend. |
-| OP-11 | Standprüfung T-05 lokal geprüft | 600 s am Boden ausstehend. |
+| OP-11 | Vorprobe auf dem Bock mit Zeitlücken | 600 s am Boden ausstehend. |
 | SIA-15 | IT-18 mit beiden Eingangsfolgen lokal geprüft | Ein Publisher und 100 von 100 Fällen am Fahrzeug zu belegen. |
 | NFA-19, NFA-21 | MCP2515 verbleibt am Pi 5 | Lastvergleich und Bedienung unter gleichzeitiger Last offen. |
 
 ### Abgleich mit der LaTeX-Fassung
 
-Die [Projektarbeit](latex/main.tex) lässt sich mit `make -C projektarbeit/latex` vom Repository-Stamm aus bauen. Beim Neuaufbau benötigen die Seitenzahlen des mehrseitigen Inhaltsverzeichnisses einen dritten Durchlauf. Am 28.12.2026 ergaben ein sauberer Make-Bau und `latexmk -pdf` jeweils 45 A4-Seiten mit identischem extrahiertem Text. Die Abschnitte 6.6 und 6.7 beginnen auf den Seiten 37 und 38. Schritt 3 und die Bewertung nach L1 stehen auf Seite 39. Die erzeugte PDF bleibt lokal.
+Die [Projektarbeit](latex/main.tex) lässt sich mit `make -C projektarbeit/latex` vom Repository-Stamm aus bauen. Beim Neuaufbau benötigen die Seitenzahlen des mehrseitigen Inhaltsverzeichnisses einen dritten Durchlauf. Am 28.12.2026 ergaben ein sauberer Make-Bau und `latexmk -pdf` jeweils 46 A4-Seiten mit identischem extrahiertem Text. Die Abschnitte 6.6 und 6.7 beginnen auf den Seiten 37 und 38. Schritt 3 und die Vorprobe aus Schritt 4 beginnen auf Seite 39. Die Messtabelle und die Bewertung nach L1 stehen auf Seite 40. Die erzeugte PDF bleibt lokal.
