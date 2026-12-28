@@ -37,6 +37,12 @@ Der Ablauf und das leere Protokoll liegen unter `validation/P-CAN3/`, der lokale
 
 Ablauf und Leervorlage liegen in `validation/P-CAN3/ap10.md` und `validation/P-CAN3/pruefprotokoll-ap10.md`. Der Bericht `docs/plan/bericht-ap10.md` nennt auch die noch fehlenden Messungen. Die Befunde der lokalen Beispiele erteilen keine Freigabe.
 
+## AP11
+
+`.venv/bin/python -Bm pytest -q tests/test_ap11.py` prüft das lokale Modell mit einer virtuellen Uhr. `scripts/ap11.py` trennt das Inventar der ROS-Aufnahmen von neun synthetischen Prüfungen für K7 bis K9c. Bei einer Querung prüft die Auswertung auch den kleinsten Abstand zwischen zwei Zeitpunkten.
+
+Der Ablauf und das leere Protokoll liegen unter `validation/P-AD2/`. Der Bericht `docs/plan/bericht-ap11.md` nennt die offenen Referenzszenen, die Vorschläge für FA-31 und FA-32 und die Voraussetzungen für die Radarprüfung. G4 und Z2 bleiben offen.
+
 ## Stoppzeiten und Betriebsarten
 
 Der lokale Entwurf AP03 ergaenzt [L1](anforderungsliste-L1.md) und die

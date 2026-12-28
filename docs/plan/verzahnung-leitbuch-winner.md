@@ -7,7 +7,7 @@
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Verzahnungsdokument (Planung): ordnet Leitbuch, Anforderungsliste, Phasenplan, Entwicklungsumgebung und Weiterbildungsplan einander zu |
 | Version | 1.23 (Entwurf) |
-| Datum | 2026-12-27 |
+| Datum | 2026-12-28 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent; Abschnitt 3 freigegeben am 2026-12-25, Freigabe des uebrigen Dokuments offen) |
 | Projektstand | Basis `86cebc8` mit Korrekturen AP00 bis AP07 am 27.12.2026. Die lokale Vorbereitung von AP08 baut auf `334a0e2` auf. Zuletzt geflasht wurden 4.3.0 und 3.4.1. Die CAN-Messung K2b lief mit 4.3.0 und 3.3.0 unter ROS 2 Jazzy. |
 | Bezug | `docs/anforderungsliste-L1.md` (v1.17), `docs/plan/phasenplan-v2.md` (v2.11), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.18), Orientierung zum Winner-Handbuch in der Fachbibliothek |
@@ -177,6 +177,8 @@ Die Zeilen 5 bis 9 gelten erst, wenn die zurueckgestellten Pakete wieder aufgeno
 [AP09 verbindet CAN-01 und den ACDC-Racing-Knoten](bericht-ap09.md#lernweg). Die Grenztests trennen Eingangsfrist, Transport und Quellenwahl. Ein Lenkwinkel aus dem Kurs ist keine Gierrate fuer den AMR.
 
 [AP10 verbindet Schaffraneks CAN-01 mit ACDC 05.09.01](bericht-ap10.md#lernweg). Die Tests unterscheiden Reglerausgang, Stellimpuls und Fahrzeugbewegung. Die Fehler je Wegpunkt stammen aus der Pose vor der Folgedrehung.
+
+[AP11 verbindet Schaffraneks Wegvergleich mit ACDC 04 und Winner (2024)](bericht-ap11.md#lernweg). Die Tests trennen Zeitbezug, Zuordnung, Prognose, Manoeverkosten und Vorrang der Sicherheitslogik. Die englischen Stufennamen bleiben eine lokale Gliederung (VZ-8).
 
 ## 6 Abweichungen und offene Punkte
 

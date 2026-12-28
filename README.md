@@ -181,6 +181,8 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 [AP10](docs/plan/bericht-ap10.md) ergänzt ein C++-Prüfmodell für die fünf Betriebsarten und einen [lokalen Testablauf für K5 und K6](validation/P-CAN3/ap10.md). Die Ergebnisse stammen aus künstlichen Daten. Die Firmware und der tatsächliche Betriebspfad bleiben unverändert. G3 und Z1 sind offen.
 
+[AP11](docs/plan/bericht-ap11.md) bereitet die Funktionskette für das autonome Fahren im Raum vor. Der [Testablauf auf dem Mac](validation/P-AD2/ap11.md) zeigt an einem querenden Transportwagen, wie sich Prognose und Wartezeit auf die Manöverwahl auswirken. Die drei lokalen Proben decken keine der Referenzszenen ab. G4, reale Sensorfusion und Z2 bleiben offen.
+
 - **Hardware:** verbaut wie in der Tabelle oben, ohne BMS.
 - **ROS 2:** Jazzy im Container seit 20.12.2026 (Nav2 1.3.14, SLAM Toolbox 2.8.5).
 - **Firmware:** Drive-Knoten 4.3.0 und Sensor-Knoten 3.4.1, geflasht am 27.12.2026. Neu sind der CAN-Sendeplan und im Sensor-Knoten engere Servogrenzen mit sanfter Rampe, die Servos fahren nacheinander (`validation/Servo/README.md`). 100-Hz-Grundtakt, gepruefte I2C-Zugriffe und Unterspannungssperre (`docs/firmware/freertos.md`) sind mit der Vorversion 4.2.0/3.2.0 aufgebockt abgenommen.

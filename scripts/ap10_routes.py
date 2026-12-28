@@ -47,10 +47,18 @@ def straight(row: Row) -> Finding:
 
 
 def square(row: Row) -> Finding:
+    """Prüfe für AP10 die Zielgeometrie und zusätzlich den wirksamen CAN-Pfad."""
+    result = square_geometry(row)
+    if not _can_drive(row):
+        return verdict(False, "CAN, Sicherheitslogik oder vollständige Fahrt fehlt")
+    return result
+
+
+def square_geometry(row: Row) -> Finding:
     """Berechne die vier Fehler aus den AP04a-Posen erneut.
 
     Args:
-        row: Export der Quadratfahrt mit Startpose und Transportnachweis.
+        row: Vier Odometrieposen und Startpose. Der Aufrufer prüft den Betriebspfad.
 
     Returns:
         Einzelzielergebnis nach FA-03 für die vier Positionen vor der Folgedrehung.
@@ -75,7 +83,7 @@ def square(row: Row) -> Finding:
     report = ap04.evaluate_waypoints(measured, ["WP1", "WP2", "WP3", "WP4"], require_nav2=False)
     require(report["complete"], "Vier gültige Zielposen in Reihenfolge erforderlich")
     count = sum(p["passed"] for p in report["waypoints"])
-    return verdict(_can_drive(row) and report["all_passed"], f"{count}/4 Ziele in odom")
+    return verdict(report["all_passed"], f"{count}/4 Ziele in odom")
 
 
 def latency(rows: list[Row]) -> Finding:

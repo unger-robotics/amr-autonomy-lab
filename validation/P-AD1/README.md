@@ -2,6 +2,8 @@
 
 P-AD1 ist nach `docs/anforderungsliste-L1.md` (v1.1, Abschnitt 8.2) das Messprotokoll fuer die Pakete K7 und K8. In der Vorbereitung K7-V (`transfer/auftrag-k7v.md`) liegen hier die bag_check-Berichte der Referenzaufnahmen. Die Aufnahmen selbst liegen ausserhalb des Repos unter `~/amr_bags/` auf dem Pi.
 
+**Lokaler Stand AP11 vom 28.12.2026.** Die beiden hier abgelegten Berichte betreffen Proben. Der [Inventarbericht](../../docs/plan/bericht-ap11.md) enthaelt auch die dritte lokale Probe. Alle drei Referenzszenen und das Tag fehlen. Der [Ablauf](../P-AD2/ap11.md) beschreibt den Vorschlag fuer das Pruefsummenmanifest und die Trennung von P-AD1, P-AD2 und P-AD3.
+
 | Pfad | Inhalt |
 | --- | --- |
 | `<JJJJMMTT_HHMM>_<szene>/bag_check.md` | Bericht von `amr/scripts/bag_check.py` |

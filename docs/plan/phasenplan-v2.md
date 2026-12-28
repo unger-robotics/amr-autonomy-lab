@@ -6,8 +6,8 @@
 | --- | --- |
 | Projekt | Autonomer Mobiler Roboter (AMR) – Lernplattform fuer autonomes Fahren (Kfz) |
 | Dokumenttyp | Phasenplan (Ausbauplan) nach VDI 2206, zwei Makrozyklen |
-| Version | 2.11 (AP08 bis AP10, lokaler Arbeitsentwurf) |
-| Datum | 2026-12-27 |
+| Version | 2.11 (AP08 bis AP11, lokaler Arbeitsentwurf) |
+| Datum | 2026-12-28 |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent, Freigabe offen) |
 | Ersetzt | Phasenplan v2.10, v2.9 und v2.8 (alle 2026-12-27), v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
 | Bezugsdokumente | Anforderungsliste L1 v1.17 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
@@ -309,10 +309,10 @@ Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 mel
 | K4, G2 | K4 blockiert, G2 offen | [AP09](bericht-ap09.md) lokal mit Testdaten vorbereitet | K3, G1 und IT-18 vor dem ersten Fahrzeugversuch |
 | K5, G3 | K5 blockiert, G3 offen | [AP10a/b](bericht-ap10.md) als Hostmodell und Dateiprüfung | G2, IT-11 am Prüfstand, getrennte Freigabe am Boden und Fahrzeugmessungen |
 | K6 | blockiert | [AP10c](../../validation/P-CAN3/ap10.md) mit künstlichen Daten vorbereitet | G3, SV-04 und dokumentierte Systemabnahme Z1 |
-| K7 | vorbereitet (K7-V), zurueckgestellt | Entwicklungsumgebung ohne Roboter, `capture_time` und `seq`, Werkzeuge fuer Referenz-Bags | Referenz-Bags (a) bis (c), Tag `k7v-refbags-v1`, dann K7 selbst; Eingangsbedingung G0 ist erfuellt |
-| K8a, K8b | nicht begonnen | — | wartet auf K7 |
-| K9a, K9b, K9c | nicht begonnen | — | wartet auf K8 |
-| S-B, K10, G4 | nicht begonnen | — | Radar-Hardware fehlt; Anbindung zurueckgestellt (Abschnitt 8.2, VZ-3) |
+| K7 | vorbereitet (K7-V), zurueckgestellt | Entwicklungsumgebung ohne Roboter, `capture_time` und `seq`, Werkzeuge fuer Referenz-Bags, [AP11 mit drei Proben und virtuellem Durchstich](bericht-ap11.md) | Referenz-Bags (a) bis (c), Tag `k7v-refbags-v1`, dann K7 selbst; Eingangsbedingung G0 ist erfuellt |
+| K8a, K8b | nicht begonnen | [Lokale Testdaten für IT-19 und IT-12](pruefplan-ap11.md) | wartet auf K7 |
+| K9a, K9b, K9c | nicht begonnen | [AP11 für Prognose, Manöver und Trajektorie](../../validation/P-AD2/ap11.md) mit virtueller Uhr | wartet auf K8 |
+| S-B, K10, G4 | nicht begonnen | [Leeres Protokoll für T-13 und SV-05](../../validation/P-AD2/pruefprotokoll-ap11.md) | Radar-Hardware fehlt; Anbindung zurueckgestellt (Abschnitt 8.2, VZ-3) |
 
 ## 4 Makrozyklus 1 – E/E-Architektur (K0–K6)
 
@@ -464,6 +464,8 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 ## 5 Makrozyklus 2 – Winner-Funktionskette (K7–K10)
 
 MZ2 beginnt nach G0 (Vertrag liegt vor) und laeuft parallel zu K3–K6. Bis zum Umschaltpunkt (K5) speist die Kette ihren Ausgang als Kommandoquelle "automatisiert" in den Arbiter vor der Sicherheitslogik (SIA-15) ein; danach sendet sie VCU_DRIVE_COMMAND ueber das Gateway. Schwellwerte in MZ2 sind Platzhalter fuer K7 und dort herzuleiten; sie stehen hier, damit kein Paket ohne Messgroesse startet.
+
+**Lokale Vorbereitung AP11 vom 28.12.2026.** Der [Prüfbericht](bericht-ap11.md) trennt den lokalen Bestand von künstlichen Versuchsreihen. Die Zeiten sind vorgegeben. K7 benötigt weiterhin die Referenzszenen, den ROS-Durchstich, das gemessene Zeitbudget und die Entscheidung über FA-31 und FA-32. Die Tabellenzuordnung ist die Arbeitsgliederung des AMR-Projekts (VZ-8).
 
 ### Zuordnung Winner-Kette → Plattform
 

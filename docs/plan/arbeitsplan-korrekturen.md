@@ -1,6 +1,6 @@
 # AMR Autonomy Lab · Arbeitsplan für die Korrekturen
 
-**Arbeitsstand 1.11 · 27.12.2026 · [AP00](bericht-ap00.md), [AP01](bericht-ap01.md), [AP02](bericht-ap02.md), [AP03a–c](bericht-ap03.md), [AP04](bericht-ap04.md), [AP05](bericht-ap05.md), [AP06](bericht-ap06.md) und [AP07](bericht-ap07.md) lokal geprüft · AP03d offen · [AP08](bericht-ap08.md), [AP09](bericht-ap09.md) und [AP10](bericht-ap10.md) lokal vorbereitet · AP11 nicht begonnen · Keine Fahrfreigabe**
+**Arbeitsstand 1.12 · 28.12.2026 · [AP00](bericht-ap00.md), [AP01](bericht-ap01.md), [AP02](bericht-ap02.md), [AP03a–c](bericht-ap03.md), [AP04](bericht-ap04.md), [AP05](bericht-ap05.md), [AP06](bericht-ap06.md) und [AP07](bericht-ap07.md) lokal geprüft · AP03d offen · [AP08](bericht-ap08.md), [AP09](bericht-ap09.md), [AP10](bericht-ap10.md) und [AP11](bericht-ap11.md) lokal vorbereitet · Keine Fahrfreigabe**
 
 Ausgangsprüfung lokal im Nachbarprojekt `amr-auswertung/AMR-Pruefung-86cebc8` mit Prüfbericht, Prüfmatrix und Gegenproben. [GitHub-Stand 86cebc8](https://github.com/unger-robotics/amr-autonomy-lab/tree/86cebc81fe613c2ecda03ffcf2b67021431beaa2)
 
@@ -35,9 +35,9 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 | ☐ [AP08](#ap08) | P1 | K3 und G1 belegen, B1–B8 | AP01–07 im benötigten Umfang, K3 wieder aufgenommen | [Messwerkzeuge lokal geprüft](bericht-ap08.md). K3 und G1 am Fahrzeug getrennt offen. |
 | ☐ [AP09](#ap09) | P2 | K4 und G2, B3/B5–B7 | K3 abgeschlossen, G1 bestanden und IT-18 belegt | [Auswertung lokal geprüft](bericht-ap09.md). CAN-Schattenpfad und fehlende Motorwirkung am Fahrzeug offen. |
 | ☐ [AP10](#ap10) | P2 | K5, G3 und K6, B2/B4/B5/B7/B8 | G2, getrennte Freigaben je Stufe | [Prüfmodell und Auswertung lokal geprüft](bericht-ap10.md). K5, G3, K6 und Z1 am Fahrzeug offen. |
-| ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | Umfang und Nachweis der Funktionskette ausgewiesen |
+| ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | [Prüfwerkzeuge lokal geprüft](bericht-ap11.md). Referenzszenen, G4, reale Fusion und Z2 offen. |
 
-**Arbeitsgrenzen.** AP00–07 sind lokal bearbeitet. AP08 bis AP10 sind auf lokale Prüfmodelle und Messvorbereitung mit Testdaten begrenzt. Projektarbeiten, die bereits zu einem zurückgestellten K-Paket gehören, warten auf dessen Wiederaufnahme. AP03 trennt die Klärung am Schreibtisch von der späteren Hardwareabnahme. OP-13 bleibt für den Akkubetrieb offen. Der Betrieb am Labornetzteil mit abgeklemmtem Akku umfasst nach J5 auch kabelgebundene Fahrversuche. Prüfstand, Bodenversuche, J5, Firmwarewechsel sowie Beschaffung sind eigene Entscheidungen.
+**Arbeitsgrenzen.** AP00–07 sind lokal bearbeitet. AP08 bis AP11 umfassen lokale Prüfmodelle, Messvorbereitung mit Testdaten und die Sichtung vorhandener Aufnahmen. Projektarbeiten, die bereits zu einem zurückgestellten K-Paket gehören, warten auf dessen Wiederaufnahme. AP03 trennt die Klärung am Schreibtisch von der späteren Hardwareabnahme. OP-13 bleibt für den Akkubetrieb offen. Der Betrieb am Labornetzteil mit abgeklemmtem Akku umfasst nach J5 auch kabelgebundene Fahrversuche. Prüfstand, Bodenversuche, J5, Firmwarewechsel sowie Beschaffung sind eigene Entscheidungen.
 
 <a id="ap00"></a>
 
@@ -305,6 +305,8 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 
 **Abnahme.** Für jedes Teilpaket sind Eingangsdaten, Fehlerfälle, Messgröße, beschlossener Sollwert und Ergebnis festgehalten. Für Z2 den Systemnachweis SV-05 mit realem Radar oder einen ausdrücklich begrenzten Simulationsstand ausweisen. Reine Platzhalter belegen keine reale Sensorfusion.
 
+**Lokal vorbereitet am 28.12.2026.** [Prüfplan](pruefplan-ap11.md), [Ablauf](../../validation/P-AD2/ap11.md), [Leervorlage](../../validation/P-AD2/pruefprotokoll-ap11.md) und [Befunde](bericht-ap11.md) trennen drei Probeaufnahmen von neun synthetischen Prüfungen. Die Referenzen a bis c und das Tag fehlen. D-03, D-04, VZ-8 und VZ-3 bleiben zur Entscheidung offen.
+
 ## 6. Prüfung und Abschluss je Arbeitspaket
 
 ### Vorgesehene lokale Prüfungen nach einem Umsetzungsauftrag
@@ -323,6 +325,7 @@ Diese Auswahl stammt aus dem AMR-Projekt. Die Kursbefehle aus Schaffranek gelten
 | AP08 | `.venv/bin/python -Bm pytest -q tests/test_ap08.py` und [lokaler Probelauf](../../validation/AP08/README.md) | K3 und G1 getrennt auswerten, Herkunft und Freigabe prüfen. |
 | AP09 | `.venv/bin/python -Bm pytest -q tests/test_ap09.py` und [P-CAN3-Probelauf](../../validation/P-CAN3/README.md) | IT-10, T-11 als Vorschlag, T-14 und T-15 mit künstlichen Daten. |
 | AP10 | `make test-cpp FALL=Ap10Mode`, `.venv/bin/python -Bm pytest -q tests/test_ap10.py` und [Dateiprüfung](../../validation/P-CAN3/ap10.md) | Betriebsarten, Prüfstand, Boden und Systemtest getrennt bewerten. |
+| AP11 | `.venv/bin/python -Bm pytest -q tests/test_ap11.py` und [Dateiprüfung](../../validation/P-AD2/ap11.md) | K7-V separat inventarisieren. K7 bis K9c mit künstlichen Fällen prüfen. G4 und Z2 offen halten. |
 | Python-Prüfmittel und Regression | `make test-python`, bei Bedarf `make coverage-python`, danach `make check` | Ausgelassene Fälle mit Grund. Fehlende Entscheidungszweige durch aussagekräftige Tests ergänzen. |
 | DBC und Firmware | `make can-code`, `make test-c17`, `make test-cpp17`, danach `make test-c23`, `make test-cpp20` und bei betroffenen Speicherzugriffen `make asan` | C und C++ je Standard getrennt protokolliert. C17 und C++17 bilden die Basis. Vergleichsläufe ersetzen keinen Zielbuild. |
 | Paketabschluss | `make check` und `make test` ohne Filter. Bei Filtern über `FALL` die tatsächlichen Treffer je Testdatei und Sprachmodus prüfen. | Keine unerklärten Ausfälle und kein als Erfolg gezählter Leerlauf. Vor weiteren Läufen benötigte Berichte aus `build/lokal` sichern. |
@@ -356,4 +359,4 @@ Diese Auswahl stammt aus dem AMR-Projekt. Die Kursbefehle aus Schaffranek gelten
 - [Anforderungsliste L1](../anforderungsliste-L1.md) · [Phasenplan](phasenplan-v2.md) · [Verzahnung](verzahnung-leitbuch-winner.md) · [Jazzy-Migration](arbeitspaket-jazzy-migration.md) · [Hardware und Software](../reference/hardware-software.md)
 - [Fahrzeugtechnik, Robotik, Software und Standards](konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) · [Namenskonventionen](konventionen/namenskonventionen_fahrzeugtechnik_robotik.md) · [Kommentarkonventionen](konventionen/kommentar_konventionen_fahrzeugtechnik_robotik.md) · [Python, C und C++ lokal testen und mit Git sichern](konventionen/Python-C-Cpp-lokal-testen-mit-Git.md)
 
-**Stand nach der Vorbereitung von AP08 bis AP10.** AP00 bis AP02, AP03a–c und AP04 bis AP07 sind lokal geprüft. AP03d, OP-13 für den Akku und die Fahrzeugmessungen aus AP08 bis AP10 bleiben offen. AP11 wurde nicht begonnen.
+**Stand nach der Vorbereitung von AP08 bis AP11.** AP00 bis AP02, AP03a–c und AP04 bis AP07 sind lokal geprüft. AP03d, OP-13 für den Akku und die Fahrzeugmessungen aus AP08 bis AP11 bleiben offen. Für AP11 fehlen außerdem die drei Referenzszenen und das reale Radar.
