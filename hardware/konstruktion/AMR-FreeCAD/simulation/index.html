@@ -91,6 +91,17 @@ td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
 td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .klein{color:var(--mut);font-size:14px}
 @media(max-width:760px){#rechnung .w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){
+  .f{white-space:normal;overflow-wrap:anywhere}
+  .f b{white-space:nowrap}
+  table,tbody,tr,td{display:block}
+  td:first-child{padding-bottom:0;border-bottom:0;color:var(--mut);font-size:14px}
+  td:last-child{text-align:left;padding-top:1px}
+  #buehne{height:min(64vh,124vw)}
+  #werte{padding-inline:10px;gap:4px 5px}
+  #werte b{font-size:clamp(12px,3.8vw,15px)!important}
+}
+
 </style>
 <section id="rechnung"><div class="w">
   <div>
@@ -199,7 +210,7 @@ function bild(t){
   $('a-v').textContent=de(v)+' m/s'; $('a-w').textContent=de(w)+' rad/s'; $('a-l').textContent=upm(Z.wl); $('a-r').textContent=upm(Z.wr);
   $('a-R').textContent=Math.abs(R)>9?'gerade':de(Math.abs(R)*1000,0)+' mm'; $('a-s').textContent=de(Z.s)+' m';
 }
-const ro=new ResizeObserver(()=>{const B=$('buehne').clientWidth,H=$('buehne').clientHeight; ren.setPixelRatio(Math.min(2,devicePixelRatio)); ren.setSize(B,H,false); cam.aspect=B/H; cam.fov=B<560?48:38; cam.updateProjectionMatrix()}); ro.observe($('buehne'));
+const ro=new ResizeObserver(()=>{const B=$('buehne').clientWidth,H=$('buehne').clientHeight; ren.setPixelRatio(Math.min(2,devicePixelRatio)); ren.setSize(B,H,false); cam.aspect=B/H; cam.fov=Math.max(B<560?48:38,THREE.MathUtils.radToDeg(2*Math.atan(.37/cam.aspect))); cam.updateProjectionMatrix()}); ro.observe($('buehne'));
 
 /* Bedienung */
 function zeige(){soll={v:+$('sv').value,w:+$('sw').value}; $('ov').textContent=de(soll.v)+' m/s'; $('ow').textContent=de(soll.w)+' rad/s';
