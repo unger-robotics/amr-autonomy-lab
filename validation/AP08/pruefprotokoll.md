@@ -42,13 +42,16 @@
 
 | Prüfung | Soll | Ist und Rohdatenpfad | Urteil |
 |---|---|---|---|
-| Standprüfung BA-04 (T-05) | 600 s mit Bodenkontakt, 0 Fehlalarme. Stillstand unabhängig belegen. Ohne Kontakt definierter Wechsel und Rückkehr | | offen |
+| Standprüfung BA-04 (T-05) | Bodenkontakt und Stillstand 600 s beobachtet, Untergrund dokumentiert. Ohne Kontakt definierter Wechsel und Rückkehr separat | | offen |
+| T-05 · Kantenmeldungen und Befehle | Anzahl Meldungen, größte Lücke in ms, 0 Fehlalarme. Anzahl Befehle, davon 0 Bewegungsvorgaben | | offen |
+| T-05 · Radodometrie | Quelle und Anzahl, Längsgeschwindigkeit und Gierrate null, größte Empfangs- und Quellzeitlücke in ms, Zeitmarken streng steigend | | offen |
 | T-07, SIA-01 | Erstes positives `/cliff` bis erster Nullbefehl auf `/cmd_vel` < 50 ms mit Unsicherheit | | offen |
 | IT-08, SIA-03 | Ohne ROS von Ende `0x120` bis Sperrentscheidung beider Antriebe < 20 ms mit Unsicherheit | | offen |
 | IT-10 | Quellzyklen und unabhängige Referenzen vollständig. Je Signal Werte, Median ≤ 25 ms und p95 ≤ 60 ms | | offen |
 | SA-15 | Zwölf Frame-Alter und Buszustand, mindestens 1 Hz unter Last | | offen |
 | SIA-18 | Beide Einzelausfälle, gemeinsamer Ausfall und Rückkehr innerhalb der vorab vereinbarten Prüfbedingungen | | offen |
-| IT-18 | Pro Betriebsart genau ein Publisher und 100/100 Vorrangfälle. Reaktion nach beiden Eingängen vor der Kante belegt, Sperre hat Vorrang | | offen |
+| IT-18 · Quellen | Pro Betriebsart genau ein Publisher. Fallzahlen Nav2 zuerst / Joystick zuerst. Beide Eingänge auch bei Sperre, nur Nullausgaben während der Sperre | | offen |
+| IT-18 · Entscheidung | Direkte Antworten nach beiden Eingängen und belegte Unterdrückungen getrennt zählen. Bei Unterdrückung gleiche Publisher-ID und aufeinanderfolgende Sendenummern. Bestanden / fehlerhaft / unbelegt = 100 / 0 / 0 | | offen |
 | Passiver Betrieb | Aufnahmen ohne `0x400`, `0x150`, `0x410`. Wirksame Befehlsquelle und Startkonfiguration geprüft | | offen |
 
 ### Zeitmarken je direktem Kantenversuch

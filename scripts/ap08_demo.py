@@ -34,12 +34,24 @@ def _end(end_us: int) -> Row:
 
 
 def ground() -> list[Row]:
-    """Erzeuge zehn Minuten fehlerfreie Kantenbeobachtung mit 20 Hz."""
-    return [
-        _start("ground"),
-        *({"kind": "cliff", "t_us": t, "active": False} for t in range(0, DURATION_US, 50_000)),
-        _end(DURATION_US),
-    ]
+    """Erzeuge zehn Minuten separate Radodometrie und Kantenmeldungen.
+
+    Returns:
+        Synthetische Messwerte mit 20 Hz ohne Fahrtvorgabe.
+    """
+    rows = [_start("ground")]
+    for time_us in range(0, DURATION_US, 50_000):
+        rows.append(
+            {
+                "kind": "odom",
+                "t_us": time_us,
+                "stamp_ns": (1_000_000 + time_us) * 1000,
+                "velocity_x_mps": 0.0,
+                "yaw_rate_radps": 0.0,
+            }
+        )
+        rows.append({"kind": "cliff", "t_us": time_us, "active": False})
+    return [*rows, _end(DURATION_US)]
 
 
 def edge(delay_us: int = 1700) -> list[Row]:
@@ -74,19 +86,23 @@ def direct() -> Row:
 
 
 def priority() -> list[Row]:
-    """Erzeuge 100 unabhängige Kantenwechsel mit konkurrierenden Twist-Eingängen."""
+    """Erzeuge 100 Konflikte in wechselnder Eingangsreihenfolge.
+
+    Returns:
+        Je 50 Fälle mit direkter Antwort und unterdrückter Nav2-Vorgabe.
+    """
     rows = [_start("priority")]
     for index in range(100):
         base_us = index * 1_000_000
         rows.append({"kind": "publishers", "t_us": base_us, "names": PUBLISHER.copy()})
         rows.append({"kind": "cliff", "t_us": base_us + 1, "active": False})
-        for delta_us, kind, speed_mps in (
-            (20_000, "navigation", 0.1),
-            (25_000, "cmd", 0.1),
-            (30_000, "joystick", -0.1),
-            (35_000, "cmd", -0.1),
-            (40_000, "navigation", 0.1),
-        ):
+        manual = ((30_000, "joystick", -0.1), (35_000, "cmd", -0.1))
+        inputs: tuple[tuple[int, str, float], ...]
+        if index % 2 == 0:
+            inputs = ((20_000, "navigation", 0.1), (25_000, "cmd", 0.1), *manual)
+        else:
+            inputs = (*manual, (40_000, "navigation", 0.1))
+        for delta_us, kind, speed_mps in inputs:
             rows.append(
                 {
                     "kind": kind,
@@ -111,6 +127,9 @@ def priority() -> list[Row]:
             )
         rows.append({"kind": "cliff", "t_us": base_us + 100_000, "active": False})
         rows.append({"kind": "publishers", "t_us": base_us + 500_000, "names": PUBLISHER.copy()})
+    commands = (row for row in rows if row["kind"] == "cmd")
+    for seq, row in enumerate(commands, start=1):
+        row.update(publisher_gid="01" * 16, publication_seq=seq)
     return [*rows, _end(100_000_000)]
 
 

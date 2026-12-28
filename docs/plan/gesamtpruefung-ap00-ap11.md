@@ -6,7 +6,7 @@
 
 ## Ergebnis
 
-**Der nächste sinnvolle Schritt ist eine Korrektur der Nachweise für AP08 am Mac.** Die Steuerungslogik ist lokal geprüft. Zwei Gegenproben zeigen, dass der AP08-Auswerter den Stillstand und den Vorrang im Konfliktfall noch nicht eigenständig nachweist. Die erste spätere Sitzung mit Roboter dient der Bestandsaufnahme und der Standprüfung BA-04 (T-05). Die Fahrversuche J5 bleiben gesondert freizugeben.
+**Nachtrag vom 28.12.2026.** [Schritt 1](bericht-ap08.md#schritt-1) korrigiert die Auswertung der Gegenproben 1 und 2 am Mac. Die Tabelle dokumentiert den ursprünglichen Befund auf `fca5b98`. Die Gegenproben 3 bis 5 bleiben offen. Die erste spätere Sitzung mit Roboter dient der Bestandsaufnahme und der Standprüfung BA-04 (T-05). Die Fahrversuche J5 bleiben gesondert freizugeben.
 
 - **K0 bis K2 und G0** sind dokumentiert abgeschlossen. Das sind 3 von 14 Ausbaupaketen. AP-Nummern bezeichnen Korrekturarbeiten. K3 ist teilweise vorgezogen, K7-V vorbereitet. G1 bis G4, Z1 und Z2 sind offen.
 - **33 von 91 Anforderungen** sind laut L1 1.17 erfüllt, darunter 27 von 70 MUSS. Von den übrigen 43 MUSS ist eine mit Messwert verfehlt, FA-16. Die anderen 42 haben unterschiedliche Umsetzungs- oder Nachweisstände. Die frühere Zahl 41 aus L1 1.15 wurde mit AP03 und AP05 anhand der vorhandenen Belege korrigiert.
@@ -48,7 +48,7 @@ Alle fünf Versuche verwendeten künstliche Eingaben. **PASS ist hier der beobac
 <details>
 <summary>Gegenproben im Repository-Stamm auf dem Mac wiederholen</summary>
 
-Der folgende Block liest die Beispielgeneratoren und verändert nur Daten im Speicher. Bei späteren Korrekturen sollen die neuen Tests die oben beschriebenen Grenzen absichern.
+Der Block bezieht sich auf `fca5b98`. Die heutigen AP08-Beispiele enthalten zusätzliche Messwerte. Für den aktuellen Stand die [Regressionstests](../../tests/test_ap08.py) verwenden.
 
 ```sh
 .venv/bin/python -B - <<'PY'
@@ -127,4 +127,4 @@ Die Testzahlen beziehen sich auf einen Gesamtlauf. Einzeltests und Wiederholunge
 | K2b und K7-V | SHA-256 der historischen CAN-Aufnahme stimmt mit AP06 überein. Das Inventar liefert erwartungsgemäß INCOMPLETE |
 | Dokumentation | `mkdocs build --strict`, lokale Verweise und Git-Diff geprüft. Die nachfolgenden GitHub-Läufe sind am jeweiligen Commit einsehbar |
 
-Die fünf zusätzlichen Gegenproben sind Prüfbeobachtungen außerhalb der regulären Testsuite. Ihre Korrektur und die dafür nötigen Regressionstests stehen im [Arbeitsplan](naechste-schritte.md).
+Die [Prüfung für AP08](bericht-ap08.md#schritt-1) gehört jetzt zur regulären Testsuite. Der [Arbeitsplan](naechste-schritte.md) führt die übrigen Gegenproben 3 bis 5.

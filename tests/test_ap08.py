@@ -85,13 +85,150 @@ def test_supply_drop_is_paired() -> None:
         checks.power_summary(rows[::-1])
 
 
+def test_cliff_only_cannot_prove_standstill() -> None:
+    """Reproduziere Gegenprobe 1 mit 12 000 freien Meldungen ohne Bewegungsmessung."""
+    rows = [row for row in demo.ground() if row["kind"] in {"start", "cliff", "end"}]
+    result = checks.ground(rows)
+    assert result.status == "INCOMPLETE"
+    assert "0 Fehlalarme" in result.detail
+
+
+def test_manual_output_before_navigation_is_insufficient() -> None:
+    """Reproduziere Gegenprobe 2 ohne Spur der Reaktion nach dem Nav2-Eingang."""
+    rows = []
+    for row in demo.priority():
+        offset_us = row["t_us"] % 1_000_000
+        if offset_us == 25_000:
+            continue
+        if offset_us == 20_000:
+            row["t_us"] += 20_000
+        row.pop("publication_seq", None)
+        row.pop("publisher_gid", None)
+        rows.append(row)
+    result = checks.priority(sorted(rows, key=lambda row: row["t_us"]))
+    assert result.status == "INCOMPLETE"
+    assert "100 unbelegt" in result.detail
+
+
+@pytest.mark.parametrize("speed_mps", [0.0, -0.1])
+def test_commands_are_not_measurements(speed_mps: float) -> None:
+    """Trenne bei T-05 eine empfangene Nullvorgabe von einer echten Messung."""
+    rows = [row for row in demo.ground() if row["kind"] != "odom"]
+    rows.insert(2, {"kind": "cmd", "t_us": 1, "velocity_x_mps": speed_mps, "yaw_rate_radps": 0})
+    result = checks.ground(rows)
+    assert result.status == ("INCOMPLETE" if speed_mps == 0 else "FAIL")
+    assert "Befehle 1" in result.detail
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "expected"),
+    [
+        ("velocity_x_mps", -0.001, "FAIL"),
+        ("yaw_rate_radps", 0.001, "FAIL"),
+        ("velocity_x_mps", float("nan"), "INCOMPLETE"),
+        ("yaw_rate_radps", float("inf"), "INCOMPLETE"),
+        ("velocity_x_mps", False, "INCOMPLETE"),
+        ("stamp_ns", 0, "INCOMPLETE"),
+        ("stamp_ns", 1_000_000_000, "INCOMPLETE"),
+    ],
+)
+def test_ground_motion_and_stale_samples(field: str, value: float, expected: str) -> None:
+    """Erkenne auch reine Drehung und wiederholt zugestellte Nullmessungen."""
+    rows = demo.ground()
+    odometry = [row for row in rows if row["kind"] == "odom"]
+    odometry[1][field] = value
+    assert checks.ground(rows).status == expected
+
+
+@pytest.mark.parametrize("kind", ["cliff", "odom"])
+@pytest.mark.parametrize("start_us", [0, 5_000_000, 599_900_000])
+def test_ground_gaps_include_window_edges(kind: str, start_us: int) -> None:
+    """Teste die inklusive Grenze von 100 ms am Anfang, in der Mitte und am Ende."""
+    rows = demo.ground()
+    # Beide Ränder zählen mit. Am Beginn fehlen zwei Werte bis zur Grenzlücke.
+    stop_us = start_us + (100_000 if start_us == 0 else 50_000)
+    rows = [r for r in rows if r["kind"] != kind or not start_us <= r["t_us"] < stop_us]
+    assert checks.ground(rows).status == "PASS"
+    rows = [r for r in rows if r["kind"] != kind or r["t_us"] != stop_us]
+    assert checks.ground(rows).status == "INCOMPLETE"
+
+
+def test_ground_requires_confirmation_without_masking_failures(tmp_path: Path) -> None:
+    """Verlange den Aufbau zusätzlich und bewahre Fehlalarme bei fehlender Odometrie."""
+    rows = demo.ground()
+    demo.write_rows(tmp_path / "ground.jsonl", rows)
+    run = {"ground_surface": "Laborboden", "stationary": False}
+    assert ap08._ground(tmp_path, run).status == "INCOMPLETE"
+    run["stationary"] = True
+    assert ap08._ground(tmp_path, run).status == "PASS"
+    rows = [r for r in rows if r["kind"] != "odom"]
+    rows[1]["active"] = True
+    assert checks.ground(rows).status == "FAIL"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"publication_seq": 99},
+        {"publication_seq": None},
+        {"publication_seq": True},
+        {"publisher_gid": "02" * 16},
+        {"publisher_gid": ""},
+        {"t_us": 1_050_000},
+    ],
+)
+def test_one_missing_suppression_proof_blocks_series(change: checks.Row) -> None:
+    """Erkenne einen einzelnen unbelegten Konflikt trotz 99 vollständiger Fälle."""
+    rows = demo.priority()
+    stop = next(row for row in rows if row["t_us"] == 1_051_000)
+    stop.update(change)
+    result = checks.priority(rows)
+    assert result.status == "INCOMPLETE"
+    assert "99/100" in result.detail
+
+
+def test_late_manual_reply_can_confirm_priority() -> None:
+    """Prüfe eine erst nach beiden Eingängen empfangene Antwort ohne Sendezähler."""
+    rows = demo.priority()
+    manual = next(row for row in rows if row["t_us"] == 1_035_000)
+    manual.pop("publication_seq")
+    manual["t_us"] = 1_045_000
+    rows.sort(key=lambda row: row["t_us"])
+    assert checks.priority(rows).status == "PASS"
+    manual["t_us"] = 1_040_000
+    assert checks.priority(rows).status == "INCOMPLETE"
+
+
+@pytest.mark.parametrize("time_us", [35_000, 1_035_000])
+def test_wrong_source_outweighs_missing_evidence(time_us: int) -> None:
+    """Lasse einen falschen Befehl auch neben einer anderen Lücke durchfallen."""
+    rows = demo.priority()
+    next(r for r in rows if r["t_us"] == time_us)["velocity_x_mps"] = 0.1
+    assert checks.priority(rows).status == "FAIL"
+    next(r for r in rows if r["t_us"] == 3_051_000).pop("publisher_gid")
+    result = checks.priority(rows)
+    assert result.status == "FAIL"
+    assert "1 fehlerhaft, 1 unbelegt" in result.detail
+
+
+def test_publisher_changes_and_ambiguous_time() -> None:
+    """Verlange eindeutige Zeitfolge und Publisher auch zwischen Graphabfragen."""
+    rows = demo.priority()
+    rows[0]["uncertainty_us"] = 1_000
+    assert checks.priority(rows).status == "INCOMPLETE"
+    rows[0]["uncertainty_us"] = 999
+    assert checks.priority(rows).status == "PASS"
+    next(r for r in rows if r["kind"] == "cmd")["publisher_names"] = ["foreign"]
+    assert checks.priority(rows).status == "FAIL"
+
+
 def test_ground_alarm_and_truncation() -> None:
     """Vermeide ein positives Urteil bei Alarm oder zu kurzer Beobachtung."""
     rows = demo.ground()
     assert checks.ground(rows).status == "PASS"
     with pytest.raises(ValueError):
         checks.ground(rows[:-10])
-    rows[10]["active"] = True
+    next(row for row in rows if row["kind"] == "cliff")["active"] = True
     assert checks.ground(rows).status == "FAIL"
 
 
@@ -294,6 +431,8 @@ def test_vehicle_reference(demo_path: Path) -> None:
     ("fault", "k3", "g1"),
     [
         ("cliff", "FAIL", "PASS"),
+        ("missing_standstill", "INCOMPLETE", "PASS"),
+        ("missing_priority", "INCOMPLETE", "PASS"),
         ("can", "PASS", "FAIL"),
         ("origin", "PASS", "INCOMPLETE"),
         ("command", "FAIL", "PASS"),
@@ -307,6 +446,15 @@ def test_separate_assessment(tmp_path: Path, demo_path: Path, fault: str, k3: st
     if fault == "cliff":
         ground = path / "ground.jsonl"
         ground.write_text(ground.read_text().replace('"active": false', '"active": true', 1))
+    elif fault == "missing_standstill":
+        ground = path / "ground.jsonl"
+        samples = [row for row in ap08._rows(ground) if row["kind"] != "odom"]
+        ground.write_text("".join(json.dumps(row) + "\n" for row in samples))
+    elif fault == "missing_priority":
+        priority = path / "priority.jsonl"
+        rows = ap08._rows(priority)
+        next(row for row in rows if row["t_us"] == 1_051_000).pop("publication_seq")
+        priority.write_text("".join(json.dumps(row) + "\n" for row in rows))
     elif fault == "can":
         (path / "A2/stats_after.txt").write_text("rx_over_errors=1\nbus_error=0\n")
     elif fault == "origin":

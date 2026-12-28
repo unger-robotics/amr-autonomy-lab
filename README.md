@@ -179,7 +179,7 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 K0 bis K2 sind abgeschlossen. [L1 1.17](docs/anforderungsliste-L1.md) weist 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS. Die [Korrekturen AP00–AP07](docs/plan/arbeitsplan-korrekturen.md) sind lokal geprüft, der Akkuschutz AP03d bleibt offen. AP08–AP11 sind lokal vorbereitet. Für die Abnahme gelten der [Phasenplan](docs/plan/phasenplan-v2.md) und der [jeweilige Messstand](docs/reference/hardware-software.md).
 
-**Zuerst am Mac** die Belege für Stillstand und Befehlsvorrang in [AP08](validation/AP08/README.md) nachschärfen. Die erste Sitzung mit Roboter umfasst die Bestandsaufnahme und die **Standprüfung BA-04 (T-05)** mit 600 s Bodenkontakt ohne Fahrt. **J5** bezeichnet ausschließlich die separat freizugebenden Fahrversuche unter Jazzy. G1 und die Fahrfreigabe bleiben offen.
+**[AP08, Schritt 1](docs/plan/bericht-ap08.md#schritt-1) ist am Mac geprüft.** Die Auswertung trennt Fehlalarme vom Stillstandsbeleg und prüft den Befehlsvorrang nach beiden Eingängen. [Schritt 2](docs/plan/naechste-schritte.md) steht aus. Die erste Sitzung mit Roboter umfasst die Bestandsaufnahme und die **Standprüfung BA-04 (T-05)** mit 600 s Bodenkontakt ohne Fahrt. **J5** bezeichnet ausschließlich die separat freizugebenden Fahrversuche unter Jazzy. G1 und die Fahrfreigabe bleiben offen.
 
 [AP06](docs/plan/bericht-ap06.md) bestätigt im historischen K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. Für [AP08](docs/plan/bericht-ap08.md) fehlen A1 und A2 auf dem aktuellen Aufbau mit MCP2515 und die vollständige Lastmessung.
 

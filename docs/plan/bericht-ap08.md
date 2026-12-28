@@ -1,10 +1,39 @@
 # AP08 · Lokale Vorbereitung der Fahrzeugmessungen
 
-**Prüfbericht vom 27.12.2026 · Mac · K3 und G1 am Fahrzeug offen · AP09 nicht begonnen**
+**28.12.2026 · AP08 Schritt 1 am Mac abgeschlossen · K3 und G1 am Fahrzeug offen**
 
-[Arbeitsplan 1.9](arbeitsplan-korrekturen.md#ap08) · [Prüfplan](pruefplan-ap08.md) · [Testabläufe](../../validation/AP08/README.md) · [Prüfprotokoll](../../validation/AP08/pruefprotokoll.md) · [Phasenplan 2.11](phasenplan-v2.md#d01)
+[Korrekturauftrag](arbeitsplan-korrekturen.md#ap08) · [Prüfplan](pruefplan-ap08.md) · [Testabläufe](../../validation/AP08/README.md) · [Prüfprotokoll](../../validation/AP08/pruefprotokoll.md) · [Phasenplan 2.11](phasenplan-v2.md#d01)
 
-## Ergebnis und Grenzen
+<a id="schritt-1"></a>
+
+## Schritt 1 · Stillstand und Befehlsvorrang
+
+Am 28.12.2026 wurden auf Basis von `d549c0f` beide [Gegenproben](gesamtpruefung-ap00-ap11.md#gegenproben) zuerst mit dem alten Auswerter reproduziert. Er gab beide Male PASS aus. Nach der Korrektur ergeben beide unvollständigen Spuren INCOMPLETE. [Schritt 2](naechste-schritte.md) wurde nicht begonnen. Fahrzeugsoftware und L1 blieben unverändert.
+
+| Prüfung | Vollständige synthetische Spur | Gegenprobe nach der Korrektur |
+|---|---|---|
+| BA-04 · OP-11 · T-05 | 600 s, 12 000 freie Kantenmeldungen, 12 000 ruhende Odometriewerte, jeweils größte Lücke 50 ms, keine Befehle. Mit bestätigtem Aufbau PASS. | 0 Fehlalarme ohne Odometrie bleiben als Zähler sichtbar, Stand INCOMPLETE. Auch nur Nullbefehle reichen nicht aus. Fehlalarm, Bewegungsvorgabe, Drehung oder Fahrt ergeben FAIL. |
+| SIA-15 · IT-18 | 50 Fälle mit Nav2 zuerst, 50 mit Joystick zuerst. Manuelle Ausgabe nach beiden Eingängen oder belegte Unterdrückung, bei Kante null. 100/100 PASS. | Joystick bei 30 ms, Ausgabe bei 35 ms, Nav2 bei 40 ms, Kante bei 50 ms ohne weiteren Beleg ergibt INCOMPLETE. Eine Lücke unter 100 Fällen verhindert PASS. Eine falsche Quelle ergibt FAIL. |
+
+**Was die Messwerte aussagen.** Die [Radodometrie](../../amr/mcu_firmware/drive_node/src/main.cpp) misst die Radbewegung unabhängig vom Sollwert. Für die Standprüfung setzt die lokale Auswertung Längsgeschwindigkeit und Gierrate exakt null voraus. Sie prüft beide Empfangsspuren bis zu den Fensterrändern und die Quellzeiten der Odometrie auf Lücken über 100 ms. Die beiden Uhren werden getrennt ausgewertet. Schlupf und Verschieben ohne Raddrehung bleiben möglich. Deshalb sind der beobachtete Stillstand und der Untergrund zusätzlich zu bestätigen.
+
+Die [manuelle Führung nach AP02](bericht-ap02.md#d10) kann Nav2 ohne neue Ausgabe unterdrücken. Dann müssen die manuelle Ausgabe und der erste Nullbefehl nach der Kante vom selben Endpunkt stammen und unmittelbar aufeinanderfolgende Sendenummern tragen. Der [Messablauf](../../validation/AP08/README.md) beschreibt die Felder. Diese Beobachtung betrifft den Ausgang. Sie liefert weder einen internen Entscheidungszeitpunkt noch einen lückenlosen ROS-Graphen. Fehlen die Metadaten oder ist die Reihenfolge zeitlich mehrdeutig, bleibt die Unterdrückung unbelegt.
+
+### Lokale Prüfung am 28.12.2026
+
+| Prüflauf | Ergebnis |
+|---|---|
+| [AP08](../../tests/test_ap08.py), Sicherheitsknoten und Totmann | 64 AP08-Fälle, zusammen 335 bestanden. Zwei Fehler in versiegelten Testkopien ließen jeweils nur K3 unvollständig, G1 blieb PASS. |
+| `scripts/ap08.py demo` und `check` | Identische Markdown-Berichte, JSON geprüft. K3 und G1 synthetisch PASS, Freigabe OPEN. |
+| Aufnahme im netzlosen Jazzy-Container auf dem Mac | Getrennte Kurzläufe mit Testsendern. Odometrie mit Quellzeit empfangen. 17 Ausgaben mit derselben Endpunkt-ID und Sendenummern 52 bis 68 beobachtet. |
+| `make check` und `make konventionen` | Alle fünf geänderten Python-Dateien und das Projekt geprüft. 25 Konventionstests bestanden. Beim ersten parallelen Lauf brach Doxygen ab. Der getrennte Lauf bestand. |
+| `make test` und `make test-linux` | 889 Python-Tests auf dem Mac, 19 dort ausgelassene Tests im netzlosen Container bestanden. C17/C23 jeweils 8 und C++17/C++20 jeweils 47 bestanden. Für die lokalen Testsockets war ein Lauf außerhalb der Sandbox erforderlich. |
+
+Die [vier Konventionen](konventionen/) gelten für die geänderten Skripte und Tests. Englische Namen in `snake_case` tragen Einheiten wie `stamp_ns` und `yaw_rate_radps`. Kommentare und Docstrings sind deutsch. C und C++ blieben unverändert.
+
+**Abnahme offen.** Kein Fahrzeugzugriff, kein Flash und keine Fahrt. Der synthetische Lauf liefert keinen neuen L1-Nachweis. Die folgenden Abschnitte dokumentieren die ursprüngliche Vorbereitung.
+
+## Ergebnis und Grenzen vom 27.12.2026
 
 Die Messwerkzeuge sind lokal geprüft. Sie lesen Aufnahmen, prüfen die Vollständigkeit und geben für K3 und G1 getrennte technische Urteile aus. Ein Probelauf mit künstlichen Daten bestand beide Prüfgruppen. Die Freigabe blieb `OPEN`. Ein Lauf ohne Messwerte ergab zweimal `INCOMPLETE` mit Rückgabecode 2. Es gab keinen Zugriff auf den Roboter, keinen Flash, keine Fahrt und keine externe Veröffentlichung.
 
@@ -63,7 +92,7 @@ Geprüft auf `main` ab `334a0e218f43b194612584bec647620fb58fde68` mit den lokale
 
 Der kleinste künstliche Abstand beim Senderwechsel lag bei 150 µs. Die 500-µs-Vergleichsgrenze, 100-ms-Abdeckung der Bodenprobe und Kontrolle der Servorate je Sekunde sind lokale Prüfregeln. Eine SPI-Empfangsfolge allein belegt keine tatsächliche Überlagerung auf dem Bus.
 
-## Schlussprüfung
+## Schlussprüfung vom 27.12.2026
 
 | Ausführung | Ergebnis |
 |---|---|
@@ -81,4 +110,4 @@ Der kleinste künstliche Abstand beim Senderwechsel lag bei 150 µs. Die 500-µs
 - Sicherheitsreaktion im Fahrkern unabhängig vom 80-ms-PWM-Bericht messen. Reale Messmarke, Auflösung und Unsicherheit nachweisen.
 - Signalumfang und Ausfallfrist bestätigen. Quellzyklen und unabhängige Leistung am Fahrzeug zuordnen. 6 000 reale Servoempfänge am zweiten XIAO belegen.
 - A1 und A2 am aktuellen Stand, WLAN, Totmannfälle, IT-18 und Bodenprobe nach den getrennten Freigaben durchführen. Bei Kabelbetrieb den mechanischen Einfluss kennzeichnen.
-- K3 und G1 getrennt prüfen. AP08 ist lokal vorbereitet. K4 bleibt blockiert. AP09 wurde nicht begonnen.
+- K3 und G1 getrennt prüfen. AP08 ist lokal vorbereitet. K4 bleibt blockiert.

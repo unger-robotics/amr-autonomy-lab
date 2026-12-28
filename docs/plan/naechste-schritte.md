@@ -1,6 +1,6 @@
 # Arbeitsplan nach AP00 bis AP11
 
-**28.12.2026 · Jetzt Schritt 1 am Mac. Der Roboter kann ausgeschaltet bleiben.**
+**28.12.2026 · [Schritt 1 am Mac abgeschlossen](bericht-ap08.md#schritt-1) · Schritt 2 noch nicht begonnen · Fahrzeugnachweise offen**
 
 | Frage | Maßgebliche Unterlage |
 |---|---|
@@ -14,22 +14,17 @@
 
 ## Ohne Roboter
 
-### 1 · AP08 gegen unvollständige Spuren absichern · 2–3 Stunden
+### 1 · AP08 · Stillstand und Befehlsvorrang
 
-- [ ] Die [Gegenproben 1 und 2](gesamtpruefung-ap00-ap11.md#gegenproben) in [test_ap08.py](../../tests/test_ap08.py) übernehmen. Zuerst beide fehlerhaften PASS reproduzieren.
-- [ ] [Aufnahme](../../scripts/ap08_record.py), [Auswertung](../../scripts/ap08_checks.py) und [Protokoll](../../validation/AP08/pruefprotokoll.md) gemeinsam korrigieren.
+- [x] Beide falschen PASS aus den [Gegenproben 1 und 2](gesamtpruefung-ap00-ap11.md#gegenproben) reproduziert und mit [Regressionstests](../../tests/test_ap08.py) abgesichert.
+- [x] [Aufnahme](../../scripts/ap08_record.py), [Auswertung](../../scripts/ap08_checks.py), [Testdaten](../../scripts/ap08_demo.py) und [Protokoll](../../validation/AP08/pruefprotokoll.md) abgeglichen.
 
-| Prüfziel | Negativtest | Erwartetes Urteil für die Korrektur |
-|---|---|---|
-| OP-11 → BA-04 → T-05 | Keine Kantenmeldung mit Wert `true`, aber kein unabhängiger Stillstandsbeleg | Fehlalarmzahl separat ausweisen. Standprüfung INCOMPLETE bei fehlendem Beleg, FAIL bei beobachteter Bewegung oder Fehlalarm. |
-| SIA-15 → K3 → IT-18 | Beide Eingangsreihenfolgen prüfen. Eine Ausgabe vor dem zweiten Eingang beweist noch keinen Vorrang. | Nach dem Konflikt die Entscheidung oder die [beabsichtigte Unterdrückung](bericht-ap02.md#d10) im vollständigen Beobachtungsfenster belegen. Lücke ergibt INCOMPLETE, falsche Quelle FAIL. |
+| Prüfziel | Ergebnis am Mac |
+|---|---|
+| OP-11 → BA-04 → T-05 | 0 Fehlalarme ohne Stillstandsbeleg ergeben INCOMPLETE. Bewegung, Bewegungsvorgabe oder Fehlalarm ergeben FAIL. |
+| SIA-15 → K3 → IT-18 | Beide Eingangsreihenfolgen geprüft. Ein einziger unbelegter oder falscher Vorrangfall unter 100 verhindert PASS. |
 
-**Fertig**, wenn beide vollständigen Positivfälle bestehen, ein einzelner Fehler unter 100 Konflikten das Bestehen verhindert und die bisherigen Tests grün bleiben. Die vier [Konventionen](konventionen/) prüfen, [AP08-Bericht](bericht-ap08.md) ergänzen und die Korrektur separat committen.
-
-```sh
-.venv/bin/python -Bm pytest -q tests/test_ap08.py tests/test_cliff_safety_node.py tests/test_dashboard_deadman.py
-make check konventionen SRC=scripts/ap08_checks.py
-```
+Die [Prüfergebnisse und Grenzen](bericht-ap08.md#schritt-1) gelten für die Messwerkzeuge. K3, G1 und die Freigabe am Fahrzeug bleiben offen.
 
 ### 2 · Messbarkeit und Versionsstand klären · 1–2 Stunden
 

@@ -30,11 +30,13 @@ Beschreibung von Testablaeufen, Validierungsskripten und Nachweisen.
 | AP00–AP03 | Programmierregeln, Totmann der steuernden Sitzung, manuelle Führung und Stoppfristen lokal geprüft | Tatsächliche Sperrentscheidung, Wirkung an beiden Motoren und Stillstand separat belegen. OP-13 betrifft den Akku. |
 | AP04–AP05 | Navigation, Andocken und Befehlslatenz mit [L1](anforderungsliste-L1.md) abgeglichen | IT-07 verfehlt die Einzelgrenze in Fahrt 9. Die zehn Andockerfolge reichen für FA-16 nicht aus. |
 | AP06–AP07 | CAN-Belegung je Sollzyklus, Signalvergleich und passive Diagnose | Die historische Messung K2b betrifft das Profil A1 mit 4.3.0/3.3.0. |
-| AP08–AP11 | Vier Werkzeuge mit künstlichen Eingaben geprüft | Fünf Gegenproben zeigen Grenzen bei Stillstand, Vorrang, Zeitbezug und der Zuordnung unabhängiger Messungen. |
+| AP08–AP11 | Vier Werkzeuge mit künstlichen Eingaben geprüft | Zwei Gegenproben für AP08 sind lokal abgesichert. Drei weitere zu Zeitbezug und Zuordnung der Messungen bleiben offen. |
 
 **Standprüfung BA-04 (T-05)** bedeutet 600 Sekunden mit Bodenkontakt ohne Fahrt. Der Stillstand ist zusätzlich zur Zahl der Kantenmeldungen zu belegen. **J5** bezeichnet ausschließlich die gesondert freizugebenden Fahrversuche unter Jazzy. Bei den [Referenzaufnahmen K7-V](ros2/referenz-bags.md) steht der Roboter in den Szenen a und c. Nur Szene b umfasst eine Fahrt.
 
 ## AP08
+
+**[Schritt 1 am Mac](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/bericht-ap08.md#schritt-1)** ist mit Testdaten geprüft. Bei T-05 erfasst die Auswertung Fehlalarme, Befehle und Radodometrie getrennt. Bei IT-18 muss in allen 100 Fällen nach beiden Eingängen der manuelle Vorrang belegt sein. Eine frühe manuelle Ausgabe allein lässt den Fall offen. K3 und G1 sind am Fahrzeug noch zu prüfen.
 
 Der [verbaute Aufbau](reference/hardware-software.md) bestimmt die Messpunkte. Für K3 werden Kantenwechsel, Sperrentscheidung, Sensorpfad, Busdiagnose und Befehlsvorrang getrennt geprüft. G1 umfasst zwei 600-s-CAN-Aufnahmen mit dem MCP2515 und die Bedienung unter gleichzeitiger Last. Die letzte dokumentierte Firmwarekombination ist 4.3.0/3.4.1. Die frühere Messung K2b gehört zu 4.3.0/3.3.0.
 

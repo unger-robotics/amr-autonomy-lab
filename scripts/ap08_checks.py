@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 DURATION_US = 600_000_000
+MAX_GAP_US = 100_000  # Lokale Abdeckungsregel für die beiden 20-Hz-Spuren in T-05.
 SERVO_COUNT = 6000
 PUBLISHER = ["cliff_safety_node"]
 Row = dict[str, Any]
@@ -137,22 +138,73 @@ def power_summary(rows: list[Row]) -> str:
     )
 
 
+def _motion(rows: list[Row]) -> Finding:
+    """Prüfe die Radodometrie über das ganze Standfenster.
+
+    Args:
+        rows: Messungen der Längsgeschwindigkeit und Gierrate aus /odom.
+
+    Returns:
+        FAIL bei Bewegung, INCOMPLETE bei fehlender oder veralteter Messung.
+    """
+    if not rows:
+        return Finding("INCOMPLETE", "keine Odometrie")
+    try:
+        if any(_twist(row) != (0, 0) for row in rows):
+            return verdict(False, "Bewegung in /odom")
+        stamps_ns = [integer(row["stamp_ns"]) for row in rows]
+        gap_us = _gap_us([row["t_us"] for row in rows], DURATION_US)
+        # Empfangszeiten allein würden wiederholt zugestellte alte Nullen akzeptieren.
+        require(
+            stamps_ns[0] > 0
+            and all(
+                0 < second - first <= MAX_GAP_US * 1000
+                for first, second in zip(stamps_ns, stamps_ns[1:], strict=False)
+            ),
+            "fehlende, wiederholte oder lückenhafte Odometrie-Zeitmarken",
+        )
+    except (ValueError, KeyError) as error:
+        return Finding("INCOMPLETE", f"Odometrie unbrauchbar ({error})")
+    status = "PASS" if gap_us <= MAX_GAP_US else "INCOMPLETE"
+    return Finding(status, f"{len(rows)} Odometriewerte null, größte Lücke {gap_us} µs")
+
+
 def ground(rows: list[Row]) -> Finding:
-    """Prüfe BA-04 über zehn Minuten mit dokumentiertem Stillstand und Bodenkontakt."""
+    """Trenne bei T-05 Fehlalarme, Sollwerte und gemessene Bewegung.
+
+    Args:
+        rows: Passive Aufnahme mit Bodenkontakt, relativ zum gemeinsamen Start.
+
+    Returns:
+        Gemeinsames Urteil mit getrennten Befunden über die ersten 600 Sekunden.
+
+    Raises:
+        ValueError: Bei falschem Aufbau, Abbruch oder unlesbaren Messwerten.
+    """
     end_us, data = _capture(rows)
     require(
         end_us >= DURATION_US and rows[0]["condition"] == "ground", "Keine 600 s mit Bodenkontakt"
     )
-    samples = [row for row in data if row["kind"] == "cliff" and row["t_us"] < DURATION_US]
+    window = [row for row in data if row["t_us"] < DURATION_US]
+    samples = [row for row in window if row["kind"] == "cliff"]
     require(all(type(row["active"]) is bool for row in samples), "Ungültiger Kantenzustand")
-    gap_us = _gap_us([row["t_us"] for row in samples], DURATION_US)
     alarms = sum(row["active"] for row in samples)
-    if any(_twist(row) != (0, 0) for row in data if row["kind"] == "cmd"):
-        return verdict(False, "Fahrtvorgabe während der Standprobe")
-    if alarms:
-        return verdict(False, f"{alarms} positive Meldungen bei Bodenkontakt")
-    require(gap_us <= 100_000, f"Unbeobachtete Zeitspanne von {gap_us} µs")
-    return verdict(True, f"0 Fehlalarme bei {len(samples)} Meldungen, größte Lücke {gap_us} µs")
+    gap_us = _gap_us([row["t_us"] for row in samples], DURATION_US)
+    commands = [_twist(row) for row in window if row["kind"] == "cmd"]
+    moving = sum(command != (0, 0) for command in commands)
+    motion = _motion([row for row in window if row["kind"] == "odom"])
+    status = combine(
+        [
+            "FAIL" if alarms or moving else "PASS",
+            "PASS" if gap_us <= MAX_GAP_US else "INCOMPLETE",
+            motion.status,
+        ]
+    )
+    return Finding(
+        status,
+        f"{alarms} Fehlalarme bei {len(samples)} Meldungen, größte Lücke {gap_us} µs. "
+        f"Befehle {len(commands)}, davon {moving} Bewegungsvorgaben. {motion.detail}.",
+    )
 
 
 def _twist(row: Row) -> tuple[float, float]:
@@ -241,26 +293,84 @@ def _source(rows: list[Row], kind: str) -> Row:
     return values[-1]
 
 
-def _conflict(before: list[Row], during: list[Row]) -> bool:
-    """Werte eine vollständige Kantenphase mit Gegenproben vor und nach dem Stopp aus."""
+def _continuous_output(last_manual: Row, first_stop: Row) -> bool:
+    """Belege das Ausbleiben einer Ausgabe nach Nav2 über benachbarte Publikationen.
+
+    Args:
+        last_manual: Letzte beobachtete manuelle Ausgabe vor der Nav2-Vorgabe.
+        first_stop: Erster Nullbefehl nach der Kante.
+
+    Returns:
+        True bei derselben beobachteten Publisher-ID und lückenloser Sequenz.
+    """
+    gid = last_manual.get("publisher_gid")
+    previous = last_manual.get("publication_seq")
+    following = first_stop.get("publication_seq")
+    return (
+        isinstance(gid, str)
+        and len(gid) == 32
+        and all(digit in "0123456789abcdef" for digit in gid)
+        and gid != "0" * 32
+        and gid == first_stop.get("publisher_gid")
+        and type(previous) is int
+        and type(following) is int
+        and previous > 0
+        and following == previous + 1
+    )
+
+
+def _conflict(before: list[Row], during: list[Row], uncertainty_us: int) -> str:
+    """Prüfe IT-18 vom manuellen Eingriff bis zur Sperre gemäß AP02.
+
+    Args:
+        before: Freie Phase unmittelbar vor der Kante.
+        during: Gesperrte Phase bis zur Rückkehr auf freie Fläche.
+        uncertainty_us: Unsicherheit einer Zeitdifferenz in Mikrosekunden.
+
+    Returns:
+        PASS bei wirksamer Handführung oder belegter Nav2-Unterdrückung und Stopp.
+    """
     manual = _source(before, "joystick")
     nav = _source(before, "navigation")
+    edge_us = during[0]["t_us"]
     require(
-        _twist(manual) != _twist(nav)
-        and during[0]["t_us"] - min(manual["t_us"], nav["t_us"]) <= 500_000,
+        _twist(manual) != _twist(nav) and edge_us - min(manual["t_us"], nav["t_us"]) <= 500_000,
         "Kein frischer Konflikt zwischen Joystick und Nav2",
     )
-    selected = [
-        _twist(row) for row in before if row["kind"] == "cmd" and row["t_us"] > manual["t_us"]
-    ]
-    require(bool(selected), "Vorlauf ohne Reaktion auf den Joystick")
-    stopped = [_twist(row) for row in during if row["kind"] == "cmd"]
-    require(bool(stopped), "Ausgang während der Kantenphase unbeobachtet")
+    last: Row | None = None
+    current: Row | None = None
+    for row in before:
+        if row["kind"] == "joystick":
+            current = row
+            last = None
+        elif row["kind"] == "cmd" and current is not None:
+            if row["t_us"] - current["t_us"] <= uncertainty_us:
+                return "INCOMPLETE"
+            if _twist(row) != _twist(current):
+                return "FAIL"
+            last = row
+    stopped = [row for row in during if row["kind"] == "cmd"]
+    if any(_twist(row) != (0, 0) for row in stopped):
+        return "FAIL"
+
     for kind in ("joystick", "navigation"):
         _source(during, kind)
-    return all(value == _twist(manual) for value in selected) and all(
-        value == (0, 0) for value in stopped
-    )
+    if last is None or not stopped:
+        return "INCOMPLETE"
+    if (
+        min(
+            last["t_us"] - manual["t_us"],
+            edge_us - max(last["t_us"], nav["t_us"]),
+            stopped[0]["t_us"] - edge_us,
+            abs(last["t_us"] - nav["t_us"]),
+        )
+        <= uncertainty_us
+    ):
+        return "INCOMPLETE"
+    # AP02 quittiert einen unterdrückten Nav2-Befehl nicht mit einem neuen Twist.
+    if last["t_us"] > nav["t_us"] or _continuous_output(last, stopped[0]):
+        return "PASS"
+    return "INCOMPLETE"
 
 
 def priority(rows: list[Row]) -> Finding:
@@ -270,7 +380,7 @@ def priority(rows: list[Row]) -> Finding:
         rows: Zeitlich geordnete Kantenwechsel, Vorgaben, Ausgaben und Graphabfragen.
 
     Returns:
-        Zahl der korrekten Vorrangfälle bei eindeutigem Publisher.
+        Zahl der bestandenen, fehlerhaften und unbelegten Vorrangfälle.
 
     Raises:
         ValueError: Bei unvollständiger Abdeckung oder fehlender Gegenprobe.
@@ -282,7 +392,9 @@ def priority(rows: list[Row]) -> Finding:
         bool(graph) and _gap_us([r["t_us"] for r in graph], end_us) <= 1_000_000,
         "Graphabfrage fehlt oder ist lückenhaft",
     )
-    if any(row["names"] != PUBLISHER for row in graph):
+    if any(row["names"] != PUBLISHER for row in graph) or any(
+        row["publisher_names"] != PUBLISHER for row in data if "publisher_names" in row
+    ):
         return verdict(False, "Abweichende Publisher auf /cmd_vel")
     edges = [i for i, row in enumerate(data) if row["kind"] == "cliff"]
     require(bool(edges) and data[edges[0]]["active"] is False, "Freie Fläche vor Versuch fehlt")
@@ -296,12 +408,19 @@ def priority(rows: list[Row]) -> Finding:
             active = state
     require(len(transitions) == 200, "100 abgeschlossene Kantenwechsel erforderlich")
     previous = edges[0]
-    passed = 0
+    states: list[str] = []
+    uncertainty_us = integer(rows[0]["uncertainty_us"])
     for start, stop in zip(transitions[::2], transitions[1::2], strict=True):
-        passed += _conflict(data[previous:start], data[start:stop])
+        try:
+            state = _conflict(data[previous:start], data[start:stop], uncertainty_us)
+        except (ValueError, KeyError):
+            state = "INCOMPLETE"
+        states.append(state)
         previous = stop
-    return verdict(
-        passed == 100, f"{passed}/100 mit einziger Sicherheitsquelle und korrektem Vorrang"
+    return Finding(
+        combine(states),
+        f"{states.count('PASS')}/100 Vorrangfälle bestanden, "
+        f"{states.count('FAIL')} fehlerhaft, {states.count('INCOMPLETE')} unbelegt",
     )
 
 

@@ -405,12 +405,23 @@ def _separate(path: Path) -> Finding:
 
 
 def _ground(path: Path, run: Row) -> Finding:
-    """Verlange die dokumentierte Bodenprobe im Stand."""
-    require(
-        run["stationary"] is True and bool(run["ground_surface"].strip()),
-        "Stand oder Untergrund fehlt",
+    """Ergänze die Messwerte um die unabhängige Bestätigung des Aufbaus.
+
+    Args:
+        path: Versiegelter Laufordner mit der Standaufnahme.
+        run: Laufblatt mit Untergrund und Bestätigung der Standprüfung.
+
+    Returns:
+        T-05 mit Vorrang eines gemessenen Fehlers vor fehlenden Angaben.
+    """
+    result = checks.ground(_rows(path / "ground.jsonl"))
+    surface = run.get("ground_surface")
+    if run.get("stationary") is True and isinstance(surface, str) and surface.strip():
+        return result
+    return Finding(
+        checks.combine([result.status, "INCOMPLETE"]),
+        f"{result.detail} Bestätigung von Stand oder Untergrund fehlt.",
     )
-    return checks.ground(_rows(path / "ground.jsonl"))
 
 
 def _control_window(path: Path, run: Row) -> Finding:

@@ -13,7 +13,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import TextIO
 
-from ap08_checks import Row, integer, require
+from ap08_checks import PUBLISHER, Row, integer, require
 
 
 def read_rows(stream: Iterable[str]) -> Iterable[Row]:
@@ -88,10 +88,38 @@ def record(
     require(complete, "Beobachtung vorzeitig beendet")
 
 
+def _publication(publishers: list[object], info: Row) -> Row:
+    """Ordne den optionalen ROS-Sendezähler einem eindeutigen Graphbefund zu.
+
+    Args:
+        publishers: Sichtbare Endpunkte von /cmd_vel beim Empfang der Ausgabe.
+        info: Vom ROS-Treiber gelieferte Nachrichtenmetadaten.
+
+    Returns:
+        Die beobachteten Namen und bei eindeutiger Quelle deren ID und Sequenz.
+    """
+    names = [getattr(item, "node_name", "") for item in publishers]
+    if names != PUBLISHER:
+        return {"publisher_names": names}
+    return {
+        "publisher_names": names,
+        "publisher_gid": bytes(getattr(publishers[0], "endpoint_gid", ())).hex(),
+        "publication_seq": info.get("publication_sequence_number"),
+    }
+
+
 def _ros(stream: TextIO, condition: str, duration_us: int, uncertainty_us: int) -> None:
-    """Beobachte Empfang, Publisher und passive Diagnose ohne Steuereingriff."""
+    """Beobachte Empfang, Publisher und passive Diagnose ohne Steuereingriff.
+
+    Args:
+        stream: Neue JSONL-Datei für genau einen Lauf.
+        condition: Ausgewählte Versuchsart.
+        duration_us: Messdauer nach der Knotensuche in Mikrosekunden.
+        uncertainty_us: Unsicherheit einer Zeitdifferenz in Mikrosekunden.
+    """
     import rclpy
     from geometry_msgs.msg import Twist
+    from nav_msgs.msg import Odometry
     from rclpy.node import Node
     from rclpy.qos import qos_profile_sensor_data
     from sensor_msgs.msg import BatteryState
@@ -106,12 +134,48 @@ def _ros(stream: TextIO, condition: str, duration_us: int, uncertainty_us: int) 
         if writer is not None:
             writer(row)
 
-    def callback(label: str) -> Callable[[Twist], None]:
-        """Binde jede Twist-Quelle fest an ihren Namen."""
+    def odometry(msg: Odometry) -> None:
+        """Erfasse beide gemessenen Geschwindigkeiten unabhängig von /cmd_vel.
 
-        def receive(msg: Twist) -> None:
-            """Übernehme beide Komponenten aus derselben Nachricht."""
-            emit({"kind": label, "velocity_x_mps": msg.linear.x, "yaw_rate_radps": msg.angular.z})
+        Args:
+            msg: Radodometrie mit Zeitmarke des Fahrkerns.
+        """
+        stamp = msg.header.stamp
+        emit(
+            {
+                "kind": "odom",
+                "stamp_ns": stamp.sec * 1_000_000_000 + stamp.nanosec,
+                "velocity_x_mps": msg.twist.twist.linear.x,
+                "yaw_rate_radps": msg.twist.twist.angular.z,
+            }
+        )
+
+    def callback(label: str) -> Callable[[Twist, Row], None]:
+        """Binde jede Twist-Quelle fest an ihren Namen.
+
+        Args:
+            label: Rolle der Vorgabe oder Ausgabe in der Aufzeichnung.
+
+        Returns:
+            Passiver Empfänger für eine ROS-Nachricht und ihre Metadaten.
+        """
+
+        def receive(msg: Twist, info: Row) -> None:
+            """Identifiziere bei IT-18 den einzigen sichtbaren Ausgang.
+
+            Args:
+                msg: Beide Komponenten derselben Vorgabe.
+                info: ROS-Metadaten mit optionaler Sequenz des Senders.
+            """
+            row: Row = {
+                "kind": label,
+                "velocity_x_mps": msg.linear.x,
+                "yaw_rate_radps": msg.angular.z,
+            }
+            if label == "cmd" and condition == "priority":
+                row.update(_publication(node.get_publishers_info_by_topic("/cmd_vel"), info))
+
+            emit(row)
 
         return receive
 
@@ -151,6 +215,8 @@ def _ros(stream: TextIO, condition: str, duration_us: int, uncertainty_us: int) 
                 qos_profile_sensor_data,
             )
             node.create_subscription(Twist, "/cmd_vel", callback("cmd"), qos_profile_sensor_data)
+        if condition == "ground":
+            node.create_subscription(Odometry, "/odom", odometry, qos_profile_sensor_data)
         if condition == "priority":
             for topic, kind in (("/dashboard_cmd_vel", "joystick"), ("/nav_cmd_vel", "navigation")):
                 node.create_subscription(Twist, topic, callback(kind), qos_profile_sensor_data)

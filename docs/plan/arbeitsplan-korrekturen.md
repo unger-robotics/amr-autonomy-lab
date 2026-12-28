@@ -20,7 +20,7 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 | ☑ [AP05](#ap05) | P1 | L1, Paketmatrix, Gates, Projektgrenze, B5/B8 | AP00, Ergebnisse AP01–04 einarbeiten | [Abgleich lokal bestanden](bericht-ap05.md) mit [Prüfplan](pruefplan-ap05.md). Fahrzeugnachweise bleiben offen. |
 | ☑ [AP06](#ap06) | P1 | DBC, IT-08 und T-10, B3/B8 | AP00, gültiger Sendeplan | [Lokale Prüfung bestanden](bericht-ap06.md), [118 Signale abgeglichen](can-signale-ap06.md). SA-10 teilweise umgesetzt. |
 | ☑ [AP07](#ap07) | P1 | IT-10 und Diagnose, B6 | AP03a–c, AP06 und vereinbarte Signaldefinitionen | [Auswertung und Diagnose lokal geprüft](bericht-ap07.md). Fahrzeugmessung offen. |
-| ☐ [AP08](#ap08) | P1 | K3 und G1 belegen, B1–B8 | AP01–07 im benötigten Umfang, K3 wieder aufgenommen | [Messwerkzeuge lokal geprüft](bericht-ap08.md). K3 und G1 am Fahrzeug getrennt offen. |
+| ☐ [AP08](#ap08) | P1 | K3 und G1 belegen, B1–B8 | AP01–07 im benötigten Umfang, K3 wieder aufgenommen | [Schritt 1 am Mac geprüft](bericht-ap08.md#schritt-1). K3 und G1 am Fahrzeug getrennt offen. |
 | ☐ [AP09](#ap09) | P2 | K4 und G2, B3/B5–B7 | K3 abgeschlossen, G1 bestanden und IT-18 belegt | [Auswertung lokal geprüft](bericht-ap09.md). CAN-Schattenpfad und fehlende Motorwirkung am Fahrzeug offen. |
 | ☐ [AP10](#ap10) | P2 | K5, G3 und K6, B2/B4/B5/B7/B8 | G2, getrennte Freigaben je Stufe | [Prüfmodell und Auswertung lokal geprüft](bericht-ap10.md). K5, G3, K6 und Z1 am Fahrzeug offen. |
 | ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | [Prüfwerkzeuge lokal geprüft](bericht-ap11.md). Referenzszenen, G4, reale Fusion und Z2 offen. |
@@ -228,9 +228,9 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 
 | Nachweis | Abnahmekriterium |
 |---|---|
-| Standprüfung BA-04 (T-05), OP-11 und getrennt T-07 | Aufbau und Untergrund festgehalten. Bei Bodenkontakt im Stand 0 Fehlalarme in 10 min, definierter Zustandswechsel ohne Kontakt. Von `/cliff` bis zum Nullbefehl auf `/cmd_vel` < 50 ms. Bremsweg separat nach Fahrfreigabe. |
+| Standprüfung BA-04 (T-05), OP-11 und getrennt T-07 | Aufbau und Untergrund festgehalten. Bei Bodenkontakt 0 Fehlalarme in 10 min und Stillstand unabhängig belegt. Definierter Zustandswechsel ohne Kontakt. Von `/cliff` bis zum Nullbefehl auf `/cmd_vel` < 50 ms. Bremsweg separat nach Fahrfreigabe. |
 | IT-08, SIA-03 | Vom Ende des ersten positiven CAN-Frames `0x120` bis zur Sperrentscheidung im Fahrkern unter 20 ms ohne ROS-Beteiligung. Sensor bis Sendung und Motorreaktion getrennt ausweisen. |
-| K3, IT-10 und IT-18 | AP07 für den Sensorpfad und AP02 auf dem integrierten System bestanden. Einziger Publisher und 100/100 Vorrangfälle belegt. Keine wirksamen CAN-Fahrbefehle in K3. |
+| K3, IT-10 und IT-18 | AP07 für den Sensorpfad und AP02 auf dem integrierten System bestanden. Einziger Publisher und 100/100 Vorrangfälle nach beiden Eingängen belegt. Keine wirksamen CAN-Fahrbefehle in K3. |
 | G1, T-10 und P-CAN2 | A1 ohne und A2 mit Objekterkennung jeweils 600 s. Je periodischer ID < 0,1 % Verlust. Zuwachs von `rx_over_errors` und `bus_error` jeweils null. NFA-19 je 120-s-Fenster separat ausweisen. Ungünstige Taktüberlagerung der Sender einbeziehen. |
 | G1, BA-05, IT-09 und NFA-21 | Objekterkennung, MJPEG mit Overlay, Gemini und Bedienung gleichzeitig nachgewiesen. Befehlslatenz < 300 ms, Heartbeat ≥ 5 Hz ohne Lücke > 500 ms, Totmannreaktion < 500 ms in separaten Ausfallfällen. Servoempfang am Steuergerät mit 10 Hz über 600 s und 6 000 zugeordneten Sollwerten nachweisen. |
 
