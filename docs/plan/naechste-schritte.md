@@ -58,7 +58,7 @@ make test
 
 ### 4 · Bestandsaufnahme und Standprüfung BA-04
 
-**28.12.2026 · teilweise erledigt.** [Bestand und aufgebockte Vorprobe](bericht-ap08.md#schritt-4) sind dokumentiert. Der Kartenwechsel ergab `false → true → false`. Vor dem Bodenlauf die Lücken in beiden Messkanälen untersuchen und die Datenabdeckung in einer kurzen Kontrollaufnahme prüfen. Für den Bodenlauf eine neue Kennung und `ground` verwenden. Das Fahrzeug blieb aufgebockt. Schritt 5 hat nicht begonnen.
+**28.12.2026 · teilweise erledigt.** [Bestand und aufgebockte Vorprobe](bericht-ap08.md#schritt-4) sind dokumentiert. Der Kartenwechsel ergab `false → true → false`. Die [Offline-Diagnose](bericht-ap08.md#zeitluecken) belegt zwei fehlende Odometriewerte in A. Auch mit einem Beobachter bleiben Pausen über 100 ms. Als Nächstes bei gesonderter Freigabe kurz im Stand den Eingang in der Middleware mit dem Callback vergleichen und die Agentenprotokolle prüfen. Bei ungeklärten Lücken den Bodenlauf zurückstellen. Für den Bodenlauf eine neue Kennung und `ground` verwenden. Das Fahrzeug blieb aufgebockt. Schritt 5 hat nicht begonnen.
 
 | Reihenfolge | Handlung | Abschluss oder Abbruch |
 |---|---|---|

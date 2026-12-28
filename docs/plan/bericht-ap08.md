@@ -57,7 +57,7 @@ In C gab es auch zwischen zwei positiven Kantenmeldungen eine Lücke von 117,955
 
 **Datenabdeckung.** Alle empfangenen Geschwindigkeiten und Gierraten waren null. Kein Beobachter erfasste eine Nachricht auf `/cmd_vel`. Für die Standprüfung zählt jede Lücke über 100 ms. Bei `/odom` werden auch die Zeitstempel des Fahrkerns geprüft. Die Lücken im Empfang und in der Quellzeit sind verschiedene Befunde. Im Fenster B lagen beispielsweise zwischen zwei empfangenen Werten 155,931 ms, zwischen ihren Quellstempeln nur 54,995 ms. Die Ursache bleibt offen.
 
-Die größte Empfangslücke in A fiel in die kurze Überlappung mit B. Auch außerhalb der Überlappung gibt es Lücken. Vor dem Bodenlauf mit genau einem Beobachter je Kanal die Zeitabstände auf beiden Seiten vergleichen. Bereits in C mit einem einzigen Beobachter überschreiten beide Kanäle die Grenze. Die 100-ms-Regel bleibt unverändert.
+Die [Offline-Diagnose](#zeitluecken) trennt fehlende Zwischenwerte in A von den kurzen Folgeabständen in allen drei Fenstern.
 
 ### Nachvollziehbarkeit und Grenzen
 
@@ -68,6 +68,62 @@ Die größte Empfangslücke in A fiel in die kurze Überlappung mit B. Auch auß
 - Die Rückverfolgung und 382 gezielte Tests bestanden. `mkdocs build --strict` erzeugte die Dokumentation. Der Messcontainer wurde entfernt, der Pi blieb auf `86cebc8`. Die DBC blieb unverändert.
 - SHA-256 von `switch.jsonl` für den späteren Vergleich mit dem privaten Original ist `f2c5bdee9675a15be642462b78074d029c88845998678c0cec846f6a8c1493d6`. Die zugehörige Datei `switch_battery.jsonl` hat `2bc5c47ae5ffb5232996a84d26b7321dea3f82773b682a1056ea3f5f7e57472a`.
 - **Rest von Schritt 4.** Nach Klärung der Zeitlücken einen gesondert freigegebenen 600-s-Lauf mit Bodenkontakt, Sichtbeobachtung und null Fehlalarmen durchführen. Sensorhöhe und Untergrund festhalten. Für eine Aussage zum Spannungsabfall gleichzeitig an beiden Kabelenden messen. Kein Übergang zu Schritt 5.
+
+<a id="zeitluecken"></a>
+
+### Zeitlücken über 100 ms · Offline-Diagnose vom 28.12.2026
+
+**Ergebnis für BA-04.** Bei der längsten Pause fehlen in A zwei Odometriewerte, die B empfangen hat. Die übrigen 151 langen Empfangsabstände von `/odom` zeigen ein anderes Muster. Auf jede Pause folgt schon nach 15,898 bis 22,641 ms der nächste Wert. Auch C mit nur einem Beobachter ist betroffen. Die Aufnahmen reichen nicht für einen lückenlosen Stillstandsbeleg. Die 100-ms-Grenze bleibt bestehen.
+
+#### Wo die Zeit gemessen wurde
+
+Die [Auswertung](../../scripts/ap08_gaps.py) liest die unveränderten Standaufnahmen. `t_us` misst am Pi die Zeit bis zur Verarbeitung im ROS-Callback, vor dem Schreiben der Zeile. Der frühere Eingang beim ROS-Transport ist unbekannt. Der [Fahrkern](https://github.com/unger-robotics/amr-autonomy-lab/blob/3502628e361ce680e6d7ad0fb03ee28cba1316a5/amr/mcu_firmware/drive_node/src/main.cpp#L432-L466) setzt `stamp_ns` beim Erstellen der Odometrienachricht vor `rcl_publish`. Der Zeitpunkt der Encoderabtastung bleibt offen. Der [Sensorknoten](https://github.com/unger-robotics/amr-autonomy-lab/blob/3d31ac41c6e3d7d2cf4b3b2b7373f6c3c0deb3a5/amr/mcu_firmware/sensor_node/src/main.cpp#L445-L458) sendet `/cliff` als Wahrheitswert ohne Quellzeit und Sequenznummer.
+
+Je Kanal zählen nur Abstände **über** 100 ms. Beim Empfang zählen auch die Fensterränder. Dort gab es in A bis C keine Überschreitung. Für die Quellzeit zählen nur Paare empfangener Nachrichten. Verglichen werden Zeitdifferenzen innerhalb jeder Uhr. Eine absolute Laufzeit zwischen Fahrkern und Pi ist daraus nicht bestimmbar.
+
+| Fenster | `/cliff` mit `/odom` dazwischen | Beide Kanäle länger als 100 ms still (Maximum) | Lange `/odom`-Abstände am Pi | Quellabstand > 100 ms im selben Paar | Im direkt folgenden Paar |
+|---|---:|---:|---:|---:|---:|
+| A | 3 von 4 | 2 (314,765 ms) | 58 | 1 | 52 |
+| B | 7 von 7 | 1 (130,777 ms) | 39 | 0 | 35 |
+| C | 12 von 12 | 4 (152,200 ms) | 55 | 0 | 49 |
+| **Summe je Fenster** | **22 von 23** | **7** | **152** | **1** | **136** |
+
+Die Summen zählen Beobachtungen. Wegen der Überlappung von A und B lassen sie sich nicht als Zahl unabhängiger Ausfälle lesen. Der separate Empfangstest über 5 s enthält zwei weitere lange `/odom`-Abstände und keine lange `/cliff`-Pause. Die erste leere Aufnahme erlaubt keine Auswertung.
+
+#### Warum die längste Pause in A auffällt
+
+A und B haben in 1,291 s auf derselben monotonen Pi-Uhr 23 exakt gleiche Quellstempel. Zwei davon begrenzen die 359,440 ms lange Pause in A. In B liegen **zwei weitere Quellstempel dazwischen**.
+
+| Empfang relativ zum ersten gemeinsamen Wert des Ausschnitts, je Beobachter | Anfang | Zwischenwert 1 | Zwischenwert 2 | Ende |
+|---|---:|---:|---:|---:|
+| Quellzeit in ms | 0 | 52,999 | 101,017 | 153,998 |
+| A in ms | 0 | fehlt | fehlt | 359,440 |
+| B in ms | 0 | 52,969 | 100,997 | 154,084 |
+
+Der längste der drei Empfangsabstände in B beträgt 53,087 ms. A braucht für dieselben Endpunkte 205,356 ms länger. Auch die 153,998 ms zwischen den in A sichtbaren Quellstempeln belegen hier keine Sendepause. B empfing während der längsten `/cliff`-Lücke von A ebenfalls Kantenmeldungen. Ohne Quellkennung bleibt deren genaue Zuordnung offen.
+
+Am Ende der Pause verarbeitet A fünf Odometriewerte innerhalb von 1,679 ms. Der Rekorder verwendet `qos_profile_sensor_data`. Im netzlosen Jazzy-Container auf dem Mac (`rmw_fastrtps_cpp`, `KEEP_LAST`, Tiefe 5, `BEST_EFFORT`) sendete ein lokaler Test sieben nummerierte Werte im Abstand von 50 ms. Erst danach wurde der Callback bedient. Es kamen die Werte 3 bis 7 an. Ein voller Empfangspuffer kann das Muster erklären. Ob Prozessplanung, Transport oder ein blockierter Callback die Pause auf dem Pi auslöste, ist offen.
+
+#### Was bei den übrigen 151 Odometriepausen passiert
+
+Beim ersten Wertepaar liegen die Quellabstände zwischen 18,994 und 57,997 ms. Der Empfangsabstand ist im Median je Fenster um 100,747 / 100,831 / 100,722 ms länger (A / B / C). Beim nächsten Paar überschreitet der Quellabstand in 136 Fällen die Grenze. In den übrigen 15 Fällen liegt er bei 67,005 bis 98,007 ms. Über beide Paare zusammen weichen die Zeitspannen von Empfang und Quelle um höchstens 4,154 ms voneinander ab. Der spätere Ausgleich schließt keine einzelne Lücke. Von den 137 großen Abständen zwischen Quellstempeln entfallen damit 136 auf Folgepaare und einer auf die zwei fehlenden Zwischenwerte in A.
+
+**Beispiel aus C.** Zwischen zwei positiven Kantenmeldungen bei 192,529142 und 192,647097 s liegen 117,955 ms. Dazwischen kam bei 192,644639 s ein Odometriewert an. Bis dahin blieben beide Kanäle 115,497 ms still. So kann dieselbe Pause in beiden linken Spalten der Tabelle erscheinen.
+
+| `/odom` in C | Erstes Paar | Folgepaar | Zeit über beide Paare |
+|---|---:|---:|---:|
+| Empfang am Pi | 146,761 ms | 22,074 ms | 168,835 ms |
+| Quellstempel | 54,994 ms | 114,005 ms | 168,999 ms |
+
+**Arbeitshypothese.** Der Abstand von rund 100 ms passt zur [Rückfrage des micro-ROS-Clients](../../amr/mcu_firmware/common/xrce_heartbeat.hpp) bei fehlender Bestätigung. Für die [Bestätigung](../../amr/mcu_firmware/common/ros_topics.hpp) sind 150 ms eingestellt. Die SHA-256-Werte beider gesicherten ELF-Dateien stimmen mit den Einträgen in den App-Dateien überein. In beiden ELF-Dateien zeigen `nm` und `objdump` die umgeleitete Rückfrage, das 100-ms-Intervall und den Aufruf mit 150 ms. Das belegt die Einstellungen der Sicherungen. Es fehlen Laufzeitdaten zu Bestätigungen, Wiederholungen, Dauer von `rcl_publish` und Uhrabgleich. Für `/cliff` lassen sich Sensorabtastung, Veröffentlichung und Empfang nicht auseinanderhalten. Ein Sensorausfall oder ein Fehler auf dem CAN-Bus ist damit nicht belegt.
+
+#### Nächste Gegenprobe innerhalb von Schritt 4
+
+1. Erst bei gesonderter Freigabe kurz im gesicherten Stand aufzeichnen. Nur einen Beobachter je Kanal verwenden. Empfangszeit der Middleware und Sequenznummer, soweit verfügbar, mit Uhrbezug neben der Callback-Zeit festhalten. Fehlende Angaben als unbekannt markieren.
+2. Prüfen, ob Werte bereits vor dem Callback fehlen. Bei regelmäßigen Middleware-Zeiten die Ausführung des Beobachters prüfen. Bei früheren Lücken die Agentenprotokolle auf Rückfragen und Wiederholungen prüfen. Für eine eindeutige Zuordnung fehlen zusätzlich Quellzyklus, Beginn, Ende und Rückgabewert der Veröffentlichung sowie Marken für den Uhrabgleich.
+3. Erst bei geklärter Datenabdeckung den gesonderten 600-s-Bodenlauf planen. Keine Werte interpolieren oder zwischen Beobachtern ersetzen. BA-04, OP-11 und T-05 bleiben offen. Schritt 5 hat nicht begonnen.
+
+**Prüfung auf dem Mac.** Alle 58 Prüfsummen der Sicherung stimmen. Ein zweiter Rechenweg über die Originalzeilen bestätigte Pausen, Überschneidungen und Zwischenwerte. Die [20 Diagnosetests](../../tests/test_ap08_gaps.py) decken unter anderem die exakte Grenze, fehlende Folgewerte, Fensterränder und ungleiche Beobachter ab. `make check`, `make konventionen` und `make test` bestanden mit 971 Python-Tests, je 8 Tests unter C17 und C23 sowie je 47 unter C++17 und C++20. Die 19 auf dem Mac ausgelassenen Tests bestanden separat im netzlosen Linux-Container. Rückverfolgung, 402 gezielte Tests und `mkdocs build --strict` bestanden ebenfalls. [Aufruf und Ausgabe](../../validation/AP08/README.md#zeitluecken) sind dokumentiert. Die Rohdaten bleiben privat.
 
 <a id="schritt-2"></a>
 

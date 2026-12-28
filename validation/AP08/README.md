@@ -90,6 +90,28 @@ JSONL bedeutet ein JSON-Objekt pro Zeile. `start` markiert `t_us=0` mit monotone
 
 `import` prüft die JSON-Zeilen und legt die Zieldatei exklusiv an. Die fachliche Prüfung folgt mit `check`.
 
+<a id="zeitluecken"></a>
+
+### Zeitlücken am Mac untersuchen
+
+[ap08_gaps.py](../../scripts/ap08_gaps.py) liest eine vollständige `raised`- oder `ground`-Datei ohne ROS. `run_dir` bezeichnet den privaten Ordner der gesicherten Originale. Für die [Vorprobe aus Schritt 4](../../docs/plan/bericht-ap08.md#zeitluecken) je Fenster einen eigenen Bericht außerhalb der Sicherung erzeugen.
+
+```bash
+out_dir="$(mktemp -d)"
+for name in card return switch; do
+    .venv/bin/python -B scripts/ap08_gaps.py "$run_dir/$name.jsonl" > "$out_dir/$name.json"
+done
+.venv/bin/python -B scripts/ap08_gaps.py "$run_dir/card.jsonl" \
+    --same-clock-peer "$run_dir/return.jsonl" > "$out_dir/overlap.json"
+.venv/bin/python -Bm pytest -q tests/test_ap08_gaps.py
+```
+
+- `sha256` bezieht sich auf die gelesenen Bytes. `cliff` und `odom` zählen Empfangsabstände über 100 ms einschließlich der Ränder. `odom_inside` zählt Odometriewerte strikt innerhalb einer Kantenlücke. `both_silent` zählt entsprechend lange Pausen ohne einen der beiden Kanäle.
+- `odometry` vergleicht Differenzen der Quellstempel in ns mit Empfangsabständen in µs. `same_pair` und `next_pair` prüfen das gleiche bzw. direkt folgende Paar unabhängig. `events` erfasst lange Empfangsabstände mit höchstens 100 ms Quellabstand und vorhandenem Folgepaar. `median_delta_ns` ist der Median von Empfangs- minus Quellabstand im ersten Paar. `max_abs_two_pair_delta_ns` gibt die größte absolute Abweichung über beide Paare an.
+- `--same-clock-peer` setzt dieselbe Quelle und dieselbe monotone Uhr im selben Pi-Boot voraus. Vorher anhand des Laufprotokolls bestätigen. `comparison.pairs` enthält nur identische Quellstempel innerhalb der Überlappung. `delta_ns` ist die erste Empfangszeit minus die zweite. `first_only` und `second_only` zeigen einseitige Stempel zwischen dem ersten und letzten gemeinsamen Stempel. A und B sind vergleichbar. C bleibt separat.
+
+Ein erfolgreicher Aufruf liefert eine Diagnose. Für T-05 gilt weiter die unveränderte Prüfung des Bodenlaufs.
+
 ## 5. K3 getrennt prüfen
 
 | Reihenfolge | Durchführung und Eingabe | Urteil |
