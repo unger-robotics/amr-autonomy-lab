@@ -32,7 +32,7 @@ Für das autonome Fahren muss vom wahrgenommenen Hindernis über die Entscheidun
 
 ### Vollstaendigkeit des Nachweises
 
-AP08 prüft Stillstand und Befehlsvorrang mit künstlichen Zeitreihen. Der anschließende Versionsvergleich ergab eine Abweichung von 176 Byte beim Fahrkern. Vor einer Wiederholung am Roboter sind die installierten Dateien und die Messpunkte zu belegen. Die Bewertung der Busübertragung und Bedienung unter Last in G1 erfolgt getrennt vom K3-Abschluss.
+AP08 prüft Stillstand und Befehlsvorrang mit künstlichen Zeitreihen. AP09 bis AP11 zeigen, wie vermischte Messreihen, doppelt verwendete Motorreaktionen oder kopierte Querungen ein positives Ergebnis vortäuschen können. Der anschließende Versionsvergleich ergab eine Abweichung von 176 Byte beim Fahrkern. Vor einer Wiederholung am Roboter sind die installierten Dateien und die Messpunkte zu belegen. Die Bewertung der Busübertragung und Bedienung unter Last in G1 erfolgt getrennt vom K3-Abschluss.
 
 ### Technische Grenzen des Prototyps
 

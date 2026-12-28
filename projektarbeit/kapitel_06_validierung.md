@@ -2,7 +2,7 @@
 
 ## 6.1 Leitfrage, Pruefumfang und Datengrundlage
 
-Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Die Abschnitte 6.6 und 6.7 behandeln die lokalen Prüfungen vom 28.12.2026 ohne Roboter.
+Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Die Abschnitte 6.6 bis 6.8 behandeln die lokalen Prüfungen vom 28.12.2026 ohne Roboter.
 
 Die Validierung stuetzt sich auf projektinterne Messdaten aus einem Testareal von $10\,\mathrm{m} \times 10\,\mathrm{m}$ Gesamtflaeche (mehrere Raeume) mit statischen und dynamischen Hindernissen. Die Referenzpositionen wurden mit einem Laserdistanzmessgeraet erfasst. Fuer die Offline-Analyse zeichnete `rosbag2` die Topics `/odom`, `/scan`, `/cmd_vel` und `/tf` auf. Die Datengrundlage verbindet damit Bewegungsdaten des Fahrkerns mit Zustandsdaten aus Lokalisierung und Kartierung sowie der Navigation.
 
@@ -101,7 +101,7 @@ FA-16 verlangt mindestens 80 % erfolgreiche Versuche. Bei jeder erfolgreichen An
 
 ## 6.6 AP08, Schritt 1. Stillstand und Befehlsvorrang
 
-Die Tests am Mac verwenden künstliche Daten. Beide Gegenproben ergaben zunächst fälschlich PASS. Nach der Korrektur ergeben sie INCOMPLETE. Ein beobachteter Fehler führt zu FAIL. Der [Prüfbericht](../docs/plan/bericht-ap08.md#schritt-1) enthält die Testfälle und die Grenzen der Messung. Alle 64 AP08-Tests haben bestanden. Zusammen mit den Tests für Sicherheitsknoten und Totmann waren es 335.
+Die Tests am Mac verwenden künstliche Daten. Beide Gegenproben ergaben zunächst fälschlich PASS. Nach der Korrektur ergeben sie INCOMPLETE. Ein beobachteter Fehler führt zu FAIL. Der [Prüfbericht](../docs/plan/bericht-ap08.md#schritt-1) enthält die Testfälle und die Grenzen der Messung. Beim ersten Schritt bestanden alle 64 damaligen AP08-Tests. Zusammen mit den Tests für Sicherheitsknoten und Totmann waren es 335.
 
 **Standprüfung.** Bei T-05 werden Fehlalarme, Bewegungsvorgaben und Radodometrie über 600 s getrennt geprüft. Im vollständigen Beispiel ergaben 12 000 Kantenmeldungen null Fehlalarme. 12 000 Odometriewerte zeigten weder Fahrt noch Drehung. Ohne die Odometrie bleibt der Stillstand offen, auch wenn keine Fahrbefehle vorliegen. Zusätzlich muss der beobachtete Stillstand mit Bodenkontakt bestätigt werden.
 
@@ -123,7 +123,17 @@ Der [Versionsvergleich](../docs/plan/bericht-ap08.md#schritt-2) zeigt, warum die
 
 **Buslast und Diagnose.** Den Abstand der Rahmenanfänge von Drive und Sensor muss ein unabhängiges Gerät am Bus messen. Erst nach einer kurzen Vorprobe wird die Grenze für A1 und A2 festgelegt. Die vorgeschlagenen drei Sekunden für die Ausfallmeldung nach SIA-18 sind noch offen.
 
-## 6.8 Bewertung nach L1
+## 6.8 Schritt 3. Gegenproben für AP09 bis AP11
+
+Drei [Gegenproben](../docs/plan/gesamtpruefung-ap00-ap11.md#schritt-3) prüfen, ob die Auswertung aus unvollständigen Daten auf eine bestandene Prüfung schließt. Die folgenden Zahlen stammen aus dem Modell.
+
+**AP09 – Takt und Latenz.** Eine Busspur mit 50 Hz und eine Berechnungsreihe mit 10 Hz beschreiben verschiedene Versuche. Die 12 ms vom Ausgang des Pi bis zum Ende der Schattenberechnung sind das 95. Perzentil der 10-Hz-Reihe. Für die gemeinsame Aussage in T-11 müssen Lauf, Systemstart, Zeitbasis, Messfenster, Quellzyklus und Rahmeninhalt zusammenpassen. Das vollständige Beispiel verbindet 300 Zyklen in sechs Sekunden.
+
+**AP10 – Wirkung am Motor.** Jeder Befehl benötigt einen eigenen Wirkzeitpunkt je Motor. Die spätere der beiden Reaktionen zählt. Ein doppelt verwendeter Pinwechsel macht die Zuordnung unklar. In diesem Fall bleibt NFA-14 offen. Bei 20 gültigen Paaren zählt für das 95. Perzentil der 19. Wert der sortierten Latenzen. Ein einzelner Ausreißer auf 90 ms lässt den Rangwert von 24 ms unverändert.
+
+**AP11 – Querender Transportwagen.** Der Wagen beginnt jede Querung an einer anderen Position. Die Auswertung vergleicht alle 21 Stützstellen mit der vorgegebenen Bahn. Neun Kopien der ersten Bahn belegen nur eine von zehn Varianten. Zwischen den Stützstellen prüft die Auswertung den kleinsten Abstand der beiden bewegten Körper. So erkennt sie auch eine Kollision zwischen zwei freien Messpunkten.
+
+## 6.9 Bewertung nach L1
 
 Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS-Anforderungen. K0 bis K2 sind abgeschlossen. K3 und G1 werden getrennt bewertet und bleiben am Fahrzeug offen. Für die einzelnen Abnahmen gilt die [Anforderungsliste](../docs/anforderungsliste-L1.md).
 
@@ -139,4 +149,4 @@ Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von
 
 ### Abgleich mit der LaTeX-Fassung
 
-Die [Projektarbeit](latex/main.tex) lässt sich mit `make -C projektarbeit/latex` vom Repository-Stamm aus bauen. Beim Neuaufbau benötigen die Seitenzahlen des mehrseitigen Inhaltsverzeichnisses einen dritten Durchlauf. Am 28.12.2026 ergaben ein sauberer Make-Bau und `latexmk -pdf` jeweils 45 A4-Seiten mit identischem extrahiertem Text. Die Abschnitte 6.6 bis 6.8 beginnen auf den Seiten 37, 38 und 39. Die erzeugte PDF bleibt lokal.
+Die [Projektarbeit](latex/main.tex) lässt sich mit `make -C projektarbeit/latex` vom Repository-Stamm aus bauen. Beim Neuaufbau benötigen die Seitenzahlen des mehrseitigen Inhaltsverzeichnisses einen dritten Durchlauf. Am 28.12.2026 ergaben ein sauberer Make-Bau und `latexmk -pdf` jeweils 45 A4-Seiten mit identischem extrahiertem Text. Die Abschnitte 6.6 und 6.7 beginnen auf den Seiten 37 und 38. Schritt 3 und die Bewertung nach L1 stehen auf Seite 39. Die erzeugte PDF bleibt lokal.
