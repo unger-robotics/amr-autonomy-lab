@@ -2,8 +2,8 @@
 #  Makefile – amr LaTeX-Projekt
 # =============================================================================
 #  Verwendung:
-#    make            → PDF erzeugen (3× pdflatex für Verweise und Inhaltsverzeichnis)
-#    make once       → 1× pdflatex (Schnelldurchlauf)
+#    make            → PDF erzeugen (3× xelatex für Verweise und Inhaltsverzeichnis)
+#    make once       → 1× xelatex (Schnelldurchlauf)
 #    make clean      → Hilfsdateien löschen
 #    make distclean  → alles außer Quellen löschen
 #    make watch      → kontinuierlich bauen (benötigt latexmk)
@@ -13,7 +13,7 @@
 
 # -------------------------  Konfiguration  -----------------------------------
 MAIN     := main
-TEX      := pdflatex
+TEX      := xelatex
 TEXFLAGS := -interaction=nonstopmode -halt-on-error -file-line-error
 BIBTOOL  := bibtex
 LATEXMK  := latexmk
@@ -22,6 +22,16 @@ LATEXMK  := latexmk
 CLS      := amr.cls
 # Pfade angepasst: Sucht nun im Hauptverzeichnis nach kap*.tex
 SOURCES  := $(MAIN).tex $(CLS) $(wildcard kap*.tex) $(wildcard bilder/*.pdf)
+
+# Das Layout bleibt mit TeX Live auch ohne lokalen Vorlagenordner baubar.
+AMR_NOTES_DIR ?= $(firstword $(wildcard ../../../../../latex/schreiben_md_pdf_github/latex ../../../schreiben_md_pdf/latex))
+ifneq ($(strip $(AMR_NOTES_DIR)),)
+export TEXINPUTS := .:$(abspath $(AMR_NOTES_DIR)):$(abspath $(AMR_NOTES_DIR))/fonts:$(TEXINPUTS):
+export TTFONTS := $(abspath $(AMR_NOTES_DIR))/fonts:$(TTFONTS):
+export OPENTYPEFONTS := $(abspath $(AMR_NOTES_DIR))/fonts:$(OPENTYPEFONTS):
+STYLE_FILES := $(wildcard $(AMR_NOTES_DIR)/fonts/*.*tf $(AMR_NOTES_DIR)/*-klein.pdf $(AMR_NOTES_DIR)/qr-*.pdf)
+endif
+SOURCES += ../../hardware/media/amr-draufsicht_web.png $(STYLE_FILES) Makefile
 
 # -------------------------  Standardziel  ------------------------------------
 .PHONY: all once clean distclean watch check wc help
@@ -52,10 +62,11 @@ once:
 
 # -------------------------  Kontinuierlich bauen  ----------------------------
 watch:
-	$(LATEXMK) -pdf -pvc -interaction=nonstopmode $(MAIN).tex
+	$(LATEXMK) -xelatex -pvc -interaction=nonstopmode $(MAIN).tex
 
 # -------------------------  Prüfungen  ---------------------------------------
-check: $(MAIN).log
+check: $(MAIN).pdf
+	@test -f $(MAIN).log || $(MAKE) -B all
 	@echo "=== Warnungen ==="
 	@grep -i "warning:" $(MAIN).log || echo "(keine)"
 	@echo ""
@@ -65,6 +76,7 @@ check: $(MAIN).log
 	@echo ""
 	@echo "=== Undefined References ==="
 	@grep -i "undefined" $(MAIN).log || echo "(keine)"
+	@! grep -E 'Missing character:|Overfull|undefined references|undefined citations' $(MAIN).log
 
 wc:
 	@command -v texcount >/dev/null 2>&1 && \
@@ -91,7 +103,7 @@ help:
 	@echo ""
 	@echo "  amr – Build-Targets"
 	@echo "  ================================"
-	@echo "  make            PDF erzeugen (3× pdflatex)"
+	@echo "  make            PDF erzeugen (3× xelatex)"
 	@echo "  make once       Schnelldurchlauf (1×)"
 	@echo "  make watch      Kontinuierlich bauen (latexmk)"
 	@echo "  make check      Warnungen/Fehler anzeigen"

@@ -2,7 +2,7 @@
 
 \section{Leitfrage, Prüfumfang und Datengrundlage}
 
-Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Die Abschnitte 6.6 bis 6.8 behandeln die lokalen Prüfungen vom 28.12.2026 ohne Roboter.
+Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Die Abschnitte 6.6 bis 6.8 behandeln die lokalen Prüfungen vom 28.12.2026 ohne Roboter. Abschnitt 6.9 dokumentiert die Vorprobe auf dem Bock.
 
 Die Validierung stützt sich auf projektinterne Messdaten aus einem $10\,\mathrm{m} \times 10\,\mathrm{m}$ großen Testareal (mehrere Räume) mit statischen und dynamischen Hindernissen. Die Referenzpositionen wurden mit einem Laserdistanzmessgerät erfasst. Für die Offline-Analyse zeichnete \texttt{rosbag2} die Topics \texttt{/odom}, \texttt{/scan}, \texttt{/cmd\_vel} und \texttt{/tf} auf. Die Datengrundlage verbindet damit Bewegungsdaten des Fahrkerns mit Zustandsdaten aus Lokalisierung und Kartierung sowie der Navigation.
 
@@ -14,22 +14,15 @@ Tabelle 6.1 ordnet die Messgrößen den Kernzielen der Arbeit zu.
   \centering
   \caption{Zuordnung der Messgrößen zu den Kernzielen}
   \small
-  \begin{tabularx}{\textwidth}{@{}L L L@{}}
-    \toprule
-    \textbf{Prüfbereich} & \textbf{Messgröße} & \textbf{Kriterium} \\
-    \midrule
+  \begin{tabularx}{\textwidth}{L L L}
+    \rowcolor{amrnavy}
+    \amrhead{Prüfbereich} & \amrhead{Messgröße} & \amrhead{Kriterium} \\
     Fahrkern & Regeltakt, Jitter, Odometriefehler & reproduzierbare Grundbewegung und deterministische Verarbeitung \\
-    \addlinespace
     Sensor- und Sicherheitsbasis & Kantenreaktionszeit, Sensorkette & sicherer Halt bei erkannter Gefahr \\
-    \addlinespace
     Lokalisierung und Kartierung & Absolute Trajectory Error, Kartenqualität & belastbare Karte und Re-Lokalisierungsfähigkeit \\
-    \addlinespace
     Navigation & Zielabweichung, Recovery-Verhalten, Passierabstand & sichere Zielanfahrt auf Kartenbasis \\
-    \addlinespace
     Sicherheitslogik & Übersteuerung konkurrierender Kommandos & Vorrang des sicheren Zustands \\
-    \addlinespace
     Erweiterungsfunktionen & Inferenzzeit, Docking-Toleranz, Erfolgsquote & Einordnung von Vision und Docking außerhalb des Kernpfads \\
-    \bottomrule
   \end{tabularx}
 \end{table}
 
@@ -174,19 +167,17 @@ Der erste Kartenwechsel lag außerhalb der Aufnahme. Für die Wiederholung endet
 \begin{table}[htbp]
   \caption{Aufgebockte Vorprobe, Fenster C über 229,146 s \cite{schrittvier}}
   \small
-  \renewcommand{\arraystretch}{1.2}
-  \begin{tabularx}{\linewidth}{@{}l L r@{}}
-    \toprule
-    Messkanal & Beobachtung & Größte Lücke \\
-    \midrule
+  \begin{tabularx}{\linewidth}{l L r}
+    \rowcolor{amrnavy}
+    \amrhead{Messkanal} & \amrhead{Beobachtung} & \amrhead{Größte Lücke} \\
     \texttt{/cliff} am Pi & 4\,568 Werte, davon 210 positiv & 166,606 ms \\
     \texttt{/odom} am Pi & 4\,508 Werte & 155,806 ms \\
     \texttt{/odom} an der Quelle & Zeitstempel streng steigend & 123,002 ms \\
-    \bottomrule
   \end{tabularx}
 \end{table}
 
-Die Räder blieben laut Beobachtung stehen. Alle empfangenen Geschwindigkeiten und Gierraten waren null. Es gingen keine Fahrbefehle ein. Der Sensor reagierte auf den Kartenwechsel. Bei beiden Messkanälen überschritten die Empfangslücken jedoch die lokale Grenze von 100 ms. Für BA-04 fehlen weiterhin 600 s mit Bodenkontakt, lückenlose Messwerte und der Nachweis von null Fehlalarmen.
+\par\needspace{5\baselineskip}
+Die Räder blieben laut Beobachtung stehen. Alle empfangenen Geschwindigkeiten und Gierraten waren null. Es gingen keine Fahrbefehle ein. Der Sensor reagierte auf den Kartenwechsel. Bei beiden Messkanälen überschritten die Empfangslücken jedoch die lokale Grenze von 100~ms. Für BA-04 fehlen weiterhin 600~s mit Bodenkontakt, lückenlose Messwerte und der Nachweis von null Fehlalarmen.
 
 \section{Bewertung nach L1}
 
@@ -194,12 +185,10 @@ Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von
 
 \begin{table}[htbp]
   \caption{Nachweisstand ausgewählter Anforderungen und offener Punkte}
-  \renewcommand{\arraystretch}{1.3}
   \small
-  \begin{tabularx}{\linewidth}{@{}l L L@{}}
-    \toprule
-    Bezug & Beobachtung & Bewertung \\
-    \midrule
+  \begin{tabularx}{\linewidth}{l L L}
+    \rowcolor{amrnavy}
+    \amrhead{Bezug} & \amrhead{Beobachtung} & \amrhead{Bewertung} \\
     NFA-01 & PID mit 50 Hz, Jitter unter 2 ms & Regelrate und Jitter belegt. \\
     FA-03 & IT-05 mit vier Zielposen bestanden & Einzelwerte von IT-06 fehlen. \\
     FA-16 & IT-07 mit zehn Andockerfolgen & Versuch 9 überschreitet die Einzelgrenze. \\
@@ -207,6 +196,5 @@ Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von
     OP-11 & Vorprobe auf dem Bock mit Zeitlücken & 600 s am Boden ausstehend. \\
     SIA-15 & IT-18 mit beiden Eingangsfolgen lokal geprüft & Ein Publisher und 100 von 100 Fällen am Fahrzeug zu belegen. \\
     NFA-19, NFA-21 & MCP2515 verbleibt am Pi 5 & Lastvergleich und Bedienung unter gleichzeitiger Last offen. \\
-    \bottomrule
   \end{tabularx}
 \end{table}

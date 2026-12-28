@@ -2,7 +2,7 @@
 
 ## 6.1 Leitfrage, Pruefumfang und Datengrundlage
 
-Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Die Abschnitte 6.6 bis 6.8 behandeln die lokalen Prüfungen vom 28.12.2026 ohne Roboter.
+Wie gut erfüllen die vorliegenden Versuche die Kriterien der Anforderungsliste L1? Die Abschnitte 6.2 bis 6.5 ordnen frühere Messungen ein. Die Abschnitte 6.6 bis 6.8 behandeln die lokalen Prüfungen vom 28.12.2026 ohne Roboter. Abschnitt 6.9 dokumentiert die Vorprobe auf dem Bock.
 
 Die Validierung stuetzt sich auf projektinterne Messdaten aus einem Testareal von $10\,\mathrm{m} \times 10\,\mathrm{m}$ Gesamtflaeche (mehrere Raeume) mit statischen und dynamischen Hindernissen. Die Referenzpositionen wurden mit einem Laserdistanzmessgeraet erfasst. Fuer die Offline-Analyse zeichnete `rosbag2` die Topics `/odom`, `/scan`, `/cmd_vel` und `/tf` auf. Die Datengrundlage verbindet damit Bewegungsdaten des Fahrkerns mit Zustandsdaten aus Lokalisierung und Kartierung sowie der Navigation.
 
@@ -165,6 +165,17 @@ Am 28.12.2026 weist L1 33 von 91 Anforderungen als erfüllt aus, darunter 27 von
 | SIA-15 | IT-18 mit beiden Eingangsfolgen lokal geprüft | Ein Publisher und 100 von 100 Fällen am Fahrzeug zu belegen. |
 | NFA-19, NFA-21 | MCP2515 verbleibt am Pi 5 | Lastvergleich und Bedienung unter gleichzeitiger Last offen. |
 
-### Abgleich mit der LaTeX-Fassung
+### PDF im Stil von schreiben_md_pdf
 
-Die [Projektarbeit](latex/main.tex) lässt sich mit `make -C projektarbeit/latex` vom Repository-Stamm aus bauen. Beim Neuaufbau benötigen die Seitenzahlen des mehrseitigen Inhaltsverzeichnisses einen dritten Durchlauf. Am 28.12.2026 ergaben ein sauberer Make-Bau und `latexmk -pdf` jeweils 46 A4-Seiten mit identischem extrahiertem Text. Die Abschnitte 6.6 und 6.7 beginnen auf den Seiten 37 und 38. Schritt 3 und die Vorprobe aus Schritt 4 beginnen auf Seite 39. Die Messtabelle und die Bewertung nach L1 stehen auf Seite 40. Die erzeugte PDF bleibt lokal.
+Die [LaTeX-Klasse](latex/amr.cls) übernimmt die helle Palette und die Gestaltung von Titel, Überschriften, Tabellen und Seitenköpfen aus [Jan Ungers Notizenstil, Stand 491767d](https://github.com/unger-robotics/schreiben_md_pdf/blob/491767dde6806f467435a1be5552a573e8802b00/latex/amr-notes-style.tex). Die Kapitelstruktur bleibt in KOMA-Script. Das Titelbild ist die [Draufsicht aus dem Fahrzeugprojekt](../hardware/media/amr-draufsicht_web.png).
+
+Mit TeX Live und XeLaTeX im Stamm des Fahrzeugprojekts bauen und prüfen.
+
+```bash
+make -C projektarbeit/latex -B
+make -C projektarbeit/latex check
+```
+
+Das [Makefile](latex/Makefile) findet den lokalen Vorlagenordner in der Laborstruktur oder im parallelen Checkout `schreiben_md_pdf/latex`. Für einen anderen Ort beim ersten Befehl `AMR_NOTES_DIR="/pfad/zu/schreiben_md_pdf/latex"` ergänzen. XeLaTeX liest Oswald, Pagella, JetBrains Mono, das runde Logo und den QR-Code direkt aus diesem Ordner. Es gelten die [Lizenzen der Vorlage](https://github.com/unger-robotics/schreiben_md_pdf/blob/491767dde6806f467435a1be5552a573e8802b00/LICENSE). Mit `AMR_NOTES_DIR=` entsteht eine Ausgabe mit TeX-Live-Schriften ohne Logo und QR-Code.
+
+**Prüfung vom 28.12.2026.** Drei XeLaTeX-Durchläufe über Make und ein unabhängiger Bau mit `latexmk -xelatex` und den gleichen Schriftsuchpfaden ergaben 46 A4-Seiten mit identischem extrahiertem Text. Auch ohne Vorlagenordner entstanden 46 Seiten. In der Laborfassung beginnen die Abschnitte 6.6 und 6.7 auf den Seiten 37 und 38. Schritt 3 und die Vorprobe aus Schritt 4 beginnen auf Seite 39. Die Messtabelle und die Bewertung nach L1 stehen auf Seite 40. Die erzeugte `projektarbeit/latex/main.pdf` bleibt lokal.

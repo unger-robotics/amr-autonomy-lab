@@ -402,7 +402,7 @@ Die uebrige Validierung erfolgt experimentell ueber ROS-2-Testknoten auf dem Pi 
 | `docs/serial_port_management.md`        | udev-Regeln fuer die ESP32-S3-Zuordnung         |
 | `docs/build_and_deploy.md`              | Build- und Deployment-Prozesse                  |
 | `docs/validation.md`                    | Validierungskonzept (V-Modell)                  |
-| [Projektarbeit](projektarbeit/kapitel_06_validierung.md) · [LaTeX](projektarbeit/latex/main.tex) | Kapitel 6 behandelt die Schritte 1 bis 3 und die aufgebockte Vorprobe aus Schritt 4. PDF lokal mit `make -C projektarbeit/latex` erzeugen. |
+| [Projektarbeit](projektarbeit/kapitel_06_validierung.md) · [LaTeX](projektarbeit/latex/main.tex) | Kapitel 6 behandelt die Schritte 1 bis 3 und die aufgebockte Vorprobe aus Schritt 4. [PDF im Stil von schreiben_md_pdf](projektarbeit/kapitel_06_validierung.md#pdf-im-stil-von-schreiben_md_pdf) lokal mit `make -C projektarbeit/latex -B` erzeugen. |
 | `hardware/can-bus/amr_vehicle.dbc`      | CAN-Signaldatenbank                             |
 | `planung/baseline_k0_referenzwerte.md`  | Referenzwerte und Regressionsschwellen (K0)     |
 | `planung/testanleitung_pr1_100hz.md`    | Abnahme der 100-Hz-Firmware, Stoppzeiten        |

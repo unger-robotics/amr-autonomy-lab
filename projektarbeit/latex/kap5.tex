@@ -60,7 +60,7 @@ Die Encoder-Impulse werden per Interrupt erfasst. Der Regler nutzt die Parametri
 
 $$K_p = 0{,}4 \qquad K_i = 0{,}1 \qquad K_d = 0{,}0$$
 
-Zur Glättung der Drehzahlmessung verwendet der Knoten einen Exponential-Moving-Average-Filter mit
+Zur Glättung der Drehzahlmessung verwendet der Knoten einen Exponential"=Moving"=Average"=Filter mit
 
 $$\alpha = 0{,}3$$
 
@@ -98,7 +98,7 @@ Die hostseitige Software läuft auf dem Raspberry Pi 5 mit ROS 2 Jazzy in einer 
 
 \subsection{micro-ROS-Anbindung der Low-Level-Knoten}
 
-Die beiden ESP32-S3-Knoten sind nicht als proprietäre Peripherie gekoppelt, sondern als micro-ROS-Teilnehmer in den ROS-2-Verbund eingebunden. Zwei getrennte \texttt{micro\_ros\_agent}-Prozesse binden den Drive-Knoten über \texttt{/dev/amr\_drive} und den Sensor-Knoten über \texttt{/dev/amr\_sensor} mit jeweils $921600\,\mathrm{Bd}$ an. Die serielle Kopplung folgt dem in Kapitel 3 begründeten Ziel, den Regelpfad deterministisch und störarm zu halten.
+Die beiden ESP32-S3-Knoten sind nicht als proprietäre Peripherie gekoppelt, sondern als micro-ROS-Teilnehmer in den ROS-2-Verbund eingebunden. Zwei getrennte \texttt{micro\_ros\_agent}"=Prozesse binden den Drive-Knoten über \texttt{/dev/amr\_drive} und den Sensor-Knoten über \texttt{/dev/\allowbreak amr\_sensor} mit jeweils $921600\,\mathrm{Bd}$ an. Die serielle Kopplung folgt dem in Kapitel 3 begründeten Ziel, den Regelpfad deterministisch und störarm zu halten.
 
 Zusätzlich synchronisiert \texttt{rmw\_uros\_sync\_session(1000)} die Zeitbasis der Mikrocontroller mit der Host-Uhr. Diese Synchronisation ist für konsistente Zeitstempel von Odometrie, Sensorik und Transformationsketten erforderlich.
 

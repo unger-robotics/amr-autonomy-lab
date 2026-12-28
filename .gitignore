@@ -111,6 +111,8 @@ hardware/latex/main.pdf
 
 # --- LaTeX-Build-Ausgabe ---
 projektarbeit/latex/out/
+projektarbeit/latex/main.lot
+projektarbeit/latex/main.xdv
 
 # Vortrag liegt lokal in amr-fahrzeuglabor/amr-vortrag/; alte Bauergebnisse nie aufnehmen
 /planung/vortrag/

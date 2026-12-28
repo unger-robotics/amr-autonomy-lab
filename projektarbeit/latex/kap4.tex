@@ -12,20 +12,14 @@ Aus diesen Zielen ergeben sich die Auswahlkriterien für den Entwurf:
   \centering
   \caption{Entwurfsziele und deren Bedeutung}
   \small
-  \begin{tabularx}{\textwidth}{l X}
-    \toprule
-    \textbf{Kriterium} & \textbf{Bedeutung für den Entwurf} \\
-    \midrule
+  \begin{tabularx}{\textwidth}{l L}
+    \rowcolor{amrnavy}
+    \amrhead{Kriterium} & \amrhead{Bedeutung für den Entwurf} \\
     Determinismus & Der Fahrkern muss Sollwerte und Messwerte mit konstanter Zykluszeit verarbeiten. \\
-    \addlinespace
     Priorisierte Sicherheitsreaktion & Sicherheitslogik und Freigabelogik müssen Fahrkommandos überstimmen können. \\
-    \addlinespace
     Modulare Struktur & Fahrkern, Sensor- und Sicherheitsbasis, Lokalisierung und Kartierung, Navigation sowie Bedienung müssen getrennt bleiben. \\
-    \addlinespace
     Innenraumeignung & Kinematik, Sensorik und Navigation müssen für enge Räume, Kurven und variable Hindernisse geeignet sein. \\
-    \addlinespace
     Erweiterbarkeit & Benutzeroberfläche, Audio, Vision und Sprachschnittstelle müssen anschließbar bleiben. \\
-    \bottomrule
   \end{tabularx}
 \end{table}
 
@@ -39,22 +33,15 @@ Der morphologische Kasten reduziert den Variantenraum auf die Teilfunktionen, di
   \centering
   \caption{Morphologischer Kasten zur Konzeptauswahl}
   \small
-  \begin{tabularx}{\textwidth}{l L L L}
-    \toprule
-    \textbf{Teilfunktion} & \textbf{Alternative A} & \textbf{Alternative B} & \textbf{Alternative C} \\
-    \midrule
+  \begin{tabularx}{\textwidth}{L L L L}
+    \rowcolor{amrnavy}
+    \amrhead{Teilfunktion} & \amrhead{Alternative A} & \amrhead{Alternative B} & \amrhead{Alternative C} \\
     Host-Recheneinheit & \textbf{Raspberry Pi 5 mit optionalem Hailo-8L-Beschleuniger} & Jetson Nano & Intel NUC \\
-    \addlinespace
     Low-Level-Steuerung & \textbf{2 x ESP32-S3} & 1 x ESP32-S3 & STM32F767ZI \\
-    \addlinespace
     Kommunikation Host-Low-Level & \textbf{micro-ROS über UART} & USB mit proprietärer Kopplung & WLAN über UDP \\
-    \addlinespace
     Antriebskonzept & \textbf{Differentialantrieb} & Mecanum-Antrieb & Ackermann-Lenkung \\
-    \addlinespace
     Lokalisierung und Kartierung & \textbf{SLAM Toolbox} & Cartographer & GMapping \\
-    \addlinespace
     Lokaler Navigationsregler & \textbf{Regulated Pure Pursuit} & Dynamic Window Approach & MPPI \\
-    \bottomrule
   \end{tabularx}
 \end{table}
 
@@ -78,16 +65,12 @@ Das Zielbild folgt der Roadmap mit drei Ebenen. Die Ebenen trennen fahrkritische
   \centering
   \caption{Ebenen der Zielarchitektur}
   \small
-  \begin{tabularx}{\textwidth}{l L L}
-    \toprule
-    \textbf{Ebene} & \textbf{Hauptfunktionen} & \textbf{Zentrale Recheneinheit} \\
-    \midrule
+  \begin{tabularx}{\textwidth}{L L L}
+    \rowcolor{amrnavy}
+    \amrhead{Ebene} & \amrhead{Hauptfunktionen} & \amrhead{Zentrale Recheneinheit} \\
     Ebene A – Fahrkern sowie Sensor- und Sicherheitsbasis & Antrieb, Odometrie, LED-Statusanzeige, IMU, Ultraschall, Cliff-Sensor, Batterieüberwachung, Servo-Steuerung, Sicherheitsreaktion & 2 x ESP32-S3 und Raspberry Pi 5 \\
-    \addlinespace
     Ebene B – Bedien- und Leitstandsebene & Benutzeroberfläche, Telemetrie, manuelle Kommandos, Videostream, Audio-Rückmeldungen & Raspberry Pi 5 \\
-    \addlinespace
     Ebene C – Intelligente Interaktion & Sprachschnittstelle, semantische Interpretation, Vision, spätere multimodale Bedienung & Raspberry Pi 5 mit optionalem Beschleuniger \\
-    \bottomrule
   \end{tabularx}
 \end{table}
 
@@ -101,7 +84,7 @@ Das mechanische Konzept basiert auf einem Differentialantrieb mit zwei angetrieb
 
 Die Antriebseinheit nutzt JGA25-370-Motoren mit Encoder-Rückführung. Die Leistungsstufe bildet ein Cytron-MDD3A-Motortreiber. Die PWM-Frequenz beträgt $20\,\mathrm{kHz}$, um die Ansteuerung oberhalb des gut hörbaren Bereichs zu betreiben und gleichzeitig eine fein genug aufgelöste Stellgröße bereitzustellen.
 
-Die Sensorik folgt der funktionalen Trennung des Gesamtsystems. Encoder erfassen die Radbewegung des Fahrkerns. Eine MPU6050 liefert inertiale Messgrößen. Ein Front-Ultraschallsensor erfasst den Nahbereich. Ein Cliff-Sensor erkennt Kanten. Eine INA260 überwacht Spannung und Strom des Energiesystems. I2C-basierte Baugruppen einschließlich der Servo-Steuerung über einen PCA9685-PWM-Treiber liegen vollständig auf dem Sensor-Knoten, damit der Fahrkern nicht durch Sensorzugriffe belastet wird.
+Die Sensorik folgt der funktionalen Trennung des Gesamtsystems. Encoder erfassen die Radbewegung des Fahrkerns. Eine MPU6050 liefert inertiale Messgrößen. Ein Front"=Ultraschallsensor erfasst den Nahbereich. Ein Cliff-Sensor erkennt Kanten. Eine INA260 überwacht Spannung und Strom des Energiesystems. I2C-basierte Baugruppen einschließlich der Servo-Steuerung über einen PCA9685"=PWM"=Treiber liegen vollständig auf dem Sensor-Knoten, damit der Fahrkern nicht durch Sensorzugriffe belastet wird.
 
 Zusätzliche Hardware für die Bedien- und Leitstandsebene und die intelligente Interaktion wird bewusst vom Kernpfad getrennt. Eine frontseitige Kamera unterstützt Videostream und spätere Vision-Funktionen. Das ReSpeaker Mic Array v2.0 dient als Audioeingang für die Sprachschnittstelle. Ein Lautsprecherpfad ermöglicht definierte Audio-Rückmeldungen. Diese Komponenten erweitern die Beobachtbarkeit und Interaktion, ohne die Grundfahrt direkt zu steuern.
 
