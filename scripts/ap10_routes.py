@@ -100,6 +100,8 @@ def latency(rows: list[Row]) -> Finding:
     upper_us = []
     delays_us = []
     previous_us = -1
+    used_left_us: set[int] = set()
+    used_right_us: set[int] = set()
     for cycle, row in enumerate(rows):
         require(
             row["endpoint"] == "motor_pins" and integer(row["cycle"]) == cycle,
@@ -114,6 +116,11 @@ def latency(rows: list[Row]) -> Finding:
             previous_us < issued_us <= min(left_us, right_us),
             "Wirkzeitpunkt nicht eindeutig",
         )
+        # Zwei Motoren dürfen gleichzeitig reagieren. Ein Pinwechsel belegt nur einen Zyklus.
+        if left_us in used_left_us or right_us in used_right_us:
+            return Finding("INCOMPLETE", f"Zyklus {cycle} mit mehrfach verwendetem Wirkmarker")
+        used_left_us.add(left_us)
+        used_right_us.add(right_us)
         previous_us = issued_us
         delay_us = max(left_us, right_us) - issued_us
         uncertainty_us = integer(row["uncertainty_us"])

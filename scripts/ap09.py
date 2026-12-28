@@ -62,7 +62,7 @@ def create(path: Path, *, synthetic: bool = True) -> None:
     }
     if synthetic:
         data.update(
-            comparison=demo.comparison(),
+            comparison=demo.comparison(demo.STREAM_CYCLES, gateway=True),
             stream=demo.stream(),
             faults=demo.faults(),
             timeouts=demo.timeouts(),
@@ -140,7 +140,8 @@ def evaluate(path: Path, expected_sha256: str | None = None) -> Row:
         "Aufbau": _check(lambda: _identity(data)),
         "IT-10": _check(lambda: shadow.compare(data["comparison"])),
         "T-11 Takt": _check(lambda: shadow.cadence(data["stream"])),
-        "T-11 Latenz": _check(lambda: shadow.latency(data["comparison"])),
+        "Berechnung separat": _check(lambda: shadow.latency(data["comparison"])),
+        "T-11 Latenz": _check(lambda: shadow.joint_latency(data["comparison"], data["stream"])),
         "T-14 Fehler": _check(lambda: shadow.faults(data["faults"])),
         "T-14 Blockade": _check(lambda: shadow.bridge(data["stream"])),
         "T-15 ROS": _check(lambda: shadow.gateway(data["stream"])),

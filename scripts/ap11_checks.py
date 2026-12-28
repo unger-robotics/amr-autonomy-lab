@@ -345,6 +345,25 @@ def _separation_mm(start: Row, end: Row) -> float:
     return math.hypot(start_x_mm + fraction * delta_x_mm, start_y_mm + fraction * delta_y_mm)
 
 
+def _matches_crossing(trial: int, points: list[Row]) -> bool:
+    """Prüfe die vorgegebene Wagenbahn unabhängig von der berechneten AMR-Bahn.
+
+    Args:
+        trial: Fallnummer von 1 bis 10 im virtuellen Versuch.
+        points: Synchrone Stützstellen mit Sensorzeit in µs und Wagenposition in mm.
+
+    Returns:
+        True bei vollständiger Querung mit 300 mm/s und dem vorgesehenen Startversatz.
+    """
+    start_us = integer(points[0]["sensor_us"])
+    start_y_mm = -300 + 10 * (trial - 1)
+    return len(points) == 21 and all(
+        integer(point["sensor_us"]) == start_us + index * 500_000
+        and _xy(point["object_mm"]) == (750, start_y_mm + 150 * index)
+        for index, point in enumerate(points)
+    )
+
+
 def trajectory(runs: list[Row]) -> Finding:
     """Prüfe IT-14 mit zehn Fahrten, kontinuierlicher Abstandsprüfung und p95 bis zur Planung.
 
@@ -362,6 +381,7 @@ def trajectory(runs: list[Row]) -> Finding:
         "Zehn einzelne Fahrten nötig",
     )
     reached = 0
+    mismatched_trials = []
     delays_us = []
     for run in runs:
         points = run["points"]
@@ -374,6 +394,8 @@ def trajectory(runs: list[Row]) -> Finding:
             require(delay_us >= 0, "Trajektorie vor der Sensorzeit")
             delays_us.append(delay_us)
         minimum_mm = min(_separation_mm(a, b) for a, b in zip(points, points[1:], strict=False))
+        if not _matches_crossing(run["trial"], points):
+            mismatched_trials.append(run["trial"])
         reached += (
             regular
             and complete
@@ -386,6 +408,13 @@ def trajectory(runs: list[Row]) -> Finding:
                 minimum_mm > CLEARANCE_MM
                 and _xy(points[-1]["ego_mm"]) == _xy(run["target_mm"]) == (1500, 0)
             )
+        )
+    # Eine belegte Kollision bleibt auch bei abweichender Querung ein Fehler.
+    if mismatched_trials:
+        status = "FAIL" if reached < 10 else "INCOMPLETE"
+        return Finding(
+            status,
+            f"{10 - len(mismatched_trials)}/10 Modellfälle passend, abweichende Querungen {mismatched_trials}",
         )
     p95_us = _p95(delays_us)
     return verdict(

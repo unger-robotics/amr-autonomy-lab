@@ -186,15 +186,21 @@ def compare(data: Row) -> Finding:
 
 
 def latency(data: Row) -> Finding:
-    """Prüfe T-11 vom Pi-Ausgang bis zur Berechnung im Fahrkern, ohne PWM-Aussage."""
+    """Bewerte den Rechenweg für sich, ohne Aussage zum Takt oder zur Stellwirkung."""
     _, frames = _pairs(data)
+    result = _calculation(frames)
+    return Finding(result.status, f"{result.detail}, ohne Taktbezug")
+
+
+def _calculation(frames: dict[int, Row]) -> Finding:
+    """Prüfe den aufgerundeten p95-Rang von der Pi-Ausgabe bis zur Berechnung."""
     delays_us = []
     for row in frames.values():
         require(row["endpoint"] == "shadow_calculated", "Kein Berechnungsmarker am Fahrkern")
         require(integer(row["calculated_us"]) >= row["received_us"], "Berechnung vor Empfang")
         delays_us.append(row["calculated_us"] - row["issued_us"])
     p95_us = _p95_us(delays_us)
-    return verdict(p95_us <= 40_000, f"{len(delays_us)} Berechnungen, p95 {p95_us} µs, Vorprüfung")
+    return verdict(p95_us <= 40_000, f"{len(delays_us)} Berechnungen, p95 {p95_us} µs")
 
 
 def _times(rows: list[Row], key: str) -> list[int]:
@@ -214,6 +220,16 @@ def _in_band(period_us: int) -> bool:
     return 45 * period_us <= 1_000_000 <= 55 * period_us
 
 
+def _covered(times_us: list[int], duration_us: int) -> bool:
+    """Prüfe den Takt einschließlich der beiden Ränder des halboffenen Messfensters."""
+    return (
+        times_us[-1] < duration_us
+        and times_us[0] * 45 <= 1_000_000
+        and (duration_us - times_us[-1]) * 45 <= 1_000_000
+        and all(_in_band(gap_us) for gap_us in _gaps(times_us))
+    )
+
+
 def cadence(data: Row) -> Finding:
     """Prüfe T-11 über die ganze Spur einschließlich Ruhephasen und Fensterrändern."""
     frames = data["frames"]
@@ -225,14 +241,50 @@ def cadence(data: Row) -> Finding:
             return verdict(False, "DLC abweichend von acht Byte")
         _decode(row["payload"])
     gaps_us = _gaps(times_us)
-    passed = (
-        times_us[0] * 45 <= 1_000_000
-        and (end_us - times_us[-1]) * 45 <= 1_000_000
-        and all(_in_band(gap) for gap in gaps_us)
-    )
+    passed = _covered(times_us, end_us)
     return verdict(
         passed, f"{len(frames)} Frames, 8 Byte, Abstände {min(gaps_us)} bis {max(gaps_us)} µs"
     )
+
+
+def joint_latency(comparison: Row, stream: Row) -> Finding:
+    """Ordne den p95 der Schattenberechnung nachweislich dem Takt der Busspur zu.
+
+    Args:
+        comparison: Referenz und Empfang am Fahrkern je Quellzyklus.
+        stream: Zugehörige Busrahmen mit Zeitmarken relativ zum selben Start in µs.
+
+    Returns:
+        T-11-Befund für eine vollständig zugeordnete Reihe bei 50 Hz ± 10 %.
+
+    Raises:
+        ValueError: Bei getrennten Versuchen, fehlenden Zyklen oder unklarem Zeitbezug.
+    """
+    reference, frames = _pairs(comparison)
+    duration_us = integer(comparison["duration_us"])
+    require(
+        integer(comparison["start_us"]) == integer(stream["start_us"])
+        and duration_us == integer(stream["duration_us"])
+        and all(comparison[key] == stream[key] for key in ("run_id", "boot_id", "clock_id")),
+        "Getrennte Reihen, Lauf, Boot, Uhr oder Fenster weichen ab",
+    )
+    bus = stream["frames"]
+    require(len(bus) == len(frames) == len(reference), "Zyklusabdeckung unvollständig")
+    issued_us = [reference[i]["issued_us"] for i in range(len(reference))]
+    require(_covered(issued_us, duration_us), "Ausgabetakt der Vergleichsreihe außerhalb 45–55 Hz")
+    require(cadence(stream).status == "PASS", "Bustakt oder Rahmenformat abweichend")
+    for cycle, row in enumerate(bus):
+        received = frames[cycle]
+        require(
+            all(row[key] == stream[key] for key in ("run_id", "boot_id", "clock_id"))
+            and integer(row["source_cycle"]) == cycle
+            and integer(row["issued_us"]) == issued_us[cycle]
+            and issued_us[cycle] <= row["bus_us"] <= received["received_us"]
+            and bytes.fromhex(row["payload"]) == bytes.fromhex(received["payload"]),
+            f"Bus und Berechnung in Zyklus {cycle} nicht eindeutig zugeordnet",
+        )
+    result = _calculation(frames)
+    return Finding(result.status, f"Gemeinsame Reihe bei 45–55 Hz, {result.detail}")
 
 
 def bridge(data: Row) -> Finding:

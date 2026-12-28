@@ -4,6 +4,10 @@ import can_e2e
 from ap08_checks import Row
 from ap09_shadow import FRAME_ID, MESSAGE, TIMEOUT_PHASES
 
+IDENTITY = {"run_id": "demo", "boot_id": "model", "clock_id": "virtual"}
+PERIOD_US = 20_000
+STREAM_CYCLES = 300
+
 
 def frame(counter: int, velocity_mmps: int, yaw_rate_mradps: int) -> str:
     """Kodiere einen synthetischen DBC-Testvektor im Modus CAN_SHADOW als Hextext.
@@ -43,19 +47,46 @@ def _serial(speed_mps: float, yaw_rate_radps: float) -> Row:
     }
 
 
-def comparison(count: int = 1000) -> Row:
-    """Erzeuge gleich markierte, getrennt empfangene Sollwerte einschließlich Vorzeichenwechsel."""
-    identity = {"run_id": "demo", "boot_id": "model", "clock_id": "virtual"}
+def _gateway_target(sample_us: int) -> tuple[int, int]:
+    """Lege die Sollwerte in mm/s und mrad/s für die vorgegebenen Zeitabschnitte fest."""
+    if 100_000 <= sample_us < 174_000:
+        return 100, 0
+    if 174_000 <= sample_us < 240_000:
+        return 120, 500
+    if 240_000 <= sample_us < 540_000:
+        return -150, 0
+    if 5_600_000 <= sample_us < 5_800_000:
+        return 100, -500
+    if sample_us >= 5_800_000:
+        return 120, 0
+    return 0, 0
+
+
+def comparison(count: int = 1000, *, gateway: bool = False) -> Row:
+    """Erzeuge die beiden Empfangspfade einer virtuellen Vergleichsreihe.
+
+    Args:
+        count: Anzahl der gemeinsamen Quellzyklen.
+        gateway: Nutze die Sollspur der Blockade statt der separaten IT-10-Stufenfolge.
+
+    Returns:
+        Referenz und CAN-Empfänge mit gleicher Zeitbasis und Zykluskennung.
+    """
+
     reference = []
     frames = []
     for cycle in range(count):
-        issued_us = cycle * 20_000
-        key = {**identity, "issued_us": issued_us, "source_cycle": cycle}
+        issued_us = cycle * PERIOD_US
+        key = {**IDENTITY, "issued_us": issued_us, "source_cycle": cycle}
         sign = 1 if cycle % 10 < 5 else -1
+        velocity_mmps, yaw_rate_mradps = (
+            _gateway_target(issued_us) if gateway else (sign * 150, sign * -1000)
+        )
+
         reference.append(
             {
                 **key,
-                **_serial(sign * 0.15, sign * -1.0),
+                **_serial(velocity_mmps / 1000, yaw_rate_mradps / 1000),
                 "enable": 1,
                 "limit_percent": 100,
                 "received_us": issued_us + 1000,
@@ -64,13 +95,20 @@ def comparison(count: int = 1000) -> Row:
         frames.append(
             {
                 **key,
-                "payload": frame(cycle, sign * 150, sign * -1000),
+                "payload": frame(cycle, velocity_mmps, yaw_rate_mradps),
                 "received_us": issued_us + 6000,
                 "calculated_us": issued_us + 12000,
                 "endpoint": "shadow_calculated",
             }
         )
-    return {**identity, "expected": count, "reference": reference, "frames": frames}
+    return {
+        **IDENTITY,
+        "start_us": 0,
+        "duration_us": count * PERIOD_US,
+        "expected": count,
+        "reference": reference,
+        "frames": frames,
+    }
 
 
 def stream() -> Row:
@@ -93,21 +131,15 @@ def stream() -> Row:
         for t, v, w in requests
     ]
     frames = []
-    for index, sample_us in enumerate(range(0, 6_000_000, 20_000)):
-        # Vorgegebene Zeitabschnitte bilden die Sollspur unabhängig von der Auswertelogik.
-        values = (0, 0)
-        if 100_000 <= sample_us < 174_000:
-            values = (100, 0)
-        elif 174_000 <= sample_us < 240_000:
-            values = (120, 500)
-        elif 240_000 <= sample_us < 540_000:
-            values = (-150, 0)
-        elif 5_600_000 <= sample_us < 5_800_000:
-            values = (100, -500)
-        elif sample_us >= 5_800_000:
-            values = (120, 0)
+    for index in range(STREAM_CYCLES):
+        sample_us = index * PERIOD_US
+        values = _gateway_target(sample_us)
+
         frames.append(
             {
+                **IDENTITY,
+                "source_cycle": index,
+                "issued_us": sample_us,
                 "sample_us": sample_us,
                 "bus_us": sample_us + 1000,
                 "payload": frame(index, *values),
@@ -117,7 +149,9 @@ def stream() -> Row:
             }
         )
     return {
-        "duration_us": 6_000_000,
+        **IDENTITY,
+        "start_us": 0,
+        "duration_us": STREAM_CYCLES * PERIOD_US,
         "block_start_us": 500_000,
         "block_end_us": 5_500_000,
         "bridge_blocked": True,
