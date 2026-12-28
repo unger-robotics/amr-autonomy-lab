@@ -400,3 +400,95 @@ def test_command_line_reports(
     with pytest.raises(SystemExit) as error:
         ap09.main()
     assert error.value.code == 2
+
+
+def test_separate_series_cannot_prove_joint_latency(tmp_path: Path) -> None:
+    """Trenne die schnelle Busspur von einer auf 10 Hz gestreckten Vergleichsreihe."""
+    path = tmp_path / "separate.json"
+    ap09.create(path)
+    data = json.loads(path.read_text())
+    for key in ("reference", "frames"):
+        for row in data["comparison"][key]:
+            offset_us = 4 * row["issued_us"]
+            for field in ("issued_us", "received_us", "calculated_us"):
+                if field in row:
+                    row[field] += offset_us
+    path.write_text(json.dumps(data))
+    result = ap09.evaluate(path)
+    checks = result["checks"]
+    assert checks["T-11 Takt"]["status"] == checks["IT-10"]["status"] == "PASS"
+    assert checks["T-11 Latenz"]["status"] == result["status"] == "INCOMPLETE"
+    assert "12000 µs" in checks["Berechnung separat"]["detail"]
+    assert result["g2"] == "OPEN"
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("run_id", "other"),
+        ("boot_id", "restart"),
+        ("clock_id", "local"),
+        ("start_us", 1),
+        ("duration_us", 6_000_001),
+    ],
+)
+def test_independent_windows(tmp_path: Path, key: str, value: str | int) -> None:
+    """Getrennte Messreihen behalten ihre Einzelbefunde ohne gemeinsame Aussage."""
+    path = tmp_path / "windows.json"
+    ap09.create(path)
+    data = json.loads(path.read_text())
+    stream = data["stream"]
+    stream[key] = value
+    if key.endswith("_id"):
+        for row in stream["frames"]:
+            row[key] = value
+    path.write_text(json.dumps(data))
+    result = ap09.evaluate(path)
+    assert result["status"] == "INCOMPLETE"
+    assert result["checks"]["T-11 Latenz"]["status"] == "INCOMPLETE"
+    assert all(
+        result["checks"][name]["status"] == "PASS"
+        for name in ("IT-10", "T-11 Takt", "Berechnung separat")
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("run_id", "other"),
+        ("boot_id", "restart"),
+        ("clock_id", "local"),
+        ("source_cycle", 0),  # Gleicher 4-Bit-Zähler wie bei Zyklus 16.
+        ("issued_us", 320_001),
+        ("payload", demo.frame(16, 0, 0)),
+    ],
+)
+def test_foreign_cycle(key: str, value: str | int) -> None:
+    """Ein einziger fremder Rahmen hebt die gemeinsame Zuordnung auf."""
+    stream = demo.stream()
+    stream["frames"][16][key] = value
+    assert shadow.cadence(stream).status == "PASS"
+    with pytest.raises(ValueError, match="Zyklus 16"):
+        shadow.joint_latency(demo.comparison(demo.STREAM_CYCLES, gateway=True), stream)
+
+
+def test_latency_uses_each_issued_cycle() -> None:
+    """Der Takt eines einzelnen Ausgabeintervalls zählt trotz korrekter Fensterlänge."""
+    comparison = demo.comparison(demo.STREAM_CYCLES, gateway=True)
+    stream = demo.stream()
+    comparison["frames"].reverse()
+    result = shadow.joint_latency(comparison, stream)
+    assert result.status == "PASS" and "12000 µs" in result.detail
+    for row in (comparison["reference"][8], comparison["frames"][-9], stream["frames"][8]):
+        row["issued_us"] -= 3000
+    with pytest.raises(ValueError, match="Ausgabetakt"):
+        shadow.joint_latency(comparison, stream)
+
+
+def test_missing_calculation_cycle() -> None:
+    """Auch wenn die übrigen Berechnungen schnell sind, fehlt ein Zyklus."""
+    comparison = demo.comparison(demo.STREAM_CYCLES, gateway=True)
+    del comparison["frames"][7]
+    assert shadow.latency(comparison).status == "PASS"
+    with pytest.raises(ValueError, match="Zyklusabdeckung"):
+        shadow.joint_latency(comparison, demo.stream())

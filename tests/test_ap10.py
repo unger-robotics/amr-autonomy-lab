@@ -445,3 +445,47 @@ def test_firmware_servo_limits() -> None:
     for axis, (minimum, maximum) in routes.SERVO_LIMITS_DDEG.items():
         for key, value in (("min", minimum), ("max", maximum)):
             assert f"{axis}_limit_{key}_deg = {value / 10:.1f}f;" in config.read_text()
+
+
+@pytest.mark.parametrize("sides", [("left",), ("right",), ("left", "right")])
+def test_reused_motor_marker(sides: tuple[str, ...]) -> None:
+    """Jeder Pinwechsel darf auch bei günstigem p95 nur einen Befehl belegen."""
+    rows = demo.latencies()
+    for side in sides:
+        key = f"{side}_effective_us"
+        rows[0][key] = rows[1][key]
+    result = routes.latency(rows)
+    assert result.status == "INCOMPLETE"
+    assert "p95" not in result.detail
+
+
+def test_simultaneous_motor_markers() -> None:
+    """Gleichzeitige Reaktionen verschiedener Motoren sind auf derselben Uhr zulässig."""
+    rows = demo.latencies()
+    for row in rows:
+        row["left_effective_us"] = row["right_effective_us"]
+    result = routes.latency(rows)
+    assert result.status == "PASS" and "p95 24000 µs" in result.detail
+
+
+def test_p95_preserves_single_outlier() -> None:
+    """Der neunzehnte Rang von zwanzig Paaren bleibt trotz eines Ausreißers gültig."""
+    rows = demo.latencies()
+    rows[-1]["left_effective_us"] = rows[-1]["issued_us"] + 90_000
+    result = routes.latency(rows)
+    assert result.status == "PASS" and "p95 24000 µs" in result.detail
+    rows[-2]["right_effective_us"] = rows[-2]["issued_us"] + 41_000
+    assert routes.latency(rows).status == "FAIL"
+
+
+def test_repeated_non_adjacent_marker(tmp_path: Path) -> None:
+    """Ein wiederverwendeter Einzelmarker sperrt ausschließlich den betroffenen Nachweis."""
+    path = tmp_path / "motor.json"
+    ap10.create(path, synthetic=True)
+    data = json.loads(path.read_text())
+    rows = data["cases"]["latency"]
+    rows[0]["right_effective_us"] = rows[-1]["right_effective_us"]
+    path.write_text(json.dumps(data))
+    result = ap10.evaluate(path)
+    assert result["checks"]["b · NFA-14"]["status"] == result["status"] == "INCOMPLETE"
+    assert all(value == "OPEN" for value in result["gates"].values())

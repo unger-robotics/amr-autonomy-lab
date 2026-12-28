@@ -51,6 +51,7 @@ Je Moduspaar Ausgang, Anforderung, Bestätigung, Stillstand, Störung, erreichte
 | Fall | Kriterium | Messwert, Beleg und Urteil |
 |---|---|---|
 | IT-11, NFA-18 | Aus 0,2 m/s bis v = 0 und ω = 0, beide Räder. Seriell ≤ 900 ms, CAN ≤ 550 ms, ab PWM null ≤ 200 ms | offen |
+| NFA-14 · Paarung | Je Befehl genau ein Wirkmarker pro Motor. Anzahl der Mehrfachzuordnungen links und rechts jeweils 0 | offen |
 | NFA-14 | Pi-Ausgabe bis späterer wirksamer Pinwechsel, Anzahl Paare, Rang, p95 ≤ 40 ms mit U | offen |
 | IT-02 | Durchgehende Drehung um 360°, Fehlerbetrag < 5° | offen |
 | IT-03 | 1 m, Driftbetrag < 50 mm, Richtungsfehlerbetrag < 5° | offen |

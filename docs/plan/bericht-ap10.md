@@ -1,10 +1,14 @@
 # AP10 · Lokale Prüfung von K5, G3 und K6
 
-**27.12.2026 · Mac · Prüfmittel vorbereitet · Fahrzeugabnahme offen · AP11 nicht begonnen**
+**28.12.2026 · Mac · Gegenprobe 4 geprüft · Fahrzeugabnahme offen**
 
-[Arbeitsplan 1.11](arbeitsplan-korrekturen.md#ap10) · [Prüfplan](pruefplan-ap10.md) · [Ablauf mit Befehlen](../../validation/P-CAN3/ap10.md) · [Leeres Protokoll](../../validation/P-CAN3/pruefprotokoll-ap10.md)
+[Korrekturauftrag](arbeitsplan-korrekturen.md#ap10) · [Prüfplan](pruefplan-ap10.md) · [Ablauf mit Befehlen](../../validation/P-CAN3/ap10.md) · [Leeres Protokoll](../../validation/P-CAN3/pruefprotokoll-ap10.md)
 
-## Ergebnis
+## Nachtrag vom 28.12.2026 · Gegenprobe 4
+
+[Schritt 3](gesamtpruefung-ap00-ap11.md#schritt-3) prüft in NFA-14 die Wirkzeiten beider Motoren vor der Rangbildung. Eine Mehrfachzuordnung links, rechts oder beidseitig ergibt INCOMPLETE ohne p95. Im vollständigen Beispiel bleibt Rang 19 von 20 bei 24 ms, auch mit einem einzelnen Ausreißer auf 90 ms. Ein zweiter hoher Wert von 41 ms führt zu FAIL. [Tests](../../tests/test_ap10.py) und [Messablauf](../../validation/P-CAN3/ap10.md) gelten für die Auswertung. Der Fahrversuch bleibt offen.
+
+## Ergebnis vom 27.12.2026
 
 Die lokale Vorbereitung für AP10a bis AP10c ist geprüft. Ein isoliertes [C++-Modell](../../tests/gtest/ap10_mode.hpp) untersucht die fünf Betriebsarten. Der [Dateiauswerter](../../scripts/ap10.py) trennt Prüfstand, Boden und Systemtest. Es gab keinen Zugriff auf den Roboter, keinen Flashvorgang, keine Änderung an der Betriebssoftware und keine Fahrt.
 

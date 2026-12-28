@@ -181,6 +181,8 @@ K0 bis K2 sind abgeschlossen. [L1 1.17](docs/anforderungsliste-L1.md) weist 33 v
 
 **[AP08, Schritt 1](docs/plan/bericht-ap08.md#schritt-1) ist am Mac geprüft.** Die Auswertung trennt Fehlalarme vom Stillstandsbeleg und prüft den Befehlsvorrang nach beiden Eingängen. [Schritt 2](docs/plan/bericht-ap08.md#schritt-2) klärt Messpunkte und Versionsstände am Mac. Die lokale Drive-Datei weicht in der Größe vom dokumentierten Pi-Build ab. Die erste Sitzung mit Roboter umfasst laut [Arbeitsplan](docs/plan/naechste-schritte.md) die Bestandsaufnahme und die **Standprüfung BA-04 (T-05)** mit 600 s Bodenkontakt ohne Fahrt. **J5** bezeichnet ausschließlich die separat freizugebenden Fahrversuche unter Jazzy. G1 und die Fahrfreigabe bleiben offen.
 
+**[Schritt 3](docs/plan/gesamtpruefung-ap00-ap11.md#schritt-3) ist am Mac geprüft.** AP09 verbindet Takt und Latenz je Quellzyklus. AP10 erkennt mehrfach verwendete Wirkzeiten je Motor. AP11 prüft alle zehn Querungen des Transportwagens. Der GitHub-Workflow erfasst auch reine Änderungen an AP-Skripten.
+
 [AP06](docs/plan/bericht-ap06.md) bestätigt im historischen K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. Für [AP08](docs/plan/bericht-ap08.md) fehlen A1 und A2 auf dem aktuellen Aufbau mit MCP2515 und die vollständige Lastmessung.
 
 [AP09](docs/plan/bericht-ap09.md) ist lokal vorbereitet. [P-CAN3](validation/P-CAN3/README.md) prüft den CAN-Schattenpfad anhand von Dateien. Die serielle Steuerung bleibt allein wirksam. K4 wartet auf K3, G1 und IT-18. G2 ist offen.
@@ -398,7 +400,7 @@ Die uebrige Validierung erfolgt experimentell ueber ROS-2-Testknoten auf dem Pi 
 | `docs/serial_port_management.md`        | udev-Regeln fuer die ESP32-S3-Zuordnung         |
 | `docs/build_and_deploy.md`              | Build- und Deployment-Prozesse                  |
 | `docs/validation.md`                    | Validierungskonzept (V-Modell)                  |
-| [Projektarbeit](projektarbeit/kapitel_06_validierung.md) · [LaTeX](projektarbeit/latex/main.tex) | Kapitel 6 behandelt die Schritte 1 und 2 von AP08. PDF lokal mit `make -C projektarbeit/latex` erzeugen. |
+| [Projektarbeit](projektarbeit/kapitel_06_validierung.md) · [LaTeX](projektarbeit/latex/main.tex) | Kapitel 6 behandelt die Schritte 1 bis 3 des Arbeitsplans. PDF lokal mit `make -C projektarbeit/latex` erzeugen. |
 | `hardware/can-bus/amr_vehicle.dbc`      | CAN-Signaldatenbank                             |
 | `planung/baseline_k0_referenzwerte.md`  | Referenzwerte und Regressionsschwellen (K0)     |
 | `planung/testanleitung_pr1_100hz.md`    | Abnahme der 100-Hz-Firmware, Stoppzeiten        |

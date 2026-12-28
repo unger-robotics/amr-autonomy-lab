@@ -29,7 +29,9 @@ Für einen späteren Versuch diese Vorlage in den Messordner kopieren. Pro Verso
 | IT-10 Werte | Sollgeschwindigkeit und Sollgierrate mit beiden Vorzeichen, max. 1 Stufe, ≥ 99,9 % exakt, Verlust < 0,1 % | — | offen |
 | IT-10 Zeit | Anzahl Paare und verspätete Werte, Median ≤ 25 ms, p95 ≤ 60 ms | — | offen |
 | T-11 Vorschlag | 0x400, 8 Byte, 45–55 Hz bei Wechsel, Halten und Pause. Kleinster und größter Abstand in µs | — | offen |
-| T-11 Vorprüfung | Pi-Ausgabe bis zur Berechnung, p95 ≤ 40 ms | — | offen |
+| Berechnung separat | Lauf, Boot, Uhr, Anzahl und p95 von Pi-Ausgabe bis Rechenende ohne Taktbezug | — | offen |
+| T-11 Zuordnung | Gleicher Start und gleiche Dauer, Takt beider Reihen, jeder Quellzyklus mit Pi-Ausgabe, Rahmeninhalt und Buszeit belegt | — | offen |
+| T-11 Vorprüfung | Nur bei eindeutiger Zuordnung gemeinsame Aussage für 45–55 Hz, p95 ≤ 40 ms | — | offen |
 | T-14 Fehler | CRC, Zählersprung, Wiederholung einzeln zählen. 100/100 verworfen und 100/100 Kontrollen angenommen | — | offen |
 | T-14 Wirkung | Serielle Referenz, ausgewählte Werte, PWM und Bewegung unabhängigen Spuren zuordnen. Keine CAN-Wirkung | — | offen |
 | T-14 Blockade | 5 s belegt, Rahmenzahl, Gateway als Erzeuger, keine Zählerlücke, korrekte CRC, kein Watchdog | — | offen |

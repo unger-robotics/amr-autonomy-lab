@@ -21,9 +21,9 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 | ☑ [AP06](#ap06) | P1 | DBC, IT-08 und T-10, B3/B8 | AP00, gültiger Sendeplan | [Lokale Prüfung bestanden](bericht-ap06.md), [118 Signale abgeglichen](can-signale-ap06.md). SA-10 teilweise umgesetzt. |
 | ☑ [AP07](#ap07) | P1 | IT-10 und Diagnose, B6 | AP03a–c, AP06 und vereinbarte Signaldefinitionen | [Auswertung und Diagnose lokal geprüft](bericht-ap07.md). Fahrzeugmessung offen. |
 | ☐ [AP08](#ap08) | P1 | K3 und G1 belegen, B1–B8 | AP01–07 im benötigten Umfang, K3 wieder aufgenommen | [Schritte 1](bericht-ap08.md#schritt-1) und [2](bericht-ap08.md#schritt-2) am Mac geprüft. K3 und G1 am Fahrzeug getrennt offen. |
-| ☐ [AP09](#ap09) | P2 | K4 und G2, B3/B5–B7 | K3 abgeschlossen, G1 bestanden und IT-18 belegt | [Auswertung lokal geprüft](bericht-ap09.md). CAN-Schattenpfad und fehlende Motorwirkung am Fahrzeug offen. |
-| ☐ [AP10](#ap10) | P2 | K5, G3 und K6, B2/B4/B5/B7/B8 | G2, getrennte Freigaben je Stufe | [Prüfmodell und Auswertung lokal geprüft](bericht-ap10.md). K5, G3, K6 und Z1 am Fahrzeug offen. |
-| ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | [Prüfwerkzeuge lokal geprüft](bericht-ap11.md). Referenzszenen, G4, reale Fusion und Z2 offen. |
+| ☐ [AP09](#ap09) | P2 | K4 und G2, B3/B5–B7 | K3 abgeschlossen, G1 bestanden und IT-18 belegt | [Takt und Latenz je Zyklus lokal geprüft](bericht-ap09.md). CAN-Schattenpfad und fehlende Motorwirkung am Fahrzeug offen. |
+| ☐ [AP10](#ap10) | P2 | K5, G3 und K6, B2/B4/B5/B7/B8 | G2, getrennte Freigaben je Stufe | [Prüfmodell und eindeutige Wirkzeiten lokal geprüft](bericht-ap10.md). K5, G3, K6 und Z1 am Fahrzeug offen. |
+| ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | [Zehn Querungsvarianten im Modell geprüft](bericht-ap11.md). Referenzszenen, G4, reale Fusion und Z2 offen. |
 
 **Arbeitsgrenzen.** AP03d und OP-13 betreffen den Akku. Am Labornetzteil mit abgeklemmtem Akku sind nach Freigabe für J5 auch kabelgebundene Fahrversuche vorgesehen. Ein lokaler Test schließt kein Ausbaupaket ab. Prüfstand, Standprüfung, Fahrversuch, Firmwarewechsel und Beschaffung bleiben eigene Entscheidungen.
 

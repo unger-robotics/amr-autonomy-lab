@@ -462,3 +462,48 @@ def test_cycle_and_decision_time() -> None:
     decisions[5]["event_us"] = decisions[4]["event_us"]
     with pytest.raises(ValueError):
         checks.behavior(decisions)
+
+
+def test_copied_crossings() -> None:
+    """Auch zehn verschiedene Laufnummern können dieselbe Querung wiederholen."""
+    runs = lab.trips()
+    for run in runs[1:]:
+        run["points"] = [dict(point) for point in runs[0]["points"]]
+    result = checks.trajectory(runs)
+    assert result.status == "INCOMPLETE"
+    assert "p95" not in result.detail
+
+
+def test_shifted_copy_is_still_the_same_crossing() -> None:
+    """Eine andere Uhrzeit und ein passender Startpunkt reichen als Unterscheidung nicht aus."""
+    runs = lab.trips()
+    runs.reverse()
+    assert checks.trajectory(runs).status == "PASS"
+    for point in runs[0]["points"]:
+        point["sensor_us"] += 500_000
+        point["trajectory_us"] += 500_000
+    assert checks.trajectory(runs).status == "PASS"
+    for i in range(1, 20):
+        runs[0]["points"][i]["object_mm"] = runs[1]["points"][i]["object_mm"]
+    result = checks.trajectory(runs)
+    assert result.status == "INCOMPLETE" and "9/10" in result.detail
+
+
+def test_contact_on_prescribed_crossing() -> None:
+    """Treffe den Wagen zwischen freien Stützstellen der unveränderten ersten Querung."""
+    runs = lab.trips()
+    runs[0]["points"][1]["ego_mm"] = [1500, -450]
+    assert checks.trajectory(runs).status == "FAIL"
+
+
+def test_duplicate_trajectory_in_export(tmp_path: Path) -> None:
+    """Eine fehlende Variante hält IT-14 und das Gesamtergebnis offen."""
+    path = tmp_path / "crossing.json"
+    ap11.create(path, synthetic=True)
+    data = json.loads(path.read_text())
+    runs = data["cases"]["trajectory"]
+    runs[5]["points"] = runs[2]["points"]
+    path.write_text(json.dumps(data))
+    result = ap11.evaluate(path)
+    assert result["checks"]["IT-14"]["status"] == result["status"] == "INCOMPLETE"
+    assert all(value == "OPEN" for value in result["gates"].values())

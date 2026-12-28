@@ -51,6 +51,7 @@
 | K9a IT-15 · FA-20 | ≥ 30 Zeitpunkte, Horizont ≥ 2 s, Referenzquelle, Fehler nach 1 s als Mittel und p95 je ≤ 250 mm | offen |
 | K9b IT-13 · FA-21 | ≥ 5 Zustände, maximale Wechselzeit ≤ 200 ms, Soll/Ist je Fall, 100/100 richtig. Ausfall und Wiederkehr der Prognose prüfen | offen |
 | K9b IT-13 · SIA-15 | Für 100/100 Sperrproben identischen wirksamen Fahrwunsch einmal frei und einmal gesperrt zeigen. Translation und Drehung getrennt | offen |
+| K9c IT-14 · Modellfälle | Fall 1 bis 10 je einmal, 21 Punkte der jeweiligen Wagenbahn geprüft, fehlende Varianten benennen | offen |
 | K9c IT-14 · FA-22 | 10/10 Ziele, 0 Kollisionen einschließlich Zwischenzeiten, ≥ 2 Hz, Vorrang der Sicherheitslogik | offen |
 | K9c IT-14 · NFA-17 | Anzahl Paare, Rang, p95 ≤ 200 ms von Sensorzeit bis Solltrajektorie | offen |
 | K9c IT-04 · NFA-11 | Aktive Kette, zeitgleiche Soll-/Ist-Paare, mittlerer Fehler < 200 mm, RMSE separat | offen |

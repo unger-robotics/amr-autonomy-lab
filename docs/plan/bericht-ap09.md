@@ -1,16 +1,22 @@
 # AP09 · CAN-Schattenbetrieb lokal vorbereitet
 
-**27.12.2026 · Mac · Auswertung geprüft · K4 blockiert · G2 offen · AP10 nicht begonnen**
+**28.12.2026 · Mac · Gegenprobe 3 geprüft · K4 blockiert · G2 offen**
 
-[Arbeitsplan 1.10](arbeitsplan-korrekturen.md#ap09) · [Prüfplan](pruefplan-ap09.md) · [Ablauf und Datenvertrag](../../validation/P-CAN3/README.md) · [Prüfprotokoll](../../validation/P-CAN3/pruefprotokoll.md)
+[Korrekturauftrag](arbeitsplan-korrekturen.md#ap09) · [Prüfplan](pruefplan-ap09.md) · [Ablauf und Datenvertrag](../../validation/P-CAN3/README.md) · [Prüfprotokoll](../../validation/P-CAN3/pruefprotokoll.md)
 
-## Ergebnis und Reichweite
+## Nachtrag vom 28.12.2026 · Gegenprobe 3
+
+[Schritt 3](gesamtpruefung-ap00-ap11.md#schritt-3) ergänzt einen neunten Einzelbefund. Die aktuelle Demo verbindet 300 Ausgabezyklen über sechs Sekunden mit 300 Busrahmen. Takt 50 Hz, p95 bis zur Berechnung 12 ms. Die separate IT-10-Prüfung mit 1 000 Takten bleibt in den [Tests](../../tests/test_ap09.py). Der frühere Probelauf unten hatte zwei unterschiedliche Fenster.
+
+Bei gestreckter Vergleichsreihe bleiben die Einzelmessungen des Takts und der Rechendauer sichtbar. Die gemeinsame Aussage zu T-11 ist INCOMPLETE. Das gilt auch bei abweichendem Lauf, Boot, Zeitbezug, Zyklus oder Nutzdaten. G2 und IT-18 bleiben offen.
+
+## Ergebnis und Reichweite vom 27.12.2026
 
 Der Mac kann die Sollwerte zweier Befehlswege, ihre Laufzeiten und die Reaktion auf Fehler anhand vorbereiteter Dateien vergleichen. Die [Auswertung](../../scripts/ap09.py) hat keine Schnittstelle zum Roboter. Alle hier berichteten AP09-Messwerte stammen aus der [synthetischen Versuchsreihe](../../scripts/ap09_demo.py). Die [Prüfregeln](../../scripts/ap09_shadow.py) verwenden die Projekt-DBC und die vorhandene CRC-Referenz. Geprüft wurde die Auswertung. Ein unabhängiger Nachweis für das Gateway oder die Firmware fehlt.
 
 Die [Anforderungsliste](../anforderungsliste-L1.md) beschreibt nun in § 12 die beiden Sollwertstufen für 0x400. § 13 trennt Ersatznull, CAN-Diagnose und verriegelte Abschaltung. [K4 und D-11](phasenplan-v2.md) stimmen damit überein. In `CAN_SHADOW` bleibt allein die serielle Referenz wirksam. Die lokale Präzisierung verändert weder den Anforderungsstatus noch die Grenzwerte. T-11 bleibt ein Vorschlag für G2.
 
-## Probelauf mit künstlichen Daten
+## Probelauf mit künstlichen Daten vom 27.12.2026
 
 | Prüfung | Beobachtung im Beispiel | Aussage |
 |---|---|---|

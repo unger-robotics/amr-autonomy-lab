@@ -1,8 +1,12 @@
 # AP11 · Funktionskette für das autonome Fahren im Raum
 
-**28.12.2026 · Mac · Basis `7d15d57` · lokale Vorbereitung geprüft · Fahrzeugabnahme offen**
+**28.12.2026 · Mac · Gegenprobe 5 geprüft · ursprüngliche Basis `7d15d57` · Fahrzeugabnahme offen**
 
-[Arbeitsplan 1.12](arbeitsplan-korrekturen.md#ap11) · [Prüfplan](pruefplan-ap11.md) · [Ablauf auf dem Mac](../../validation/P-AD2/ap11.md) · [Leeres Protokoll](../../validation/P-AD2/pruefprotokoll-ap11.md)
+[Korrekturauftrag](arbeitsplan-korrekturen.md#ap11) · [Prüfplan](pruefplan-ap11.md) · [Ablauf auf dem Mac](../../validation/P-AD2/ap11.md) · [Leeres Protokoll](../../validation/P-AD2/pruefprotokoll-ap11.md)
+
+## Nachtrag vom 28.12.2026 · Gegenprobe 5
+
+[Schritt 3](gesamtpruefung-ap00-ap11.md#schritt-3) vergleicht alle 21 Stützstellen des querenden Wagens mit dem jeweiligen Modellfall. Neun Kopien der ersten Bahn lassen 1/10 Varianten belegt. Die Serie bleibt INCOMPLETE. Verschobene Startzeiten und eine andere Reihenfolge vollständiger Fälle sind zulässig. Die [Tests](../../tests/test_ap11.py) erkennen weiterhin eine Kollision zwischen freien Stützstellen. Für reale Wiederholungen sind getrennte Laufbelege nötig.
 
 ## Ergebnis und nächste Entscheidung
 

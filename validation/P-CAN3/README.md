@@ -57,7 +57,7 @@ Der folgende Negativtest muss mit Rückgabewert 2 enden. Das leere Formular darf
 
 Die Vorzeichenwechsel, die Einzelabstände und die exakten Grenzpaare bei 299 999/300 000 und 499 999/500 000 µs sind lokale Prüfvorgaben. Beim realen 10-ms-Grundtakt den ersten fälligen Prüftakt beobachten und die tatsächliche Auflösung ausweisen. Keine Mikrosekundenwerte interpolieren. Ohne passende Marker bleibt die automatische Prüfung unvollständig. Die Beurteilung einer realen Stellwirkung braucht unabhängig aufgezeichnete Ausgangsdaten.
 
-**Auswertungsgrenze.** Die Taktprüfung nutzt `stream`, die berechnete Latenz `comparison`. Für eine gemeinsame Aussage bei 50 Hz zusätzlich die Taktung und den Bezug beider Reihen prüfen. [Gegenprobe 3](../../docs/plan/gesamtpruefung-ap00-ap11.md#gegenproben)
+**T-11 und getrennte Reihen.** `T-11 Takt` prüft die Busspur. `Berechnung separat` berichtet das p95 der Vergleichsreihe ohne Taktbezug. Erst `T-11 Latenz` verbindet beide Prüfungen. Bei unterschiedlichen Läufen, fehlenden Schlüsseln oder abweichenden Fenstern bleibt dieses gemeinsame Urteil INCOMPLETE. Dasselbe gilt für eine auf 10 Hz gestreckte Vergleichsreihe, selbst wenn deren p95 bei 12 ms liegt. Die Einzelbefunde bleiben erhalten. [Gegenprobe 3](../../docs/plan/gesamtpruefung-ap00-ap11.md#schritt-3)
 
 ## 4. Datenvertrag des lokalen Auswerters
 
@@ -66,11 +66,14 @@ Das vollständige Beispiel erzeugt [ap09_demo.py](../../scripts/ap09_demo.py). D
 | JSON-Bereich | Bedeutung |
 |---|---|
 | Kopf | `mode` ist `synthetic` oder `recording`. `run_id`, `boot_id`, `clock_id` und `evidence` bezeichnen Lauf, Start, Zeitbasis und Rohbeleg. Die Vorlage enthält Hardware, Einheiten, `CAN_SHADOW`, `frame_id` 1024 und SHA-256 der [DBC](../../hardware/can-bus/amr_vehicle.dbc). |
-| `comparison` | Lauf, Start und Zeitbasis wiederholen. `expected` legt die Sollzahl fest. `reference` und `frames` führen denselben Schlüssel plus `source_cycle` ab 0, `issued_us` und je Pfad `received_us`. Keine Zuordnung über nächste Zeit oder 4-Bit-Zähler allein. |
+| `comparison` und `stream` | Jeweils `run_id`, `boot_id`, `clock_id`, `start_us` und `duration_us`. Der Kopf der Datei bezeichnet die Vergleichsreihe. Zeitmarken je Teilversuch relativ zu seinem Start in der angegebenen Uhr. |
+| `comparison` | `expected` legt die Sollzahl fest. `reference` und `frames` führen je Zeile die drei Kennungen plus `source_cycle` ab 0, `issued_us` und je Pfad `received_us`. Keine Zuordnung über nächste Zeit oder 4-Bit-Zähler allein. |
 | `comparison.reference` | `velocity_x_mps`, `yaw_rate_radps`, `enable`, `limit_percent`, dazu `selected_source` und beobachtete `selected_velocity_x_mps`, `selected_yaw_rate_radps`. Die Gierrate ist kein Lenkwinkel. |
 | `comparison.frames` | `payload` als 16 Hexziffern in Busreihenfolge, `calculated_us` und `endpoint` gleich `shadow_calculated`. |
-| `stream` | `duration_us`, `block_start_us`, `block_end_us` mit exklusivem Ende und `bridge_blocked`. `inputs` enthalten `issued_us`, `received_us`, `valid` und bei gültigem Eingang beide Sollwerte. `frames` enthalten `sample_us`, `bus_us`, `payload`, `producer`, `watchdog` und `gateway_latched`. |
+| `stream` | `duration_us`, `block_start_us`, `block_end_us` mit exklusivem Ende und `bridge_blocked`. `inputs` enthalten `issued_us`, `received_us`, `valid` und bei gültigem Eingang beide Sollwerte. `frames` enthalten je Rahmen die drei Kennungen, `source_cycle`, `issued_us`, `sample_us`, `bus_us`, `payload`, `producer`, `watchdog` und `gateway_latched`. |
 | `faults` | `trial` 1 bis 100, `fault` aus `crc`, `jump`, `repeat`, dazu `previous`, `control`, `injected` als Hextext. `detected`, `accepted`, `control_detected`, `control_accepted`, `failsafe` und die serielle Vorgabe mit beobachteter Quellenwahl erfassen. |
 | `timeouts` | Neun geordnete `phase`-Werte gemäß `TIMEOUT_PHASES`. Jeweils `observed_us`, `last_can_us`, `last_serial_us`, `can_missing`, `failsafe`, `confirmed_unlock` und `selected_source`. Die Bestätigung markiert den Entriegelungsversuch, auch bei zurückgewiesenem Antrag. |
+
+**Gemeinsame T-11-Reihe.** Im gleichen halboffenen Zeitfenster alle Sollzyklen genau einmal belegen. Für jeden Busrahmen müssen der Quellzyklus, die Pi-Ausgabezeit und die acht Nutzdatenbytes zur Vergleichsreihe passen. Die Buszeit liegt zwischen Pi-Ausgabe und CAN-Empfang am Fahrkern. Sowohl die Pi-Ausgaben als auch die Busrahmen müssen den Takt einschließlich der Fensterränder einhalten. Nachlaufende Antwortzeiten vollständig auswerten. Im Beispiel gehören 300 Rahmen und 300 Berechnungen zu denselben sechs Sekunden.
 
 Jeder Teilversuch hat einen dokumentierten Zeitursprung. Zeiten sind nichtnegative ganze Mikrosekunden. Beobachtungen aus unterschiedlichen Uhren vor dem Export auf dieselbe Zeitachse beziehen. Wahrheitswerte als JSON-Booleans eintragen. Prüfergebnisse, Herkunft und Freigabe im [Protokoll](pruefprotokoll.md) getrennt beurteilen.

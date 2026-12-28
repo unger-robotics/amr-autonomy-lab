@@ -1,6 +1,6 @@
 # Arbeitsplan nach AP00 bis AP11
 
-**28.12.2026 · [Schritte 1](bericht-ap08.md#schritt-1) und [2](bericht-ap08.md#schritt-2) am Mac abgeschlossen · Schritt 3 noch nicht begonnen · Fahrzeugnachweise offen**
+**28.12.2026 · Schritte [1](bericht-ap08.md#schritt-1), [2](bericht-ap08.md#schritt-2) und [3](gesamtpruefung-ap00-ap11.md#schritt-3) am Mac abgeschlossen · Schritt 4 noch nicht begonnen · Fahrzeugnachweise offen**
 
 | Frage | Maßgebliche Unterlage |
 |---|---|
@@ -8,7 +8,7 @@
 | Wann darf ein Ausbaupaket beginnen? | [Phasenplan](phasenplan-v2.md#paketstand) mit Voraussetzungen und [Gates](phasenplan-v2.md#gates) |
 | Was ist als Nächstes zu tun? | Dieser Arbeitsplan. Der [Korrekturauftrag AP00–AP11](arbeitsplan-korrekturen.md) enthält die Details und die [Gesamtprüfung](gesamtpruefung-ap00-ap11.md#gegenproben) die fünf Gegenproben. |
 
-**Reihenfolge.** Zuerst 1 und 2 am Mac, dann 4 am Fahrzeug nach Freigabe der Standprüfung. Schritt 3 kann parallel laufen. Für Schritt 5 muss K3 wieder aufgenommen werden. Schritt 6 erfordert Jans gesonderte Fahrfreigabe. K3 bis K10 sind zurückgestellt. Zeitangaben sind Schätzungen pro Durchgang.
+**Reihenfolge.** Die lokalen Gegenproben sind abgeschlossen. Schritt 4 am Fahrzeug setzt die Freigabe der Standprüfung voraus. Für Schritt 5 muss K3 wieder aufgenommen werden. Schritt 6 erfordert Jans gesonderte Fahrfreigabe. K3 bis K10 sind zurückgestellt. Zeitangaben sind Schätzungen pro Durchgang.
 
 **Beispiel für Schritt 3.** Ein Transportwagen quert den Weg. [FA-20 bis FA-22](../anforderungsliste-L1.md) führen über K9a–c zu [AP11](arbeitsplan-korrekturen.md#ap11). Für die Gegenprobe müssen zehn unterschiedliche Modellfälle nachweisbar sein. [Bezug zu den Abbildungen im Handbuch](verzahnung-leitbuch-winner.md#abbildungen)
 
@@ -35,19 +35,19 @@ Die [Prüfergebnisse und Grenzen](bericht-ap08.md#schritt-1) gelten für die Mes
 
 **Offen am Fahrzeug.** Vor einem Neubau den vollständigen Pi-Stand und beide Flashbelege sichern. Reale Messkanäle und Uhren prüfen. Nach kurzer CAN-Vorprobe den Grenzwert vor A1/A2 festlegen. Meldefrist für SIA-18 vor dem Nachweis bestätigen. Fehlende Belege sperren die jeweilige Abnahme.
 
-### 3 · Gegenproben für AP09 bis AP11 und GitHub · 2–4 Stunden
+### 3 · Gegenproben für AP09 bis AP11 und GitHub
 
-| Arbeit | Abnahme vor dem jeweiligen Nachweis |
+| Arbeit | Ergebnis am Mac |
 |---|---|
-| [AP09](../../validation/P-CAN3/README.md) · Gegenprobe 3 | Takt und Latenz einer gemeinsamen Versuchsreihe anhand von Lauf, Boot, Zyklus und Zeitfenster verbinden. Eine 10-Hz-Vergleichsreihe darf keine Latenzaussage für 50 Hz liefern. Getrennte Reihen bleiben separat auswertbar. |
-| [AP10](../../validation/P-CAN3/ap10.md) · Gegenprobe 4 | Doppelte Wirkmarker vor der p95-Bildung erkennen. Eindeutige Paarung beider Motoren mit jedem Befehl nachweisen. Nur eine vollständige Serie erreicht ein positives Urteil. |
-| [AP11](../../validation/P-AD2/ap11.md) · Gegenprobe 5 | Im Modell jede vorgegebene Querung genau einmal belegen. Neun Kopien eines Laufs ergeben keine vollständige Serie. Die Kollision zwischen Stützstellen muss weiterhin erkannt werden. |
-| [GitHub Actions](../../.github/workflows/can-dbc-check.yml) | Pfadfilter für reine Änderungen an `scripts/ap*.py` für Push und Pull Request ergänzen und mit einem gezielten Skript-Diff prüfen. Lokale Rohdaten bleiben außerhalb von Git. |
+| [AP09](../../validation/P-CAN3/README.md) · Gegenprobe 3 | 50 Hz am Bus und 10 Hz im Vergleich bleiben getrennt auswertbar. T-11 gemeinsam INCOMPLETE. Die vollständige Reihe mit 300 zugeordneten Zyklen besteht. |
+| [AP10](../../validation/P-CAN3/ap10.md) · Gegenprobe 4 | Bereits ein doppelter Wirkmarker links oder rechts führt zu INCOMPLETE ohne p95. Zeitgleiche Reaktionen beider Motoren sind zulässig. |
+| [AP11](../../validation/P-AD2/ap11.md) · Gegenprobe 5 | Neun Kopien ergeben 1/10 passende Modellfälle und INCOMPLETE. Eine Kollision zwischen Stützstellen ergibt FAIL. |
+| [GitHub Actions](../../.github/workflows/can-dbc-check.yml) | Beide Pfadfilter für `scripts/ap*.py` geprüft. Der [reine Skript-Push](https://github.com/unger-robotics/amr-autonomy-lab/actions/runs/52368755360) hat die Hosttests ausgelöst. |
 
-**Fertig**, wenn jede Gegenprobe ein eigenes Testurteil hat. Die Korrekturen lassen sich unabhängig vom ersten Robotertermin planen.
+[Prüfergebnisse und Grenzen](gesamtpruefung-ap00-ap11.md#schritt-3) · Die lokalen Tests ändern keine Freigabe.
 
 ```sh
-.venv/bin/python -Bm pytest -q tests/test_ap09.py tests/test_ap10.py tests/test_ap11.py
+.venv/bin/python -Bm pytest -q tests/test_ap09.py tests/test_ap10.py tests/test_ap11.py tests/test_workflow_paths.py
 make test-cpp FALL=Ap10Mode
 .venv/bin/python -B scripts/check_traceability.py
 make check konventionen

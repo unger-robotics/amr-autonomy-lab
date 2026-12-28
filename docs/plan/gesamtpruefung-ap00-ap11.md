@@ -6,7 +6,7 @@
 
 ## Ergebnis
 
-**Nachtrag vom 28.12.2026.** [Schritt 1](bericht-ap08.md#schritt-1) korrigiert die Auswertung der Gegenproben 1 und 2 am Mac. Die Tabelle dokumentiert den ursprünglichen Befund auf `fca5b98`. Die Gegenproben 3 bis 5 bleiben offen. Die erste spätere Sitzung mit Roboter dient der Bestandsaufnahme und der Standprüfung BA-04 (T-05). Die Fahrversuche J5 bleiben gesondert freizugeben.
+**Nachtrag vom 28.12.2026.** [Schritt 1](bericht-ap08.md#schritt-1) korrigiert die Auswertung der Gegenproben 1 und 2 am Mac. Die Tabelle dokumentiert den ursprünglichen Befund auf `fca5b98`. [Schritt 3](#schritt-3) sichert die Gegenproben 3 bis 5 ab. Alle fünf Gegenproben sind jetzt Teil der lokalen Tests. Die erste spätere Sitzung mit Roboter dient der Bestandsaufnahme und der Standprüfung BA-04 (T-05). Die Fahrversuche J5 bleiben gesondert freizugeben.
 
 - **K0 bis K2 und G0** sind dokumentiert abgeschlossen. Das sind 3 von 14 Ausbaupaketen. AP-Nummern bezeichnen Korrekturarbeiten. K3 ist teilweise vorgezogen, K7-V vorbereitet. G1 bis G4, Z1 und Z2 sind offen.
 - **33 von 91 Anforderungen** sind laut L1 1.17 erfüllt, darunter 27 von 70 MUSS. Von den übrigen 43 MUSS ist eine mit Messwert verfehlt, FA-16. Die anderen 42 haben unterschiedliche Umsetzungs- oder Nachweisstände. Die frühere Zahl 41 aus L1 1.15 wurde mit AP03 und AP05 anhand der vorhandenen Belege korrigiert.
@@ -45,75 +45,50 @@ Alle fünf Versuche verwendeten künstliche Eingaben. **PASS ist hier der beobac
 | 4 | [AP10 · `latency`](../../scripts/ap10_routes.py), dasselbe Paar von Pin-Zeitpunkten für zwei Befehle | 20 Paare, p95 24 ms, PASS. Der doppelte Beleg fällt beim Rangverfahren nicht auf. | Vor der Statistik die Eindeutigkeit der Wirkmarker je Motor prüfen. Bei unklarer Zuordnung Messreihe offen lassen. Einzelne lange Latenzen sind kein Grund, den p95 durch ein Maximum zu ersetzen. |
 | 5 | [AP11 · `trajectory`](../../scripts/ap11_checks.py), erste Punktfolge unter zehn verschiedenen Laufnummern | 10/10 PASS, p95 120 ms. Die Laufnummern allein belegen keine zehn unabhängigen Anfahrten. | Im Modell die zehn erwarteten Querungsvarianten prüfen. Bei realen Wiederholungen getrennte Laufbelege verlangen. Gleiche Bewegungen können legitim sein. |
 
-<details>
-<summary>Gegenproben im Repository-Stamm auf dem Mac wiederholen</summary>
+Die [ursprünglichen Versuche](https://github.com/unger-robotics/amr-autonomy-lab/blob/c620b9368b49e97bdd5bd5acbc19b43a65013dc2/docs/plan/gesamtpruefung-ap00-ap11.md#gegenproben) bleiben dokumentiert. Die aktuellen Prüfungen verwenden die jeweiligen Exportformate.
 
-Der Block bezieht sich auf `fca5b98`. Die heutigen AP08-Beispiele enthalten zusätzliche Messwerte. Für den aktuellen Stand die [Regressionstests](../../tests/test_ap08.py) verwenden.
+<a id="schritt-3"></a>
+
+## Schritt 3 · AP09 bis AP11 und GitHub
+
+Am 28.12.2026 auf dem Mac ohne Roboter geprüft. Ausgangsstand `c620b93`, neuer [Pfadfilter](https://github.com/unger-robotics/amr-autonomy-lab/commit/c6db08d05507cf7ae9147ee846f42b11ed1966c7) und [Auswertung](https://github.com/unger-robotics/amr-autonomy-lab/commit/27fd616e96776d1aabb17fccc167e1019a455af4). Vor der Korrektur scheiterten sieben neue Tests erwartungsgemäß. Fünf unzureichende Messreihen erhielten PASS. Für zwei GitHub-Ereignisse fehlte der Pfadfilter.
+
+| Gegenprobe | Vollständige Reihe im Modell | Unvollständige Reihe | Nachgewiesener Fehler |
+|---|---|---|---|
+| [3 · AP09](bericht-ap09.md) | 300 Ausgaben und Rahmen in 6 s, p95 der Berechnung 12 ms bei 50 Hz | Bus 50 Hz, Vergleich 10 Hz. Beide Einzelbefunde sichtbar, T-11 gemeinsam INCOMPLETE | 40 001 µs bei zugeordneter Reihe ergeben FAIL |
+| [4 · AP10](bericht-ap10.md) | 20 eindeutige Paare, Rang 19 ergibt 24 ms. Ein einzelner Ausreißer auf 90 ms ändert den Rangwert nicht | Gleicher Wirkzeitpunkt für zwei Befehle links, rechts oder beidseitig ergibt INCOMPLETE ohne p95 | 40 001 µs am maßgeblichen Rang ergeben FAIL |
+| [5 · AP11](bericht-ap11.md) | 10/10 passende Querungen mit je 21 Punkten, p95 bis zur Planung 120 ms | Neun Kopien der ersten Bahn ergeben 1/10 passende Varianten und INCOMPLETE | Kollision zwischen freien Stützstellen ergibt FAIL, auch bei korrekter Wagenbahn |
+
+**GitHub.** Die [Filterprüfung](../../tests/test_workflow_paths.py) liest die Konfiguration für `push` und `pull_request`. Alle 15 AP-Skripte sind einzeln erfasst. Je ein isolierter Git-Diff für `scripts/ap09.py`, `scripts/ap10_routes.py` und `scripts/ap11_checks.py` traf zuvor keinen, danach beide Filter. Der Kontrollpfad `scripts/experiment.py` blieb ausgeschlossen. Der [GitHub-Lauf zum reinen Skript-Push](https://github.com/unger-robotics/amr-autonomy-lab/actions/runs/52368755360) bestand beide Jobs. Der Filter für Pull Requests wurde lokal geprüft, ohne einen Pull Request zu eröffnen.
+
+**Wiederholung im Repository**
 
 ```sh
-.venv/bin/python -B - <<'PY'
-"""Vergleiche fünf Nachweislücken mit den synthetischen Eingaben des Referenzstands."""
-import sys
-from copy import deepcopy
-
-sys.path[:0] = ["scripts", "amr/scripts", "amr/pi5/ros2_ws/src/my_bot", "validation/P-CAN2"]
-
-import ap08_checks
-import ap08_demo
-import ap09_demo
-import ap09_shadow
-import ap10_demo
-import ap10_routes
-import ap11_checks
-import ap11_lab
-
-# T-05 enthält keine unabhängige Bestätigung des Stillstands.
-ground = ap08_demo.ground()
-print("T-05", sum(row["kind"] == "cmd" for row in ground), ap08_checks.ground(ground))
-
-# Vor der steigenden Flanke liegt die einzige Nav2-Vorgabe nach der manuellen Ausgabe.
-conflicts = [
-    row for row in ap08_demo.priority()
-    if (row["kind"], row["t_us"] % 1_000_000)
-    not in {("navigation", 20_000), ("cmd", 25_000)}
-]
-print("IT-18", ap08_checks.priority(conflicts))
-
-# Die separate Taktspur bleibt bei 50 Hz. Nur die Vergleichsreihe läuft mit 10 Hz.
-comparison = ap09_demo.comparison()
-for path in ("reference", "frames"):
-    for row in comparison[path]:
-        offset_us = 4 * row["issued_us"]
-        for field in ("issued_us", "received_us", "calculated_us"):
-            if field in row:
-                row[field] += offset_us
-print("T-11", ap09_shadow.cadence(ap09_demo.stream()), ap09_shadow.latency(comparison))
-print("IT-10", ap09_shadow.compare(comparison))
-
-# Die ersten beiden Befehle beanspruchen dasselbe Paar von Wirkzeitpunkten.
-pairs = ap10_demo.scenarios()["latency"]
-for key in ("left_effective_us", "right_effective_us"):
-    pairs[0][key] = pairs[1][key]
-print("NFA-14", ap10_routes.latency(pairs))
-
-# Die Laufnummern bleiben verschieden. Alle Punktfolgen sind gleich.
-runs = ap11_lab.trips()
-for run in runs[1:]:
-    run["points"] = deepcopy(runs[0]["points"])
-print("IT-14", ap11_checks.trajectory(runs))
-PY
+.venv/bin/python -Bm pytest -q tests/test_ap09.py tests/test_ap10.py tests/test_ap11.py tests/test_workflow_paths.py
+make test-cpp FALL=Ap10Mode
+make check konventionen
+make test
 ```
 
-</details>
+| Prüfung | Ergebnis vom 28.12.2026 |
+|---|---|
+| Umgebung | macOS 27.3.1, Python 3.14.11, pytest 9.1.1, Ruff 0.9.10, mypy 2.4.1, Apple clang 21.0.0 |
+| Gezielte Tests | [AP09](../../tests/test_ap09.py) 73, [AP10](../../tests/test_ap10.py) 66, [AP11](../../tests/test_ap11.py) 61, Pfadfilter 2. Alle 202 bestanden. Betriebsartenmodell je 9 Tests mit C++17 und C++20 bestanden. |
+| Kommandozeile | Jeweils `demo` und `check` mit SHA-256 und identischer Markdown-Ausgabe. Vollständig 0, nachgewiesener Fehler 1, unvollständig oder abweichende Prüfsumme 2. Neue Leervorlagen blieben offen. |
+| [Vier Konventionen](konventionen/) | Alle neun Python-Dateien einzeln geprüft. Englische Bezeichner in `snake_case` mit Einheiten, deutsche Kommentare und Docstrings. Projektprüfung einschließlich 25 Konventionstests bestanden. |
+| Dokumentation | 380 Tests für Zuordnung, Zeitbezug und AP08 bis AP11 einschließlich Pfadfilter bestanden. `mkdocs build --strict` erfolgreich. L1 unverändert bei 33/91, davon 27/70 MUSS. |
+| Gesamtlauf | 949 Python-Tests auf dem Mac, 19 dort ausgelassene Linux- und ROS-Tests im lokalen netzlosen Jazzy-Container bestanden. C17 und C23 je 8, C++17 und C++20 je 47 bestanden. Gezielte Tests sind enthalten. |
+
+Die Werkzeuge prüfen künstliche Eingaben. Fahrzeugsoftware, L1-Status, Grenzwerte und Freigaben bleiben unverändert. [Schritt 4](naechste-schritte.md) hat noch nicht begonnen.
 
 ## Schnittstellen zwischen den Arbeitspaketen
 
 1. **Hardwarestand.** K2b verwendete 4.3.0/3.3.0. Zuletzt dokumentiert sind Drive 4.3.0 (`3502628`) und Sensor 3.4.1 (`3d31ac4`). AP03 und AP07 änderten danach Quellen. Versionsnamen allein identifizieren diese Änderungen nicht. Für jeden Lauf Commit, lokale Abweichungen, Image, beide Binärdateien und Prüfsummen aufnehmen. Der MCP2515 bleibt gemäß D-01 im Einsatz.
 2. **Getrennte Messpunkte.** T-07 misst vom Empfang von `/cliff` bis zum Nullbefehl auf `/cmd_vel`. IT-08 beginnt am Ende des positiven CAN-Frames `0x120` und endet an der Sperrentscheidung. IT-11 benötigt die Motorpins und für NFA-18 zusätzlich den mechanischen Stillstand. Die Telemetrie `0x220` im 80-ms-Raster kann die strikte 20-ms-Grenze von SIA-03 nicht auflösen. Das [aktive T-07-Prüfprogramm](../../amr/scripts/cliff_latency_test.py) besitzt einen eigenen Notausgang auf `/cmd_vel` und gehört deshalb nicht in die Ein-Publisher-Messung von IT-18.
 3. **Gemeinsame Architektur.** AP07 prüft Sensorwerte, AP09 vergleicht Sollwerte im Schattenbetrieb, AP10 prüft die tatsächliche Wirkung. AP11 endet mit seiner virtuellen Vorgabe vor der realen Sicherheitslogik. Eine neue automatisierte Quelle muss denselben Vorrang wie Joystick und Nav2 durchlaufen. FA-31 und FA-32 bleiben Vorschläge.
-4. **GitHub.** [Host-Tests](../../.github/workflows/can-dbc-check.yml) erfasst Änderungen unter `tests/**` und am Phasenplan. Auf dem geprüften Stand fehlen die AP-Skripte im Pfadfilter für reine Änderungen unter `scripts/ap*.py`. Der [Pages-Workflow](../../.github/workflows/deploy-docs.yml) baut die freigegebene Website getrennt vom Planungsordner. Die private Fachbibliothek und das Originalprotokoll K2b sind nur lokal verfügbar.
+4. **GitHub.** Der Workflow [Host-Tests](../../.github/workflows/can-dbc-check.yml) erfasst seit Schritt 3 auch reine Änderungen unter `scripts/ap*.py`. Der [Pages-Workflow](../../.github/workflows/deploy-docs.yml) baut die freigegebene Website getrennt vom Planungsordner. Die private Fachbibliothek und das Originalprotokoll K2b sind nur lokal verfügbar.
 
-## Wiederholte Prüfungen
+## Frühere Gesamtprüfung auf `fca5b98`
 
 Die Testzahlen beziehen sich auf einen Gesamtlauf. Einzeltests und Wiederholungen werden nicht addiert.
 
@@ -127,4 +102,4 @@ Die Testzahlen beziehen sich auf einen Gesamtlauf. Einzeltests und Wiederholunge
 | K2b und K7-V | SHA-256 der historischen CAN-Aufnahme stimmt mit AP06 überein. Das Inventar liefert erwartungsgemäß INCOMPLETE |
 | Dokumentation | `mkdocs build --strict`, lokale Verweise und Git-Diff geprüft. Die nachfolgenden GitHub-Läufe sind am jeweiligen Commit einsehbar |
 
-Die [Prüfung für AP08](bericht-ap08.md#schritt-1) gehört jetzt zur regulären Testsuite. Der [Arbeitsplan](naechste-schritte.md) führt die übrigen Gegenproben 3 bis 5.
+Die [ersten beiden Gegenproben](bericht-ap08.md#schritt-1) und die [weiteren drei](#schritt-3) sind in den regulären Tests enthalten.
