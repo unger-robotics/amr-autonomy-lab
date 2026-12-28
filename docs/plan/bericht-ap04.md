@@ -6,7 +6,7 @@
 
 ## Ergebnis
 
-Die lokalen Prüfprogramme erkennen die bekannten Fehlurteile. Für FA-16 gilt die Entscheidung des Auftraggebers vom 27.12.2026. **Jede erfolgreiche Andockfahrt muss unter 2 cm absolutem Versatz bleiben.** In der bisherigen Zehnerserie verfehlt Versuch 9 diese Bedingung. Bei FA-13 ist das Maximum unter 300 ms die vorläufige Arbeitsregel aus AP04c.
+Die lokalen Prüfprogramme erkennen die bekannten Fehlurteile. Für FA-16 gilt die Entscheidung des Auftraggebers vom 27.12.2026. **Jede erfolgreiche Andockfahrt muss unter 2 cm absolutem Versatz bleiben.** In der bisherigen Zehnerserie verfehlt Versuch 9 diese Bedingung. Für FA-13 war das Maximum unter 300 ms in AP04c zunächst eine Arbeitsregel. [Am 28.12.2026 bestätigt](bericht-ap08.md#schritt-2) für alle 100 eindeutig zugeordneten Befehle.
 
 | Paket | Lokal geprüft | Am Fahrzeug noch offen |
 |---|---|---|
@@ -14,7 +14,7 @@ Die lokalen Prüfprogramme erkennen die bekannten Fehlurteile. Für FA-16 gilt d
 | AP04b · FA-16 | IT-07 verlangt mindestens 80 % Erfolg bezogen auf alle geplanten Versuche und bei jedem Erfolg einen Versatzbetrag < 2 cm. | Neue Zehnerserie mit den korrigierten Prüfmitteln und den tatsächlichen Einzelwerten. |
 | AP04c · FA-13 | IT-09, Teil 5.1 mit vollständiger Zuordnung, Maximum < 300 ms und negativen Gegenproben. Alle fünf Teilurteile gehen in das Gesamtergebnis ein. | Vollständiger IT-09 am Zielsystem, Funkstrecke und Lastprofil aus NFA-21. |
 
-**Abgrenzung.** Der Auftrag betrifft die lokalen Prüfmittel. AP05 wurde nicht begonnen. [L1 1.16](../anforderungsliste-L1.md) führt FA-03, FA-13 und FA-16 weiterhin als erfüllt. Die Zuordnung von P4 und die dortige Bewertung von FA-16 sind nach dieser Prüfung fachlich überholt. Die katalogweiten Statuszahlen, der Phasenplan und die Gates wurden nicht geändert. OP-12 bleibt offen. AP03d und OP-13 bleiben ebenfalls offen. Kein Zugriff auf Pi, Roboter oder Mikrocontroller, kein Flashen, keine reale Fahrt. Kein Commit und kein Push.
+**Abgrenzung.** Der Auftrag betrifft die lokalen Prüfmittel. AP05 wurde nicht begonnen. [L1 1.16](../anforderungsliste-L1.md) führt FA-03, FA-13 und FA-16 weiterhin als erfüllt. Die Zuordnung von P4 und die dortige Bewertung von FA-16 sind nach dieser Prüfung fachlich überholt. Die katalogweiten Statuszahlen, der Phasenplan und die Gates wurden nicht geändert. OP-12 war zum Zeitpunkt dieser Prüfung offen. AP03d und OP-13 bleiben ebenfalls offen. Kein Zugriff auf Pi, Roboter oder Mikrocontroller, kein Flashen, keine reale Fahrt. Kein Commit und kein Push.
 
 ## Wiederbewertung vorhandener Messungen
 

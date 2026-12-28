@@ -255,7 +255,14 @@ def cliff_stop(rows: list[Row]) -> Finding:
 
 
 def direct_stop(rows: list[Row]) -> Finding:
-    """Prüfe SIA-03 am gemeinsamen Analysator und trenne Vorlauf und PWM-Reaktion."""
+    """Trenne die Sperrentscheidung von den beiden PWM-Ausgängen.
+
+    Args:
+        rows: Kantenversuche auf jeweils einer gemeinsamen Analysatoruhr.
+
+    Returns:
+        Urteil zur Sperrfrist und gesonderte Pinzeiten für beide Motoren.
+    """
     require(bool(rows), "Direktmessung fehlt")
     states = []
     details = []
@@ -273,17 +280,67 @@ def direct_stop(rows: list[Row]) -> Finding:
             0 < resolution_us <= 1000 and uncertainty_us >= resolution_us,
             "Auflösung oder U unzureichend",
         )
-        sensor_us, bus_us, inhibit_us, pwm_us = [
-            integer(row[key]) for key in ("sensor_us", "frame_end_us", "inhibit_us", "pwm_zero_us")
-        ]
-        require(sensor_us <= bus_us <= inhibit_us <= pwm_us, "Unplausible Messreihenfolge")
+        sensor_us = integer(row["sensor_us"])
+        bus_us = integer(row["frame_end_us"])
+        inhibit_us = integer(row["inhibit_us"])
+        require(sensor_us <= bus_us <= inhibit_us, "Unplausible Messreihenfolge")
         require(row["enabled_before"] is True, "Keine belegte Ausgangsfreigabe")
         status = interval_status(inhibit_us - bus_us, uncertainty_us, 20_000)
-        states.append(status if row["both_inhibited"] is True else "FAIL")
+        require(type(row["both_inhibited"]) is bool, "Zustand der Sperre unbekannt")
+        states.append(status if row["both_inhibited"] else "FAIL")
         details.append(
-            f"Sensor bis Bus {bus_us - sensor_us} µs, Sperre {inhibit_us - bus_us} ± {uncertainty_us} µs, PWM danach {pwm_us - inhibit_us} µs"
+            f"Sensor bis Bus {bus_us - sensor_us} µs, Sperre {inhibit_us - bus_us} ± {uncertainty_us} µs"
         )
+        # Eine fehlende Pinspur darf einen belegten Fristverstoß nicht verdecken.
+        for side, label in (("left", "links"), ("right", "rechts")):
+            pin_us = row.get(f"pwm_{side}_zero_us")
+            if type(pin_us) is int and pin_us >= inhibit_us:
+                details.append(f"PWM {label} nach Sperre {pin_us - inhibit_us} µs")
+            else:
+                states.append("INCOMPLETE")
+                details.append(f"PWM {label} unbelegt")
+
     return Finding(combine(states), " / ".join(details))
+
+
+def bus_spacing(rows: list[Row], nodes: dict[int, str], bound_us: int | None) -> Finding:
+    """Prüfe den Senderwechsel am Bus unabhängig von der SPI-Empfangsfolge.
+
+    Args:
+        rows: Aufeinanderfolgende Rahmenanfänge auf einer Analysatoruhr.
+        nodes: Zuordnung der DBC-Kennungen zu den beiden Sendern.
+        bound_us: Vor der Hauptmessung vereinbarter größter Abstand für den Lastfall.
+
+    Returns:
+        Beleg der zeitlichen Nähe oder offener Befund bei unbekannter Abdeckung.
+    """
+    header = rows[0]
+    require(header["clock"] == "analyzer" and header["point"] == "sof", "Busmesspunkt fehlt")
+    resolution_us = integer(header["resolution_us"])
+    uncertainty_us = integer(header["uncertainty_us"])
+    require(0 < resolution_us <= uncertainty_us, "Auflösung oder Unsicherheit fehlt")
+    duration_us = integer(header["duration_us"])
+    previous_node = None
+    previous_us = -1
+    gaps_us = []
+    for index, frame in enumerate(rows[1:]):
+        node = nodes[integer(frame["frame_id"])]
+        start_us = integer(frame["t_us"])
+        require(
+            integer(frame["seq"]) == index and previous_us < start_us < duration_us,
+            "Busfolge unvollständig oder außerhalb des Messfensters",
+        )
+        if previous_node is not None and previous_node != node:
+            gaps_us.append(start_us - previous_us)
+        previous_node, previous_us = node, start_us
+    require(bool(gaps_us), "Kein Wechsel zwischen Drive und Sensor am Bus")
+    gap_us = min(gaps_us)
+    detail = f"Busabstand {gap_us} ± {uncertainty_us} µs"
+    if type(bound_us) is not int or not 0 < bound_us < DURATION_US:
+        return Finding("INCOMPLETE", detail + ", Grenze nach Vorprobe festlegen")
+    # Ein größerer Abstand lässt die Prüflast offen, unabhängig vom Frameverlust.
+    status = "PASS" if gap_us + uncertainty_us <= bound_us else "INCOMPLETE"
+    return Finding(status, f"{detail}, vereinbart ≤ {bound_us} µs")
 
 
 def _source(rows: list[Row], kind: str) -> Row:
@@ -454,12 +511,13 @@ def _check_targets(groups: dict[str, list[Row]]) -> None:
             require(kind != "cmd" or target != (0, 0), "Keine wirksame Fahrtvorgabe")
 
 
-def controls(rows: list[Row], owner: str) -> Finding:
+def controls(rows: list[Row], owner: str, uncertainty_us: int = 0) -> Finding:
     """Prüfe die IT-09-Lastspur mit Zeitstempeln auf derselben relativen Pi-Uhr.
 
     Args:
         rows: Heartbeats, WebSocket-Aufträge, Twist-Antworten und Servoempfang der ECU.
         owner: Ausschließlich die aktive Steuersitzung aus dem Laufprotokoll.
+        uncertainty_us: Konservative Unsicherheit der Latenz, null für exakte Testwerte.
 
     Returns:
         Maximum der Befehlslatenz, Heartbeat-Anzahl, größte Lücke und Servoempfang.
@@ -504,11 +562,15 @@ def controls(rows: list[Row], owner: str) -> Finding:
         and cadence
         and ordered
     )
+    if passed and max(delays_us) + integer(uncertainty_us) >= 300_000:
+        return Finding(
+            "INCOMPLETE", f"Maximum {max(delays_us)} ± {uncertainty_us} µs berührt die Grenze"
+        )
     if passed and any(t // 1_000_000 != index // 10 for index, t in enumerate(reception)):
         return Finding("INCOMPLETE", "Abweichung von zehn Servoempfängen je Sekunde, Takt prüfen")
     return verdict(
         passed,
-        f"Maximum {max(delays_us)} µs, {len(beats)} Heartbeats, Lücke {gap_us} µs, "
+        f"Maximum {max(delays_us)} ± {uncertainty_us} µs, {len(beats)} Heartbeats, Lücke {gap_us} µs, "
         f"{len(arrivals)} Servoempfänge, größte Lücke {_gap_us(reception, DURATION_US)} µs, Takt und Reihenfolge {'korrekt' if cadence and ordered else 'abweichend'}",
     )
 

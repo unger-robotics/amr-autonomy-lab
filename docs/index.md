@@ -38,7 +38,7 @@ Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
 
 ## Stand der Validierung
 
-Am 28.12.2026 sind K0 bis K2 abgeschlossen. Die [Anforderungsliste](anforderungsliste-L1.md) weist 33 von 91 als erfüllt aus. [AP00 bis AP11](validation.md#gesamtpruefung) wurden zusammen geprüft. Für [AP08](validation.md#ap08) ist die Auswertung von Stillstand und Befehlsvorrang lokal geprüft. Die Fahrzeugnachweise stehen aus. Beim CAN-Vergleich bleibt der MCP2515 verbaut.
+Am 28.12.2026 sind K0 bis K2 abgeschlossen. Die [Anforderungsliste](anforderungsliste-L1.md) weist 33 von 91 als erfüllt aus. [AP00 bis AP11](validation.md#gesamtpruefung) wurden zusammen geprüft. Für [AP08](validation.md#ap08) sind Stillstand, Befehlsvorrang, Messdatenformate und Versionsabgleich am Mac geprüft. Die Fahrzeugnachweise stehen aus. Beim CAN-Vergleich bleibt der MCP2515 verbaut.
 
 Die **Standprüfung BA-04 (T-05)** dauert zehn Minuten mit Bodenkontakt. **J5** bezeichnet die Fahrversuche unter Jazzy. Ihre Freigabe steht aus.
 

@@ -11,10 +11,14 @@ Im Stammverzeichnis des Repositorys mit der vorhandenen Python-Umgebung ausführ
 ```bash
 work_dir="$(mktemp -d)"
 .venv/bin/python -Bm pytest -q tests/test_ap08.py
+.venv/bin/python -B scripts/ap08.py sample "$work_dir/kurz"
+.venv/bin/python -B scripts/ap08_record.py import "$work_dir/kopie.jsonl" < "$work_dir/kurz/direct.jsonl"
 .venv/bin/python -B scripts/ap08.py demo "$work_dir/demo" > "$work_dir/demo.md"
 .venv/bin/python -B scripts/ap08.py check "$work_dir/demo" --json > "$work_dir/demo.json"
 cat "$work_dir/demo.md"
 ```
+
+`sample` schreibt sechs kurze Spuren mit 39 JSON-Zeilen. Damit lassen sich Feldnamen, Import und Zuordnung prüfen. Ein eigener Sekundenabschnitt mit zehn Servoempfängen und drei Quellzyklen reicht für keinen Abnahmelauf. Das Muster hat kein Laufblatt.
 
 Der [Generator](../../scripts/ap08_demo.py) erzeugt das vollständige Format mit künstlichen Werten, leeren CAN-Nutzdaten und Binärplatzhaltern. Die Prüfungen der Nutzwerte verwenden eigene IT-10-Spuren. `demo` ist ein Werkzeugtest. Für echte Daten mit `init` beginnen. Nie Demodaten umetikettieren.
 
@@ -49,7 +53,7 @@ run_dir="$work_dir/messung"
 cp validation/AP08/pruefprotokoll.md "$work_dir/protokoll.md"
 ```
 
-Das [Hauptskript](../../scripts/ap08.py) erfasst Git, lokale Differenz, Betriebssystem, Python, DBC und Werkzeugprüfsummen. Der Mac-Stand allein identifiziert das Fahrzeug nicht. Für die spätere Messung die Stände auf Pi und Mac abgleichen und das Feld `software` unverändert lassen. Bei lokalen Abweichungen `git diff --binary HEAD` als `local.patch` beilegen und unversionierte Quellen mit dokumentieren. Private Rohdaten und Binärdateien geschützt und außerhalb von Git ablegen. Keine Schlüssel oder Sitzungstoken in den Aufnahmen speichern.
+Das [Hauptskript](../../scripts/ap08.py) erfasst Git, lokale Differenz, Betriebssystem, Python, DBC und Werkzeugprüfsummen. Der Mac-Stand allein identifiziert das Fahrzeug nicht. Für die spätere Messung die Stände auf Pi und Mac abgleichen und das Feld `software` unverändert lassen. `init` vergibt eine neue `run_id`. Vor jedem Versionswechsel die [Rückkehr zur Referenz](../../docs/plan/bericht-ap08.md#schritt-2) klären und danach neu initialisieren. Bei `dirty=true` die Ausgabe von `git diff --binary HEAD` als `local.patch` beilegen. Unversionierte Quellen unter `amr`, `hardware/can-bus` oder `scripts` vor dem Lauf klären und den Stand neu erfassen. Private Rohdaten und Binärdateien geschützt und außerhalb von Git ablegen. Keine Schlüssel oder Sitzungstoken in den Aufnahmen speichern.
 
 In `run.json` ergänzen und mit den Originalbelegen abgleichen.
 
@@ -57,10 +61,13 @@ In `run.json` ergänzen und mit den Originalbelegen abgleichen.
 |---|---|
 | `run_id`, `operator`, `date`, `platform` | Eindeutige Kennung, Prüfer, Datum `JJJJ-MM-TT`, Systemstand und Aufbau |
 | `hardware`, `hardware_verified`, `controller`, `driver`, `bit_timing` | Vorgabe mit dem Bestand vergleichen. Erst danach bestätigen. Vollständigen Wert aus `meta.txt` übernehmen. |
-| `firmware_profile`, `image_sha256` | `4.3.0/3.4.1` und 64 kleine Hexziffern der Image-ID ohne Präfix. Tatsächliche Builddateien als `drive.bin` und `sensor.bin` mit Flashbeleg ablegen. |
+| `installation.pi_commit`, `pi_diff_sha256`, `dbc_sha256` | Alle drei unter `installation` am Ziel ablesen und mit `software.commit`, `diff_sha256` und dem DBC-Hash der Werkzeuge abgleichen. Auch bei leerem Patch den SHA-256 der leeren Datei verwenden. |
+| `installation.image_ref`, `installation.start_arguments`, `image_sha256` | Tatsächliche Image-Referenz, Startargumente und volle Image-ID als 64 kleine Hexziffern ohne Präfix. Die ID steht auf der obersten Ebene. |
+| `firmware_profile`, `installation.drive`, `installation.sensor` | Ziel `4.3.0/3.4.1`. Je Knoten `commit` (40 Hexziffern), `trace_enabled` (boolesch), `sha256` und `flash_log_sha256`. Originale `drive.bin`, `sensor.bin`, `drive.flash.log`, `sensor.flash.log` beilegen. Inhalt der Flashprotokolle gegen Hardware und Builds prüfen. |
 | `clock_alignment`, `ground_surface`, `stationary`, `owner` | Uhrabgleich und Unsicherheit, Oberfläche, Stillstand, pseudonymisierte steuernde Sitzung |
 | `scope_confirmed`, `deadline_us` | Erst nach Bestätigung von Signalumfang und Meldefrist eintragen. 3 000 000 µs sind der bisherige Vorschlag. |
-| `overlap_us`, `events.A1`, `events.A2` | Vorab begründete Grenze für den Empfangsabstand beider Sender. `none` nur bei belegter Ereignisfreiheit, `marked` mit separater `events.log` je Profil. Sonst offen lassen. |
+| `overlap_probe_sha256`, `overlap_us` | Unabhängige Vorprobe archivieren und hashen. Anschließend Grenze begründen und vor den Hauptläufen festlegen. Bis dahin bleibt sie leer. |
+| `events.A1`, `events.A2` | `none` nur bei belegter Ereignisfreiheit, `marked` mit separater `events.log` je Profil. Sonst offen lassen. |
 
 ## 4. Passive Aufnahme und Datenformat
 
@@ -98,22 +105,39 @@ JSONL bedeutet ein JSON-Objekt pro Zeile. `start` markiert `t_us=0` mit monotone
 
 Der Beobachter verwendet das ROS-Sensordatenprofil. Ausbleibende Nachrichten allein belegen keine Unterdrückung. Für die spätere Abnahme die Startkonfiguration und die Zuordnung der Odometrie zum Fahrkern prüfen. [Lokale Gegenproben und Grenzen](../../docs/plan/bericht-ap08.md#schritt-1)
 
-Für `direct.jsonl` die Werte `trigger=first_positive_0x120_end`, `endpoint=drive_inhibit`, `clock=analyzer`, `ros_active=false`, `enabled_before=true` und `both_inhibited` aus dem Versuch belegen. `sensor_us`, `frame_end_us`, `inhibit_us`, `pwm_zero_us` liegen auf derselben Analysatoruhr. Auflösung `resolution_us` höchstens 1 000 µs. `uncertainty_us` berücksichtigt Auflösung, Marker und Dekodierung. Für T-07 und IT-08 muss die obere Schranke unter der Grenze liegen. Ab der Grenze mit der unteren Schranke gilt FAIL. Bei Überschneidung bleibt die Messung offen. `0x220` im 80-ms-Raster ist für IT-08 ungeeignet.
+Für `direct.jsonl` die Werte `trigger=first_positive_0x120_end`, `endpoint=drive_inhibit`, `clock=analyzer`, `ros_active=false`, `enabled_before=true` und `both_inhibited` aus dem Versuch belegen. `sensor_us`, `frame_end_us`, `inhibit_us`, `pwm_left_zero_us` und `pwm_right_zero_us` liegen auf derselben Analysatoruhr. Je Antrieb die Nullstellung beider [PWM-Leitungen](../../amr/mcu_firmware/drive_node/include/config_drive.h) nach der Sperre nachweisen und die Kurven beilegen. Ein gemeinsamer Ersatzwert genügt nicht. Auflösung `resolution_us` höchstens 1 000 µs. `uncertainty_us` berücksichtigt Auflösung, Marker und Dekodierung. Für T-07 und IT-08 muss die obere Schranke unter der Grenze liegen. Ab der Grenze mit der unteren Schranke gilt FAIL. Bei Überschneidung bleibt die Messung offen. `0x220` im 80-ms-Raster ist für IT-08 ungeeignet.
 
 Für `markers.jsonl` je Ereignis `kind=marker`, `t_us` relativ zum Start der Diagnosespur und `lost` als Liste angeben. Reihenfolge `[]`, `["sensor"]`, `[]`, `["drive"]`, `[]`, `["drive","sensor"]`, `[]`. Nach jeder Marke mindestens die bestätigte Frist und eine weitere Diagnose abwarten. Die Marke eines Ausfalls orientiert sich am letzten gültigen Lebenszeichen. Dieselbe Diagnose darf nie Auslöser und Ergebnis sein.
+
+### IT-10 und Servoempfang über längere Zeit erfassen
+
+**Entwurf für den Prüfstand.** Der [AP07-Ring](../../amr/mcu_firmware/common/source_trace.hpp) überschreibt je Pfad ab dem 257. Eintrag den ältesten Wert. Schon die beiden 50-Hz-Frames `0x130` und `0x131` füllen 256 Plätze in 2,56 s. Der vorhandene Puffer darf nur bei gestoppter Aufzeichnung gelesen werden.
+
+1. Je ECU und Pfad zwei getrennte Puffer vorsehen. Der schreibende Task übergibt spätestens nach 128 Einträgen einen abgeschlossenen Block und wechselt auf den freien Puffer. Ein nachrangiger Export liest nur abgeschlossene Blöcke. Bei Rückstau Verlust zählen und den Nachweis offen lassen. Die Regelung darf nicht auf den Export warten.
+2. Pro Block Lauf, ECU, Bootkennung, Pfad, erste und letzte Sequenz, Anzahl und Verluste sichern. Unter Last die maximale Belegung und die Exportzeit prüfen. Wiederanlauf, Lücke, Überlauf oder doppelte Zuordnung vor der Zeitstatistik erkennen. Ein solcher Export ist in der aktuellen Firmware noch offen.
+3. Je Signal den gemeinsamen Quellzyklus **vor** der Aufteilung markieren. Den Schlüssel `run_id`, `boot_id`, `signal`, `source_cycle` bis zu beiden Empfangsstellen mitführen oder unabhängig eindeutig nachweisen. In `reference.jsonl` und `can.jsonl` zusätzlich `path`, `t_source`, `value`, `clock_id=pi-monotonic` und `received_at_us` speichern. Sendeversuche allein belegen keinen Empfang. Für `heading` die Quellrichtung in rad sichern und für `battery_power` die unabhängige Referenz beilegen. Auch bei 1 Hz müssen mindestens 20 verwendbare Paare vorliegen.
+4. Servoempfang separat instrumentieren. Am Eintritt in `servo_cmd_callback` Zeit, Bootkennung, Auftragsschlüssel und beide Winkel erfassen. Der bisherige Callback erhält die Sollwerte ohne eindeutige Auftragsnummer. Den Schlüssel vom Versand bis zum Eingang belegen, bevor 600 s aufgenommen werden. Selbst ein eigener 256er-Ring bei 10 Hz würde nur 25,6 s halten. Zuerst eine kurze Aufnahme mit wiederholten Sollwerten und absichtlich fehlendem Empfang auswerten.
+
+### SA-15 und SIA-18
+
+Auf der gemeinsamen Zeitachse in `markers.jsonl` die extern beobachteten Zustände mit `kind=marker`, `t_us` und `lost` führen. Die Folge für `lost` ist `[]`, `["sensor"]`, `[]`, `["drive"]`, `[]`, `["drive", "sensor"]`, `[]`. Beide ECUs erst einzeln und dann gemeinsam ausfallen lassen, jeweils mit vollständiger Rückkehr. Letzten gültigen Heartbeat und erste Meldung am Pi zusätzlich im Rohlog belegen. [can_health.py](../../amr/scripts/can_health.py) prüft drei ausgebliebene Perioden und publiziert alle 0,5 s. Das ergibt keine zugesicherte Meldefrist von drei Sekunden. `deadline_us` bleibt bis zur Entscheidung leer.
 
 ## 6. G1 unter kombinierter Last prüfen
 
 1. **A1** mit Gesamtstack ohne Objekterkennung aufnehmen. **A2** mit demselben Stand und zusätzlicher Objekterkennung, MJPEG mit Overlay, Gemini und Bedienung gleichzeitig. Je 600 s getrennt, ohne Überlappung. Das vorhandene [passive CAN-Skript](../P-CAN2/s_a_vorher.sh) verwendet die Argumente `A1 600 can0` bzw. `A2 600 can0` und schreibt in einen minutenbasierten Ordner neben dem Skript. Vorher sicherstellen, dass dieser Ordner neu ist. Vollständigkeit des Logs kontrollieren, auch wenn der Shell-Aufruf erfolgreich war.
 2. Unter `A1/` und `A2/` jeweils `candump.log`, `meta.txt`, `stats_before.txt`, `stats_after.txt` und die zugehörigen JSON-Zähler ablegen. Bei markierten Sofortmeldungen die tatsächlichen Logzeilen in `events.log` übernehmen. In `load.jsonl` für jede Sekunde `second` 0 bis 599 und `epoch_s` ab `meta.start` eintragen. `stack`, `detection`, `mjpeg`, `overlay`, `gemini`, `operator` sind belegte Wahrheitswerte der jeweils aktiven Last. Quellprotokolle der Dienste beilegen.
-3. **T-10** je periodischer Kennung < 0,1 % Verlust je Lauf, keine Zunahme von `rx_over_errors` oder `bus_error`. NFA-19 mit ≤ 1 % je 120 s und NFA-15 mit σ ≤ 20 % der Periode getrennt ausweisen. Der kleinste Empfangsabstand am Pi beschreibt die SPI-Empfangsfolge. Ungünstige Taktüberlagerung der Sender zusätzlich am Bus oder durch unabhängige Zeitmarken belegen. 500 µs sind nur ein Demonstrationswert.
-4. **IT-09** während A2 mit `A2/controls.jsonl`. Die erste Zeile enthält `kind=origin`, `epoch_s` wie `meta.start` und `duration_us=600000000`. Der Abgleich auf ganze Sekunden ersetzt keine Uhrkalibrierung. Alle Einträge liegen auf der vereinbarten Achse `0 ≤ t_us < 600000000`. Rohspuren von WebSocket-Versand, ROS-Empfang und Sensor-ECU samt Zuordnung sichern. Den lokalen Client und WLAN getrennt dokumentieren.
+3. **T-10** je periodischer Kennung < 0,1 % Verlust je Lauf, keine Zunahme von `rx_over_errors` oder `bus_error`. NFA-19 mit ≤ 1 % je 120 s und NFA-15 mit σ ≤ 20 % der Periode getrennt ausweisen. Der kleinste Empfangsabstand am Pi beschreibt die SPI-Empfangsfolge. Für die zeitliche Nähe beider Sender gilt die unabhängige Busmessung unten.
+4. **IT-09** während A2 mit `A2/controls.jsonl` und `A2/servo_rx.jsonl`. Die Steuerdatei enthält Heartbeats, `cmd_tx`, `cmd_rx` und `servo_tx`. Nur die zweite Datei enthält `servo_rx`. Beide Köpfe führen `clock_id=pi-monotonic`, `resolution_us` und `uncertainty_us`, die Empfangsspur zusätzlich `boot_id` und `point=servo_cmd_callback`. Rohspuren von WebSocket-Versand, ROS-Empfang und Sensor-ECU samt Zuordnung sichern. Den lokalen Client und WLAN getrennt dokumentieren.
 5. **Ausfallversuche** mit derselben Last separat fahren. In `deadman.jsonl` die Fälle `silent`, `viewer` und `disconnect` unter `case` festhalten. `moving_before`, `load_active`, `heartbeat_us` und `command_us` der steuernden Sitzung, bei `viewer` zusätzlich `viewer_us` der Fremdsitzung, erster Nullbefehl `zero_us` und `zero_topic=/cmd_vel`. Vom späteren gültigen Lebenszeichen oder Fahrbefehl des Inhabers bis null jeweils < 500 ms. Fremde Sitzung verlängert die Zeit nicht.
+
+**Gemeinsamer Kopf je Hauptspur.** Für beide A2-Dateien und `A1/bus.jsonl`, `A2/bus.jsonl` beginnt die Datei mit `kind=origin`, `run_id`, `profile` (A1 oder A2), `epoch_s` aus `meta.start` mit Zeitzone und `duration_us=600000000`. Alle Ereignisse liegen bei `0 ≤ t_us < 600000000`. Die Startsekunde ordnet das Fenster zu. Den genauen Uhrabgleich separat belegen.
+
+**CAN-Vorprobe und Hauptmessung.** Zuerst `bus_probe.jsonl` mit eigener Kennung und kürzerem, vorgelagertem Zeitfenster erfassen. Für alle drei Busdateien zusätzlich im Kopf `clock=analyzer`, `point=sof`, `resolution_us` und `uncertainty_us` angeben. Je Rahmen fortlaufende `seq` ab 0, DBC-Kennung `frame_id` als Ganzzahl und streng steigendes `t_us` des Rahmenbeginns exportieren. Nur direkt benachbarte Rahmen unterschiedlicher Sender zählen. Das Original sichert Belegung und Lückenfreiheit. Nach der Vorprobe den maximal zulässigen Abstand begründen. Je Hauptlauf muss der kleinste Abstand plus U diese Grenze einhalten. Fehlende Abdeckung ergibt INCOMPLETE. **500 µs sind nur ein Demonstrationswert.**
 
 | `kind` in der A2-Spur | Weitere Felder | Auswertung |
 |---|---|---|
 | `heartbeat` | `session` | Inhaber ≥ 5 Hz über 600 s, keine Lücke > 500 ms einschließlich der Ränder |
-| `cmd_tx`, `cmd_rx` | `seq` 0–99, `velocity_x_mps`, `yaw_rate_radps`, beim Versand `session`, beim Empfang `endpoint=/cmd_vel` | 100 vollständige Paare mit übereinstimmenden Sollwerten. Maximum < 300 ms |
+| `cmd_tx`, `cmd_rx` | `seq` 0–99, `velocity_x_mps`, `yaw_rate_radps`, beim Versand `session`, beim Empfang `endpoint=/cmd_vel` | 100 vollständige Paare mit übereinstimmenden Sollwerten. OP-12 verlangt Maximum < 300 ms. Ab 300 ms FAIL, bei kleinerem Maximum mit oberer Unsicherheitsgrenze ≥ 300 ms INCOMPLETE. |
 | `servo_tx`, `servo_rx` | `seq` 0–5999, `pan_deg`, `tilt_deg`, beim Versand `session`, beim Empfang `endpoint=sensor_ecu` | 6 000 eindeutige Paare in Reihenfolge bei 10 Hz. Ein Versand je 100 ms. Bei Abweichung von zehn Empfängen je Sekunde den Takt gesondert prüfen. |
 
 Die Sequenz stammt aus belegter Zuordnung beider Enden. Ein nachträgliches Durchnummerieren getrennter Listen ist unzulässig. Die passiven CAN-Spuren werden zusätzlich auf `0x400`, `0x150` und `0x410` geprüft. Die Abwesenheit solcher Frames in den Aufnahmen belegt allein keine Sperre in allen Betriebsarten.

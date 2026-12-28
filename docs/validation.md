@@ -38,9 +38,11 @@ Beschreibung von Testablaeufen, Validierungsskripten und Nachweisen.
 
 **[Schritt 1 am Mac](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/bericht-ap08.md#schritt-1)** ist mit Testdaten geprüft. Bei T-05 erfasst die Auswertung Fehlalarme, Befehle und Radodometrie getrennt. Bei IT-18 muss in allen 100 Fällen nach beiden Eingängen der manuelle Vorrang belegt sein. Eine frühe manuelle Ausgabe allein lässt den Fall offen. K3 und G1 sind am Fahrzeug noch zu prüfen.
 
+**[Schritt 2 am Mac](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/bericht-ap08.md#schritt-2)** trennt beide PWM-Ausgänge von der Sperrentscheidung. IT-09 verlangt eine eigene Spur für 6 000 Servoempfänge am zweiten XIAO. Für den CAN-Vergleich ist eine unabhängige Vorprobe nötig. Danach wird vor A1 und A2 die zeitliche Grenze festgelegt. Die drei Sekunden für SIA-18 bleiben ein Vorschlag. Das [Prüfprotokoll](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/validation/AP08/pruefprotokoll.md) enthält Messstellen, Zeiten und offene Belege.
+
 Der [verbaute Aufbau](reference/hardware-software.md) bestimmt die Messpunkte. Für K3 werden Kantenwechsel, Sperrentscheidung, Sensorpfad, Busdiagnose und Befehlsvorrang getrennt geprüft. G1 umfasst zwei 600-s-CAN-Aufnahmen mit dem MCP2515 und die Bedienung unter gleichzeitiger Last. Die letzte dokumentierte Firmwarekombination ist 4.3.0/3.4.1. Die frühere Messung K2b gehört zu 4.3.0/3.3.0.
 
-Im Repository liegen der Ablauf in `validation/AP08/README.md`, das Formular in `validation/AP08/pruefprotokoll.md` und der lokale Bericht in `docs/plan/bericht-ap08.md`. `.venv/bin/python -Bm pytest -q tests/test_ap08.py` prüft die Auswertung ohne Fahrzeug. Das Messskript `scripts/ap08_record.py` beobachtet ROS passiv oder übernimmt externe JSONL-Spuren. `scripts/ap08.py` erzeugt mit `demo` künstliche Daten und prüft mit `check` einen versiegelten Lauf. Die optionale Aufnahme `--condition battery` liest Spannung und Strom am INA260 über `/battery`. Bei Versorgungswechsel einen neuen Lauf anlegen. Testdaten ergeben keine Fahrzeugfreigabe.
+Im Repository liegen der Ablauf in `validation/AP08/README.md`, das Formular in `validation/AP08/pruefprotokoll.md` und der lokale Bericht in `docs/plan/bericht-ap08.md`. `.venv/bin/python -Bm pytest -q tests/test_ap08.py` prüft die Auswertung ohne Fahrzeug. Das Messskript `scripts/ap08_record.py` beobachtet ROS passiv oder übernimmt externe JSONL-Spuren. `scripts/ap08.py` erzeugt mit `sample` sechs kurze Musterdateien, mit `demo` einen vollständigen künstlichen Lauf und prüft mit `check` einen versiegelten Lauf. Die optionale Aufnahme `--condition battery` liest Spannung und Strom am INA260 über `/battery`. Bei Versorgungswechsel einen neuen Lauf anlegen. Testdaten ergeben keine Fahrzeugfreigabe.
 
 ## AP09
 
@@ -275,7 +277,7 @@ Testanleitung: `planung/testanleitung_phase4.md`, Messprotokoll: `planung/messpr
 
 ## IT-09 · Befehlslatenz (Phase 5, Test 5.1)
 
-`dashboard_latency_test` misst vom WebSocket-Versand bis zum Empfang auf `/cmd_vel`. Im isolierten Lauf mit genau einer Steuerquelle kennzeichnet ein eindeutiger Geschwindigkeitswert jeden der standardmäßig 100 Befehle. Die lokale Arbeitsregel zu FA-13 verlangt vollständige Zuordnung und ein Maximum **unter 300 ms**. Mittelwert und p95 dienen der Diagnose.
+`dashboard_latency_test` misst vom WebSocket-Versand bis zum Empfang auf `/cmd_vel`. Im isolierten Lauf mit genau einer Steuerquelle kennzeichnet ein eindeutiger Geschwindigkeitswert jeden der standardmäßig 100 Befehle. Für FA-13 verlangt OP-12 seit dem 28.12.2026 die eindeutige Zuordnung aller 100 Befehle und ein ungerundetes Maximum **unter 300 ms**. Mittelwert und p95 dienen der Diagnose.
 
 Ab 500 ms zählt eine Antwort als verspätet. Fehlende und verspätete Antworten zählen als Zeitüberschreitungen. Doppelte und fremde Bewegungsbefehle werden gesondert ausgewiesen. Nur alle fünf bestandenen Teiltests ergeben ein positives Gesamturteil in `dashboard_results.json`. Eine lokale Messung ersetzt weder WLAN- noch Lastversuche.
 

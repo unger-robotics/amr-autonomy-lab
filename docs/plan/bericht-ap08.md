@@ -1,14 +1,67 @@
 # AP08 · Lokale Vorbereitung der Fahrzeugmessungen
 
-**28.12.2026 · AP08 Schritt 1 am Mac abgeschlossen · K3 und G1 am Fahrzeug offen**
+**28.12.2026 · AP08 Schritte 1 und 2 am Mac abgeschlossen · K3 und G1 am Fahrzeug offen**
 
 [Korrekturauftrag](arbeitsplan-korrekturen.md#ap08) · [Prüfplan](pruefplan-ap08.md) · [Testabläufe](../../validation/AP08/README.md) · [Prüfprotokoll](../../validation/AP08/pruefprotokoll.md) · [Phasenplan 2.11](phasenplan-v2.md#d01)
+
+<a id="schritt-2"></a>
+
+## Schritt 2 · Messbarkeit und Versionsstand
+
+**Ergebnis vom 28.12.2026.** Die [Messstellen](../../validation/AP08/pruefprotokoll.md) sind je Kanal mit Rolle, Uhr, Zeitraster, Unsicherheit und Export beschrieben. Physische Auflösung und Unsicherheit bleiben bis zur Messung offen. Der [Arbeitsplan](naechste-schritte.md) ist damit bis einschließlich Schritt 2 lokal bearbeitet. Kein Zugriff auf Pi oder Roboter, kein Firmwarebau, kein Flash und keine Fahrt. K3 und G1 bleiben offen.
+
+### Was für die Abnahme zählt
+
+| Prüfung | Festlegung und offene Messstelle |
+|---|---|
+| FA-13 · IT-09 · OP-12 | Jan hat am 28.12.2026 das Maximum bestätigt. Alle 100 Befehle müssen vom WebSocket-Versand bis zum zugeordneten Empfang auf `/cmd_vel` unter 300 ms bleiben. Die historische Messung mit 251,6 ms Maximum hat keine Einzelzuordnung. Der L1-Nachweisstand bleibt unverändert. |
+| T-10 · A1 und A2 | Den Abstand der Rahmenanfänge von Drive und Sensor unabhängig am Bus messen. Erst nach kurzer Vorprobe die zulässige Grenze dokumentieren, dann beide Profile prüfen. Der Empfangsabstand am Pi enthält den SPI-Einfluss. Die Busspur zeigt die übertragenen Rahmen. Sie zeigt keine gleichzeitigen Sendeabsichten vor der Arbitrierung. 500 µs gelten nur in der Demo. |
+| SIA-18 | Drei Sekunden bleiben ein Vorschlag. Die beiden Heartbeats `0x1F0` und `0x2F0` haben je eine Sekunde Periode. Die [Diagnose](../../amr/scripts/can_health.py) prüft drei fehlende Perioden und publiziert alle 0,5 s. Vor dem Versuch Bezugspunkt und Frist bis zur beobachteten Meldung bestätigen. |
+| SIA-03 · IT-08 | Der Messwert reicht vom Ende des ersten positiven `0x120` bis zur Sperre beider Antriebe. Den externen Sperrmarker und die Nullstellung links und rechts am MDD3A noch belegen. Die beiden Reaktionszeiten bleiben getrennt von der 20-ms-Frist. |
+| IT-10 und IT-09 | Der [Exportentwurf](../../validation/AP08/README.md) beschreibt die Übergabe der AP07-Puffer ohne gleichzeitigen Lesezugriff und die eigenständige Empfangsspur am Sensor-XIAO. Der fortlaufende Export, die Ende-zu-Ende-Zuordnung und die unabhängige Leistungsreferenz fehlen am Aufbau. |
+
+### Installation und lokale Dateien auseinanderhalten
+
+Ausgangspunkt war der saubere Mac-Stand `f6f24f41622f643d0f41265ab8e549912bfc3f04`. Die letzte Änderung unter `amr/` kam aus `334a0e2`. Der [Flashverlauf](../update_strategy.md), die [K2b-Aufnahme](../../validation/P-CAN2/P-CAN2-B.md) und die [AP07-Builds](bericht-ap07.md#lokale-firmware-builds) betreffen unterschiedliche Stände.
+
+| Bestandteil | Letzter dokumentierter Beleg | Vergleich am Mac |
+|---|---|---|
+| Drive 4.3.0 | `3502628`, Pi-Build vom 27.12., 366 688 Byte | 366 864 Byte, also 176 Byte größer. Als Rücksicherung dieses Pi-Builds ungeeignet. |
+| Sensor 3.4.1 | `3d31ac4`, Mac-Build vom 27.12., 405 440 Byte, Präfix `487fd569` | Länge und Präfix stimmen. Der vollständige Hash im damaligen Flashbeleg fehlt. |
+| DBC | Git-Stand `3d31ac4` und `86cebc8` mit SHA-256 `259d4c353bee5b7a73978b4a6f32525597d4ac791e75cbff135e33e07a274d53` | Andere Datei im aktuellen Stand. Die DBC des gestarteten Pi-Stacks ist separat zu prüfen. |
+| Pi 5 und Stack | K2b mit Kernel `6.18.65+rpt-rpi-2712`, `amr-ros2-jazzy:latest`, Kurz-ID `4d362f8bcb0a`, MCP2515 und 4.3.0/3.3.0 | Für 4.3.0/3.4.1 fehlen der aktuelle Pi-Commit samt Änderungen, volle Image-ID und tatsächliche Startargumente. Der Mac-Testcontainer dient nur den Hosttests. |
+
+**SHA-256 der gesicherten Mac-Dateien**
+
+| Datei | SHA-256 |
+|---|---|
+| Drive `firmware.bin` | `68fe7a910efa9e8e165644f6914eccdcaba2a00aa20463d2f086c0199b0de0c8` |
+| Sensor `firmware.bin` | `487fd569e0704d722d1f0ffdb77f97b97156396bba40c40c49de7f39ae60d6a8` |
+| `amr_vehicle.dbc` | `beceae32efc9383dcf71b0b98877b9d451d6e17440a453fdb425af720f13ab17` |
+
+**Rückweg vor einem neuen Build**
+
+1. Lokal wurden beide Sätze aus Binärdatei, ELF, Bootloader und Partitionen sowie DBC, Dockerfile, Compose und Launchdatei außerhalb von Git im Ordner `AP08/20261228-mac-f6f24f4` gesichert. Nach Kopie in einen zweiten Ordner bestanden alle zwölf Einträge von `shasum -a 256 -c sha256.txt`. Dies prüft das Rücklesen der Mac-Dateien.
+2. Vor dem Überschreiben des Pi-Bestands die tatsächlich geflashten Dateien samt Flashprotokollen, Zuordnung zu den beiden Geräten, Buildoptionen und Toolchain sichern. Pi-Commit, Patch, DBC, vollständige Image-ID, Image-Archiv, Konfiguration und Startargumente gesondert sichern. Falls die Originale fehlen, bleibt eine identische Rückkehr unbelegt.
+3. Rücklesen in einen separaten Ordner und alle Hashes prüfen. Bei einer später freigegebenen Rückkehr die zugeordneten Originale und den passenden Stack verwenden, danach IDs, Startprotokolle und passive Ausgabe erneut vergleichen. Jede Änderung beginnt mit `init` und neuer Laufkennung. Ein Hash belegt Dateigleichheit, der reale Flash erfordert zusätzlich die fachliche Prüfung der Protokolle.
+
+### Prüfung am Mac
+
+| Prüfschritt | Ergebnis |
+|---|---|
+| Sechs Gegenproben auf `f6f24f4` | Fehlende PWM links oder rechts mit gemeinsamem Ersatzwert, fehlende eigene Servospur, fehlender Busbeleg in A1 oder A2 und vor der Versiegelung vertauschte Binärdatei ergaben zunächst fälschlich PASS. Jetzt jeweils INCOMPLETE. |
+| `sample` und `ap08_record.py import` | Sechs Dateien mit 39 JSON-Zeilen einzeln importiert und als JSON verglichen. Alle Inhalte identisch. Drei Paare für `cliff_detected` mit den Zyklen 1002, 1012, 1022 und je 1 200 µs Differenz, zehn Servoempfänge in einer Sekunde. Das ist eine Formatprobe. |
+| Direkte Sperre und Bus | Synthetisch 5 300 ± 50 µs bis zur Sperre, danach links 500 µs, rechts 700 µs. Busabstand 150 ± 2 µs. Ohne Grenzwert bleibt die Abdeckung offen. Eine Vorprobe aus dem Hauptfenster wird abgewiesen. |
+| OP-12 | 99 schnelle Befehle und einmal 400 ms ergeben FAIL. Genau 300 000 µs ergeben FAIL. Bei 299 999 µs mit 1 µs Unsicherheit bleibt der Nachweis offen. |
+| `demo`, `init`, `seal`, `check` | Vollständiger künstlicher Lauf mit 26 Eingaben ergibt zweimal PASS und Freigabe OPEN. Leerer versiegelter Lauf ergibt zweimal INCOMPLETE und Rückgabecode 2. |
+| [Konventionen](konventionen/) und [Regression](../../tests/test_ap08.py) | Alle vier geänderten Python-Dateien einzeln sowie `make check` und `make konventionen` bestanden. Englische Namen mit Einheiten, deutsche Docstrings und Kommentare. 25 Konventionstests und 98 AP08-Tests bestanden. |
+| `make test`, `make test-linux` | 923 Python-Tests auf dem Mac bestanden. Alle 19 dort ausgelassenen Fälle im netzlosen Jazzy-Container bestanden. C17 und C23 je 8, C++17 und C++20 je 47 bestanden. Keine Änderung der Fahrzeugsoftware. |
 
 <a id="schritt-1"></a>
 
 ## Schritt 1 · Stillstand und Befehlsvorrang
 
-Am 28.12.2026 wurden auf Basis von `d549c0f` beide [Gegenproben](gesamtpruefung-ap00-ap11.md#gegenproben) zuerst mit dem alten Auswerter reproduziert. Er gab beide Male PASS aus. Nach der Korrektur ergeben beide unvollständigen Spuren INCOMPLETE. [Schritt 2](naechste-schritte.md) wurde nicht begonnen. Fahrzeugsoftware und L1 blieben unverändert.
+Am 28.12.2026 wurden auf Basis von `d549c0f` beide [Gegenproben](gesamtpruefung-ap00-ap11.md#gegenproben) zuerst mit dem alten Auswerter reproduziert. Er gab beide Male PASS aus. Nach der Korrektur ergeben beide unvollständigen Spuren INCOMPLETE. Fahrzeugsoftware und L1 blieben in Schritt 1 unverändert.
 
 | Prüfung | Vollständige synthetische Spur | Gegenprobe nach der Korrektur |
 |---|---|---|

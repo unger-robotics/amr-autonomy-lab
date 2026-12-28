@@ -1,6 +1,6 @@
 # Arbeitsplan nach AP00 bis AP11
 
-**28.12.2026 · [Schritt 1 am Mac abgeschlossen](bericht-ap08.md#schritt-1) · Schritt 2 noch nicht begonnen · Fahrzeugnachweise offen**
+**28.12.2026 · [Schritte 1](bericht-ap08.md#schritt-1) und [2](bericht-ap08.md#schritt-2) am Mac abgeschlossen · Schritt 3 noch nicht begonnen · Fahrzeugnachweise offen**
 
 | Frage | Maßgebliche Unterlage |
 |---|---|
@@ -26,14 +26,14 @@
 
 Die [Prüfergebnisse und Grenzen](bericht-ap08.md#schritt-1) gelten für die Messwerkzeuge. K3, G1 und die Freigabe am Fahrzeug bleiben offen.
 
-### 2 · Messbarkeit und Versionsstand klären · 1–2 Stunden
+### 2 · AP08 · Messbarkeit und Versionsstand
 
-- [ ] Für jeden Kanal einen Verantwortlichen, Messpunkt, Uhr, Auflösung, Unsicherheit und das Exportformat im [AP08-Protokoll](../../validation/AP08/pruefprotokoll.md) eintragen. Besonders wichtig sind das Ende von `0x120`, die Sperrentscheidung, PWM links und rechts, der Servoempfang am zweiten XIAO und der Quellzyklus beider Transportwege.
-- [ ] Vorab einen kurzen Musterexport prüfen. Bei 256 Einträgen je AP07-Puffer den fortlaufenden Export oder eine unabhängige Messung entwerfen. Erst bei verlässlicher Zuordnung die lange Aufnahme planen. Die 6 000 Servoempfänge benötigen eine eigene Spur.
-- [ ] Die Kandidaten für Firmware und Stack von der letzten dokumentierten Installation unterscheiden. Git-Commit, lokale Änderungen, DBC, Docker-Image, beide Binärdateien und SHA-256 im Laufblatt vorsehen. Bei Versionswechsel neue Laufkennung. Vor neuem Build klären, wie die Referenz wiederhergestellt werden kann.
-- [ ] Mit Jan vor der Messung OP-12 zur maximalen Latenz, die zulässige Zeitüberlagerung der CAN-Sender und den Ausfallnachweis für SIA-18 festlegen. Dazu den [Prüfplan AP08](pruefplan-ap08.md) verwenden. Die drei Perioden für SIA-18 sind ein Vorschlag.
+- [x] [Messstellen und Rollen](../../validation/AP08/pruefprotokoll.md) je Kanal mit Uhr, Zeitraster, Unsicherheit, Datei und offenen Belegen erfasst.
+- [x] Sechs kurze synthetische Dateien exportiert und importiert. [Fortlaufende Aufnahme](../../validation/AP08/README.md) für AP07 entworfen. Der zweite XIAO braucht eine eigene Spur für alle 6 000 Servoempfänge.
+- [x] [Installationsstand und lokale Kandidaten](bericht-ap08.md#schritt-2) getrennt, Mac-Dateien gesichert und Rücklesen geprüft. Jeder Versionswechsel erhält eine neue Laufkennung.
+- [x] OP-12 ist entschieden. Das Maximum der 100 zugeordneten Befehlslatenzen muss unter 300 ms liegen. Für die CAN-Sender ist eine unabhängige Messung erforderlich. Drei Sekunden bleiben ein Vorschlag für SIA-18.
 
-**Fertig**, wenn für jeden Pflichtkanal die Gewinnung der Rohdaten beschrieben oder die Lücke ausdrücklich als offen markiert ist. Die Bestandsaufnahme ist auch bei offenen Messkanälen sinnvoll. Ein fehlender Kanal sperrt die zugehörige Abnahme.
+**Offen am Fahrzeug.** Vor einem Neubau den vollständigen Pi-Stand und beide Flashbelege sichern. Reale Messkanäle und Uhren prüfen. Nach kurzer CAN-Vorprobe den Grenzwert vor A1/A2 festlegen. Meldefrist für SIA-18 vor dem Nachweis bestätigen. Fehlende Belege sperren die jeweilige Abnahme.
 
 ### 3 · Gegenproben für AP09 bis AP11 und GitHub · 2–4 Stunden
 

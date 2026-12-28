@@ -412,6 +412,234 @@ def demo_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return path
 
 
+@pytest.mark.parametrize("channel", ["left", "right"])
+def test_single_pwm_marker_is_not_a_pair(channel: str) -> None:
+    """Lasse die Wirkung ohne einen der beiden Pinbelege offen."""
+    row = demo.direct()
+    row.pop(f"pwm_{channel}_zero_us", None)
+    row["pwm_zero_us"] = 8000
+    result = ap08._checked(lambda: checks.direct_stop([row]))
+    assert result.status == "INCOMPLETE"
+
+
+@pytest.mark.parametrize(
+    ("file", "check"),
+    [
+        ("A1/bus.jsonl", "T-10 A1"),
+        ("A2/bus.jsonl", "T-10 A2"),
+        ("A2/servo_rx.jsonl", "IT-09 Last"),
+    ],
+)
+def test_missing_independent_file(demo_path: Path, tmp_path: Path, file: str, check: str) -> None:
+    """Prüfe jede fehlende separate Spur nach erneuter Versiegelung."""
+    folder = tmp_path / "copy"
+    shutil.copytree(demo_path, folder, ignore=shutil.ignore_patterns("sha256.json"))
+    (folder / file).unlink(missing_ok=True)
+    ap08.seal(folder)
+    result = ap08.evaluate(folder)
+    assert result["checks"][check]["status"] == "INCOMPLETE"
+    assert (result["k3"], result["g1"], result["release"]) == ("PASS", "INCOMPLETE", "OPEN")
+
+
+def test_binary_replacement_before_sealing(demo_path: Path, tmp_path: Path) -> None:
+    """Erkenne ausgetauschte Firmware auch bei einem neu erzeugten Dateiverzeichnis."""
+    folder = tmp_path / "copy"
+    shutil.copytree(demo_path, folder, ignore=shutil.ignore_patterns("sha256.json"))
+    (folder / "drive.bin").write_bytes(b"other firmware")
+    ap08.seal(folder)
+    result = ap08.evaluate(folder)
+    assert result["checks"]["Stand"]["status"] == "INCOMPLETE"
+    assert result["k3"] == result["g1"] == "INCOMPLETE"
+
+
+def test_short_export(tmp_path: Path) -> None:
+    """Prüfe den Rückimport, ohne einen kurzen Ausschnitt als Abnahme zu zählen."""
+    folder = tmp_path / "sample"
+    demo.sample(folder)
+    with pytest.raises(FileExistsError):
+        demo.sample(folder)
+    with pytest.raises(ValueError, match="Laufbeschreibung"):
+        ap08.seal(folder)
+    assert checks.direct_stop(ap08._rows(folder / "direct.jsonl")).status == "PASS"
+    details: checks.Row = {}
+    run = {"run_id": "demo", "scope_confirmed": True}
+    assert ap08._transport(folder, run, details).status == "INCOMPLETE"
+    assert details["IT-10"]["cliff_detected"]["matched"] == 3
+    assert details["IT-10"]["cliff_detected"]["median_us"] == 1200
+    controls = ap08._rows(folder / "A2/controls.jsonl")
+    arrivals = ap08._rows(folder / "A2/servo_rx.jsonl")
+    assert len(arrivals) == 11
+    assert not any(row["kind"] == "servo_rx" for row in controls)
+    with pytest.raises(ValueError, match="100"):
+        checks.controls(controls[1:] + arrivals[1:], "driver")
+
+
+def test_pwm_delays_are_separate_from_inhibit() -> None:
+    """Prüfe beide Motorzeiten getrennt vom Grenzwert der Sperrentscheidung."""
+    row = demo.direct()
+    row["pwm_left_zero_us"] = 40_000
+    result = checks.direct_stop([row])
+    assert result.status == "PASS"
+    assert "links nach Sperre 32700" in result.detail
+    assert "rechts nach Sperre 700" in result.detail
+    row["pwm_left_zero_us"] = row["inhibit_us"] - 1
+    assert checks.direct_stop([row]).status == "INCOMPLETE"
+    row["inhibit_us"] = 30_000
+    assert checks.direct_stop([row]).status == "FAIL"
+
+
+@pytest.mark.parametrize(
+    ("limit_us", "expected"), [(None, "INCOMPLETE"), (151, "INCOMPLETE"), (152, "PASS")]
+)
+def test_independent_bus_probe(limit_us: int | None, expected: str) -> None:
+    """Prüfe das Unsicherheitsband und die noch nicht vereinbarte Grenze."""
+    rows = demo.bus("A2", 100)
+    nodes = {0x130: "sensor", 0x200: "drive"}
+    result = checks.bus_spacing(rows, nodes, limit_us)
+    assert result.status == expected
+    assert "150 ± 2" in result.detail
+
+
+@pytest.mark.parametrize(
+    ("index", "change"),
+    [
+        (0, {"clock": "pi"}),
+        (0, {"point": "spi"}),
+        (0, {"uncertainty_us": 0}),
+        (2, {"frame_id": 0x130}),
+        (2, {"t_us": 40000}),
+        (2, {"seq": 2}),
+    ],
+)
+def test_reject_invalid_bus_probe(index: int, change: checks.Row) -> None:
+    """Erkenne falsche Messpunkte, Lücken oder einen einzelnen Sender."""
+    rows = demo.bus("A2", 100)
+    rows[index].update(change)
+    with pytest.raises(ValueError):
+        checks.bus_spacing(rows, {0x130: "sensor", 0x200: "drive"}, 500)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"run_id": "earlier"},
+        {"profile": "A1"},
+        {"duration_us": 1_000_000},
+        {"epoch_s": 1_700_000_000},
+        {"point": "/servo_cmd"},
+        {"boot_id": ""},
+    ],
+)
+def test_servo_origin(demo_path: Path, tmp_path: Path, change: checks.Row) -> None:
+    """Verlange den Empfang am zweiten XIAO im Zeitfenster desselben Laufs."""
+    path = tmp_path / "A2"
+    path.mkdir()
+    for name in ("meta.txt", "controls.jsonl"):
+        shutil.copyfile(demo_path / "A2" / name, path / name)
+    rows = ap08._rows(demo_path / "A2/servo_rx.jsonl")
+    rows[0].update(change)
+    demo.write_rows(path / "servo_rx.jsonl", rows)
+    with pytest.raises(ValueError):
+        ap08._control_window(path, ap08._json(demo_path / "run.json"))
+
+
+def test_new_run_starts_unconfirmed(tmp_path: Path) -> None:
+    """Halte die Demo-Grenzen und die lokale Software aus dem Zielbefund heraus."""
+    ids = set()
+    for name in ("first", "second"):
+        path = tmp_path / name
+        ap08.prepare(path, synthetic=False)
+        run = ap08._json(path / "run.json")
+        ids.add(run["run_id"])
+        assert run["deadline_us"] is None and run["overlap_us"] is None
+        assert run["software"]["tools"][ap08.DBC]
+        assert not run["installation"]["pi_commit"]
+        assert not run["installation"]["drive"]["sha256"]
+    assert len(ids) == 2
+
+
+@pytest.mark.parametrize(
+    "key", ["pi_commit", "pi_diff_sha256", "dbc_sha256", "image_ref", "start_arguments"]
+)
+def test_separate_installation(demo_path: Path, key: str) -> None:
+    """Verwerfe abweichende oder unbelegte Angaben zum Zielsystem."""
+    run = ap08._json(demo_path / "run.json")
+    run["installation"][key] = ""
+    with pytest.raises(ValueError):
+        ap08._identity(demo_path, run)
+
+
+@pytest.mark.parametrize("node", ["drive", "sensor"])
+def test_both_flash_records_required(tmp_path: Path, demo_path: Path, node: str) -> None:
+    """Verlange einen getrennten Beleg je Firmware, auch nach erneutem Versiegeln."""
+    run = ap08._json(demo_path / "run.json")
+    run["mode"] = "vehicle"
+    for name in ("drive", "sensor"):
+        binary = tmp_path / f"{name}.bin"
+        log = tmp_path / f"{name}.flash.log"
+        binary.write_bytes(name.encode())
+        log.write_text(f"Testprotokoll {name}")
+        build = run["installation"][name]
+        build["sha256"] = ap08._sha(binary)
+        build["flash_log_sha256"] = ap08._sha(log)
+    ap08._installation(tmp_path, run)
+    (tmp_path / f"{node}.flash.log").write_text("abweichend")
+    with pytest.raises(ValueError, match="Flashbeleg"):
+        ap08._installation(tmp_path, run)
+
+
+def test_one_slow_command_blocks_it09() -> None:
+    """Prüfe OP-12 mit 99 schnellen Befehlen und einem Ausreißer."""
+    rows = demo.controls()
+    reply = next(row for row in rows if row["kind"] == "cmd_rx" and row["seq"] == 99)
+    reply["t_us"] += 385_000
+    result = checks.controls(rows, "driver")
+    assert result.status == "FAIL"
+    assert "Maximum 400000" in result.detail
+
+
+def test_command_uncertainty() -> None:
+    """Lasse ein Maximum mit überlappender Messunsicherheit offen."""
+    rows = demo.controls()
+    reply = next(row for row in rows if row["kind"] == "cmd_rx")
+    reply["t_us"] = 299_999
+    assert checks.controls(rows, "driver", 1).status == "INCOMPLETE"
+    reply["t_us"] = 300_000
+    assert checks.controls(rows, "driver", 1).status == "FAIL"
+
+
+def test_vehicle_needs_separate_probe(demo_path: Path, tmp_path: Path) -> None:
+    """Verlange eine eigenständige Vorprobe vor der Bewertung des Lastfalls."""
+    folder = tmp_path / "A1"
+    folder.mkdir()
+    for name in ("bus.jsonl", "meta.txt"):
+        shutil.copyfile(demo_path / "A1" / name, folder / name)
+    run = ap08._json(demo_path / "run.json")
+    run["mode"] = "vehicle"
+    nodes = {0x130: "sensor", 0x200: "drive"}
+    with pytest.raises(FileNotFoundError):
+        ap08._bus_evidence(folder, run, nodes)
+    sample = demo.bus("A1", 1_699_999_900)
+    sample[0].update(run_id="probe", duration_us=1_000_000)
+    probe = tmp_path / "bus_probe.jsonl"
+    demo.write_rows(probe, sample)
+    with pytest.raises(ValueError, match="Vorprobe"):
+        ap08._bus_evidence(folder, run, nodes)
+    run["overlap_probe_sha256"] = ap08._sha(probe)
+    run["overlap_us"] = None
+    assert ap08._bus_evidence(folder, run, nodes).status == "INCOMPLETE"
+    run["overlap_us"] = 160
+    assert ap08._bus_evidence(folder, run, nodes).status == "PASS"
+
+    # Auch ein korrekt gehashter Ausschnitt des Hauptlaufs ist keine Vorprobe.
+    sample[0]["epoch_s"] = ap08._rows(folder / "bus.jsonl")[0]["epoch_s"]
+    probe.unlink()
+    demo.write_rows(probe, sample)
+    run["overlap_probe_sha256"] = ap08._sha(probe)
+    with pytest.raises(ValueError, match="Vorprobe"):
+        ap08._bus_evidence(folder, run, nodes)
+
+
 def test_vehicle_reference(demo_path: Path) -> None:
     """Verhindere Verwechslungen mit K2b, anderem Controller oder einem Realversuch."""
     run = json.loads((demo_path / "run.json").read_text())

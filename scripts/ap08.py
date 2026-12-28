@@ -13,6 +13,7 @@ from dataclasses import asdict
 from datetime import datetime
 from functools import partial
 from pathlib import Path
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
@@ -52,7 +53,12 @@ SIGNALS = [
     "battery_power",
     "battery_shutdown",
 ]
+DBC = "hardware/can-bus/amr_vehicle.dbc"
 TOOLS = [
+    "amr/docker/Dockerfile",
+    "amr/docker/docker-compose.yml",
+    "amr/pi5/ros2_ws/src/my_bot/launch/full_stack.launch.py",
+    "amr/scripts/dashboard_bridge.py",
     "scripts/ap08.py",
     "scripts/ap08_checks.py",
     "scripts/ap08_record.py",
@@ -67,7 +73,7 @@ TOOLS = [
     "amr/mcu_firmware/common/source_trace.hpp",
     "validation/P-CAN2/s_a_analyse.py",
     "validation/P-CAN2/s_a_vorher.sh",
-    "hardware/can-bus/amr_vehicle.dbc",
+    DBC,
 ]
 INPUT_ERRORS = (ValueError, TypeError, KeyError, IndexError, OSError, AttributeError, OverflowError)
 
@@ -89,6 +95,11 @@ def _software() -> Row:
         "commit": _git("rev-parse", "HEAD").decode().strip(),
         "dirty": bool(_git("status", "--porcelain")),
         "diff_sha256": hashlib.sha256(_git("diff", "--binary", "HEAD")).hexdigest(),
+        "untracked": _git(
+            "ls-files", "--others", "--exclude-standard", "--", "amr", "hardware/can-bus", "scripts"
+        )
+        .decode()
+        .splitlines(),
         "host": platform.platform(),
         "python": platform.python_version(),
         "tools": {name: _sha(ROOT / name) for name in TOOLS},
@@ -149,7 +160,18 @@ def prepare(path: Path, *, synthetic: bool) -> None:
     run: Row = {
         "mode": "synthetic" if synthetic else "vehicle",
         "software": software,
-        "run_id": "",
+        "run_id": uuid4().hex,
+        "installation": {
+            "pi_commit": "",
+            "pi_diff_sha256": "",
+            "dbc_sha256": "",
+            "image_ref": "",
+            "start_arguments": "",
+            **{
+                node: {"commit": "", "sha256": "", "trace_enabled": None, "flash_log_sha256": ""}
+                for node in ("drive", "sensor")
+            },
+        },
         "operator": "",
         "date": "",
         "platform": "",
@@ -167,6 +189,7 @@ def prepare(path: Path, *, synthetic: bool) -> None:
         "deadline_us": None,
         "scope_confirmed": False,
         "overlap_us": None,
+        "overlap_probe_sha256": "",
         "events": {"A1": "", "A2": ""},
         "controller_decision": "D-01 MCP2515",
         "power_source": "bench_supply",
@@ -195,10 +218,65 @@ def prepare(path: Path, *, synthetic: bool) -> None:
             overlap_us=500,
             events={"A1": "none", "A2": "none"},
         )
+        ap08_demo.populate(path, SIGNALS)
+        installation = run["installation"]
+        installation.update(
+            pi_commit=software["commit"],
+            pi_diff_sha256=software["diff_sha256"],
+            dbc_sha256=software["tools"][DBC],
+            image_ref="synthetic",
+            start_arguments="synthetic",
+        )
+        for node in ("drive", "sensor"):
+            installation[node].update(
+                commit=software["commit"], sha256=_sha(path / f"{node}.bin"), trace_enabled=True
+            )
     _write(path / "run.json", run)
     if synthetic:
-        ap08_demo.populate(path, SIGNALS)
         seal(path)
+
+
+def _installation(path: Path, run: Row) -> None:
+    """Vergleiche angegebene Zielstände mit den tatsächlich beigelegten Dateien.
+
+    Args:
+        path: Privater Laufordner mit Binärdateien und Flashprotokollen.
+        run: Laufblatt mit Messwerkzeugen und getrennt erfasster Installation.
+
+    Raises:
+        ValueError: Bei Lücken oder Abweichungen zwischen Angaben und Belegen.
+    """
+    target = run["installation"]
+    software = run["software"]
+    require(
+        target["pi_commit"] == software["commit"]
+        and target["pi_diff_sha256"] == software["diff_sha256"]
+        and target["dbc_sha256"] == software["tools"][DBC],
+        "Pi-Stand, lokale Änderungen oder DBC abweichend",
+    )
+    for key in ("image_ref", "start_arguments"):
+        require(
+            isinstance(target[key], str) and target[key].strip().lower() not in ("", "offen"),
+            f"{key} fehlt",
+        )
+    for node in ("drive", "sensor"):
+        build = target[node]
+        binary = path / f"{node}.bin"
+        require(
+            bool(re.fullmatch("[0-9a-f]{40}", build["commit"]))
+            and type(build["trace_enabled"]) is bool
+            and binary.stat().st_size > 0
+            and build["sha256"] == _sha(binary),
+            f"{node} ohne passenden Buildbeleg",
+        )
+        if run["mode"] == "vehicle":
+            with binary.open("rb") as stream:
+                require(stream.read(14) != b"AP08-SYNTHETIC", "Testdaten im Fahrzeuglauf")
+            log = path / f"{node}.flash.log"
+            require(
+                log.stat().st_size > 0 and build["flash_log_sha256"] == _sha(log),
+                f"{node} ohne passenden Flashbeleg",
+            )
 
 
 def _identity(path: Path, run: Row) -> Finding:
@@ -241,13 +319,9 @@ def _identity(path: Path, run: Row) -> Finding:
         run["software"]["tools"] == {name: _sha(ROOT / name) for name in TOOLS},
         "DBC oder Messwerkzeuge weichen vom erfassten Stand ab",
     )
-    for node in ("drive", "sensor"):
-        binary = path / f"{node}.bin"
-        require(binary.stat().st_size > 0, f"{node} ohne Build")
-        if run["mode"] == "vehicle":
-            with binary.open("rb") as stream:
-                require(stream.read(14) != b"AP08-SYNTHETIC", "Testdaten im Fahrzeuglauf")
+    _installation(path, run)
     if run["mode"] == "vehicle":
+        require(not run["software"]["untracked"], "Unversionierte Quellen vor dem Lauf klären")
         require(
             run["software"]["dirty"] is False
             or _sha(path / "local.patch") == run["software"]["diff_sha256"],
@@ -299,6 +373,67 @@ def _overlap(frames: list[tuple[int, int, int, bytes]], profile: str) -> int:
     return minimum
 
 
+def _window(folder: Path, run: Row, name: str) -> list[Row]:
+    """Prüfe die Bindung eines Exports an das aufgenommene Lastprofil.
+
+    Args:
+        folder: Profilordner mit den ursprünglichen CAN-Metadaten.
+        run: Zugehöriges Laufblatt.
+        name: Dateiname der Zeitspur.
+
+    Returns:
+        Zeilen mit bestätigter Laufkennung, Profil und Zeitursprung.
+    """
+    start = datetime.fromisoformat(s_a_analyse.metadata(folder / "meta.txt")["start"])
+    rows = _rows(folder / name)
+    header = rows[0]
+    require(
+        start.tzinfo is not None
+        and header["kind"] == "origin"
+        and header["profile"] == folder.name
+        and header["run_id"] == run["run_id"]
+        and integer(header["epoch_s"]) == int(start.timestamp())
+        and integer(header["duration_us"]) == checks.DURATION_US,
+        f"{name} nicht im Zeitfenster von {folder.name}",
+    )
+    return rows
+
+
+def _bus_evidence(folder: Path, run: Row, nodes: dict[int, str]) -> Finding:
+    """Trenne kurze Vorprobe, vereinbarte Grenze und unabhängige Hauptmessung.
+
+    Args:
+        folder: Laufprofil A1 oder A2.
+        run: Laufblatt mit Freigabe der Messregel.
+        nodes: Senderzuordnung aus dem gewählten DBC-Profil.
+
+    Returns:
+        Befund zum Lastfall auf der Analysatoruhr.
+    """
+    frames = _window(folder, run, "bus.jsonl")
+    if run["mode"] == "vehicle":
+        probe = folder.parent / "bus_probe.jsonl"
+        require(
+            _sha(probe) == run["overlap_probe_sha256"],
+            "Unabhängige CAN-Vorprobe fehlt oder weicht ab",
+        )
+        sample = _rows(probe)
+        header = sample[0]
+        duration_us = integer(header["duration_us"])
+        lead_s = integer(frames[0]["epoch_s"]) - integer(header["epoch_s"])
+        require(
+            header["kind"] == "origin"
+            and isinstance(header["run_id"], str)
+            and header["run_id"].strip() not in ("", "demo", run["run_id"])
+            and 0 < duration_us < checks.DURATION_US
+            and duration_us <= lead_s * 1_000_000,
+            "Vorprobe mit eigener Kennung vor dem Hauptfenster erforderlich",
+        )
+        # Prüfe nur Messpunkt und Senderwechsel. Die Grenze wird erst danach vereinbart.
+        checks.bus_spacing(sample, nodes, None)
+    return checks.bus_spacing(frames, nodes, run.get("overlap_us"))
+
+
 def _can(folder: Path, run: Row, details: Row) -> Finding:
     """Nutze die T-10-Logik aus AP06 mit belegtem Ereignisanteil pro Profil."""
     meta = s_a_analyse.metadata(folder / "meta.txt")
@@ -326,12 +461,9 @@ def _can(folder: Path, run: Row, details: Row) -> Finding:
     missing = sum(sum(r.missing) for r in report.rows.values())
     nfa19 = checks.combine([r.nfa19 for r in report.rows.values()])
     nfa15 = checks.combine([r.nfa15 for r in report.rows.values()])
-    bound_us = run.get("overlap_us")
-    overlap = (
-        "PASS"
-        if type(bound_us) is int and overlap_us <= bound_us and 0 < bound_us < checks.DURATION_US
-        else "INCOMPLETE"
-    )
+    nodes = {frame_id: spec.node for frame_id, spec in can_telemetry.frame_specs(profile).items()}
+    overlap = _checked(lambda: _bus_evidence(folder, run, nodes))
+
     counters = [s_a_analyse.read_stats(folder / f"stats_{phase}") for phase in ("before", "after")]
     deltas = {
         key: counters[1][key] - counters[0][key]
@@ -341,10 +473,10 @@ def _can(folder: Path, run: Row, details: Row) -> Finding:
     }
     details.setdefault("counters", {})[folder.name] = deltas
     return Finding(
-        checks.combine([report.g1_can, overlap]),
+        checks.combine([report.g1_can, overlap.status]),
         f"Δrx_over_errors {deltas['rx_over_errors']}, Δbus_error {deltas['bus_error']}, "
         f"{len(frames)} Frames, {missing} freie Plätze, NFA-19 {nfa19}, NFA-15 {nfa15}, "
-        f"kleinster Senderabstand {overlap_us} µs, Überlagerung {overlap}. "
+        f"Pi-Empfangsabstand {overlap_us} µs, Busbeleg {overlap.status} ({overlap.detail}). "
         + " ".join(report.issues),
     )
 
@@ -425,16 +557,32 @@ def _ground(path: Path, run: Row) -> Finding:
 
 
 def _control_window(path: Path, run: Row) -> Finding:
-    """Binde die relative IT-09-Spur an den Beginn der A2-Aufnahme."""
-    start = datetime.fromisoformat(s_a_analyse.metadata(path / "meta.txt")["start"])
-    rows = _rows(path / "controls.jsonl")
+    """Verbinde IT-09 mit der eigenen Empfangsspur am zweiten XIAO.
+
+    Args:
+        path: A2-Ordner mit den beiden Zeitspuren.
+        run: Zugehöriges Laufblatt.
+
+    Returns:
+        Urteil nach Zuordnung von Versand und tatsächlichem Servoempfang.
+    """
+    origin, *controls = _window(path, run, "controls.jsonl")
+    header, *arrivals = _window(path, run, "servo_rx.jsonl")
+    for start in (origin, header):
+        require(
+            start["clock_id"] == "pi-monotonic"
+            and 0 < integer(start["resolution_us"]) <= integer(start["uncertainty_us"]),
+            "Gemeinsame Messuhr, Auflösung oder Unsicherheit fehlt",
+        )
     require(
-        rows[0]["kind"] == "origin"
-        and integer(rows[0]["epoch_s"]) == int(start.timestamp())
-        and rows[0]["duration_us"] == checks.DURATION_US,
-        "IT-09 nicht im A2-Fenster",
+        header["point"] == "servo_cmd_callback"
+        and isinstance(header["boot_id"], str)
+        and header["boot_id"].strip() not in ("", "offen")
+        and all(row["kind"] != "servo_rx" for row in controls)
+        and all(row["kind"] == "servo_rx" for row in arrivals),
+        "Servoempfang muss separat am Sensor-XIAO erfasst sein",
     )
-    return checks.controls(rows[1:], run["owner"])
+    return checks.controls([*controls, *arrivals], run["owner"], origin["uncertainty_us"])
 
 
 def _power(path: Path, run: Row) -> str:
@@ -572,6 +720,13 @@ def render(result: Row) -> str:
         "",
         f"Git `{_cell(commit)}` · Konfiguration `run.json`",
         "",
+        f"Image-SHA-256 `{_cell(run.get('image_sha256') or 'offen')}`",
+        "",
+        *(
+            f"{node}-SHA-256 `{result['inventory'].get(node + '.bin', 'offen')}`"
+            for node in ("drive", "sensor")
+        ),
+        "",
         f"Technische Teilprüfungen · K3 **{result['k3']}** · G1 **{result['g1']}**",
         "",
         "Freigabe OPEN. Dieser Lauf ändert D-01 nicht. Die fachliche Abnahme steht aus.",
@@ -622,11 +777,15 @@ def render(result: Row) -> str:
 def main() -> int:
     """Verarbeite einen lokalen Lauf ohne Verbindung zu Fahrzeug oder Netzwerk."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("init", "demo", "seal", "check"))
+    parser.add_argument("operation", choices=("init", "sample", "demo", "seal", "check"))
     parser.add_argument("path", type=Path)
     parser.add_argument("--json", action="store_true", help="Ergebnis maschinenlesbar ausgeben")
     args = parser.parse_args()
     try:
+        if args.operation == "sample":
+            ap08_demo.sample(args.path)
+            print(f"SYNTHETISCH · Kurzexport {args.path} · keine Fahrzeugmessung oder Freigabe")
+            return 0
         if args.operation in {"init", "demo"}:
             prepare(args.path, synthetic=args.operation == "demo")
         if args.operation == "seal":

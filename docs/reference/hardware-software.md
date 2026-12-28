@@ -59,6 +59,8 @@ Umgesetzter Stand auf dem Roboter, am 25.12.2026 auf dem Pi 5 ausgelesen. Die Fi
 
 ### 3.1 Aktueller Stand
 
+**[Versionsabgleich am Mac](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/bericht-ap08.md#schritt-2) vom 28.12.2026.** Die lokale Drive-Datei hat 366 864 Byte. Der auf dem Pi gebaute Stand war mit 366 688 Byte dokumentiert. Bei Sensor stimmen 405 440 Byte und das bekannte SHA-256-Präfix überein. Beide Dateien bleiben lokale Kandidaten, bis die vollständigen Flashbelege vorliegen.
+
 **AP08 ist lokal vorbereitet.** Die [Validierung](../validation.md#ap08) beschreibt den Prüfstand. Aufnahmen mit der Kombination 4.3.0/3.4.1 in A1 und A2, der Messpunkt für die Sperrentscheidung beider Antriebe und die Zuordnung aller 6 000 Servoempfänge am Sensor-Knoten sind offen. Die folgenden Werte stammen aus früheren Versuchen.
 
 ROS 2 Jazzy, Roboter aufgebockt am Labornetzteil. Am 27.12.2026 gemessen sind mit Firmware 4.3.0 und 3.3.0 die CAN-Uebertragung (Protokoll: `validation/P-CAN2/20261227_1605_K2b/README.md`) und die Stoppzeiten bei Kante und Ausfall des Sensor-Knotens (Protokoll: `validation/Stoppzeiten/README.md`), mit Sensor-Knoten 3.4.1 die Servos (Protokoll: `validation/Servo/README.md`). Version 3.4.1 aendert gegenueber 3.3.0 nur die Servoansteuerung. Die uebrigen Messungen am Roboter entstanden mit Firmware 4.2.0 und 3.2.0 und sind nicht wiederholt. Seitdem neu sind die Sendezeitpunkte auf dem CAN-Bus und der 5-ms-Takt fuer Kante und CAN im Sensor-Knoten.

@@ -18,6 +18,7 @@ description: >-
 | Dokumenttyp         | Anforderungsliste nach VDI 2206, Stufe L1 (Lastenheft)             |
 | Version             | 1.17 (AP05 bis AP07, Arbeitsentwurf, Abschnitt 11.2)   |
 | Datum               | 2026-12-27 (Erstfassung 2026-03-22)                                 |
+| Nachtrag            | 28.12.2026 · OP-12 für FA-13 entschieden, Nachweisstand unverändert |
 | Autor               | Jan                                                                 |
 | VDI-2206-Stufe      | L1 – Anforderungen definieren                                      |
 | Projektfragen       | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Navigation und Bedien- und Leitstandsebene) |
@@ -109,7 +110,7 @@ Quelle: Shi, E.; Gasser, T. M.: Klassifizierung automatisierter Fahrfunktionen. 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | FA-12 | ueberg. | MUSS | Echtzeit-Telemetrie ueber WebSocket und MJPEG-Stream | Telemetrie-Rate, Ports | >= 4 Hz Telemetrie, WS 9090, MJPEG 8082 (Ist: 9,9 Hz) | Kombiinstrument | Messprotokoll P5 (Test 5.2), dashboard_bridge.py | SV-03 | Erfuellt |
-| FA-13 | ueberg. | MUSS | Joystick-Fernsteuerung mit Deadman-Sicherung | Befehlslatenz vom WebSocket-Versand bis zum zugeordneten `/cmd_vel`. Deadman ab letztem Heartbeat oder Fahrbefehl der steuernden Sitzung bis zum ersten Nullbefehl auf `/cmd_vel` | Latenz < 300 ms (lokale Arbeitsregel AP04c, Maximum bei vollstaendiger Zuordnung), Deadman < 500 ms | Fernbedienung | Messprotokoll P5 (Test 5.1, 5.3), dashboard_bridge.py | IT-09 (dashboard_latency_test) | Teilweise erfuellt (P5 vom 26.12.2026, Pi lokal, 100 Werte mit Maximum 251,6 ms ohne Einzelzuordnung, 10 Deadman-Laeufe bis 348,2 ms. AP01 und AP04 lokal geprueft. Integrierte Wiederholung und WLAN offen) |
+| FA-13 | ueberg. | MUSS | Joystick-Fernsteuerung mit Deadman-Sicherung | Befehlslatenz vom WebSocket-Versand bis zum zugeordneten `/cmd_vel`. Deadman ab letztem Heartbeat oder Fahrbefehl der steuernden Sitzung bis zum ersten Nullbefehl auf `/cmd_vel` | Maximum der 100 eindeutig zugeordneten Latenzen < 300 ms (OP-12), Deadman < 500 ms | Fernbedienung | Messprotokoll P5 (Test 5.1, 5.3), dashboard_bridge.py | IT-09 (dashboard_latency_test) | Teilweise erfuellt (P5 vom 26.12.2026, Pi lokal, 100 Werte mit Maximum 251,6 ms ohne Einzelzuordnung, 10 Deadman-Laeufe bis 348,2 ms. AP01 und AP04 lokal geprueft. Integrierte Wiederholung und WLAN offen) |
 | FA-14 | ueberg. | SOLL | Validierungstab zeigt Phase-5-Testergebnisse an | Dargestellte Testfaelle | >= 5 Phase-5-Tests sichtbar | Diagnosemodus OBD | Messprotokoll P5, Dashboard TestPanel | SV-03 | Erfuellt |
 
 ### 4.3 Ebene C – Intelligente Interaktion
@@ -577,7 +578,7 @@ Die Standprüfung BA-04 ist ein Teil von T-05. Über 600 s mit Bodenkontakt müs
 
 ### OP-12: Abgleich der Pruefkriterien fuer Navigation und Bedienung
 
-AP04 und AP05 gleichen FA-03 und FA-16 mit der lokalen DoD-Checkliste ab. Fuer FA-13 gilt lokal die maximale Befehlslatenz unter 300 ms mit vollstaendiger Zuordnung. Klick im Browser, Empfang auf `/cmd_vel` und Motoranlauf sind verschiedene Messpunkte. Offen bleibt die fachliche Bestaetigung der Latenzkennzahl vor der Wiederholungsmessung. Zustaendig ist die Bedien- und Leitstandsebene in K3. Der Lastversuch NFA-21 bleibt eigenstaendig.
+**FA-13 am 28.12.2026 entschieden.** In IT-09 zählt das ungerundete Maximum aller 100 eindeutig zugeordneten Latenzen vom WebSocket-Versand bis zum Empfang auf `/cmd_vel`. Jeder Wert muss unter 300 ms liegen. Schon ein Wert von 300 ms verfehlt das Kriterium. Ohne vollständige Zuordnung bleibt der Nachweis offen. Mittelwert und p95 dienen der Diagnose. Die alten Summenwerte ersetzen die Wiederholung nicht. AP04 und AP05 behandeln FA-03 und FA-16. Der Lastversuch NFA-21 bleibt eigenständig.
 
 ### OP-13: System-Shutdown und Lasttrennung bei Unterspannung fehlen
 

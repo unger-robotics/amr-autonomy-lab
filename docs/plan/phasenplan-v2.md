@@ -291,7 +291,7 @@ Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 mel
 | K0 | abgeschlossen | Baseline, Tag `k0-complete` | — |
 | K1 | abgeschlossen | Anforderungen, Zielarchitektur, Signalbedarf | — |
 | K2, G0 | abgeschlossen | T-09, P-CAN2 Teil A, Tag `k2-dbc-v1` mit 28 Nachrichten und 116 Signalen. Heute 118 Signale einschliesslich zweier Resetgruende. | D-07 (LED und Befehlsaufteilung) offen. Firmware und `can_bridge_node` nutzen noch eigene Definitionen (SA-10) |
-| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. [AP08, Schritt 1](bericht-ap08.md#schritt-1) lokal mit künstlichen Stand- und Vorrangdaten geprüft. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), Standprüfung BA-04, BA-05 und Lastvergleich am MCP2515 nach D-01 |
+| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. AP08 mit [Stand und Vorrang](bericht-ap08.md#schritt-1) sowie [Messbarkeit und Versionsstand](bericht-ap08.md#schritt-2) lokal geprüft. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), Standprüfung BA-04, BA-05 und Lastvergleich am MCP2515 nach D-01 |
 | G1 | offen | Historischer A1-Lauf mit 4.3.0/3.3.0 ohne Verlust | [A1 und A2](pruefplan-ap08.md) mit 4.3.0/3.4.1 am MCP2515, NFA-21. Die USB-Pufferkorrektur BA-05 belegt keine Latenz unter Volllast. |
 | K4, G2 | K4 blockiert, G2 offen | [AP09](bericht-ap09.md) lokal mit Testdaten vorbereitet | K3 einschließlich IT-18 und G1 vor K4. D-07 und D-10 klären. |
 | K5, G3 | K5 blockiert, G3 offen | [AP10a/b](bericht-ap10.md) als Hostmodell und Dateiprüfung | G2, IT-11 am Prüfstand, getrennte Freigabe am Boden und Fahrzeugmessungen |
@@ -590,9 +590,9 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 | SA-21 | T-09, SV-04 | PF1 | K2, K6 | G0, Z1 | DBC, P-CAN3 | Offen · Telegramm spezifiziert. Senden und Empfang mit Zaehler und Pruefsumme im System belegen. |
 | NFA-15 | T-10 | PF1 | K3 | G1 | P-CAN2 | Offen · A1 nach [AP06](bericht-ap06.md) maximal 0,2566 % auf 0x131. In A2 und mit aktueller Firmware die 20 % je ID prüfen. |
 | NFA-16 | IT-10 | PF1 | K3, K4 | G1, G2 | P-CAN2, P-CAN3 | Offen · [IT-10](bericht-ap07.md) mit getrennten Spuren und identischen Quellzyklen am Pi nachweisen. |
-| NFA-19 | T-10 | PF1 | K3 | G1 | P-CAN2 | Beleg · K2b, 27.12.2026, Profil A1, 0 % je ID. G1 erfordert A1 und A2 am aktuellen Stand und NFA-21. |
+| NFA-19 | T-10 | PF1 | K3 | G1 | P-CAN2 | Beleg · K2b, 27.12.2026, Profil A1, 0 % je ID. G1 erfordert A1 und A2 am aktuellen Stand und NFA-21. Senderabstände in beiden Profilen unabhängig am Bus messen. Grenze nach kurzer Vorprobe vorab vereinbaren. |
 | NFA-20 | IT-10 | PF1 | K3, K4 | G1, G2 | P-CAN2, P-CAN3 | Offen · Zeitversatz desselben Messzyklus mit Median und p95 nach Abschnitt 12.4 auswerten. |
-| NFA-21 | IT-09 | PF1 | K3 | G1 | P5, Lastprofil | Offen · Bedienung unter Volllast mit Heartbeat, Totmann und 6000 zugeordneten Servo-Sollwerten pruefen. |
+| NFA-21 | IT-09 | PF1 | K3 | G1 | P5, Lastprofil | Offen · Unter Volllast das Maximum der 100 Befehlslatenzen (OP-12), Heartbeat, Totmann und 6 000 zugeordnete Servoempfänge prüfen. |
 | SA-15 | T-10 | PF1 | K3 | G1 | P-CAN2 | Offen · `/can/health` lokal mit 2 Hz. Busfehler und Alter je ID mit mindestens 1 Hz am Fahrzeug prüfen. |
 | SIA-15 | IT-18, IT-13, IT-14 | PF2 | K3, K9b, K9c | G1, K9b, K9c | IT-18, P-AD2 | Offen · AP02 lokal geprueft. Einen Publisher und 100/100 Vorrangfaelle am Zielsystem sowie bei aktiver Kette pruefen. |
 | SIA-18 | IT-10 | PF1 | K3 | G1 | P-CAN2 | Offen · Ausfall und Wiederkehr beider ECUs lokal geprüft. Meldefrist bestätigen und am Fahrzeug nachweisen. |

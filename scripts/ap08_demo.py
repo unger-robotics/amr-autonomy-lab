@@ -79,7 +79,8 @@ def direct() -> Row:
         "sensor_us": 1000,
         "frame_end_us": 2000,
         "inhibit_us": 7300,
-        "pwm_zero_us": 8000,
+        "pwm_left_zero_us": 7800,
+        "pwm_right_zero_us": 8000,
         "enabled_before": True,
         "both_inhibited": True,
     }
@@ -133,14 +134,20 @@ def priority() -> list[Row]:
     return [*rows, _end(100_000_000)]
 
 
-def controls() -> list[Row]:
-    """Erzeuge 100 zugeordnete Kommandos, 3 000 Heartbeats und 6 000 Servopaare."""
+def controls(duration_us: int = DURATION_US) -> list[Row]:
+    """Erzeuge modellierte Bedienereignisse ab dem gemeinsamen Start.
+
+    Args:
+        duration_us: Eine Sekunde für den Kurzexport oder 600 s für die Demo.
+
+    Returns:
+        Befehls- und Servopaare sowie Heartbeats der steuernden Sitzung.
+    """
     rows: list[Row] = [
         {"kind": "heartbeat", "t_us": t, "session": "driver"}
-        for t in range(0, DURATION_US, 200_000)
+        for t in range(0, duration_us, 200_000)
     ]
-    for index in range(100):
-        start_us = index * 6_000_000
+    for index, start_us in enumerate(range(0, duration_us, 6_000_000)):
         command = {"velocity_x_mps": 0.1 if index % 2 == 0 else -0.1, "yaw_rate_radps": 0.0}
         rows.extend(
             [
@@ -154,8 +161,7 @@ def controls() -> list[Row]:
                 },
             ]
         )
-    for index in range(6000):
-        start_us = index * 100_000
+    for index, start_us in enumerate(range(0, duration_us, 100_000)):
         target = {"pan_deg": 90 + index % 2, "tilt_deg": 90}
         rows.extend(
             [
@@ -241,6 +247,48 @@ def _shadow(signals: list[str], path: str) -> Iterable[Row]:
             }
 
 
+def origin(profile: str, epoch_s: int) -> Row:
+    """Kennzeichne den gemeinsamen Zeitbezug einer künstlichen Aufnahme.
+
+    Args:
+        profile: Lastprofil A1 oder A2.
+        epoch_s: Zugehöriger Start aus der synthetischen CAN-Aufnahme.
+
+    Returns:
+        Modellierte Zeitachse mit Zuordnung zur Demo.
+    """
+    return {
+        "kind": "origin",
+        "run_id": "demo",
+        "profile": profile,
+        "epoch_s": epoch_s,
+        "duration_us": DURATION_US,
+    }
+
+
+def bus(profile: str, epoch_s: int) -> list[Row]:
+    """Erzeuge einen kurzen Analysatorausschnitt mit beiden Sendern.
+
+    Args:
+        profile: Zugehöriger Lastfall.
+        epoch_s: Beginn des 600-s-Fensters.
+
+    Returns:
+        Zwei aufeinanderfolgende CAN-Rahmen mit Zeitmarken am Rahmenanfang.
+    """
+    return [
+        {
+            **origin(profile, epoch_s),
+            "clock": "analyzer",
+            "point": "sof",
+            "resolution_us": 1,
+            "uncertainty_us": 2,
+        },
+        {"frame_id": 0x130, "seq": 0, "t_us": 40000},
+        {"frame_id": 0x200, "seq": 1, "t_us": 40150},
+    ]
+
+
 def _capture(folder: Path, profile: str, epoch_s: int) -> None:
     """Schreibe einen künstlichen 600-s-Lauf im vorhandenen P-CAN2-Format."""
     folder.joinpath("meta.txt").write_text(
@@ -287,6 +335,65 @@ def _capture(folder: Path, profile: str, epoch_s: int) -> None:
     )
 
 
+def sample(path: Path) -> None:
+    """Schreibe einen künstlichen Formattest ohne abnahmefähiges Laufblatt.
+
+    Args:
+        path: Neuer privater Ordner für getrennte Kurzspuren.
+
+    Raises:
+        FileExistsError: Der Ordner existiert bereits.
+    """
+    path.mkdir(mode=0o700, parents=True, exist_ok=False)
+    folder = path / "A2"
+    folder.mkdir()
+    write_rows(path / "direct.jsonl", [direct()])
+    for name in ("reference", "can"):
+        # Ein kurzer Ausschnitt nach dem Export, keine Rekonstruktion aus dem Ring.
+        pairs = list(_shadow(["cliff_detected"], name))[:3]
+        for index, row in enumerate(pairs):
+            row.update(
+                source_cycle=1002 + 10 * index,
+                received_at_us=50_000 * index + (1200 if name == "can" else 0),
+            )
+        write_rows(path / f"{name}.jsonl", pairs)
+
+    epoch_s = 1_700_001_000
+    bus_rows = bus("A2", epoch_s)
+    bus_rows[0]["duration_us"] = 1_000_000
+    write_rows(folder / "bus.jsonl", bus_rows)
+    write_controls(folder, epoch_s, 1_000_000, controls(1_000_000))
+
+
+def write_controls(folder: Path, epoch_s: int, duration_us: int, rows: list[Row]) -> None:
+    """Trenne synthetische Pi-Ausgaben und Empfangsmarken am Sensorsteuergerät.
+
+    Args:
+        folder: Neuer A2-Profilordner.
+        epoch_s: Gemeinsamer Start des Modellversuchs.
+        duration_us: Länge des Ausschnitts oder der vollständigen Demo.
+        rows: Ereignisse beider Messorte auf der gemeinsamen Modellzeitachse.
+    """
+    header = {
+        **origin("A2", epoch_s),
+        "duration_us": duration_us,
+        "clock_id": "pi-monotonic",
+        "resolution_us": 1,
+        "uncertainty_us": 50,
+    }
+    write_rows(
+        folder / "controls.jsonl",
+        [header, *(row for row in rows if row["kind"] != "servo_rx")],
+    )
+    write_rows(
+        folder / "servo_rx.jsonl",
+        [
+            {**header, "boot_id": "synthetic", "point": "servo_cmd_callback"},
+            *(row for row in rows if row["kind"] == "servo_rx"),
+        ],
+    )
+
+
 def populate(path: Path, signals: list[str]) -> None:
     """Fülle einen neuen Demo-Ordner. Die Binärplatzhalter sind keine Firmware."""
     for name in ("drive", "sensor"):
@@ -305,7 +412,5 @@ def populate(path: Path, signals: list[str]) -> None:
         write_rows(path / f"{name}.jsonl", rows)
     for index, profile in enumerate(("A1", "A2")):
         _capture(path / profile, profile, 1_700_000_000 + index * 1000)
-    write_rows(
-        path / "A2/controls.jsonl",
-        [{"kind": "origin", "epoch_s": 1_700_001_000, "duration_us": DURATION_US}, *controls()],
-    )
+        write_rows(path / profile / "bus.jsonl", bus(profile, 1_700_000_000 + index * 1000))
+    write_controls(path / "A2", 1_700_001_000, DURATION_US, controls())

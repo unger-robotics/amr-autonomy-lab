@@ -43,7 +43,7 @@ Der Nenner ist die vorab festgelegte Zahl der Versuche. Jeder Versuch braucht ei
 
 ## IT-09 · FA-13
 
-Lokale Arbeitsregel gemäß AP04c und L1. Das ungerundete Maximum muss strikt unter 300 ms liegen. Mittelwert und p95 sind Diagnosewerte. Alle geplanten Befehle brauchen genau eine zugeordnete Antwort auf `/cmd_vel`. Der Totmann und die weiteren Teiltests behalten ihre getrennten Kriterien.
+Für FA-13 unter OP-12 am 28.12.2026 bestätigt. Das ungerundete Maximum muss strikt unter 300 ms liegen. Mittelwert und p95 sind Diagnosewerte. Alle geplanten Befehle brauchen genau eine zugeordnete Antwort auf `/cmd_vel`. Der Totmann und die weiteren Teiltests behalten ihre getrennten Kriterien.
 
 | Eingabe für Test 5.1 | Urteil |
 |---|---|
@@ -56,7 +56,7 @@ Lokale Arbeitsregel gemäß AP04c und L1. Das ungerundete Maximum muss strikt un
 | Doppelte Antwort, Antwort eines früheren Befehls oder fremde Bewegung | kein PASS, keine Gutschrift auf einen anderen Befehl |
 | Keine Stichprobe, Verbindungsfehler oder Abbruch | unvollständig |
 
-Jeder Lauf mit 100 Messungen benötigt eine vollständige Zuordnung aller 100 Sollwerte. Zusätzlich den Gesamtstatus mit einem fehlerhaften anderen Teiltest prüfen. Eine Wiederbewertung vorhandener Summenwerte kann die Zuordnung nicht nachholen. NFA-21 erfordert zusätzlich den Lastversuch. OP-12 bleibt als projektweiter Abgleich offen.
+Jeder Lauf mit 100 Messungen benötigt eine vollständige Zuordnung aller 100 Sollwerte. Zusätzlich den Gesamtstatus mit einem fehlerhaften anderen Teiltest prüfen. Eine Wiederbewertung vorhandener Summenwerte kann die Zuordnung nicht nachholen. NFA-21 erfordert zusätzlich den Lastversuch.
 
 ## Ergänzungen aus den Gegenproben
 

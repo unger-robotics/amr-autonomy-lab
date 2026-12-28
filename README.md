@@ -179,7 +179,7 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 K0 bis K2 sind abgeschlossen. [L1 1.17](docs/anforderungsliste-L1.md) weist 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS. Die [Korrekturen AP00–AP07](docs/plan/arbeitsplan-korrekturen.md) sind lokal geprüft, der Akkuschutz AP03d bleibt offen. AP08–AP11 sind lokal vorbereitet. Für die Abnahme gelten der [Phasenplan](docs/plan/phasenplan-v2.md) und der [jeweilige Messstand](docs/reference/hardware-software.md).
 
-**[AP08, Schritt 1](docs/plan/bericht-ap08.md#schritt-1) ist am Mac geprüft.** Die Auswertung trennt Fehlalarme vom Stillstandsbeleg und prüft den Befehlsvorrang nach beiden Eingängen. [Schritt 2](docs/plan/naechste-schritte.md) steht aus. Die erste Sitzung mit Roboter umfasst die Bestandsaufnahme und die **Standprüfung BA-04 (T-05)** mit 600 s Bodenkontakt ohne Fahrt. **J5** bezeichnet ausschließlich die separat freizugebenden Fahrversuche unter Jazzy. G1 und die Fahrfreigabe bleiben offen.
+**[AP08, Schritt 1](docs/plan/bericht-ap08.md#schritt-1) ist am Mac geprüft.** Die Auswertung trennt Fehlalarme vom Stillstandsbeleg und prüft den Befehlsvorrang nach beiden Eingängen. [Schritt 2](docs/plan/bericht-ap08.md#schritt-2) klärt Messpunkte und Versionsstände am Mac. Die lokale Drive-Datei weicht in der Größe vom dokumentierten Pi-Build ab. Die erste Sitzung mit Roboter umfasst laut [Arbeitsplan](docs/plan/naechste-schritte.md) die Bestandsaufnahme und die **Standprüfung BA-04 (T-05)** mit 600 s Bodenkontakt ohne Fahrt. **J5** bezeichnet ausschließlich die separat freizugebenden Fahrversuche unter Jazzy. G1 und die Fahrfreigabe bleiben offen.
 
 [AP06](docs/plan/bericht-ap06.md) bestätigt im historischen K2b-Log alle 126 000 Sollzyklen. [AP07](docs/plan/bericht-ap07.md) prüft den passiven Vergleich lokal. Für [AP08](docs/plan/bericht-ap08.md) fehlen A1 und A2 auf dem aktuellen Aufbau mit MCP2515 und die vollständige Lastmessung.
 
@@ -398,7 +398,7 @@ Die uebrige Validierung erfolgt experimentell ueber ROS-2-Testknoten auf dem Pi 
 | `docs/serial_port_management.md`        | udev-Regeln fuer die ESP32-S3-Zuordnung         |
 | `docs/build_and_deploy.md`              | Build- und Deployment-Prozesse                  |
 | `docs/validation.md`                    | Validierungskonzept (V-Modell)                  |
-| [Projektarbeit](projektarbeit/kapitel_06_validierung.md) · [LaTeX](projektarbeit/latex/main.tex) | Kapitel 6 mit AP08, Schritt 1. PDF lokal mit `make -C projektarbeit/latex` erzeugen. |
+| [Projektarbeit](projektarbeit/kapitel_06_validierung.md) · [LaTeX](projektarbeit/latex/main.tex) | Kapitel 6 behandelt die Schritte 1 und 2 von AP08. PDF lokal mit `make -C projektarbeit/latex` erzeugen. |
 | `hardware/can-bus/amr_vehicle.dbc`      | CAN-Signaldatenbank                             |
 | `planung/baseline_k0_referenzwerte.md`  | Referenzwerte und Regressionsschwellen (K0)     |
 | `planung/testanleitung_pr1_100hz.md`    | Abnahme der 100-Hz-Firmware, Stoppzeiten        |
