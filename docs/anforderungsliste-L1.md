@@ -6,6 +6,10 @@ description: >-
 
 # Anforderungsliste L1 – Autonomer Mobiler Roboter (AMR)
 
+**Anforderungsauftrag.** Der AMR soll in einem kartierbaren Innenraum selbstständig ein Ziel erreichen und auf Hindernisse reagieren. Das [Einsatzszenario](#einsatzszenario) beschreibt den Rahmen. Die Abschnitte 4 bis 7 nennen die Kriterien, Abschnitt 8 ordnet die Tests zu.
+
+[Phasenplan und Gates](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/phasenplan-v2.md) · [Aktueller Arbeitsplan](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/naechste-schritte.md) · [Prüfstand und Ergebnisse](validation.md#gesamtpruefung)
+
 ## Kopfbereich
 
 | Feld               | Inhalt                                                              |
@@ -39,21 +43,15 @@ description: >-
 
 **Flashstand laut [Hardware und Software](reference/hardware-software.md).** Fahrkern 4.3.0 (`3502628`), Sensorbasis 3.4.1 (`3d31ac4`), beide am 27.12.2026 aufgespielt. Fuer die Messungen gilt der jeweilige Protokollstand. Der [Pruefplan zu den Stoppzeiten](validation.md#stoppzeiten-und-betriebsarten) trennt Softwaretest und Fahrzeugabnahme.
 
-Mit Firmware 4.3.0 und 3.3.0 gemessen sind NFA-19 und SA-20 (27.12.2026, Roboter
-aufgebockt, `validation/P-CAN2/20261227_1605_K2b/README.md`) und die Stoppzeiten zu
-SIA-03 und SIA-12 (27.12.2026, Roboter aufgebockt,
-`validation/Stoppzeiten/README.md`). Version 3.4.1 aendert gegenueber 3.3.0 nur
-die Servoansteuerung. Vor dem Wechsel auf Firmware 4.3.0 und 3.3.0, aber schon
-unter Jazzy gemessen und seitdem nicht wiederholt sind NFA-03, NFA-04, SIA-04,
-SIA-08 und SIA-14 (25.12.2026, Firmware 4.2.0 und 3.2.0, Roboter aufgebockt,
-`planung/testanleitung_pr1_100hz.md`), dazu
-NFA-02 unter Jazzy (20.12.2026) und FA-13 (26.12.2026, Roboter aufgebockt,
-`planung/messprotokoll_phase5.md`), dazu die Latenz zu SIA-01 (26.12.2026,
-Roboter aufgebockt, `planung/messprotokoll_phase1_phase2.md`). SIA-04 wurde mit dem
-Firmware-Stand `6b39d14` gemessen. Die uebrigen Messwerte mit Status "Erfuellt"
-stammen aus frueheren Pruefungen mit ROS 2 Humble und Firmware 4.0.0 und 3.0.0;
-sie sind mit dem aktuellen Stand nicht wiederholt. Versionen und Nachweise:
-[Hardware und Software](reference/hardware-software.md).
+**Welche Messung gehört zu welchem Stand?**
+
+| Aufzeichnung | Aussage |
+|---|---|
+| 27.12.2026 · 4.3.0/3.3.0, aufgebockt | `validation/P-CAN2/20261227_1605_K2b/README.md` belegt NFA-19 und den Sendeplan SA-20 für das Profil A1. Für G1 fehlen der Vergleich A1/A2 am aktuellen Aufbau und NFA-21. |
+| 27.12.2026 · `validation/Stoppzeiten/README.md`, gleicher Aufbau | Die Nullmeldung von `0x220` belegt weder den Zeitpunkt der Sperrentscheidung (SIA-03) noch den Zustand beider Motorpins (SIA-12). Beide Nachweise bleiben offen. |
+| 26.12.2026 · Jazzy, aufgebockt | FA-13 siehe `planung/messprotokoll_phase5.md`. Für SIA-01 belegt `planung/messprotokoll_phase1_phase2.md` die Reaktionszeit am Pi. Die Wiederholung des Bremswegs fehlt. |
+| 20.–25.12.2026 · Jazzy | LiDAR (NFA-02) am 20.12. Dauerlauf mit 4.2.0/3.2.0 am 25.12. zu NFA-03/04 und SIA-04/08/14 in `planung/testanleitung_pr1_100hz.md`. Für SIA-04 gilt `6b39d14`. |
+| Frühere Fahrten · Humble, Firmware 4.0.0/3.0.0 | Diese Ergebnisse sind Vergleichswerte. Welche Nachweise zu wiederholen sind, steht in den Einzelzeilen und in [Hardware und Software](reference/hardware-software.md). |
 
 ---
 
@@ -273,6 +271,8 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 ---
 
 ## 8 Rueckverfolgbarkeitsmatrix
+
+**Lesebeispiel.** Der AMR soll auch bei einem Hindernis kontrolliert zum Ziel gelangen. FA-20 prüft die Prognose mit IT-15, FA-21 die Manöverwahl mit IT-13 und FA-22 die Trajektorie mit IT-14. SIA-15 gilt über alle Stufen hinweg. Am Fahrbefehlsausgang darf nur die Sicherheitslogik publizieren. Die Zuordnung zum Ausbau steht im [Phasenplan, Abschnitt 6.2](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/phasenplan-v2.md#zuordnung).
 
 ### 8.1 Testfall-Verzeichnis
 
@@ -573,7 +573,7 @@ physischen Aufbau protokollieren und den Kantensensor bei definiertem
 Untergrund gegen den Bestandswert aus Phase 2 pruefen (dort 0 Fehlalarme in 60
 Messwerten).
 
-Die Standprüfung BA-04 (T-05) verlangt 600 s mit Bodenkontakt ohne Fehlalarm. Der Stillstand ist getrennt zu belegen. J5 bezeichnet die gesonderten Fahrversuche unter Jazzy.
+Die Standprüfung BA-04 ist ein Teil von T-05. Über 600 s mit Bodenkontakt müssen der Stillstand und null Fehlalarme getrennt belegt sein. SIA-01 prüft die Reaktion des Pi auf eine Kante, SIA-03 die Sperre im Fahrkern über CAN. Der Bremsweg gehört zu den gesonderten Fahrversuchen J5.
 
 ### OP-12: Abgleich der Pruefkriterien fuer Navigation und Bedienung
 

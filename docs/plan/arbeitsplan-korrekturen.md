@@ -1,26 +1,10 @@
-# AMR Autonomy Lab · Arbeitsplan für die Korrekturen
+# Korrekturauftrag AP00 bis AP11
 
-**Arbeitsstand 1.13 · 28.12.2026 · [AP00](bericht-ap00.md), [AP01](bericht-ap01.md), [AP02](bericht-ap02.md), [AP03a–c](bericht-ap03.md), [AP04](bericht-ap04.md), [AP05](bericht-ap05.md), [AP06](bericht-ap06.md) und [AP07](bericht-ap07.md) lokal geprüft · AP03d offen · [AP08](bericht-ap08.md), [AP09](bericht-ap09.md), [AP10](bericht-ap10.md) und [AP11](bericht-ap11.md) lokal vorbereitet · Keine Fahrfreigabe**
+**Arbeitsstand 1.14 · 28.12.2026 · [Zum aktuellen Arbeitsplan](naechste-schritte.md) · [Gesamtprüfung und Gegenproben](gesamtpruefung-ap00-ap11.md)**
 
-[Gesamtprüfung AP00–AP11](gesamtpruefung-ap00-ap11.md) · [Nächste Schritte mit und ohne Roboter](naechste-schritte.md)
+Hier stehen der ursprüngliche Auftrag, die Prioritäten und die Abnahmekriterien für die Befunde B1 bis B8. Die [Anforderungsliste L1](../anforderungsliste-L1.md) führt die Anforderungen und ihren Status. Der [Phasenplan](phasenplan-v2.md#gates) regelt die Übergänge zwischen Ausbaupaketen. Vorschläge in diesem Auftrag ändern keine Freigabe.
 
-**Einstieg.** Zuerst die Nachweise für Stillstand und Vorrang am Mac absichern. Dann den verbauten Stand aufnehmen und die **Standprüfung BA-04 (T-05)** mit 600 s Bodenkontakt durchführen. **J5** bezeichnet ausschließlich die Fahrversuche unter Jazzy. Eine bestandene Standprüfung erteilt keine Fahrfreigabe.
-
-Ausgangsprüfung lokal im Nachbarprojekt `amr-auswertung/AMR-Pruefung-86cebc8` mit Prüfbericht, Prüfmatrix und Gegenproben. [GitHub-Stand 86cebc8](https://github.com/unger-robotics/amr-autonomy-lab/tree/86cebc81fe613c2ecda03ffcf2b67021431beaa2)
-
-**Stand der Steuerung.** AP01 belegt lokal, dass ausschließlich der steuernde Client die Totmannfrist erneuert. AP02 hält die manuelle Führung bis zur bewussten Rückgabe. Der Ausgang der Sicherheitslogik wurde im isolierten ROS-Testaufbau geprüft. IT-09 und IT-18 am Zielsystem bleiben offen.
-
-Die vier Leitfäden liegen als [Projektstand](konventionen/) im selben Planungsordner. Die ursprünglichen Prüfbelege liegen lokal im benachbarten Ordner `amr-auswertung`.
-
-Der Plan ordnet die Befunde B1 bis B8 des Prüfberichts. AP bezeichnet hier eine Korrekturarbeit. K0 bis K10, Test-IDs und Gates behalten ihre Bedeutung im Projekt. Die Markierung **Vorschlag** kennzeichnet eine noch zu entscheidende Regel. Tests dafür werden erst nach fachlicher Festlegung verbindlich. Die vorgeschlagenen Ergänzungen der Gates ändern die gültigen Projektunterlagen erst nach Übernahme.
-
-**Ausgangslage am 27.12.2026 bei Git `86cebc8`.** Die Prüfung von L1 1.15 und Phasenplan 2.8 bestätigt den dokumentierten Abschluss von K0–K2 und G0. Die Liste führt 41 von 91 Anforderungen als erfüllt, darunter 35 von 70 MUSS-Anforderungen. Teile von K3 wurden vorgezogen. Für K7 liegen Vorarbeiten vor. G1 ist offen und K4 blockiert. J5 und K3 bis K10 bleiben zurückgestellt. Keine Zeile dieses Plans ändert diese Einstufung.
-
-**Lokaler Stand nach AP03.** L1 1.16 weist 37 von 91 Anforderungen als erfüllt aus, darunter 31 von 70 MUSS-Anforderungen. SIA-01 ist teilweise belegt. Bei SIA-04, SIA-07 und SIA-08 steht der Nachweis am Zielsystem aus. Phasenplan 2.9 und Verzahnung 1.21 übernehmen diese Arbeitsgrundlage. OP-13 und die Freigabe der Fahrversuche bleiben offen.
-
-**Lokaler Stand nach AP05.** L1 1.17 führt 33 von 91 als erfüllt, darunter 27 von 70 MUSS. FA-03, FA-10 und FA-13 sind teilweise belegt. FA-16 verfehlt die Einzelgrenze. Der [Bericht zu AP05](bericht-ap05.md) trennt diese Bewertung von den früheren Messergebnissen. Der Phasenplan 2.10 enthält alle 43 Ausbauanforderungen.
-
-**Stand nach AP07.** K2b belegt alle 126 000 Sollzyklen in A1. Der passive CAN-Vergleich trennt beide Datenpfade. Ohne neue Fahrzeugmessungen bleiben G1, K3 und der Eintritt in K4 offen.
+Die Ausgangsprüfung zu [`86cebc8`](https://github.com/unger-robotics/amr-autonomy-lab/tree/86cebc81fe613c2ecda03ffcf2b67021431beaa2) liegt lokal in `amr-auswertung/AMR-Pruefung-86cebc8`. Die Berichte zu [AP03](bericht-ap03.md) und [AP05](bericht-ap05.md) erklären die Neubewertungen.
 
 ## 1. Reihenfolge und Abhängigkeiten
 
@@ -41,7 +25,7 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 | ☐ [AP10](#ap10) | P2 | K5, G3 und K6, B2/B4/B5/B7/B8 | G2, getrennte Freigaben je Stufe | [Prüfmodell und Auswertung lokal geprüft](bericht-ap10.md). K5, G3, K6 und Z1 am Fahrzeug offen. |
 | ☐ [AP11](#ap11) | P2 | K7–K10 und Z2, B5/B8 | Simulation nach G0 und Wiederaufnahme, reale Integration später | [Prüfwerkzeuge lokal geprüft](bericht-ap11.md). Referenzszenen, G4, reale Fusion und Z2 offen. |
 
-**Arbeitsgrenzen.** AP00–07 sind lokal bearbeitet. AP08 bis AP11 umfassen lokale Prüfmodelle, Messvorbereitung mit Testdaten und die Sichtung vorhandener Aufnahmen. Projektarbeiten, die bereits zu einem zurückgestellten K-Paket gehören, warten auf dessen Wiederaufnahme. AP03 trennt die Klärung am Schreibtisch von der späteren Hardwareabnahme. OP-13 bleibt für den Akkubetrieb offen. Der Betrieb am Labornetzteil mit abgeklemmtem Akku umfasst nach Freigabe für J5 auch kabelgebundene Fahrversuche. Prüfstand, Standprüfung, Fahrversuche J5, Firmwarewechsel und Beschaffung sind eigene Entscheidungen.
+**Arbeitsgrenzen.** AP03d und OP-13 betreffen den Akku. Am Labornetzteil mit abgeklemmtem Akku sind nach Freigabe für J5 auch kabelgebundene Fahrversuche vorgesehen. Ein lokaler Test schließt kein Ausbaupaket ab. Prüfstand, Standprüfung, Fahrversuch, Firmwarewechsel und Beschaffung bleiben eigene Entscheidungen.
 
 <a id="ap00"></a>
 
@@ -240,12 +224,12 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 
 ### AP08 · K3 abschließen und G1 getrennt bewerten
 
-**B1–B8 · erst nach Wiederaufnahme.** Den geprüften Build, beide Firmwarestände, Image, DBC, Buscontroller, Bit-Timing, Lastprofil, Messwerkzeuge und Rohdaten mit Prüfsummen festhalten. Der bisherige A1-Lauf mit Sensorfirmware 3.3.0 deckt die spätere 3.4.1 unter kombinierter Last nicht ab.
+**B1–B8 · K3 nach Wiederaufnahme.** Die Bestandsaufnahme und die separat freigegebene Standprüfung zu OP-11 können vorab erfolgen. Für den Paketnachweis Build, beide Firmwarestände, Image, DBC, Buscontroller, Bitzeit, Lastprofil, Messwerkzeuge und Rohdaten mit Prüfsummen festhalten. Der bisherige A1-Lauf mit Sensorfirmware 3.3.0 deckt die spätere 3.4.1 unter kombinierter Last nicht ab.
 
 | Nachweis | Abnahmekriterium |
 |---|---|
 | Standprüfung BA-04 (T-05), OP-11 und getrennt T-07 | Aufbau und Untergrund festgehalten. Bei Bodenkontakt im Stand 0 Fehlalarme in 10 min, definierter Zustandswechsel ohne Kontakt. Von `/cliff` bis zum Nullbefehl auf `/cmd_vel` < 50 ms. Bremsweg separat nach Fahrfreigabe. |
-| IT-08, SIA-03 | Start und Ende des direkten CAN-Pfads vorab eindeutig vereinbart. < 20 ms ohne ROS-Beteiligung mit ausreichender zeitlicher Auflösung belegt. Sensor bis Sendung und Motorreaktion getrennt ausweisen. |
+| IT-08, SIA-03 | Vom Ende des ersten positiven CAN-Frames `0x120` bis zur Sperrentscheidung im Fahrkern unter 20 ms ohne ROS-Beteiligung. Sensor bis Sendung und Motorreaktion getrennt ausweisen. |
 | K3, IT-10 und IT-18 | AP07 für den Sensorpfad und AP02 auf dem integrierten System bestanden. Einziger Publisher und 100/100 Vorrangfälle belegt. Keine wirksamen CAN-Fahrbefehle in K3. |
 | G1, T-10 und P-CAN2 | A1 ohne und A2 mit Objekterkennung jeweils 600 s. Je periodischer ID < 0,1 % Verlust. Zuwachs von `rx_over_errors` und `bus_error` jeweils null. NFA-19 je 120-s-Fenster separat ausweisen. Ungünstige Taktüberlagerung der Sender einbeziehen. |
 | G1, BA-05, IT-09 und NFA-21 | Objekterkennung, MJPEG mit Overlay, Gemini und Bedienung gleichzeitig nachgewiesen. Befehlslatenz < 300 ms, Heartbeat ≥ 5 Hz ohne Lücke > 500 ms, Totmannreaktion < 500 ms in separaten Ausfallfällen. Servoempfang am Steuergerät mit 10 Hz über 600 s und 6 000 zugeordneten Sollwerten nachweisen. |
@@ -260,7 +244,7 @@ P0 schützt die Steuerung und klärt die Sicherheitsanforderungen. P1 macht die 
 
 <a id="ap09"></a>
 
-### AP09 · K4 und G2 um den Nachweis des Schattenpfads ergänzen
+### AP09 · K4 im Schattenbetrieb prüfen und G2 bewerten
 
 **B3/B5–B7 · SA-11/19, SIA-17/19/20/21, NFA-14/16/20.** Die serielle Referenz bleibt allein wirksam. Der CAN-Sollwert wird nur berechnet und verglichen. Nach K4 und L1 § 13 löst der Ausfall des CAN-Schattenpfads ausschließlich eine Diagnose aus. Die Abschaltzeit in diesem Modus bezieht sich auf den seriellen Pfad.
 
@@ -362,5 +346,3 @@ Diese Auswahl stammt aus dem AMR-Projekt. Die Kursbefehle aus Schaffranek gelten
 
 - [Anforderungsliste L1](../anforderungsliste-L1.md) · [Phasenplan](phasenplan-v2.md) · [Verzahnung](verzahnung-leitbuch-winner.md) · [Jazzy-Migration](arbeitspaket-jazzy-migration.md) · [Hardware und Software](../reference/hardware-software.md)
 - [Fahrzeugtechnik, Robotik, Software und Standards](konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) · [Namenskonventionen](konventionen/namenskonventionen_fahrzeugtechnik_robotik.md) · [Kommentarkonventionen](konventionen/kommentar_konventionen_fahrzeugtechnik_robotik.md) · [Python, C und C++ lokal testen und mit Git sichern](konventionen/Python-C-Cpp-lokal-testen-mit-Git.md)
-
-**Stand nach der [Gesamtprüfung](gesamtpruefung-ap00-ap11.md).** AP00 bis AP02, AP03a–c und AP04 bis AP07 sind lokal geprüft. AP03d, OP-13 für den Akku und die Fahrzeugmessungen aus AP08 bis AP11 bleiben offen. Für AP11 fehlen außerdem die drei Referenzszenen und das reale Radar.

@@ -17,10 +17,10 @@
 ## 1 Ergebnis in Kuerze
 
 - **Projektziel.** Autonomes Fahren im Raum nach Winner (2024). Der KLT dient als Intralogistikbeispiel. Die Station dient nur der Andockuntersuchung und hat keine Ladefunktion. Der Kurzbeleg nennt das Erscheinungsjahr der vierten Auflage. Die Korrektur erschien 2025. [Fundstellen und Zuordnung der Pruefungen](bericht-ap05.md#winner).
-- **Rahmen.** Das V-Modell aus Winner, Kapitel 4, ordnet die Unterlagen: Die Anforderungsliste L1 steht oben, Zielarchitektur und CAN-Signaldatenbank in der Mitte, der Quelltext unten. Auf gleicher Hoehe steht rechts der Test. Der Phasenplan legt die Reihenfolge fest und gehoert zu keiner Ebene (Abschnitt 3).
+- **Rahmen.** Im V-Modell stehen sich Anforderung und Test gegenueber. [Zehn Abbildungen aus dem Handbuch](#abbildungen) zeigen, wie sich das auf die Kante und den querenden Transportwagen uebertragen laesst.
 - **Funktionskette.** Neun der zwoelf Projektstufen aus Z2 sind inhaltlich Abb. 20.1 zugeordnet. Die englische Stufenfolge ist eine Arbeitsgliederung (VZ-8). Environment, Trajectory Control und Vehicle sind ueber andere Kapitel zugeordnet. Jede Stufe hat jetzt Kapitel, Seiten, Paket und Anforderungen (Abschnitt 4).
 - **Lernweg.** Gelesen wird in der Reihenfolge der naechsten Projektschritte, nicht in Buchreihenfolge (Abschnitt 5).
-- **Offen.** Einundzwanzig Abweichungen zwischen den Unterlagen sind in Abschnitt 6 gesammelt, vierzehn davon sind erledigt, darunter seit dem 2026-12-26 die doppelt belegten Kennungen (VZ-2) und der ausbleibende Fahrbefehl am CAN-Gateway (VZ-18). Der `velocity_smoother` wiederholt den letzten Fahrbefehl jetzt hoechstens 0,4 s lang, unter voller Last und bei ausgefallenem Regler bestaetigt (VZ-19). Dabei fiel auf, dass der Regler nach einer Stoerung ohne gueltiges Ziel weiterfahren kann. Das ist behoben und am aufgebockten Roboter nachgewiesen (VZ-20). Den Absturz des Navigators selbst erkennt der Sicherheitsknoten jetzt an der ausbleibenden Rueckmeldung, ebenfalls am aufgebockten Roboter nachgewiesen (VZ-21). Die Radaranbindung (VZ-3) ist seit dem 2026-12-25 zurueckgestellt, weil keine Radar-Hardware vorhanden ist.
+- **Offen.** Abschnitt 6 haelt die Abweichungen und ihre Bearbeitung fest. Vor der Radarbeschaffung ist VZ-3 zu entscheiden. VZ-8 betrifft die Herkunft der englischen Stufennamen.
 
 ## 2 Unterlagen und ihre Aufgabe
 
@@ -29,7 +29,8 @@ Jede Unterlage hat genau eine Aufgabe:
 | Unterlage | Ort | Aufgabe | Stand |
 | --- | --- | --- | --- |
 | Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.17 vom 27.12.2026. 33 von 91 erfuellt, davon 27 von 70 MUSS |
-| Phasenplan v2 | `docs/plan/phasenplan-v2.md` | Reihenfolge der Ausbaupakete K0–K10 in zwei Makrozyklen, Gates G0–G4 | v2.11 vom 2026-12-27: Stand je Paket in Abschnitt 3.1; K0, K1 und K2 abgeschlossen; Vorarbeiten K7-V umgesetzt, Referenzaufnahmen und Tag `k7v-refbags-v1` offen; K3 bis K10 seit dem 21.12.2026 zurueckgestellt, daraus vorgezogen nur der CAN-Sendeplan |
+| Phasenplan v2 | [Phasenplan](phasenplan-v2.md#paketstand) | Voraussetzungen der Ausbaupakete und Gates | v2.11 vom 28.12.2026 |
+| Arbeitsplan | [Naechste Schritte](naechste-schritte.md) | Aktuelle Reihenfolge mit und ohne Roboter | [Korrekturauftrag](arbeitsplan-korrekturen.md) und [Gesamtpruefung](gesamtpruefung-ap00-ap11.md) als Hintergrund |
 | Hardware, Software und Nachweise | `docs/reference/hardware-software.md` | Verbauter Stand, Versionen, aktuelle und fruehere Messwerte | 2026-12-27 |
 | ARM64-Dokument | `amr-fahrzeuglabor/amr-simulation/AMR-Mac-Lyrical-Start/`, lokal neben dem Repository | Entwicklungsumgebung, Umstieg auf Lyrical, Wartungsfristen bis 2031 | Stand 25.12.2026 |
 | Lyrical-Mac-Arbeitsplan | ebenda | Aufbau des Mac-Labors | 20.12.2026; laut To-do-Liste 1.6 abgeschlossen, gilt damit als Nachweis und nicht mehr als Anleitung |
@@ -37,34 +38,19 @@ Jede Unterlage hat genau eine Aufgabe:
 | Weiterbildungsplan Systementwicklung | ausserhalb des Repositorys | Lernweg in zehn Etappen und Abschlussprojekt | Ausgabe 6 vom 25.12.2026 |
 | Winner-Handbuch mit Orientierung | Fachbibliothek, ausserhalb des Repositorys | Leitbuch: Begriffe, Verfahren, Lernplan mit 46 Lernbloecken | Orientierung liegt vor, Kapitel 14 ist bearbeitet |
 
-So greifen die Unterlagen ineinander:
-
 ```mermaid
-flowchart TD
-    WIN["Winner-Handbuch<br>Begriffe und Verfahren"]
-    L1["Anforderungsliste L1<br>Was und wie gut?"]
-    PLAN["Phasenplan v2<br>In welcher Reihenfolge?"]
-    CODE["Firmware, ROS 2, Mac-Labor<br>Umsetzung"]
-    TEST["Testfaelle und Messprotokolle<br>Nachweis"]
-    ENV["ARM64-Dokument, To-do-Liste<br>Umgebung und Wartung"]
-    WBP["Weiterbildungsplan<br>Lernweg und Abschlussprojekt"]
-    WIN -->|"Kapitel je Stufe"| PLAN
-    WIN -->|"Lernbloecke"| WBP
-    L1 -->|"Kennungen"| PLAN
-    PLAN -->|"Pakete K0 bis K10"| CODE
-    ENV -->|"Werkzeuge"| CODE
-    CODE --> TEST
-    WBP -->|"Messreihe zu FA-06 und FA-07"| TEST
-    TEST -->|"Status"| L1
+flowchart LR
+    L["L1<br/>Was und wie gut?"] -->|"Anforderung und Test"| P["Phasenplan<br/>Welches Paket?"]
+    P -->|"Voraussetzungen"| A["Arbeitsplan<br/>Was als Naechstes?"]
+    A --> M["Versuch und Protokoll"]
+    M -->|"Gepruefter Nachweis"| L
 ```
 
-Regeln bei Widerspruch:
+Bei Widerspruch gelten drei Regeln.
 
-1. **Kennungen.** L1 geht vor Phasenplan. Das legt Annahme A3 des Phasenplans fest.
-2. **Zahlen.** Quelltext und Konfiguration gehen vor Dokumentation. Ein Messwert gilt nur zusammen mit Datum, Softwarestand und Aufbau.
-3. **Staende.** Jede Unterlage nennt den Commit, auf den sie sich bezieht. Am 25.12.2026 bezogen sich die Unterlagen auf vier verschiedene Staende (`d517b36`, `7071035`, `f67ccd8` und den Laborzweig).
-
-Die Regeln 2 und 3 sind ein Vorschlag dieses Dokuments.
+1. **Soll.** L1 legt Kennungen und Grenzwerte fest. Ein Gate kann eine eigene, strengere Bedingung haben.
+2. **Ist.** Quelltext und Konfiguration zeigen die Auslegung. Was am Fahrzeug gemessen wurde, steht mit Datum, Aufbau und Version im Protokoll.
+3. **Folge.** Den Befund zur passenden Anforderung zurueckverfolgen. Ein Modelltest allein aendert keinen Fahrzeugstatus.
 
 ## 3 Rahmen: V-Modell nach Winner, Kapitel 4
 
@@ -76,31 +62,40 @@ Zuordnung der AMR-Unterlagen zu den Ebenen aus Abb. 4.1:
 | --- | --- | --- |
 | Ueber dem V: Nutzen und Risiko, Nutzen im Feld | Ziele Z1 und Z2 im Phasenplan (Nutzen als Lernplattform); eine Abwaegung von Nutzen und Risiko liegt nicht vor | Kein Serieneinsatz, deshalb kein Nutzen im Feld; am naechsten kommt der Lernertrag in der Projektmappe des Weiterbildungsplans |
 | Anforderungsanalyse ↔ Abnahmetest | L1: Einsatzszenario sowie FA, NFA, SA, SIA mit Schwellwert | Testfaelle der Ebene R3 (SV-01 bis SV-05) |
-| Systementwurf ↔ Systemtest | `docs/architecture/zielarchitektur.md`, Betriebsmodi (L1 Abschnitt 13), DBC | Testfaelle der Ebene R2 (IT-01 bis IT-15, T-07, T-08), darunter IT-03 und IT-02 und damit das Abschlussprojekt des Weiterbildungsplans zu FA-06 und FA-07 |
-| Komponentenentwurf ↔ Komponententest | Auslegungswerte in `config_drive.h` und `config_sensors.h`, Schnittstellen je Knoten | Testfaelle der Ebene R1 (T-01 bis T-13 ohne T-07 und T-08); Host-Tests der Firmware, der Sicherheitslogik und des Deadman (29 der 145 Host-Tests) |
-| Komponentenentwicklung | Firmware, ROS-2-Knoten, Benutzeroberflaeche | — |
+| Systementwurf ↔ Systemtest | Zielarchitektur, Betriebsmodi und CAN-Signaldatenbank | R2 Integration, etwa IT-18 fuer den Vorrang |
+| Komponentenentwurf ↔ Komponententest | Firmwareparameter und Schnittstellen | R1 Komponente, etwa T-05 fuer die Sensorik |
+| Komponentenentwicklung | Firmware, ROS-2-Knoten und Bedienoberflaeche | Lokale Tests des jeweiligen Bausteins |
 
-Die Ebenen R1 bis R3 stammen aus dem Testfall-Verzeichnis in L1, Abschnitt 8.1. Die Namen sind gegen das Buch verschoben: R3 heisst "System" und entspricht dem Abnahmetest, R2 heisst "Integration" und entspricht dem Systemtest. Eine eigene Ebene fuer den Integrationstest hat Abb. 4.1 nicht. Die Zuordnung der Unterlagen zu den Ebenen stammt aus diesem Dokument, nicht aus dem Buch. Sie ist in v1.4 gegen die Abschnitte 4.1 und 4.3 geprueft und am 2026-12-25 von Jan freigegeben; v1.5 zieht nur die Testebene von T-07 und T-08 (VZ-16) und die Zahlen nach.
+Die Zuordnung zum V-Modell ist die Projektinterpretation vom 25.12.2026. [L1, Abschnitt 8](../anforderungsliste-L1.md) fuehrt alle Testfaelle und ihre Ebenen. Ein Gate kann mehrere Ebenen verbinden. Der Mac ist ein Testwerkzeug. Simulation, Pruefstand und Fahrt beschreiben den Versuchsaufbau. Sie bezeichnen keine Testebene.
 
-Keiner Ebene zugeordnet sind:
+<a id="abbildungen"></a>
 
-- **Phasenplan mit den Gates G0 bis G4.** Er legt die Reihenfolge der Pakete fest, nicht den Aufbau des Systems. Jeder Makrozyklus durchlaeuft ein eigenes V. Die Gates sind Freigaben und stuetzen sich auf Testfaelle verschiedener Ebenen, zum Beispiel G0 auf T-09 (R1) und G3 auf IT-02, IT-03 und IT-06 (R2).
-- **Projektfragen PF1 bis PF3 und Abschlussbericht.** Sie fragen und antworten zu diesem einen System. Ueber dem V steht nach Abb. 4.1 nur, was von der Systemauspraegung unabhaengig ist. Beide bilden den Rahmen der Projektarbeit; die Messwerte im Bericht sind Nachweise der rechten Seite.
-- **Mac-Labor.** Es ist ein Werkzeug fuer Bau und Test, kein Teil des Roboters.
-- **Uebrige Host-Tests.** 65 pruefen die CAN-Signaldatenbank, 20 die Dokumente der linken Seite (`tests/test_verzahnung.py`, `tests/test_zeitkette.py`), 18 das Werkzeug `bag_check`, 6 das Messprogramm zu IT-09, 7 das Messprogramm zu T-07.
+### 3.1 Was die zehn Abbildungen fuer den AMR liefern
 
-Was daraus folgt:
+Die Seiten beziehen sich auf die gedruckte Paginierung der 4. Auflage von Winner et al. (Hrsg., 2024, korrigierte Publikation 2025). Die Beispiele rechts sind Uebertragungen auf den AMR.
 
-- Die Paarung links und rechts gilt je Anforderung, nicht je Liste. L1 enthaelt Anforderungen aller Ebenen: Von 78 haben 12 einen Testfall auf R3, 45 hoechstens auf R2, 19 nur auf R1 und 2 keinen (Kreuztabelle in L1, Abschnitt 8.2). NFA-01 (Regelfrequenz) ist zum Beispiel eine Komponentenanforderung und wird zu Recht mit T-01 geprueft.
+| Abbildung und Seite | Anwendung im Projekt |
+|---|---|
+| 6.7, S. 105 | Vom Ziel zum Test. Der AMR soll an einer Kante stoppen. SIA-01 und SIA-03 beschreiben zwei Reaktionswege. OP-11 / BA-04 untersucht getrennt den Fehlalarm bei Bodenkontakt. |
+| 39.2 (S. 1045) und 39.3 (S. 1046) | Funktion, Software und Hardware verbinden. Der Sensor-XIAO meldet die Kante. Am Pi 5 erzeugt `cliff_safety_node` die Nullvorgabe (T-07). Der zweite XIAO soll als Fahrkern direkt auf CAN-Frame `0x120` reagieren (IT-08). |
+| 39.4, S. 1051 | Reaktionszeit und Datenalter unterscheiden. Bei T-07 vom Empfang auf `/cliff` bis zum Nullbefehl auf `/cmd_vel` messen. Bei IT-08 vom Frame-Ende bis zur Sperrentscheidung messen. Das Alter eines empfangenen Frames auf `/can/health` beantwortet eine andere Frage. Die Beispielwerte 5 ms und 100 ms gelten nur im Buchbeispiel. |
+| 39.5 (S. 1052) und 39.7 (S. 1060) | Die Sicherheitslogik bei jeder Quelle mitpruefen. In K3 zeigt IT-18 den Vorrang gegen Joystick und Nav2. Bei der automatisierten Quelle pruefen IT-13 und IT-14 den Vorrang erneut. Die bestehende Zuordnung in L1 und Phasenplan reicht dafuer aus. |
+| 20.1 (S. 478) und 46.16 (S. 1283) | Die Verarbeitungskette aus Abschnitt 4 an der Querung pruefen. Aus einer Objektliste entsteht eine Prognose, daraus eine Manoeverwahl und eine Trajektorie. IT-15, IT-13 und IT-14 erlauben die getrennte Fehlersuche. |
+| 7.2 (S. 138) und 45.2 (S. 1242) | Zuerst eine fehlerhafte Eingabe reproduzieren, die Auswertung korrigieren und den Fall wiederholen. Danach denselben Messpunkt am Zielsystem pruefen. Eine synthetische Spur belegt weder eine Hardwarepruefung im geschlossenen Kreis noch einen Fahrversuch. |
+
+**Grenzen der Uebertragung**
+
 - Abschnitt 4.3 (S. 60–63) unterscheidet explizite Anforderungen, die allgemein gelten, von impliziten, die nur fuer den beschriebenen Test gelten. NFA-18 ist explizit formuliert, ihr Zahlenwert gilt aber nur fuer die Pruefgeschwindigkeit 0,2 m/s (VZ-14).
 - Jede neue Funktion beginnt links mit einer Zeile in L1 und endet rechts auf gleicher Hoehe mit einem Testfall. K7 wiederholt diesen Schritt fuer die Funktionskette (Phasenplan Abschnitt 5: K7 ist die linke Seite des V fuer den zweiten Makrozyklus).
-- VDI 2206 bleibt das Vorgehensmodell des Projekts. Winner, Kapitel 4, liefert dazu die Einordnung der Testebenen aus der Fahrzeugentwicklung. Dem Titel nach fuehren die Abschnitte 7.3 (S. 136), 7.4 (S. 141) und 45.4 (S. 1237) das V-Modell weiter.
+- VDI 2206 bleibt das Vorgehensmodell des Projekts. Das Handbuch liefert die fachliche Einordnung der Testebenen und Beispiele fuer die Entwicklung.
+
+<a id="funktionskette"></a>
 
 ## 4 Funktionskette: Herkunft und Kapitelzuordnung
 
 ### 4.1 Befund zur Herkunft
 
-Ziel Z2 des Phasenplans nennt eine "Winner-Funktionskette" mit zwoelf englischen Stufen von Environment bis Vehicle. Annahme A4 vermerkte dazu bis v2.3: Kapitelzuordnung nicht verifiziert. Die Pruefung an der Fachbibliothek ergibt:
+Abschnitt 5 des Phasenplans ordnet die Verarbeitung in Z2 zwoelf englischen Projektstufen zu. Die Fachbibliothek liefert zwei ergaenzende Sichten.
 
 - **Wortlaut.** Als Kette mit diesen zwoelf Namen steht sie im Text keiner der beiden Ausgaben, die in der Fachbibliothek liegen. "Sensor Preprocessing" und "Trajectory Control" kommen im Volltext nicht vor. "Trajectory Planning" steht in der deutschen 4. Auflage nur in den Literaturverzeichnissen der Kapitel 42, 43 und 44.
 - **Inhalt.** Abb. 20.1 (Kap. 20, Dietmayer et al., S. 478) zeigt die Verarbeitungskette in vier Schichten: Sensorschicht, Sensorvorverarbeitung, Perzeptionsschicht mit dem Fahrumgebungsmodell als Ergebnis und Applikationsschicht mit Situationspraediktion, Handlungsplanung, Verhaltensentscheidung, Trajektorienplanung und Aktoren.
@@ -210,11 +205,7 @@ Die Kennung VZ gilt nur in diesem Dokument. Stand der Befunde: 2026-12-26.
 
 ## 7 Naechste Schritte
 
-Der [Arbeitsplan nach AP11](naechste-schritte.md) ordnet die Schritte nach Einsatz des Roboters. Die [Gesamtpruefung](gesamtpruefung-ap00-ap11.md) dokumentiert die Grenzen der Testdaten.
-
-1. Ohne Roboter die Belege zum Stillstand und zum Vorrang nach SIA-15 nachschaerfen. Die Querung aus AP11 verbindet den Wegvergleich bei Schaffranek mit ACDC und der Manoeverwahl nach Winner (2024).
-2. Am Fahrzeug zuerst den Messstand sichern. Die Standpruefung BA-04 (T-05) dauert zehn Minuten mit Bodenkontakt, ohne Fahrt.
-3. Erst nach Freigabe der Fahrversuche J5 den Bremsweg zu SIA-01 und die Messreihen zu FA-06 und FA-07 aufnehmen. OP-13 steht dem bei abgeklemmtem Akku am Labornetzteil nicht entgegen.
+Die Reihenfolge mit und ohne Roboter steht im [Arbeitsplan](naechste-schritte.md). Die [Gesamtpruefung](gesamtpruefung-ap00-ap11.md#gegenproben) zeigt die fuenf offenen Punkte der Auswertung.
 
 Zurueckgestellt am 2026-12-25: die Radaranbindung (VZ-3), bis das Radar beschafft wird, spaetestens bis vor S-B und K10; der Geltungsbereich von NFA-18 (VZ-14) bis zur ersten Messung am Boden.
 
@@ -265,7 +256,7 @@ Version 1.23 (2026-12-27). Phasenplan v2.11 und To-do-Liste 1.18 fuehren den MCP
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
 | L1 | Anforderungsliste L1 v1.17, 2026-12-27 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
-| PLAN | Phasenplan v2.11, 2026-12-27 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
+| PLAN | Phasenplan v2.11, 2026-12-28 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
 | IST | `docs/reference/hardware-software.md`, 2026-12-27 | Messstaende und Grenzen der Fahrzeugnachweise. Lokale Pruefungen je AP im zugehoerigen Bericht |
 | PR1 | `planung/testanleitung_pr1_100hz.md` | Messwerte vom 24. und 25.12.2026 |
 | K7-V | `transfer/auftrag-k7v.md`, `docs/plan/bericht-k7v-phase0.md` | Bezug auf den Lernplan, Befund B-V8, Winner 20.2.5 und 47.3.1 |
@@ -274,10 +265,10 @@ Version 1.23 (2026-12-27). Phasenplan v2.11 und To-do-Liste 1.18 fuehren den MCP
 | TODO | To-do-Liste Lyrical und ARM64, Version 1.18, 2026-12-27 (ausserhalb des Repositorys) | Zurueckstellung K3 bis K10, Stand des Mac-Labors, OP-13 im Akku- und Netzteilbetrieb |
 | WBP | Weiterbildungsplan Systementwicklung, Ausgabe 6, 2026-12-25 (ausserhalb des Repositorys) | Etappen 05, 06, 08, 09 und 10, Abschlussprojekt |
 | ORIENT | Orientierung zum Winner-Handbuch (Fachbibliothek, ausserhalb des Repositorys) | Lernbloecke LB 1 bis LB 46 |
-| WINNER | Winner, H.; Dietmayer, K. C. J.; Eckstein, L.; Jipp, M.; Maurer, M.; Stiller, C. (Hrsg.): Handbuch Assistiertes und Automatisiertes Fahren. 4. Aufl. Wiesbaden: Springer Vieweg, 2024, korrigierte Publikation 2025. DOI 10.1007/978-3-658-38486-9 | Leitbuch. Kapitel nach `INDEX.md` der Fachbibliothek. Ausgabe, Erratum und ausgewaehlte Stellen am 27.12.2026 im Original geprueft |
-| WINNER-02 | Shi, E.; Gasser, T. M.: Klassifizierung automatisierter Fahrfunktionen. In: WINNER, S. 25–35 | Wirkweisen A bis C, Level 0 bis 5, Geltungsbereich |
-| WINNER-04 | Seiniger, P.; Seeck, A.; Wiggerich, A.: Rahmenbedingungen fuer Fahrerassistenz aus Typgenehmigung und Verbraucherschutz. In: WINNER, S. 55–69 | V-Modell, Abb. 4.1 (S. 57); explizite und implizite Anforderungen, Abschnitt 4.3 (S. 60–64) |
-| WINNER-20 | Dietmayer, K.; Gies, F.; Nuss, D.; Reuter, S.; Schreiber, M.: Repraesentation fusionierter Umfelddaten. In: WINNER, S. 477–510 | Verarbeitungskette, Abb. 20.1 (S. 478) |
-| WINNER-46 | Eckstein, L.; Winner, H.: Testkonzepte fuer die Absicherung von automatisiertem Fahren. In: WINNER, S. 1253–1287 | Funktionale Dekomposition, Abb. 46.16 (S. 1283) |
+| WINNER | Winner, H.; Dietmayer, K. C. J.; Eckstein, L.; Jipp, M.; Maurer, M.; Stiller, C. (Hrsg.): Handbuch Assistiertes und Automatisiertes Fahren. 4. Aufl. Wiesbaden: Springer Vieweg, 2024, korrigierte Publikation 2025. DOI 10.1007/978-3-658-38486-9 | Leitbuch. Kapitel nach `INDEX.md` der Fachbibliothek. Ausgabe und Erratum am 27.12.2026, die zehn Abbildungen aus Abschnitt 3.1 am 28.12.2026 im Original geprueft |
+| WINNER-02 | Shi, E.; Gasser, T. M.: Klassifizierung automatisierter Fahrfunktionen. In: WINNER, Kap. 2, S. 25–35 | Wirkweisen A bis C, Level 0 bis 5, Geltungsbereich |
+| WINNER-04 | Seiniger, P.; Seeck, A.; Wiggerich, A.: Rahmenbedingungen fuer Fahrerassistenz aus Typgenehmigung und Verbraucherschutz. In: WINNER, Kap. 4, S. 55–69 | V-Modell, Abb. 4.1 (S. 57); explizite und implizite Anforderungen, Abschnitt 4.3 (S. 60–64) |
+| WINNER-20 | Dietmayer, K.; Gies, F.; Nuss, D.; Reuter, S.; Schreiber, M.: Repraesentation fusionierter Umfelddaten. In: WINNER, Kap. 20, S. 477–510 | Verarbeitungskette, Abb. 20.1 (S. 478) |
+| WINNER-46 | Eckstein, L.; Winner, H.: Testkonzepte fuer die Absicherung von automatisiertem Fahren. In: WINNER, Kap. 46, S. 1253–1287 | Funktionale Dekomposition, Abb. 46.16 (S. 1283) |
 
-Nicht aus Quellen, sondern Vorschlag dieses Dokuments: die Regeln 2 und 3 in Abschnitt 2, die Zuordnung der Unterlagen zu den Ebenen des V-Modells (Abschnitt 3, freigegeben am 2026-12-25), die Kapitelzuordnung je Stufe (Abschnitt 4.2 und 4.3), die Lernreihenfolge (Abschnitt 5) und die Vorschlaege in Abschnitt 6.
+Die Zuordnung zum AMR, die Regeln in Abschnitt 2 und die Lernreihenfolge sind Projektentscheidungen oder Vorschlaege. Die Einordnung der Testebenen in Abschnitt 3 wurde am 25.12.2026 freigegeben.

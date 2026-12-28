@@ -15,24 +15,19 @@
 
 ## 1 Ziel und Abgrenzung
 
-**Leitfrage.** Wie kann ein AMR seine Umgebung erfassen, sich lokalisieren, sein Verhalten planen und autonom im Raum fahren? Grundlage ist das Handbuch von Winner (2024). Der [Lernweg](verzahnung-leitbuch-winner.md#51-vom-messwert-zur-manoeverwahl) verbindet Schaffranek, ACDC und das Fahrzeuglabor mit Manöverwahl nach Winner (2024) und Trajektorienplanung nach Botsch und Utschick (2020). Die zwoelf englischen Stufen in Z2 sind die Gliederung dieses Projekts. Ihre genaue Herkunft bleibt in VZ-8 offen.
+[Anforderungen und Prüfwerte in L1](../anforderungsliste-L1.md) · [Paketstand](#paketstand) · [Gates](#gates) · [Aktueller Arbeitsplan](naechste-schritte.md)
 
-Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Eine Lastfahrt ist kein Abnahmekriterium fuer Z1 oder Z2. Die Dockingstation dient ausschliesslich der Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
+**Ziel ist autonomes Fahren im Raum.** Der AMR soll seine Lage bestimmen, das Umfeld erfassen und bei einem Hindernis ein geeignetes Manöver wählen und ausführen. Der Kleinladungsträger (KLT) ist ein Beispiel aus der Intralogistik. Die Dockingstation dient nur dem Andocken und hat keine Ladefunktion. Für Z1 und Z2 ist keine Lastfahrt erforderlich.
 
-Z1 stellt die Fahrzeugbasis bereit. Z2 bildet das autonome Fahren im Raum ab.
+| Ziel | Ausbau ab dem gemeinsamen Stand K0–K2 und G0 | Abschluss |
+|---|---|---|
+| Z1 · Fahrzeugbasis | K3 Sensorpfad → K4 Schattenbetrieb → K5 CAN als Fahrpfad → K6 USB nur für Service | SV-04 und dokumentierte Systemabnahme |
+| Z2 · Autonomes Fahren | K7 Schnittstellen und Simulation → K8a/b Wahrnehmung und Umfeldmodell → K9a–c Prognose, Manöver und Trajektorie → K10 reale Radaranbindung | SV-05 mit realer Kette |
 
-- **Z1 – Realistische Fahrzeug-E/E-Architektur.** Raspberry Pi 5 als ADAS-Zentralrechner, Fahrkern (Drive-ECU) und Sensor- und Sicherheitsbasis (Sensor-ECU) als ECUs am CAN-Bus (1 Mbit/s). CAN wird Runtime-Pfad, micro-ROS/UART bleibt Service-Pfad (Flash, Debug).
-- **Z2 – Lernplattform autonomes Fahren mit Winner-Funktionskette.** Environment → Sensors → Sensor Preprocessing → Perception → Localization → Environment Model → Prediction → Behavior → Trajectory Planning → Trajectory Control → Actuators → Vehicle (Rueckkopplung).
+Ab G0 kann die Simulation für Z2 parallel zu Z1 entstehen. Für die spätere Integration gelten die Paketbedingungen und G4. [Winner (2024), Schaffranek und ACDC](verzahnung-leitbuch-winner.md#51-vom-messwert-zur-manoeverwahl) liefern die fachliche Orientierung. Die zwölf englischen Stufen in Abschnitt 5 sind die Projektgliederung. Ihre genaue Herkunft bleibt offen (VZ-8).
 
-**Daten.** Plan v1 ordnet 7 von 11 Paketen (K0–K6) dem Ziel Z1 zu und 4 Pakete (K7–K10) dem Ziel Z2. K8 und K9 buendeln je zwei bis drei Winner-Stufen. K7 haengt in v1 hinter K6.
-
-**Regel.** Nach VDI 2206 wird jeder Entwicklungsdurchlauf als eigener Makrozyklus mit eigenen Anforderungen, Systementwurf, Integration und Eigenschaftsabsicherung gefuehrt. Ein Ergebnis ist verteidigbar, wenn sein Makrozyklus geschlossen ist.
-
-**Schluss.** Z2 ist in v1 ein Anhaengsel von Z1: Es startet erst, wenn die Kommunikation vollstaendig umgebaut ist, obwohl die Winner-Kette vollstaendig auf dem Pi 5 laeuft und nur den Kommandovertrag aus K2 benoetigt.
-
-**Konsequenz.** v2 fuehrt zwei Makrozyklen, die ab K2 parallel laufen. K-Nummern aus v1 bleiben erhalten (Rueckverfolgbarkeit zu K1). Ergaenzungen erhalten Suffixe (K8a, K8b), Untersuchungen ohne Umbau erhalten S-Nummern (Spike).
-
-Nicht Teil dieses Dokuments: Ergebnisse von K0 und K1 (unveraendert gueltig), Inhalt der DBC (K2-Liefergegenstand), Zeitplanung in Kalenderwochen.
+<details>
+<summary>Entwicklung des Phasenplans von v1 bis v2.11 (historische Entscheidungen)</summary>
 
 ### 1.1 Aenderungen gegenueber v1
 
@@ -189,6 +184,8 @@ L1 v1.17 fuehrt die Kennungen und die Einzelurteile. Abschnitt 6.2 uebernimmt al
 
 Der MCP2515 bleibt nach dem verlustfreien A1-Lauf im Einsatz. [D-01](#d01), A5, Hardwarebedarf und P-CAN2 Teil B sind angepasst. K3 und G1 benötigen die Messungen am aktuellen Stand. Die lokalen Probeläufe ändern keinen Nachweisstatus.
 
+</details>
+
 ## 2 Begriffe, Annahmen, Randbedingungen
 
 ### 2.1 Begriffe
@@ -218,11 +215,11 @@ Der MCP2515 bleibt nach dem verlustfreien A1-Lauf im Einsatz. [D-01](#d01), A5, 
 
 ### 2.3 Randbedingungen (aus Anforderungsliste L1, unveraendert gueltig)
 
-- NFA-01: Fahrkern 50 Hz, Jitter < 2 ms.
+- NFA-01 legt für die PID-Regelung mindestens 50 Hz und Jitter < 2 ms fest. Der Grundtakt im Fahrkern beträgt 100 Hz.
 - NFA-03: Odometrie >= 10 Hz (Soll 20 Hz).
-- NFA-10: Datenverlust auf micro-ROS-Strecke < 0,1 % — Schwellwert gilt fuer CAN als Kriterium von G1 (zu NFA-19).
+- NFA-10 gilt für micro-ROS. Den CAN-Verlust je Kennung nach NFA-19 und die strengere G1-Bedingung getrennt prüfen.
 - SA-03: CAN 1 Mbit/s, ISO 11898, SN65HVD230.
-- SIA-03: CAN-Direktpfad Cliff < 20 ms ohne ROS 2 — bleibt in allen Paketen unangetastet.
+- SIA-03 gilt in allen Paketen. Vom Ende des ersten positiven CAN-Frames `0x120` bis zur Sperrentscheidung im Fahrkern müssen weniger als 20 ms vergehen.
 - SIA-04 gilt bei aktiver serieller Quelle. Ab 500 ms sperrt der Fahrkern beim naechsten faelligen Grundtakt. SIA-17 und NFA-18 bewerten Abschaltung und Auslauf getrennt.
 - SIA-05 prueft den internen Core-Heartbeat bei jedem Schleifendurchlauf auf Core 0. Der 50. unveraenderte Vergleich loest aus. CAN-Heartbeats werden separat bewertet.
 - SIA-07 begrenzt je Rad den PWM-Stellwert. Geschwindigkeits- und Drehratengrenzen sind damit nicht nachgewiesen.
@@ -230,7 +227,7 @@ Der MCP2515 bleibt nach dem verlustfreien A1-Lauf im Einsatz. [D-01](#d01), A5, 
 - Alle vier USB-Ports des Pi 5 sind belegt (RPLIDAR A1, ReSpeaker, 2x XIAO). Kein weiterer USB-Knoten.
 - Hailo-8L belegt M.2/PCIe; HAT-Formfaktor am Pi 5 nicht nutzbar. CAN-Controller als Breakout an SPI0 (Jumper-Leitungen), wie bisher der MCP2515.
 - TWAI (ESP32-S3) spricht ausschliesslich CAN 2.0; CAN FD ist keine Option.
-- Servos MG996R haben eine eigene Versorgung; der Servoausfall BA-05 ist kein Stromproblem.
+- Die MG996R haben eine eigene Versorgung. Die Diagnose zu BA-05 erfolgt unter Last in K3 (D-09).
 
 ### 2.4 Hardware-Einsatzpunkte
 
@@ -241,7 +238,7 @@ Frage: Womit kann gestartet werden, was wird wann gebraucht?
 | Bestand (Pi 5, 2 × XIAO ESP32-S3, SBC-CAN01 mit MCP2515, 2 × SN65HVD230) | verbaut | ab K0 | K3 und G1 mit A1/A2, weitere Pakete im nachgewiesenen Lastbereich | — |
 | MCP2518FD-Breakout am Pi | Reserveoption, keine Beschaffung vorgesehen | kein fester Einsatzpunkt | Nur bei belegtem Bedarf nach erneuter Entscheidung zu D-01 | K3 und G1 mit dem Bestand |
 | 5-V-Abgriff fuer die XIAOs (statt Pi-USB) | zu verdrahten | K6 | USB nur Service | K2–K5 |
-| Dritter XIAO ESP32-S3 + SN65HVD230 | zu beschaffen, ca. 10 EUR | S-B | Radar-ECU | K2–K9 komplett |
+| Dritter XIAO ESP32-S3 + SN65HVD230 | nur bei Wahl der Variante D-02 nach Klärung von VZ-3 | S-B | Radar-ECU | K2–K9 komplett |
 | BGT60TR13C-Shield (SHIELDBGT60TR13CTOBO1) | offen; vor Kauf AN600 lesen: Board-to-Board-Stecker fuer Baseboard MCU7, Versorgungsfreigabe, IO-Pegel; Alternative DEMO-Kit mit Baseboard und Radar Fusion GUI | S-B | K10 | K2–K9 komplett; Kette laeuft mit Radar-Simulator |
 | Eigene Servoversorgung | vorhanden | — | — | — |
 
@@ -255,7 +252,7 @@ Pinbudget XIAO ESP32-S3 (11 GPIO am Header, Funktionszaehlung aus der Doku, A6):
 | Sensor- und Sicherheitsbasis (Sensor-ECU) | I2C SDA/SCL (MPU6050, INA260, PCA9685 → 2x MG996R), HC-SR04 Trig/Echo, MH-B Cliff, TWAI TX/RX | >= 7/11 |
 | Radar-ECU (neu) | SPI SCK/MISO/MOSI/CS + IRQ, TWAI TX/RX, optional Debug-UART TX/RX (D-08) | 7/11 (9 mit UART) |
 
-Für K3 und G1 ist keine Beschaffung eines CAN-Controllers vorgesehen. Radar und dritter XIAO werden erst für S-B/K10 gebraucht. Vor einer Erweiterung ist die Last mit dem zusätzlichen Datenverkehr neu zu prüfen.
+Für K3 und G1 bleibt der MCP2515 verbaut. Vor jeder Erweiterung die Buslast mit dem zusätzlichen Datenverkehr prüfen. Ob das Radar einen dritten XIAO benötigt, bleibt bis zur Entscheidung VZ-3 offen.
 
 ### 2.5 Plattform: Supportende ROS 2 Humble (Wartungspaket WP-J)
 
@@ -270,30 +267,16 @@ Für K3 und G1 ist keine Beschaffung eines CAN-Controllers vorgesehen. Radar und
 
 ## 3 Gesamtbild
 
-```
-MZ1 E/E-Architektur (Z1)          MZ2 Winner-Funktionskette (Z2)
-------------------------------    ------------------------------
-K0 Baseline                 [x]
-K1 Anforderungen/Architektur[x]
-K2 DBC (4 Nodes) + E2E [x]--+---> Vertrag: amr_vehicle.dbc +
- |- S-A vorher (MCP2515)    |     VCU_DRIVE/SENSOR_COMMAND-Semantik
- G0 T-09 + S-A vorher   [x] |
-K3 Sensor-ECU ueber CAN     |     K7  Ketten-Skelett (Anforderungen,
- |- MCP2515 beibehalten     |         Schnittstellen, Simulator,
- |- S-A mit A1 und A2       |         Durchstich, Latenzbudget)
- |- BA-03 Arbiter           |     K8a Perception
- |- BA-04 Bodenkontakt      |     K8b Environment Model
- |- BA-05 Gateway-Prozess   |     K9a Prediction
- G1 NFA-19 + NFA-21               K9b Behavior
-K4 Shadow Mode                    K9c Trajectory Planning/Control (Nav2)
- G2 Shadow bestanden
-K5 CAN_PRIMARY  ==================> Umschaltpunkt: MZ2-Ausgang USB -> CAN
- G3 Regression ueber CAN
-K6 CAN = Runtime, USB = Service   S-B Radar-Spike (3. XIAO, jederzeit)
- SV-04 Typgenehmigung ueber CAN   K10 Radar-ECU (3. CAN-Knoten, G4)
+```text
+K0 → K1 → K2 → G0
+               ├─ Z1   K3 → G1 → K4 → G2 → K5 → G3 → K6 → SV-04
+               └─ Z2   K7-V → K7 → K8a → K8b → K9a → K9b → K9c
+                         Reale Radarintegration nach G4 → K10 → SV-05
 ```
 
-MZ2 laeuft bis zum Umschaltpunkt ueber den bestehenden micro-ROS-Pfad; der Ketten-Ausgang wird als eigene Kommandoquelle in den Arbiter vor der Sicherheitslogik (SIA-15) eingespeist. Nach K5 wechselt nur die Transportschicht; die Kette kennt ausschliesslich den Vertrag.
+G0 liefert den gemeinsamen Schnittstellenstand. Z2 kann mit dem Simulator arbeiten, während Z1 den Fahrpfad erprobt. Für G4 werden T-13 mit echter Hardware, K8a und K6 benötigt. Vor der Beschaffung und vor S-B ist die Radaranbindung zu klären (VZ-3).
+
+<a id="paketstand"></a>
 
 ### 3.1 Stand der Umsetzung (2026-12-28)
 
@@ -301,16 +284,16 @@ MZ2 laeuft bis zum Umschaltpunkt ueber den bestehenden micro-ROS-Pfad; der Kette
 
 Die **Standprüfung BA-04 (T-05)** dauert 600 s mit Bodenkontakt ohne Fahrt. **J5** bezeichnet die Fahrversuche unter Jazzy und bedarf eigener Freigabe. Bei den Referenzaufnahmen K7-V ist nur Szene b eine Fahrt.
 
-Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 meldet 33 von 91 erfuellt, davon 27 von 70 MUSS. Die 41 von 91 aus Git `86cebc8` sind der Stand vor den lokalen Korrekturen. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist der Sendeplan der Signaldatenbank. Die lokalen Prüfmittel für AP08 bis AP11 ändern die Paketabschlüsse nicht.
+Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 meldet 33 von 91 erfuellt, davon 27 von 70 MUSS. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist der Sendeplan der Signaldatenbank. Die lokalen Prüfmittel für AP08 bis AP11 ändern die Paketabschlüsse nicht.
 
 | Paket | Stand | Vorhanden | Offen |
 | --- | --- | --- | --- |
 | K0 | abgeschlossen | Baseline, Tag `k0-complete` | — |
 | K1 | abgeschlossen | Anforderungen, Zielarchitektur, Signalbedarf | — |
 | K2, G0 | abgeschlossen | T-09, P-CAN2 Teil A, Tag `k2-dbc-v1` mit 28 Nachrichten und 116 Signalen. Heute 118 Signale einschliesslich zweier Resetgruende. | D-07 (LED und Befehlsaufteilung) offen. Firmware und `can_bridge_node` nutzen noch eigene Definitionen (SA-10) |
-| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. [AP08](bericht-ap08.md) lokal vorbereitet. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), BA-04 am Boden, BA-05 und Lastvergleich am MCP2515 nach D-01 |
+| K3 | teilweise vorgezogen, zurueckgestellt | Sendeplan in Firmware 4.3.0 und 3.3.0 (SA-20), 0 % Frameverlust in 600 s mit dem MCP2515, Profil A1 (NFA-19). [AP07](bericht-ap07.md) mit lokaler Auswertung und passiver Diagnose. [AP08](bericht-ap08.md) lokal vorbereitet. | Knoten `vehicle_can_gateway`, IT-10, SA-15 und SIA-18 am Fahrzeug, Vorrang der Kommandoquellen (IT-18), Standprüfung BA-04, BA-05 und Lastvergleich am MCP2515 nach D-01 |
 | G1 | offen | Historischer A1-Lauf mit 4.3.0/3.3.0 ohne Verlust | [A1 und A2](pruefplan-ap08.md) mit 4.3.0/3.4.1 am MCP2515, NFA-21. Die USB-Pufferkorrektur BA-05 belegt keine Latenz unter Volllast. |
-| K4, G2 | K4 blockiert, G2 offen | [AP09](bericht-ap09.md) lokal mit Testdaten vorbereitet | K3, G1 und IT-18 vor dem ersten Fahrzeugversuch |
+| K4, G2 | K4 blockiert, G2 offen | [AP09](bericht-ap09.md) lokal mit Testdaten vorbereitet | K3 einschließlich IT-18 und G1 vor K4. D-07 und D-10 klären. |
 | K5, G3 | K5 blockiert, G3 offen | [AP10a/b](bericht-ap10.md) als Hostmodell und Dateiprüfung | G2, IT-11 am Prüfstand, getrennte Freigabe am Boden und Fahrzeugmessungen |
 | K6 | blockiert | [AP10c](../../validation/P-CAN3/ap10.md) mit künstlichen Daten vorbereitet | G3, SV-04 und dokumentierte Systemabnahme Z1 |
 | K7 | vorbereitet (K7-V), zurueckgestellt | Entwicklungsumgebung ohne Roboter, `capture_time` und `seq`, Werkzeuge fuer Referenz-Bags, [AP11 mit drei Proben und virtuellem Durchstich](bericht-ap11.md) | Referenz-Bags (a) bis (c), Tag `k7v-refbags-v1`, dann K7 selbst; Eingangsbedingung G0 ist erfuellt |
@@ -396,11 +379,11 @@ BA-05 – Diagnoseleiter (Fehler mit aktiver Objekterkennung provozieren, dann m
 
 1. `ros2 topic hz /servo_cmd` — kommt es mit ca. 10 Hz an, liegt die Ursache hinter der Bridge (Agent, Seriell, MCU); bleibt es stehen, davor (Bridge, WebSocket, Browser).
 2. `ros2 topic hz /imu` und parallel `candump can0,1F0:7FF` — bricht /imu ein, waehrend der CAN-Heartbeat weiterlaeuft, ist die micro-ROS-Session gestoert und die MCU lebt.
-3. `top -H` am Host: CPU je Thread fuer hailo_runner, micro_ros_agent, dashboard_bridge; Rate des Deadman-Topics — unter 5 Hz erklaert die SIA-04-Ausloesung.
+3. Mit `top -H` am Host die Last je Thread für Hailo, Agent und Bridge erfassen. Die Heartbeat-Rate gegen NFA-21 prüfen. Einen Stopp erst anhand der Zeitspur FA-13 oder SIA-04 zuordnen.
 
-Behebung je Befund: blockierender Callback (z. B. synchroner Gemini-Aufruf) → eigener Thread/Async, MultiThreadedExecutor, Heartbeat auf eigenem Timer in eigenem Prozess; Scheduling → micro-ROS-Agents und Bridge mit nice/chrt, Hailo-Runner per taskset begrenzen, MJPEG bei aktiver Detektion drosseln.
+Je nach Befund blockierende Aufrufe trennen oder die Last von Hailo und MJPEG begrenzen. Den Heartbeat der steuernden Sitzung (FA-13, AP01) getrennt vom Gateway-Lebenszeichen führen. Ein lokaler Timer darf einen ausgefallenen Client nicht als aktiv melden.
 
-### S-B – Radar-Spike auf der Radar-ECU (jederzeit, optional bis K10)
+### S-B – Radarversuch mit eigener ECU (Option nach Klärung von VZ-3)
 
 | Feld | Inhalt |
 | --- | --- |
@@ -414,7 +397,7 @@ Behebung je Befund: blockierender Callback (z. B. synchroner Gemini-Aufruf) → 
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NFA-19 | PF1 | MUSS | CAN-Frameverlust am Pi 5 bei Volllast aller Sender bleibt begrenzt | Frameverlustrate je ID, rx_errors-Zuwachs | <= 1 % je ID ueber 120 s (L1); fuer G1 strenger: < 0,1 % je ID ueber 10 min (Wert wie NFA-10), rx_over_errors und Bus-Error-Zaehler Delta = 0 ueber 10 min | CAN-Frameverlust | BA-01, BA-02, S-A (P-CAN2) | T-10 (s_a_analyse.py --t10) |
+| NFA-19 | PF1 | MUSS | CAN-Frameverlust am Pi 5 bei Volllast aller Sender bleibt begrenzt | Frameverlustrate je ID, Zuwachs von `rx_over_errors` und `bus_error` | <= 1 % je ID ueber 120 s (L1); fuer G1 strenger: < 0,1 % je ID ueber 10 min je Profil, rx_over_errors und Bus-Error-Zaehler Delta = 0 ueber 10 min | CAN-Frameverlust | BA-01, BA-02, S-A (P-CAN2) | T-10 (s_a_analyse.py --t10) |
 
 G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3): Ein Shadow Mode gegen ein Referenzsystem, das unter Last zeitweise nicht steuert, ist kein Nachweis. Konsequenz bei Nichtbestehen: K4 blockiert, MZ2 laeuft weiter (ueber micro-ROS).
 
@@ -422,7 +405,7 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 
 | Feld | Inhalt |
 | --- | --- |
-| Eingangsbedingung | G1 bestanden; SIA-15 in K3 nachgewiesen (IT-18) |
+| Eingangsbedingung | G1 bestanden und IT-18 aus K3 für SIA-15 nachgewiesen. Der Arbeitsplan sieht vor, K3 vor K4 vollständig abzuschließen. D-07 und D-10 siehe Abschnitt 8.2. |
 | Liefergegenstand | Pi 5 sendet VCU_DRIVE_COMMAND aus dem Gateway-Prozess (alive_counter und crc8 entstehen dort, nicht in der Bedien- und Leitstandsebene; Sollwert aus dem Ausgang der Sicherheitslogik, nach 300 ms ohne neuen Sollwert Nullbefehl nach SIA-21) ueber CAN; Fahrkern dekodiert, prueft E2E, vergleicht mit micro-ROS-Sollwert, faehrt weiterhin nach micro-ROS; Vergleichszaehler und Abweichungsstatistik als Diagnosenachricht |
 | Noch nicht | CAN als wirksame Kommandoquelle |
 | Ausgangsbedingung | G2 erfordert IT-10, T-14 und T-15. IT-18 bleibt Voraussetzung. Jede Stellwirkung des CAN-Schattenpfads verhindert die Freigabe. |
@@ -467,26 +450,26 @@ G1 umfasst NFA-19 mit dem strengeren Wert < 0,1 % und NFA-21 (BA-05, Tabelle K3)
 
 ## 5 Makrozyklus 2 – Winner-Funktionskette (K7–K10)
 
-MZ2 beginnt nach G0 (Vertrag liegt vor) und laeuft parallel zu K3–K6. Bis zum Umschaltpunkt (K5) speist die Kette ihren Ausgang als Kommandoquelle "automatisiert" in den Arbiter vor der Sicherheitslogik (SIA-15) ein; danach sendet sie VCU_DRIVE_COMMAND ueber das Gateway. Schwellwerte in MZ2 sind Platzhalter fuer K7 und dort herzuleiten; sie stehen hier, damit kein Paket ohne Messgroesse startet.
+Nach G0 kann die Verarbeitungskette parallel zu K3–K6 entwickelt werden. Im Modell endet sie mit einem virtuellen Fahrwunsch. Am AMR durchläuft dieser immer die Quellenauswahl und die Sicherheitslogik (SIA-15). Erst deren Ausgabe gelangt zum Fahrkern, zunächst seriell und ab K5 im Modus `CAN_PRIMARY` über das Gateway. Für die Messgrößen gilt L1. Die Schwellen von FA-31 und FA-32 sind Vorschläge.
 
 **Lokale Vorbereitung AP11 vom 28.12.2026.** Der [Prüfbericht](bericht-ap11.md) trennt den lokalen Bestand von künstlichen Versuchsreihen. Die Zeiten sind vorgegeben. K7 benötigt weiterhin die Referenzszenen, den ROS-Durchstich, das gemessene Zeitbudget und die Entscheidung über FA-31 und FA-32. Die Tabellenzuordnung ist die Arbeitsgliederung des AMR-Projekts (VZ-8).
 
-### Zuordnung Winner-Kette → Plattform
+### Zuordnung der AMR-Funktionskette zur Plattform
 
-| Winner-Stufe | Ort | Bestand / Neu | Paket |
+| Projektstufe | Ort | Bestand / Neu | Paket |
 | --- | --- | --- | --- |
-| Environment, Sensors | Sensor- und Sicherheitsbasis, LiDAR, IMU, Radar | Bestand (Radar neu) | K3, K10 |
-| Sensor Preprocessing | Radar-ECU (Objektliste ueber CAN, D-02) | Neu | S-B, K10 |
+| Environment, Sensors | Sensor-XIAO mit IMU, LiDAR am Pi 5 | Bestand, Radar erst geplant | K3, K10 |
+| Sensor Preprocessing | Pi 5 mit Hailo-8L für Kameradaten. Radar-Anbindung vor Beschaffung klären (VZ-3). | Kamera im Bestand, Radar offen | Bestand, K8a, S-B, K10 |
 | Perception | Pi 5 | Neu | K8a |
 | Localization | Pi 5 (SLAM Toolbox, IMU-Fusion) | Bestand (FA-01, FA-02) | — |
 | Environment Model | Pi 5 | Neu | K8b |
 | Prediction | Pi 5 | Neu | K9a |
 | Behavior | Pi 5 (Nav2 Behavior Tree als Ausgangspunkt) | Erweiterung | K9b |
-| Trajectory Planning, Trajectory Control | Pi 5 (Nav2 Planner, RPP-Controller) | Bestand in Winner-Terminologie | K9c |
+| Trajectory Planning, Trajectory Control | Pi 5 (Nav2 Planner, RPP-Controller) | Bestand, Einbindung in die Kette offen | K9c |
 | Actuators, Vehicle | Fahrkern (PID 50 Hz), Motoren | Bestand | MZ1 |
 | Rueckkopplung | Odometrie 0x200/0x201, IMU 0x130 | Bestand | K3 |
 
-Kapitel und Seiten im Winner-Handbuch sowie die Anforderungen aus L1 je Stufe stehen in `docs/plan/verzahnung-leitbuch-winner.md`, Abschnitt 4.2.
+Die [Zuordnung zum Handbuch](verzahnung-leitbuch-winner.md#funktionskette) nennt für jede Projektstufe die zugehörigen Anforderungen. Umgebung und Fahrzeug bilden den Rahmen. Die Rückkopplung verbindet die Messung mit dem nächsten Zyklus.
 
 ### K7 – Ketten-Skelett (Anforderungen, Schnittstellen, Durchstich)
 
@@ -495,13 +478,13 @@ K7 spezifiziert die Schnittstellen fuer Makrozyklus 2. Neben T-16 prueft T-12 de
 | Feld | Inhalt |
 | --- | --- |
 | Eingangsbedingung | G0 bestanden (Vertrag) |
-| Liefergegenstand | (1) Ergaenzung der Anforderungsliste L1 um die Winner-Kette (Ebene gemaess D-03, PF gemaess D-04); (2) ROS-2-Schnittstellen je Stufe: genau ein Eingangs- und ein Ausgangs-Topic, Nachrichten mit header.stamp = Sensorzeit und Quell-ID; (3) Radar-Simulator-Knoten (Objektliste mit konfigurierbarer Szene); (4) Durchstich Simulator → Stubs aller Stufen → Kommandoquelle "automatisiert"; (5) gemessenes Latenzbudget je Stufe |
+| Liefergegenstand | (1) Einordnung der bereits in L1 enthaltenen Funktionskette nach D-03 und D-04 klären; (2) ROS-2-Schnittstellen je Stufe: genau ein Eingangs- und ein Ausgangs-Topic, Nachrichten mit header.stamp = Sensorzeit und Quell-ID; (3) Radar-Simulator-Knoten (Objektliste mit konfigurierbarer Szene); (4) Durchstich Simulator → Stubs aller Stufen → Kommandoquelle "automatisiert"; (5) gemessenes Latenzbudget je Stufe |
 | Noch nicht | Echte Perception; echte Sensordaten in der Kette |
-| Ausgangsbedingung | T-16 bestanden; Anforderungen fuer K8–K10 mit Schwellwerten festgelegt |
+| Ausgangsbedingung | T-16 bestanden und Anforderungen für K8–K10 mit Schwellwerten festgelegt. Den Simulator mit T-12 gemäß Abschnitt 6.2 getrennt ausweisen. |
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SA-22 | PF2 | MUSS | Jede Winner-Stufe ist ein Knoten mit definierter Ein-/Ausgangsnachricht, Zeitstempel und Quell-ID | Schnittstellenliste | 1 Eingang, 1 Ausgang je Stufe; Zeitstempel = Sensorzeit | Funktionsarchitektur ADAS (Signalschnittstellen) | Winner et al. 2024 (A4) | T-16 (chain_latency_test) |
+| SA-22 | PF2 | MUSS | Jede Verarbeitungsstufe nach SA-22 ist ein Knoten mit definierter Ein-/Ausgangsnachricht, Zeitstempel und Quell-ID | Schnittstellenliste | 1 Eingang, 1 Ausgang je Stufe; Zeitstempel = Sensorzeit | Funktionsarchitektur ADAS (Signalschnittstellen) | Winner et al. 2024 (A4) | T-16 (chain_latency_test) |
 | FA-31 | PF2 | MUSS | Durchstich Simulator-Ereignis → Fahrbefehl | Ende-zu-Ende-Latenz | < 100 ms *(Vorschlag: 5 Ticks; entspricht 1,5 cm Weg bei 0,15 m/s nach NFA-05)* | Reaktionszeit ADAS-Funktionskette | NFA-01, NFA-05 | T-16 |
 
 **Vorbereitung K7-V** (Ergaenzung vom 2026-10-08, `transfer/auftrag-k7v.md`, Berichte in `docs/plan/bericht-k7v-phase0.md` und `docs/plan/bericht-k7v-phase1-4.md`):
@@ -516,7 +499,7 @@ Mit den Referenzdaten aus K7 und gepruefter Zeitbasis liefert K8a die Objektlist
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FA-32 | PF2 | MUSS | LiDAR (und Radar-Simulator) → Objektliste (Position, Ausdehnung, Klasse statisch/dynamisch) | Erkennungsrate, Falschalarme | >= 95 % Erkennung statischer Hindernisse >= 0,1 m in 2 m Abstand ueber 100 Frames; <= 1 Falschalarm je 100 Frames *(Vorschlag)* | Umfeldsensorik-Objekterkennung | K7-Schnittstellen | IT-19 (perception_test) |
+| FA-32 | PF2 | MUSS | LiDAR → Objektliste (Position, Ausdehnung, Klasse statisch/dynamisch) | Erkennungsrate, Falschalarme | >= 95 % Erkennung statischer Hindernisse >= 0,1 m in 2 m Abstand ueber 100 Frames; <= 1 Falschalarm je 100 Frames *(Vorschlag)* | Umfeldsensorik-Objekterkennung | K7-Schnittstellen | IT-19 (perception_test) |
 
 ### K8b – Environment Model
 
@@ -540,7 +523,7 @@ IT-13 prueft Manoeverwahl und Vorrang der Sicherheitslogik mit dem Umfeldmodell 
 
 | ID | PF | Prio | Beschreibung | Messgroesse | Schwellwert | Kfz-Pendant | Referenz | Testfall-ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FA-21 | PF2 | MUSS | Zustandsautomat (Folgen, Anhalten, Ausweichen, Warten) auf Basis Umfeldmodell + Praediktion; Sicherheitslogik (SIA) bleibt vorrangig | Anzahl Zustaende, Umschaltzeit; Vorrangtest | >= 5 Zustaende, Umschaltung <= 200 ms; zusaetzlich im Paket: 100/100 definierte Szenarien mit erwartetem Zustand, Sicherheitslogik setzt sich 100/100 durch (SIA-15) | Fahrstrategie / Manoeverplanung | SIA-15, SIA-01–SIA-03 | IT-13 (behavior_test) |
+| FA-21 | PF2 | MUSS | Verhaltensentscheidung (im AP11-Modell Weiterfahren, Folgen, Halt, Warten und Umweg) auf Basis Umfeldmodell + Praediktion; Sicherheitslogik (SIA) bleibt vorrangig | Anzahl Zustaende, Umschaltzeit; Vorrangtest | >= 5 Zustaende, Umschaltung <= 200 ms; zusaetzlich im Paket: 100/100 definierte Szenarien mit erwartetem Zustand, Sicherheitslogik setzt sich 100/100 durch (SIA-15) | Fahrstrategie / Manoeverplanung | SIA-15, SIA-01–SIA-03 | IT-13 (behavior_test) |
 
 ### K9c – Trajectory Planning und Trajectory Control
 
@@ -550,7 +533,7 @@ Aus dem Manoever aus K9b entsteht eine Solltrajektorie. IT-14 prueft zusaetzlich
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FA-22 | PF2 | MUSS | Nav2 Planner und RPP-Controller als Trajectory Planning/Control der Kette; keine Verschlechterung gegenueber L1 | Kollisionsereignisse, Planungsrate; ATE, Zielanfahrt | 0 Kollisionen bei 10 Zielanfahrten, >= 2 Hz; zusaetzlich im Paket: NFA-11 < 0,20 m und FA-03 <= 0,03 m / <= 0,05 rad bei aktiver Kette nachweisen | Trajektorienregelung | NFA-11, FA-03 | IT-14 (trajectory_test); IT-04, IT-06 (Wiederholung mit aktiver Kette) |
 
-### K10 – Radar-ECU als dritter CAN-Knoten
+### K10 – Reale Radaranbindung (Variante D-02 unter Vorbehalt von VZ-3)
 
 | Feld | Inhalt |
 | --- | --- |
@@ -589,6 +572,8 @@ L1 Abschnitt 8.1 fuehrt 38 Testfaelle. Hier stehen die im Ausbau neuen oder erne
 | IT-19 | perception_test | R2 (Integration) | Fahrversuch | K8a |
 | SV-04 | Gesamtsystem im CAN-Betriebsmodus | R3 (System) | Typgenehmigung | K6 |
 | SV-05 | Gesamtsystem mit vollstaendiger Funktionskette | R3 (System) | Typgenehmigung | K9c, K10 |
+
+<a id="zuordnung"></a>
 
 ### 6.2 Kreuztabelle Anforderung → Testfall → Paket
 
@@ -652,10 +637,12 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 | SA-01, SA-02 | Status "ersetzt durch SA-16" (micro-ROS/UART nur noch SERVICE) | K6 |
 | SA-03 | CAN wird von "redundanter Pfad" zu Runtime-Pfad; Prio SOLL → MUSS | K5 |
 | SA-04 | Kfz-Pendant "Signalliste CAN-DB" wird durch SA-10 konkret erfuellt | K2 |
-| NFA-10 | Schwellwert < 0,1 % gilt fuer CAN als Kriterium von G1; NFA-19 selbst fordert <= 1 % | G1 |
+| NFA-10 | Bleibt auf die serielle micro-ROS-Strecke beschränkt. Für CAN gelten NFA-19 und die eigene, strengere G1-Prüfung in Abschnitt 4. | Bestand |
 | SIA-04, SIA-05 | SIA-04 ueberwacht die serielle Befehlsquelle. SIA-05 bleibt unabhaengig vom CAN-Pfad. Bei CAN_PRIMARY gilt die CAN-Frist aus SIA-17. | K4, K5 |
 | FA-13, NFA-09 | Werden unter Volllast der Bedien- und Leitstandsebene pruefpflichtig (NFA-21, BA-05) | K3 |
 | SA-09 | micro-ROS-MTU-Grenze verliert nach K6 die Runtime-Relevanz (nur SERVICE) | K6 |
+
+<a id="gates"></a>
 
 ## 7 Gates und verteidigbare Zwischenstaende
 
@@ -667,11 +654,10 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 | G3 | K6 | IT-02, IT-03, IT-06 ueber CAN mit L1-Schwellwerten | Betrieb sperren, Ursache untersuchen, bewusste Rueckkehr nach L1 Abschnitt 13 (SIA-16) |
 | G4 | K10 | T-13 bestanden; K8a und K6 abgeschlossen | K10 verschoben; Kette laeuft weiter mit Simulator |
 
-**Verbindlich ist die vorstehende Tabelle zusammen mit den zugehoerigen Pruefbedingungen in Abschnitt 4.** Die folgenden Ergaenzungen aus dem Arbeitsplan sind Vorschlaege. Die Entscheidung ueber jede Erweiterung steht aus. Eine Gate-Pruefung ersetzt keine Fahrfreigabe.
+**Paket und Gate getrennt bewerten.** G1 prüft die Busübertragung und Bedienung unter Last. Für K4 muss zusätzlich IT-18 aus K3 vorliegen. Der [Korrekturauftrag](arbeitsplan-korrekturen.md#ap09) ordnet K4 nach dem vollständigen K3-Abschluss ein. Das [AP08-Protokoll](../../validation/AP08/pruefprotokoll.md) führt beide Ergebnisse getrennt. Die folgenden Vorschläge ändern die Gate-Tabelle erst nach einer Entscheidung. Eine Fahrt braucht eine eigene Freigabe.
 
 | Bezug | Vorschlag fuer den naechsten Uebergang |
 |---|---|
-| G1 / AP08 | K3 vor K4 vollstaendig nachweisen. Das bestehende Verlust- und Fehlerkriterium aus Abschnitt 4 fuer A1 und A2 jeweils 600 s anwenden. IT-10, IT-18, BA-04, BA-05 unter Last und D-01 dokumentieren. |
 | G2 / AP09 | T-11 im Schattenbetrieb ergaenzen. 50 Hz +/- 10 %, 8 Byte und keine Stellwirkung pruefen. Berechnete Stellgroesse nur als Vorpruefung werten. |
 | G3 / AP10 | IT-11 fuer alle Modi vor Bewegung am Pruefstand, Bodenanteile erst nach eigener Freigabe. SIA-11 bis SIA-14, SIA-17, SIA-21, Stillstand nach NFA-18 und p95 <= 40 ms bis zur wirksamen Stellgroesse nach NFA-14 belegen. |
 | G4 / AP11 | VZ-3 vor Beschaffung klaeren. Fuer reale Fusion zusaetzlich K8b nachweisen. SV-05 mit realen Daten vom Ergebnis mit Simulator trennen. |
@@ -681,7 +667,7 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 1. Nach K2: CAN-Signalkatalog als DBC (Kfz-Pendant: OEM-Signaldatenbank), T-09.
 2. Nach K6: MZ1 geschlossen — Fahrzeug faehrt ueber CAN, micro-ROS ist Diagnosepfad, SV-04.
 3. Nach K7: MZ2-Architektur steht — Kette als Skelett mit Latenzbudget, T-16.
-4. Nach jedem weiteren Paket: eine Winner-Stufe real, Rest Simulator/Stub.
+4. Ab K8 je Stufe kennzeichnen, welche Eingänge gemessen oder simuliert sind. Für Z2 den realen Nachweis SV-05 getrennt führen.
 
 ## 8 Entscheidungen
 
