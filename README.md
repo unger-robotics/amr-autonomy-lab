@@ -187,6 +187,8 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 ## Projektstand
 
+**[Projektübersicht zu Anforderungen, Phasen und Arbeitsplan](docs/plan/projektuebersicht.md)**
+
 **28.12.2026 · [Gesamtprüfung AP00–AP11](docs/plan/gesamtpruefung-ap00-ap11.md) · [Nächste Schritte mit und ohne Roboter](docs/plan/naechste-schritte.md)**
 
 K0 bis K2 sind abgeschlossen. [L1 1.17](docs/anforderungsliste-L1.md) weist 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS. Die [Korrekturen AP00–AP07](docs/plan/arbeitsplan-korrekturen.md) sind lokal geprüft, der Akkuschutz AP03d bleibt offen. AP08–AP11 sind lokal vorbereitet. Für die Abnahme gelten der [Phasenplan](docs/plan/phasenplan-v2.md) und der [jeweilige Messstand](docs/reference/hardware-software.md).
