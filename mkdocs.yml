@@ -139,9 +139,11 @@ extra:
 extra_css:
   - stylesheets/extra.css
   - stylesheets/amr.css
+  - stylesheets/amr-bedienung.css
 
 extra_javascript:
   - assets/amr.js
+  - assets/amr-bedienung.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 # =============================================================================

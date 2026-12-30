@@ -13,7 +13,7 @@
   <a href="https://www.messlabor.cloud/">messlabor.cloud</a>
 </p>
 
-Klicke auf die Zeichnung, um das Modell im Messlabor zu öffnen. Ziehe am Chassis, am LiDAR oder direkt am Objektiv. Die Pfeile bewegen die Kamera aus Sicht des Roboters um 5°, mit Umschalttaste um 1°. **↺ Kamera** stellt beide Achsen auf 90°. Die Bedienung bewegt nur das Modell.
+Auf GitHub Pages und im Messlabor kannst du am Chassis, am LiDAR oder direkt am Objektiv ziehen. Das Steuerkreuz bewegt die Kamera aus Sicht des Roboters. Wähle 5° oder 1° pro Schritt. Mit Fokus auf dem Steuerkreuz funktionieren auch die Pfeiltasten. **Zentrieren** stellt beide Achsen auf 90°. Die Bedienung bewegt nur das Modell.
 
 **[Projektarbeit nach VDI 2206 (PDF, 46 Seiten)](projektarbeit/AMR-Projektarbeit.pdf)** · [XeLaTeX-Quellen](projektarbeit/latex/)
 

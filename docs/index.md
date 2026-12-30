@@ -18,19 +18,42 @@ die Entwicklung folgt dem **VDI-2206-V-Modell** fuer mechatronische Systeme.
     <canvas hidden width="700" height="566" tabindex="0" role="slider" aria-label="Ansicht des mobilen Roboters drehen" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="amr-hilfe"></canvas>
   </div>
   <div class="amr-controls" hidden>
-    <span id="amr-hilfe">Ziehen oder Pfeiltasten</span>
-    <div>
-      <button type="button" data-turn="-15" aria-label="15 Grad nach links drehen">‹</button>
-      <button type="button" data-turn="0" aria-label="Ausgangsansicht wiederherstellen">↺ <span>0°</span></button>
-      <button type="button" data-turn="15" aria-label="15 Grad nach rechts drehen">›</button>
+    <span id="amr-hilfe">Zum Drehen ziehen<span class="sr"> oder die Pfeiltasten verwenden. Pos1 zeigt die Ausgangsansicht.</span></span>
+    <div class="amr-buttons">
+      <button type="button" data-turn="-15" aria-label="15 Grad nach links drehen" title="Nach links drehen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg></button>
+      <button type="button" data-turn="0" title="Ansicht zurücksetzen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg><span>0°</span><span class="sr"> · Ausgangsansicht wiederherstellen</span></button>
+      <button type="button" data-turn="15" aria-label="15 Grad nach rechts drehen" title="Nach rechts drehen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
     </div>
   </div>
+  <template id="amr-bedienfeld">
+    <div class="kamera-kopf">
+      <span><strong>Kamera</strong> <span>aus Sicht des Roboters</span></span>
+      <button type="button" class="kamera-hilfe" aria-expanded="false" aria-controls="kamera-tipps" aria-label="Hilfe zur Kamerasteuerung">Hilfe</button>
+    </div>
+    <p id="kamera-tipps" hidden>Tippe auf eine Richtung oder ziehe am Objektiv. Wähle 1° für kleine Schritte. Am Steuerkreuz funktionieren auch die Pfeiltasten. Mit Umschalt bewegst du die Kamera um 1°, mit Pos1 zentrierst du sie. Überspringt Tab die Tasten am Mac, drücke die Wahltaste und Tab zusammen. Nur das Modell bewegt sich.</p>
+    <div class="kamera-kreuz" role="group" aria-label="Kamera bewegen" aria-describedby="kamera-tasten"></div>
+    <div class="kamera-werte">
+      <span class="kamera-wert">Schwenken </span>
+      <span class="kamera-wert">Neigen </span>
+      <div class="kamera-schritt" role="radiogroup" aria-labelledby="kamera-schritt-label">
+        <span id="kamera-schritt-label">Schrittweite</span>
+        <label><input type="radio" name="kamera-schritt" value="5" checked><span>5°</span></label>
+        <label><input type="radio" name="kamera-schritt" value="1"><span>1°</span></label>
+      </div>
+    </div>
+    <span id="kamera-tasten" class="sr">Pfeiltasten bewegen die Kamera. Umschalt und Pfeiltaste für ein Grad. Pos1 zentriert beide Achsen.</span>
+    <span class="sr kamera-status" role="status" aria-atomic="true"></span>
+  </template>
   <figcaption><a href="https://www.messlabor.cloud/">Zum Messlabor ↗</a></figcaption>
 </figure>
 
 Ziehe am Chassis, um den AMR zu drehen. Mit **LiDAR** startest oder pausierst du die Zeitlupe.
-Du kannst den Sensorkopf auch selbst drehen. Die vier Pfeile bewegen die Kamera aus Sicht des Roboters.
-**↺ Kamera** stellt beide Achsen auf 90°. Du bedienst hier nur das Modell.
+Du kannst den Sensorkopf auch selbst drehen.
+
+**Kamera** · Ziehe am Objektiv oder wähle am Steuerkreuz eine Richtung aus Sicht des Roboters.
+Die Schrittweite beträgt wahlweise 5° oder 1°. **Zentrieren** stellt beide Achsen auf 90°.
+Mit Fokus auf dem Steuerkreuz funktionieren auch die Pfeiltasten. Halte die Umschalttaste für 1° gedrückt.
+Du bewegst nur das Modell.
 
 Die [Firmware](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/amr/mcu_firmware/sensor_node/include/config_sensors.h)
 erlaubt 60° rechts bis 120° links und 85° unten bis 120° oben. Kabel und Halterungen sind im Modell vereinfacht.

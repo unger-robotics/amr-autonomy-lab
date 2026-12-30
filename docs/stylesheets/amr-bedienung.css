@@ -1,0 +1,175 @@
+/* Das Bedienfeld ist in beiden Farbschemata eine dunkle Modellansicht. */
+#amr{
+  --head:var(--md-text-font-family,sans-serif);
+  --mono:var(--md-code-font-family,monospace);
+  --cyan:#26e2f5;
+}
+#amr .sr{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#amr figcaption a{min-height:44px;padding-block:10px}
+#amr .amr-buttons button{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:0}
+#amr .amr-buttons button span:not(.sr){width:4ch;text-align:right}
+#amr .amr-buttons svg{
+  width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+}
+#amr .kamera-schritt input{position:absolute}
+#amr .kamera button{height:auto}
+#amr .kamera p{margin:0;text-align:left}
+#amr .kamera-kopf{text-align:left}
+#amr .kamera-wert,#amr .kamera-schritt{line-height:1.35}
+
+/* Kamerasteuerung für Messlabor.cloud. Die Bewegungslogik kommt vom AMR. */
+@media screen {
+  #amr .amr-steuerung{width:100%;container-type:inline-size}
+  #amr .amr-controls:not([hidden]){flex-wrap:wrap;row-gap:6px}
+  #amr .amr-buttons,#amr .amr-scan,#amr .kamera .kamera-kreuz button{border:1px solid #6797ab}
+  #amr .amr-buttons button,#amr .amr-scan{min-height:44px}
+  #amr .amr-tools.kamera{
+    display:grid;
+    grid-template-columns:minmax(258px,1.3fr) minmax(154px,1fr);
+    gap:8px 20px;
+    max-width:552px;
+    margin:12px auto 4px;
+    padding:8px 16px 16px;
+    background:#0a1c29;
+    border:1px solid #34586c;
+    border-radius:18px;
+    font:500 15px/1.35 var(--head);
+    color:#e7f6fc;
+  }
+  #amr .kamera div{background:none;border:0;border-radius:0}
+  #amr .kamera .kamera-kopf{
+    grid-column:1/-1;
+    justify-content:space-between;
+    gap:8px;
+    border-bottom:1px solid #355061;
+    padding-bottom:4px;
+  }
+  #amr .kamera-kopf strong{font-size:18px;color:white;margin-right:6px}
+  #amr .kamera-kopf span span{color:#c3d8e3;font-size:14px}
+  #amr .kamera button.kamera-hilfe{
+    min-height:44px;
+    min-width:52px;
+    padding:0 6px;
+    color:var(--cyan);
+    background:none;
+    border:0;
+    text-decoration:underline;
+    text-underline-offset:4px;
+  }
+  #amr #kamera-tipps{grid-column:1/-1;color:#d4eef5;font-size:15px;line-height:1.55;padding-block:4px 8px}
+  #amr .kamera .kamera-kreuz{
+    display:grid;
+    gap:5px;
+    grid-template-columns:1fr minmax(90px,1.13fr) 1fr;
+    grid-template-areas:". hoch ." "links mitte rechts" ". runter .";
+  }
+  #amr .kamera [data-key="ArrowUp"]{grid-area:hoch}
+  #amr .kamera [data-key="ArrowDown"]{grid-area:runter}
+  #amr .kamera [data-key="ArrowLeft"]{grid-area:links}
+  #amr .kamera [data-key="ArrowRight"]{grid-area:rechts;flex-direction:row-reverse}
+  #amr .kamera .kamera-kreuz [data-key="Home"]{grid-area:mitte;color:#09212e;background:#b9f4f9;border-color:#b9f4f9}
+  #amr .kamera .kamera-kreuz button{
+    min-height:46px;
+    min-width:44px;
+    gap:3px;
+    padding:3px 4px;
+    border-radius:11px;
+    font:600 14px/1.25 var(--head);
+    overflow-wrap:anywhere;
+  }
+  #amr .kamera [data-key^="Arrow"]{background:#102e40;color:#effbff}
+  #amr .kamera svg{flex:none;color:var(--cyan);width:19px;height:19px}
+  #amr .kamera .kamera-kreuz button[aria-disabled=true]{
+    color:#a0b7c3;background:#0b1c28;border-style:dashed;cursor:default;
+  }
+  #amr .kamera [aria-disabled=true] svg{color:inherit}
+  #amr .kamera .kamera-werte{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  #amr .kamera-wert{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+  #amr .kamera output{font-size:17px;text-align:right;color:var(--cyan)}
+  #amr .kamera .kamera-schritt{border:0;min-width:0;margin:4px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #amr #kamera-schritt-label{grid-column:1/-1}
+  #amr .kamera-schritt label{display:block;position:relative;cursor:pointer;min-width:44px;margin:0;padding:0;border:0;color:#e7f6fc;font-size:16px}
+  #amr .kamera-schritt input{width:100%;height:100%;margin:0;inset:0;clip-path:none;opacity:0;cursor:pointer}
+  #amr .kamera-schritt label span{
+    display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #6797ab;
+    border-radius:10px;font-weight:600;gap:5px;line-height:1.2;
+  }
+  #amr .kamera-schritt input:checked+span{color:#ddfcff;border-color:#26e2f5;background:#0b3946}
+  #amr .kamera-schritt input:checked+span::before{content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-2px)}
+  #amr .kamera button:not([aria-disabled=true]):active{background:#26e2f5;color:#09212e}
+  #amr .kamera button:active svg{color:inherit}
+  #amr button:focus-visible,#amr .kamera input:focus-visible+span{outline:3px solid #ffce75;outline-offset:2px;z-index:1}
+  @media (hover:hover) {
+    #amr .kamera button:not([aria-disabled=true]):hover,#amr .kamera-schritt label:hover span{background:#1b465b;color:white}
+  }
+  @container (max-width:482px){
+    #amr .amr-tools.kamera{grid-template-columns:100%;max-width:396px;padding:6px 12px 12px;gap:9px}
+    #amr .kamera .kamera-kreuz{width:100%;max-width:296px;justify-self:center}
+    #amr .kamera .kamera-werte{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+    #amr .kamera-wert{font-size:14px}
+    #amr .kamera output{font-size:15px;min-width:0}
+    #amr .kamera .kamera-schritt{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0}
+    #amr #kamera-schritt-label{margin-right:auto}
+    #amr .kamera-schritt label{width:23%}
+  }
+  @container (max-width:340px) {
+    #amr .kamera-kopf strong{display:block}
+    #amr .amr-tools.kamera{padding-inline:8px}
+    #amr .kamera .kamera-kreuz button{font-size:13px;gap:1px}
+    #amr .kamera svg{width:16px}
+    #amr .kamera-wert{flex-wrap:wrap}
+    #amr .amr-controls:not([hidden]){column-gap:5px}
+  }
+  @container (max-width:275px) {
+    #amr .kamera .kamera-kreuz{gap:4px;grid-template-columns:1fr minmax(78px,1.2fr) 1fr}
+    #amr .kamera .kamera-kreuz [data-key^="Arrow"]{flex-direction:column}
+  }
+  @media (min-width:891px) and (max-height:935px) {
+    #amr.mit-kamera .amr-model{max-width:max(330px,calc((100svh - 365px)*1.23));margin-inline:auto}
+  }
+  /* Auf kurzen Bildschirmen Platz für den festen MkDocs-Kopf und die Tasten lassen. */
+  @media (max-height:760px) and (max-width:559px),
+         (max-height:530px) and (orientation:landscape){
+    .md-typeset #amr{scroll-margin-top:calc(var(--md-header-height,2.4rem) + 4px)}
+    #amr .amr-tools.kamera{margin:5px auto;gap:4px;padding-block:2px 6px}
+    #amr .kamera .kamera-werte{row-gap:4px}
+    #amr .kamera .kamera-kreuz button{min-height:44px}
+    #amr .kamera .kamera-kopf{padding-bottom:0}
+    #amr .kamera-kopf strong{display:inline}
+  }
+  @media (max-width:559px) and (max-height:760px){
+    #amr.mit-kamera .amr-model{max-width:max(204px,calc((100svh - 402px)*1.23))}
+  }
+  /* Querformat auf dem Telefon. Links Modell und Drehung, rechts die Kamera. */
+  @media (min-width:560px) and (max-height:530px) and (orientation:landscape){
+    .md-typeset #amr.mit-kamera{
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);align-items:center;
+      gap:4px 12px;width:100%;max-width:980px;
+    }
+    #amr.mit-kamera .amr-model{
+      width:100%;max-width:clamp(200px,calc((100svh - 125px)*1.23),440px);margin:0 auto;align-self:end;
+    }
+    #amr.mit-kamera .amr-controls{grid-row:2;align-self:start;column-gap:5px}
+    #amr.mit-kamera #amr-hilfe{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    #amr .amr-steuerung{grid-column:2;grid-row:1/3}
+    #amr.mit-kamera figcaption{grid-column:1/-1;margin:0}
+  }
+  @media (prefers-contrast:more) {
+    #amr .kamera,#amr .kamera .kamera-kreuz button,#amr .kamera-schritt label span,
+    #amr .amr-buttons,#amr .amr-scan{border-color:#d6f7ff}
+    #amr .kamera .kamera-kreuz [aria-disabled=true]{border-style:dashed}
+    #amr .kamera-schritt input:checked+span{background:#d6f7ff;color:#081420}
+    #amr .kamera button:focus-visible,#amr .kamera input:focus-visible+span{outline-width:4px}
+    #amr .kamera-kopf span span,#amr #amr-hilfe{color:white}
+  }
+  @media (forced-colors:active){
+    #amr button svg,#amr .kamera .kamera-kreuz button svg{color:ButtonText;stroke:ButtonText}
+    #amr .kamera .kamera-kreuz button[aria-disabled=true] svg{color:GrayText;stroke:GrayText}
+    #amr figcaption a svg{color:LinkText;stroke:LinkText}
+    #amr .kamera .kamera-kreuz button[aria-disabled=true]{color:GrayText;border-color:GrayText}
+    #amr .kamera-schritt input:checked+span{outline:2px solid Highlight;outline-offset:-3px}
+    #amr button:focus-visible,#amr .kamera input:focus-visible+span{outline-color:Highlight}
+  }
+}
