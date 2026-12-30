@@ -19,7 +19,9 @@ Auf GitHub Pages und im Messlabor kannst du am Chassis, am LiDAR oder direkt am 
 
 Ein Autonomer Mobiler Roboter (AMR / Autonomous Mobile Robot) mit Differentialantrieb als skaliertes Modell eines autonomen Fahrzeugs (Kfz). Zwei ESP32-S3 Mikrocontroller steuern unter FreeRTOS die Echtzeit-Regelung und kommunizieren via micro-ROS mit einem Raspberry Pi 5, der ROS 2 Jazzy fuer Navigation, SLAM und Sensorfusion ausfuehrt. Die Dreischicht-Architektur bildet die Subsysteme eines modernen Kfz nach — vom Motorsteuergeraet ueber Sensorfusion bis zur ADAS-Objekterkennung.
 
-## Werkstattfotos
+<a name="werkstattfotos"></a>
+
+## Projektfotos
 
 | Rechts | Links |
 |:---:|:---:|

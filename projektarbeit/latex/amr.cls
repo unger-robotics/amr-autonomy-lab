@@ -108,9 +108,9 @@
   \begin{minipage}[t]{\dimexpr(\linewidth-5mm)/2\relax}
     \amrfoto{\includegraphics[trim=46.36bp 0 46.36bp 0,clip,width=\linewidth]{../../hardware/media/amr-seitenansicht_web.png}}\par
     \vspace{4mm}
-    \amrfoto{\texttt{02}\quad\textcolor{amrdark}{\large\bfseries Aufbau in der Werkstatt}}\par
+    \amrfoto{\texttt{02}\quad\textcolor{amrdark}{\large\bfseries Realer Aufbau}}\par
     \vspace{1.5mm}
-    {\small\color{amrmut}\ttfamily WERKSTATTFOTO\enspace\textperiodcentered\enspace 30.12.2026\par}
+    {\small\color{amrmut}\ttfamily PROJEKTFOTO\enspace\textperiodcentered\enspace 30.12.2026\par}
   \end{minipage}\par
   \endgroup
 }

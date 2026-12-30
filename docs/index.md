@@ -58,7 +58,9 @@ Du bewegst nur das Modell.
 Die [Firmware](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/amr/mcu_firmware/sensor_node/include/config_sensors.h)
 erlaubt 60° rechts bis 120° links und 85° unten bis 120° oben. Kabel und Halterungen sind im Modell vereinfacht.
 
-## Werkstattfotos
+<div id="werkstattfotos"></div>
+
+## Projektfotos
 
 Der AMR am 30.12.2026. Rechts und links beziehen sich auf die Fahrtrichtung. Wähle ein Bild für die große Ansicht.
 
@@ -70,7 +72,7 @@ Der AMR am 30.12.2026. Rechts und links beziehen sich auf die Fahrtrichtung. Wä
   <a href="assets/werkstatt/draufsicht.png"><img src="assets/werkstatt/draufsicht.png" width="1280" height="960" loading="lazy" decoding="async" alt="Draufsicht mit LiDAR und dem Verlauf des Flachbandkabels bis zum Objektiv">Draufsicht</a>
 </div>
 
-[Werkstattfotos auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab#werkstattfotos) ·
+[Projektfotos auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab#projektfotos) ·
 [AMR im Messlabor drehen](https://www.messlabor.cloud/#amr)
 
 ## Vom Foto zum Schaubild
@@ -107,7 +109,7 @@ Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
 
 ## Kerndaten
 
-[![AMR von vorn, von der Seite und von oben. Vorn sitzen Kamera, Ultraschall und Kantensensor. Der LiDAR sitzt ueber den Elektronikplatinen.](assets/og-image.png)](https://github.com/unger-robotics/amr-autonomy-lab#werkstattfotos)
+[![AMR von vorn, von der Seite und von oben. Vorn sitzen Kamera, Ultraschall und Kantensensor. Der LiDAR sitzt ueber den Elektronikplatinen.](assets/og-image.png)](https://github.com/unger-robotics/amr-autonomy-lab#projektfotos)
 
 - **Antrieb:** Differentialantrieb mit JGA25-370-Motoren (Uebersetzung 1:34)
 - **Sensorik:** RPLIDAR A1 (360 Grad LiDAR), MPU-6050 (IMU), HC-SR04 (Ultraschall), IR-Cliff-Sensor

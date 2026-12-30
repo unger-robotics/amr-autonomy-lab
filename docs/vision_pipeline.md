@@ -18,7 +18,7 @@ Die Vision-Pipeline nutzt eine UDP-Bruecke, weil der host-seitig installierte NP
 
 [![Kamerabilder gehen per MJPEG zum Hailo-Runner. Objektdaten kommen über UDP in den Container. Die Sprachausgabe ist optional.](assets/diagramme/vision.svg)](assets/diagramme/vision.svg "SVG in voller Größe öffnen")
 
-Die [Draufsicht des Fahrzeugs](index.md#werkstattfotos) zeigt das Flachbandkabel zum Kamerakopf. Die Kamerabrücke übergibt die Bilder mit 640 × 480 Pixeln und 15 Bildern pro Sekunde an `/dev/video10`. Der Hailo-Runner liest den MJPEG-Stream unter `https://127.0.0.1:8082/stream` und sendet Detektionen als JSON an `127.0.0.1:5005`.
+Die [Draufsicht des Fahrzeugs](index.md#projektfotos) zeigt das Flachbandkabel zum Kamerakopf. Die Kamerabrücke übergibt die Bilder mit 640 × 480 Pixeln und 15 Bildern pro Sekunde an `/dev/video10`. Der Hailo-Runner liest den MJPEG-Stream unter `https://127.0.0.1:8082/stream` und sendet Detektionen als JSON an `127.0.0.1:5005`.
 
 ## Komponenten
 
