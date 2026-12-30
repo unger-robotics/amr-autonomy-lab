@@ -44,7 +44,7 @@ Die [Zeichenfunktionen](docs/assets/amr.js) verwenden die Proportionen der A3-Ze
 
 ## Technische Schaubilder
 
-Die Links öffnen die SVG-Dateien mit editierbaren Beschriftungen. Die Schaubilder 01 bis 12 sind im Format 16:9 angelegt, die Übersichten 13 und 14 im DIN-A4-Querformat.
+Die Links öffnen die SVG-Dateien mit editierbaren Beschriftungen. Die Übersichten 13 und 14 haben DIN-A4-Querformat, die übrigen Schaubilder das Format 16:9.
 
 | Nr. | Bereich | Schaubild (SVG) |
 | --- | --- | --- |
@@ -62,6 +62,8 @@ Die Links öffnen die SVG-Dateien mit editierbaren Beschriftungen. Die Schaubild
 | 12 | Repository | [Verzeichnisse und Aufgaben im Projekt](docs/assets/diagramme/projektstruktur.svg) |
 | 13 | Dashboard | [Zuordnung der Dateien zu den Ansichten](docs/assets/diagramme/dashboard-struktur.svg) |
 | 14 | Projektarbeit | [Von der Literaturquelle zum Kapitel](docs/assets/diagramme/literatur.svg) |
+| 15 | Architektur | [Verbindungen zwischen Raspberry Pi und ESP32-S3](docs/assets/diagramme/knotenverbindungen.svg) |
+| 16 | Entwicklung | [Quellcode und Dateien zwischen Pi und Mac](docs/assets/diagramme/entwicklungs-workflow.svg) |
 
 ## Konstruktion
 
@@ -81,67 +83,45 @@ Das AMR operiert in einer strukturierten Indoor-Umgebung (Operational Design Dom
 
 ## Systemarchitektur
 
-```
-Ebene C – Intelligente Interaktion              Kfz: ADAS Level 3+ / HMI
-  Hailo-8L Vision (34 ms Inferenz)               → ADAS-Frontkamera + Edge-KI
-  Gemini Cloud-Semantik + Sensorfusion             → Cloud-basierte Szenenanalyse + Umfelddaten
-  Sprachschnittstelle (Gemini Audio-STT / Whisper)  → Sprachsteuerung (Cloud + Offline-Fallback, HMI)
-  ArUco-Docking (max. 3,18 cm Versatz in P4)      → Automatisches Einparken (APA)
+[![Die beiden ESP32-S3 übernehmen Antrieb und Sensorik. Der Pi 5 koordiniert Navigation und Bedienung. Bildanalyse und Sprache sind optional.](docs/assets/diagramme/system.svg)](docs/assets/diagramme/system.svg)
 
-Ebene B – Bedien- und Leitstandsebene           Kfz: Kombiinstrument + Infotainment
-  Dashboard (React/Vite/TypeScript)               → Head-Up-Display / Zentraldisplay
-  WebSocket/MJPEG Telemetrie                      → Kameramonitoring (Rueckfahrkamera)
-  Joystick-Fernsteuerung (0,40 m/s)              → Manueller Fahrmodus (SAE Level 0)
+| Ebene | Aufgabe am AMR | Vergleich im Fahrzeug |
+|---|---|---|
+| A · Fahrzeug | Der Fahrkern regelt die Räder. Der Sensor-Knoten überwacht Kante, Abstand und Akku. | Motorsteuergerät und Sensorsteuergerät |
+| B · Leitstand | Der Pi 5 berechnet Karte und Fahrweg. Das Dashboard empfängt Messwerte per WebSocket und Kamerabilder als MJPEG. Der Joystick erlaubt bis zu 0,40 m/s. | Zentralrechner, Kombiinstrument und manuelle Bedienung |
+| C · Interaktion | Hailo-8L erkennt Objekte, Gemini wertet die Szene aus. Für Sprache stehen Gemini Audio-STT und Whisper zur Verfügung. | Frontkamera, Assistenzsysteme und Sprachbedienung |
 
-Ebene A – Fahrkern                               Kfz: Antriebsstrang + Fahrwerk + Bremse
-  Pi 5: Nav2, SLAM, Odometrie-TF                  → ADAS-Zentralrechner
-  Drive-Knoten (ESP32-S3, Core 1: PID 50 Hz)     → Motorsteuergeraet (ECM)
-  Sensor-Knoten (ESP32-S3, IMU/Cliff/Batterie)   → Sensorsteuergeraet (ESC/ABS-ECU)
-  Cliff-Safety-Knoten + CAN-Kantenstopp          → Notbremssystem (AEB)
-```
+Das Andocken an einer ArUco-Marke ähnelt dem automatischen Einparken. Die Messwerte für Inferenz und Andocken stehen unter [Validierungsergebnisse](#validierungsergebnisse-kfz-pruefstandergebnisse).
 
-```
-                        ┌─────────────────────────────────────────────────┐
-                        │       Raspberry Pi 5 — ADAS-Zentralrechner     │
-                        │   ROS 2 Jazzy · Nav2 · SLAM Toolbox            │
-                        │   micro-ROS Agents · Dashboard Bridge          │
-                        │   Vision · Audio · CAN Bridge                  │
-                        └────────┬──────────────────┬────────────────────┘
-                     UART 921600 │                  │ UART 921600
-                   /dev/amr_drive│                  │/dev/amr_sensor
-                        ┌────────┴────────┐  ┌─────┴──────────────┐
-                        │  Drive-Knoten   │  │  Sensor-Knoten     │
-                        │  ESP32-S3       │  │  ESP32-S3          │
-                        │  (ECM)          │  │  (ESC/ABS-ECU)     │
-                        │                 │  │                    │
-                        │  PID 50 Hz      │  │  IMU (MPU6050)     │
-                        │  Odometrie      │  │  Batterie (INA260) │
-                        │  LED-Steuerung  │  │  Ultraschall (PDC) │
-                        │                 │  │  Cliff (AEB)       │
-                        │                 │  │  Servo (PCA9685)   │
-                        └────────┬────────┘  └─────┬──────────────┘
-                                 │  CAN-Bus 1 Mbit/s (parallel)   │
-                                 └────────────────────────────────┘
-```
+### Verbindungen zwischen den Steuergeräten
+
+[![Der Pi 5 kommuniziert über /dev/amr_drive und /dev/amr_sensor mit den beiden ESP32-S3. Alle drei Rechner sind zusätzlich über CAN verbunden.](docs/assets/diagramme/knotenverbindungen.svg)](docs/assets/diagramme/knotenverbindungen.svg)
+
+Der Pi 5 erreicht den Fahrkern über `/dev/amr_drive` und den Sensor-Knoten über `/dev/amr_sensor`. Pro Verbindung läuft ein micro-ROS-Agent mit 921600 Baud. Der MCP2515 verbindet den Pi mit dem gemeinsamen CAN-Bus (1 Mbit/s).
 
 ## Stopp-Pfade und CAN-Bus (Kfz: Redundante Bussysteme)
 
-Fahrbefehle erreichen den Fahrkern ausschliesslich ueber micro-ROS. Die folgenden drei Pfade beschreiben den lokalen Entwurf nach AP03. Die Aenderungen am Fahrkern sind noch nicht am Fahrzeug abgenommen.
+Fahrbefehle erreichen den Fahrkern ausschließlich über micro-ROS. Die drei Stopp-Pfade beschreiben den lokalen Entwurf nach AP03. Die Fahrzeugabnahme für die Änderungen am Fahrkern steht noch aus.
 
-```
-Pfad 1: Sicherheitslogik auf dem Pi 5 (micro-ROS / UART 921600 Baud)
-  cliff_safety_node sperrt bei Kante oder Ultraschall < 100 mm
-  oder Sensorwerten aelter als 0,5 s (die letzten beiden nur Vorwaertsfahrt)
-  und gibt einen Null-Sollwert auf /cmd_vel aus. Fahrbefehle aus Nav2 gelten nur
-  bei aktivem Navigationsziel und laufender Rueckmeldung des Navigators
+[![Bei einer Kante sperrt der Fahrkern direkt über CAN. Parallel löst die Meldung über micro-ROS einen Nullbefehl auf dem Pi aus.](docs/assets/diagramme/kantenerkennung.svg)](docs/assets/diagramme/kantenerkennung.svg)
 
-Pfad 2: CAN-Direktpfad Sensor-Knoten → Drive-Knoten (ohne Pi 5)
-  0x120 Kante, 0x141 Batterieabschaltung → tv=0, tw=0
-  ab 200 ms seit dem letzten 0x120 nach dessen erstem Empfang → tv=0, tw=0
+### 1. Sicherheitslogik auf dem Pi 5
 
-Pfad 3: Sollwert-Timeout in der Firmware (ohne Pi 5)
-  ab 500 ms ohne /cmd_vel im seriellen Betrieb → tv=0, tw=0
-```
+[![Der Sicherheitsknoten wählt zwischen Nav2 und Joystick, prüft die Sensordaten und übergibt den Sollwert an den Fahrkern.](docs/assets/diagramme/fahrbefehle.svg)](docs/assets/diagramme/fahrbefehle.svg)
+
+Bei einer Kante oder einem Not-Halt sperrt `cliff_safety_node` alle Richtungen und sendet einen Nullbefehl auf `/cmd_vel`. Nur die Vorwärtsfahrt ist gesperrt, wenn der Abstand unter 100 mm liegt oder wenn Messwerte auf `/cliff` oder `/range/front` fehlen oder älter als 0,5 s sind. Für Nav2 müssen ein aktives Ziel und aktuelle Rückmeldungen des Navigators vorliegen. Die [Navigationsdokumentation](docs/ros2/navigation.md) beschreibt den Vorrang des Joysticks und die Rückgabe an Nav2.
+
+### 2. Direkter CAN-Pfad zum Fahrkern
+
+[![Der Sensor-Knoten meldet die Kante auf CAN-ID 0x120 und die Batteriesperre auf 0x141 direkt an den Fahrkern.](docs/assets/diagramme/can-sperren.svg)](docs/assets/diagramme/can-sperren.svg)
+
+Der Fahrkern setzt bei Kante (`0x120`) oder Batteriesperre (`0x141`) beide Sollwerte auf null. Nach dem ersten Empfang von `0x120` sperrt er auch dann, wenn seit der letzten Meldung mindestens 200 ms vergangen sind. Der Pi 5 ist für diese Prüfung nicht erforderlich.
+
+### 3. Zeitüberwachung im Fahrkern
+
+Bleibt im seriellen Betrieb ein neuer Fahrbefehl auf `/cmd_vel` für 500 ms aus, setzt die Firmware `tv` und `tw` auf null. Die [Messprotokolle](validation/Stoppzeiten/README.md) unterscheiden zwischen dem gemeldeten Stellwert und dem mechanischen Stillstand.
+
+### Betriebsarten der CAN-Brücke
 
 Mit `use_can:=True use_sensors:=True` arbeitet die CAN-Brücke passiv. Die fünf Sensorausgänge liegen unter `/can/imu`, `/can/range/front`, `/can/cliff`, `/can/battery` und `/can/battery_shutdown`. Die Standard-Topics gehören dem Sensor-Agenten. Die Brücke abonniert in diesem Modus kein `/servo_cmd` und sendet kein 0x150. Mit `use_can:=True use_sensors:=False` publiziert die aktive Brücke auf den Standard-Topics. Die Vorwärtssperre hängt von den Sensordaten und ihrem Alter ab. Beide Modi melden `/can/health`. [IT-10 und Messgrenzen](docs/validation.md#it-10).
 
@@ -428,27 +408,17 @@ Für die [Dashboard-Prüfung](docs/dashboard.md) nach `npm ci` im Ordner `dashbo
 
 ## Projektstruktur
 
-```
-amr-autonomy-lab/
-├── amr/                            Fahrkern (Kfz: Antriebsstrang + ECUs)
-│   ├── mcu_firmware/
-│   │   ├── drive_node/             ECM: Antrieb, PID, Odometrie, LED
-│   │   └── sensor_node/            ESC: IMU, Batterie, Cliff, Servo
-│   ├── pi5/ros2_ws/src/my_bot/     ADAS-Zentralrechner (Launch, Config)
-│   ├── docker/                     Dockerfile, Compose (Pi und dev), run.sh, verify.sh
-│   └── scripts/                    Validierung, Runtime-Knoten, Host-Werkzeuge
-├── dashboard/                      Kombiinstrument (React/Vite/TypeScript)
-├── docs/                           MkDocs-Quellen, Architektur, Anforderungen
-│   └── plan/                       Planungsunterlagen und Berichte (nicht auf der Website)
-├── hardware/                       Spezifikationen, Akku, CAN-Bus mit DBC
-├── planung/                        Roadmap, Testanleitungen, Messprotokolle
-├── projektarbeit/                  Projektarbeit (PDF, Markdown und LaTeX)
-├── validation/                     Messdaten und Auswertungen je Pruefung
-├── tests/                          pytest und GoogleTest auf dem Host (CAN, bag_check, Sicherheitslogik, Firmware)
-├── scripts/                        Wartung, CAN-Codegenerator, Sync
-├── sources/                        Literatur-Kernaussagen
-└── transfer/                       Eingangsordner fuer Arbeitsauftraege
-```
+[![Firmware, ROS-Paket, Container und Skripte liegen unter amr. Dashboard, Hardware, Tests und Dokumentation haben eigene Verzeichnisse.](docs/assets/diagramme/projektstruktur.svg)](docs/assets/diagramme/projektstruktur.svg)
+
+| Einstieg | Inhalt |
+|---|---|
+| [Fahrkern](amr/mcu_firmware/drive_node/) und [Sensor-Knoten](amr/mcu_firmware/sensor_node/) | Firmware für die beiden ESP32-S3 |
+| [ROS-Paket my_bot](amr/pi5/ros2_ws/src/my_bot/) · [Docker](amr/docker/) · [Programme auf dem Pi](amr/scripts/) | Startdateien, Konfiguration, ROS-Knoten und Prüfprogramme |
+| [Dashboard](dashboard/) · [Hardware](hardware/) | Benutzeroberfläche, Aufbau und CAN-Signaldatenbank |
+| [Tests](tests/) · [Validierung](validation/) | Host-Tests, Messdaten und Auswertungen |
+| [Dokumentation](docs/) · [Projektplanung](docs/plan/) · [Versuchsplanung](planung/) | MkDocs-Quellen, interne Arbeitspläne und Messprotokolle |
+| [Projektarbeit](projektarbeit/) · [Quellen](sources/) | [PDF](projektarbeit/AMR-Projektarbeit.pdf), Markdown, LaTeX und Kernaussagen der Literatur |
+| [Werkzeuge](scripts/) · [Arbeitsaufträge](transfer/) | Wartung, CAN-Codegenerator, Synchronisation und Auftragseingang |
 
 Detaillierte Entwicklerdokumentation in `CLAUDE.md` (Root), `amr/CLAUDE.md`, `amr/mcu_firmware/CLAUDE.md` und `dashboard/CLAUDE.md`.
 
@@ -510,17 +480,9 @@ Die uebrige Validierung erfolgt experimentell ueber ROS-2-Testknoten auf dem Pi 
 
 ## Entwicklungs-Workflow
 
-```
-Pi5 (Entwicklung)              GitHub                    Mac/MacBook
-─────────────────              ──────                    ───────────
-Code editieren
-  ↓
-push-to-github.sh ──────────▶ main aktuell
-                                                        git pull
-Aufnahmen, Binaerdateien
-  ↓
-sync_to_mac.sh all ────────────────────────────────────▶ amr-medien, Arbeitskopie
-```
+[![Der Pi überträgt Quellcode über GitHub zum Mac. Die Sync-Skripte kopieren Dateien per rsync zum Mac oder bei Bedarf zurück zum Pi.](docs/assets/diagramme/entwicklungs-workflow.svg)](docs/assets/diagramme/entwicklungs-workflow.svg)
+
+Auf dem Pi laufen die folgenden Skripte. Der Mac holt den Quellcode mit `git pull`. Die beiden Sync-Skripte übertragen Binärdateien separat per `rsync`.
 
 ```bash
 ./scripts/sync/push-to-github.sh "feat: Beschreibung"   # Code → GitHub

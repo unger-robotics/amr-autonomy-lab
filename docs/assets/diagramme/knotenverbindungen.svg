@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Wie sind Pi 5 und ESP32-S3 verbunden?</title>
+  <desc id="beschreibung">Zwei micro-ROS-Agenten verbinden den Raspberry Pi über getrennte serielle Leitungen mit dem Fahrkern und dem Sensor-Knoten. Am gemeinsamen CAN-Bus liest der Pi über einen MCP2515 mit.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  ARCHITEKTUR</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Wie sind Pi 5 und ESP32-S3 verbunden?</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">15</text>
+  </g>
+  <g id="pi">
+    <rect x="50" y="179" width="1500" height="161" rx="16" fill="#e9f3ff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="800" y="233" font-size="40" fill="#1659a0" font-weight="700" text-anchor="middle">Raspberry Pi 5 mit ROS 2 Jazzy</text>
+    <text x="800" y="276" font-size="31" fill="#102f46" font-weight="400" text-anchor="middle">Nav2, SLAM Toolbox, Dashboard-Bridge, Bildverarbeitung und Audio</text>
+    <text x="351" y="320" font-size="30" fill="#1659a0" font-weight="700" text-anchor="middle">micro-ROS-Agent</text>
+    <text x="800" y="320" font-size="30" fill="#006961" font-weight="700" text-anchor="middle">CAN-Brücke</text>
+    <text x="1249" y="320" font-size="30" fill="#1659a0" font-weight="700" text-anchor="middle">micro-ROS-Agent</text>
+  </g>
+  <g id="serielle-verbindungen">
+    <path transform="translate(101 463) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path transform="translate(101 344) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path d="M 101 362 L 101 445" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="151" y="392" font-size="32" fill="#1659a0" font-weight="700" text-anchor="start">/dev/amr_drive</text>
+    <text x="151" y="435" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">UART mit 921600 Baud</text>
+    <path transform="translate(999 463) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path transform="translate(999 344) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path d="M 999 362 L 999 445" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1049" y="392" font-size="32" fill="#1659a0" font-weight="700" text-anchor="start">/dev/amr_sensor</text>
+    <text x="1049" y="435" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">UART mit 921600 Baud</text>
+  </g>
+  <g id="drive">
+    <rect x="50" y="467" width="602" height="186" rx="16" fill="#ffffff" stroke="#9fb5c2" stroke-width="2.5"/>
+    <text x="351" y="525" font-size="36" fill="#102f46" font-weight="700" text-anchor="middle">Fahrkern · ESP32-S3</text>
+    <text x="351" y="572" font-size="31" fill="#102f46" font-weight="400" text-anchor="middle">Motorregelung mit 50 Hz</text>
+    <text x="351" y="619" font-size="31" fill="#102f46" font-weight="400" text-anchor="middle">Encoder, Odometrie und LED</text>
+  </g>
+  <g id="sensor">
+    <rect x="948" y="467" width="602" height="186" rx="16" fill="#ffffff" stroke="#9fb5c2" stroke-width="2.5"/>
+    <text x="1249" y="525" font-size="36" fill="#102f46" font-weight="700" text-anchor="middle">Sensor-Knoten · ESP32-S3</text>
+    <text x="1249" y="572" font-size="31" fill="#102f46" font-weight="400" text-anchor="middle">IMU, Akku, Kante und Abstand</text>
+    <text x="1249" y="619" font-size="31" fill="#102f46" font-weight="400" text-anchor="middle">Kameraservos über PCA9685</text>
+  </g>
+  <g id="can-bus">
+    <path d="M 800 342 V 395 M 800 462 V 687" fill="none" stroke="#006961" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="681" y="395" width="238" height="67" rx="10" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2"/>
+    <text x="800" y="440" font-size="32" fill="#006961" font-weight="700" text-anchor="middle">MCP2515</text>
+    <path d="M 351 655 V 687" fill="none" stroke="#006961" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 1249 655 V 687" fill="none" stroke="#006961" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 158 687 H 1442" fill="none" stroke="#006961" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="351" cy="687" r="10" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="800" cy="687" r="10" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1249" cy="687" r="10" fill="#006961" stroke="none" stroke-width="0"/>
+    <path d="M 158 674 V 700" fill="none" stroke="#006961" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 1442 674 V 700" fill="none" stroke="#006961" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="800" y="756" font-size="37" fill="#006961" font-weight="700" text-anchor="middle">Gemeinsamer CAN-Bus mit 1 Mbit/s</text>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">CAN-Bus</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Der Sensor-Knoten meldet Kante und Batteriesperre direkt an den Fahrkern.</text>
+  </g>
+</svg>
