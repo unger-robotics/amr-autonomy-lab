@@ -35,65 +35,7 @@ CAN-Sends laufen auf Core 1 der jeweiligen MCU-Knoten (`controlTask` bzw. `senso
 
 ### 1.3 Vollstaendiges Systemdiagramm
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  Ebene C — Intelligente Interaktion (optional)                                  │
-│                                                                                 │
-│  [Host: Hailo-8L Runner]──UDP:5005──>[Docker: hailo_udp_receiver]               │
-│       YOLOv8 5 Hz                       │                                       │
-│                                         ▼                                       │
-│                                  /vision/detections                             │
-│                                         │                                       │
-│                                         ▼                                       │
-│                              [gemini_semantic_node]──>/vision/semantics          │
-│                               Gemini 2.5 flash              │                   │
-│                                                             ▼                   │
-│                                                      [tts_speak_node]           │
-│                                                       gTTS → mpg123            │
-│  [ReSpeaker DoA]──>/sound_direction                    → MAX98357A I2S          │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│  Ebene B — Bedien- und Leitstandsebene                                          │
-│                                                                                 │
-│  ┌── Docker-Container (ros:jazzy, network_mode:host, privileged) ────────────┐  │
-│  │                                                                           │  │
-│  │  [micro-ROS Agent x2]   [SLAM Toolbox]   [Nav2]   [odom_to_tf]           │  │
-│  │    /dev/amr_drive          /map            /cmd_vel   odom→base_link      │  │
-│  │    /dev/amr_sensor         /scan                                          │  │
-│  │                                                                           │  │
-│  │  [cliff_safety_node]   [audio_feedback_node]   [can_bridge_node]          │  │
-│  │    /nav_cmd_vel →          /audio/play →          SocketCAN →             │  │
-│  │    /cmd_vel                aplay → /dev/snd       Queue 512, 100 Hz       │  │
-│  │                                                                           │  │
-│  │  [dashboard_bridge]                                                       │  │
-│  │    WSS:9090 ◄──► ROS2 Topics                                             │  │
-│  │    MJPEG:8082 ← /camera/image_raw                                        │  │
-│  └───────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│  [Browser: Benutzeroberflaeche React/Vite]  HTTPS:5173                          │
-│    Zustand Store ◄──► useWebSocket ◄──WSS:9090──► dashboard_bridge              │
-│    Joystick → cmd_vel 10 Hz, Heartbeat 5 Hz                                    │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│  Ebene A — Fahrkern                                                             │
-│                                                                                 │
-│  [Drive-Knoten ESP32-S3]              [Sensor-Knoten ESP32-S3]                  │
-│    Core 0: micro-ROS Executor         Core 0: micro-ROS Executor                │
-│      Sub: /cmd_vel, /hardware_cmd       Sub: /servo_cmd, /hardware_cmd          │
-│      Pub: /odom 20 Hz                 Pub: /range/front, /cliff, /imu, /battery │
-│    Core 1: Takt 100 Hz, PID 50 Hz,    Core 1: Kante und CAN 200 Hz, I2C 100 Hz  │
-│      Encoder, CAN TX/RX                Ausgabe: Cliff 20 Hz, US 10 Hz,           │
-│                                        IMU 50 Hz, Batterie 2 Hz                 │
-│         │          ▲                       │          ▲                          │
-│         │ UART     │ UART                  │ UART     │ UART                    │
-│         │ 921600   │ 921600                │ 921600   │ 921600                  │
-│         ▼          │                       ▼          │                          │
-│      [Pi 5 /dev/amr_drive]          [Pi 5 /dev/amr_sensor]                      │
-│                                                                                 │
-│  ───── CAN-Bus 1 Mbit/s (MCP2515/TWAI) ─────                                   │
-│    Drive ◄──0x120 Cliff──► Sensor                                               │
-│    Drive ◄──0x141 Battery──► Sensor                                             │
-│    + Diagnostik-Frames (bidirektional)                                          │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+[![Fahrkern und Sensorik auf zwei ESP32-S3, Leitstand auf dem Pi 5 und optionale Bild- und Sprachverarbeitung.](assets/diagramme/system.svg)](assets/diagramme/system.svg "SVG in voller Größe öffnen")
 
 ## 2. Hardware-Komponenten
 
@@ -171,13 +113,9 @@ Beide Knoten verwenden dasselbe Dual-Core-Pattern mit fester Core-Zuordnung:
 
 ### 3.3 Drive-Knoten: PID-Regelung und Odometrie
 
-Der Grundtakt auf Core 1 betraegt 100 Hz: In jedem Takt prueft der Knoten die Freigabe, in jedem zweiten laeuft die Regelschleife (50 Hz):
+Der Fahrkern prüft die Freigabe auf Core 1 mit 100 Hz. In jedem zweiten Takt regelt er die Winkelgeschwindigkeit beider Räder (50 Hz).
 
-```
-Encoder-Ticks → Ist-Geschwindigkeit (m/s) → PID → PWM-Duty → Motor
-                                                ↑
-                                      Soll-Geschwindigkeit (aus /cmd_vel)
-```
+[![Der PID-Regler nutzt geglättete Encoderwerte, die Odometrie verwendet ungefilterte Messwerte.](assets/diagramme/regelkreis.svg)](assets/diagramme/regelkreis.svg "SVG in voller Größe öffnen")
 
 Der PID-Regler verwendet exponentiell geglaettete Encoder-Werte (EMA, Alpha = 0,3), um Quantisierungsrauschen zu mindern. Die Odometrie hingegen verwendet die ungefilterten Encoder-Rohdaten. Die Regelstrecke umfasst: Inverskinematik berechnen, Anti-Windup beruecksichtigen, Beschleunigungsrampe (max. 5,0 rad/s^2) anwenden und PWM ausgeben.
 
@@ -262,20 +200,11 @@ Zykluszeit und Versatz jeder Nachricht stehen in der CAN-Signaldatenbank, beide 
 
 ### 4.3 CAN-Notstopp-Redundanzpfad
 
-Der Drive-Knoten empfaengt Cliff-Signale (0x120) und Battery-Shutdown-Signale (0x141) vom Sensor-Knoten ueber den CAN-Bus und stoppt die Motoren direkt — unabhaengig von Pi 5 und micro-ROS.
+Der Fahrkern wertet Kantenstatus und Batteriesperre direkt über CAN aus. Der Pfad arbeitet unabhängig von Pi 5 und micro-ROS.
 
-**Datenfluss:**
+[![Der Sensor-Knoten sendet den Kantenstatus auf 0x120 und die Batteriesperre auf 0x141 direkt zum Fahrkern.](assets/diagramme/can-sperren.svg)](assets/diagramme/can-sperren.svg "SVG in voller Größe öffnen")
 
-```
-Sensor-Knoten (Core 1, sensorTask)
-  ├── CAN 0x120 (Cliff, 20 Hz + Aenderung, 1 Byte: 0x00=OK, 0x01=Cliff)
-  └── CAN 0x141 (Battery Shutdown, 1 Hz + Aenderung, 1 Byte: 0x00=OK, 0x01=Shutdown)
-        │
-        ▼
-Drive-Knoten (Core 1, controlTask, non-blocking receive)
-  → Freigabepruefung DriveSafety
-  → tv=0, tw=0 (Motoren stoppen)
-```
+Der Sensor-Knoten sendet `0x120` mit 20 Hz und `0x141` mit 1 Hz sowie jeweils bei Änderung. Beide Nachrichten tragen ein Byte. Nur `0x00` gibt den jeweiligen Pfad frei. Die übrigen Sperren prüft `DriveSafety` separat.
 
 **Eigenschaften des Redundanzpfads:**
 

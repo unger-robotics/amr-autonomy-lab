@@ -16,42 +16,9 @@ Die Vision-Pipeline nutzt eine UDP-Bruecke, weil der host-seitig installierte NP
 
 ## Datenfluss
 
-```
-Host (camera-v4l2-bridge.service):
-  IMX296 (CSI) -> rpicam-vid (MJPEG, 640x480, 15 fps) -> ffmpeg
-      |
-      v  /dev/video10 (v4l2loopback, YUYV422)
+[![Kamerabilder gehen per MJPEG zum Hailo-Runner. Objektdaten kommen über UDP in den Container. Die Sprachausgabe ist optional.](assets/diagramme/vision.svg)](assets/diagramme/vision.svg "SVG in voller Größe öffnen")
 
-Docker (Python 3.12, ROS 2 Jazzy):
-  v4l2_camera_node (use_camera)
-      |
-      v  /camera/image_raw (ROS2 Topic)
-      |
-      v
-  dashboard_bridge (use_dashboard)
-      |
-      v  MJPEG-Stream https://127.0.0.1:8082/stream (ohne Zertifikate HTTP)
-
-Host (Python 3.13):
-  host_hailo_runner.py (Hailo-8L YOLOv8 @ 5 Hz)
-      |
-      v  UDP 127.0.0.1:5005 (JSON-Detektionen)
-
-Docker (Python 3.12, ROS 2 Jazzy):
-  hailo_udp_receiver_node (empfaengt UDP:5005, use_vision)
-      |
-      v  /vision/detections (ROS2 Topic)
-      |
-      v
-  gemini_semantic_node (Gemini Cloud API, Standard gemini-2.5-flash)
-      + /range/front (Ultraschall, optional)
-      + /scan (LiDAR 360°, optional)
-      |
-      v  /vision/semantics (ROS2 Topic, inkl. sensor_fusion Metadaten)
-      |
-      v
-  tts_speak_node (gTTS Cloud → mpg123 → MAX98357A Lautsprecher, optional)
-```
+Die [Draufsicht des Fahrzeugs](index.md#werkstattfotos) zeigt das Flachbandkabel zum Kamerakopf. Die Kamerabrücke übergibt die Bilder mit 640 × 480 Pixeln und 15 Bildern pro Sekunde an `/dev/video10`. Der Hailo-Runner liest den MJPEG-Stream unter `https://127.0.0.1:8082/stream` und sendet Detektionen als JSON an `127.0.0.1:5005`.
 
 ## Komponenten
 

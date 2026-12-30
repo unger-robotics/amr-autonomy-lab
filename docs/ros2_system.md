@@ -91,14 +91,7 @@ Alle Knoten werden ueber `full_stack.launch.py` orchestriert. Optionale Knoten s
 
 ## 3. TF-Baum
 
-```
-map
-  └── odom                         (dynamisch, slam_toolbox, use_slam, 20 Hz)
-        └── base_link              (dynamisch, odom_to_tf, aus /odom, 20 Hz)
-              ├── laser             (statisch, x=0.10, z=0.235, Yaw=180 Grad/pi)
-              ├── camera_link       (statisch, x=0.10, z=0.08, optional: use_camera)
-              └── ultrasonic_link   (statisch, x=0.15, z=0.05, optional: use_sensors)
-```
+[![Von map über odom zu base_link. Laser, Kamera und Ultraschall sind feste Kindrahmen von base_link.](assets/diagramme/tf-baum.svg)](assets/diagramme/tf-baum.svg "SVG in voller Größe öffnen")
 
 | Frame | Parent | Typ | Knoten | Bedingung |
 |---|---|---|---|---|
@@ -235,13 +228,7 @@ Baustein ohne Entry-Point: `lifecycle_start.py` laeuft in `ros2 launch` und akti
 
 ### Datenfluss mit Cliff-Safety (Default)
 
-```
-Nav2 velocity_smoother ──→ /nav_cmd_vel ──→ cliff_safety_node ──→ /cmd_vel ──→ Drive-Node
-Dashboard Joystick ──→ /dashboard_cmd_vel ──→ cliff_safety_node ──→ /cmd_vel ──→ Drive-Node
-Sensor-Node ──→ /cliff ──→ cliff_safety_node (blockiert bei true)
-Sensor-Node ──→ /range/front ──→ cliff_safety_node (Stopp < 100 mm, Freigabe > 140 mm)
-cliff_safety_node ──→ /audio/play ──→ audio_feedback_node (einmaliger Alarm)
-```
+[![Die Sicherheitslogik prüft Nav2, Joystick und Sensordaten. Nur der ausgewählte und geprüfte Befehl gelangt auf /cmd_vel.](assets/diagramme/fahrbefehle.svg)](assets/diagramme/fahrbefehle.svg "SVG in voller Größe öffnen")
 
 **Funktionsweise:**
 - Der Joystick behaelt ab dem ersten Befehl einschliesslich Null den Vorrang bis zur [Rueckgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2). Der Knoten prueft den neuen Reglereingang `/cmd_vel_nav` und leitet ausschliesslich den ausgewaehlten und geprueften Sollwert an `/cmd_vel` weiter.
@@ -260,21 +247,15 @@ cliff_safety_node ──→ /audio/play ──→ audio_feedback_node (einmalige
 
 Nur als getrennter Einzelversuch. Der Launch verweigert Dashboard und Nav2 zusammen, wenn die Sicherheitslogik deaktiviert ist.
 
-```
-Nav2 / Dashboard ──→ /cmd_vel ──→ Drive-Node
-```
+Im Einzelversuch sendet genau eine Quelle direkt an `/cmd_vel`. Der Fahrkern empfängt den Befehl ohne den Filter `cliff_safety_node`.
 
 ---
 
 ## 8. Vision-Pipeline
 
-```
-Host (Python 3.13): host_hailo_runner.py (Hailo-8 YOLOv8 @ 5 Hz)
-  → UDP 127.0.0.1:5005 →
-Docker (Python 3.12): hailo_udp_receiver_node → /vision/detections
-                      gemini_semantic_node (Gemini Cloud) → /vision/semantics
-                      tts_speak_node (gTTS) → Audio
-```
+[![Kamerabilder gehen per MJPEG zum Hailo-Runner. Objektdaten kommen über UDP in den Container. Die Sprachausgabe ist optional.](assets/diagramme/vision.svg)](assets/diagramme/vision.svg "SVG in voller Größe öffnen")
+
+In der [Vision-Pipeline](vision_pipeline.md) empfängt `hailo_udp_receiver_node` die erkannten Objekte vom Host über UDP auf `127.0.0.1:5005`. Der Knoten publiziert `/vision/detections`. Aus den Objekten erzeugt `gemini_semantic_node` die Szenenbeschreibung auf `/vision/semantics` für die optionale Sprachausgabe.
 
 UDP-Bruecke noetig weil `hailort` nur mit Host-Python 3.13 kompatibel. Dashboard AI-Schalter steuert Broadcast-Gate in Bridge + `/vision/enable` Topic fuer TTS.
 

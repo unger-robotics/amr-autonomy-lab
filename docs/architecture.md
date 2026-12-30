@@ -20,122 +20,23 @@ Versionen und Testnachweise: [Hardware und Software](reference/hardware-software
 
 ## Vollstaendiges Systemdiagramm
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  Ebene C — Intelligente Interaktion (optional)                                  │
-│                                                                                 │
-│  [Host: Hailo-8L Runner]──UDP:5005──>[Docker: hailo_udp_receiver]               │
-│       YOLOv8 5 Hz                       │                                       │
-│                                         ▼                                       │
-│                                  /vision/detections                             │
-│                                         │                                       │
-│                                         ▼                                       │
-│                              [gemini_semantic_node]──>/vision/semantics          │
-│                               Gemini 2.5 flash              │                   │
-│                                                             ▼                   │
-│                                                      [tts_speak_node]           │
-│                                                       gTTS → mpg123            │
-│  [ReSpeaker DoA]──>/sound_direction                    → MAX98357A I2S          │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│  Ebene B — Bedien- und Leitstandsebene                                          │
-│                                                                                 │
-│  ┌── Docker-Container (ros:jazzy, network_mode:host, privileged) ────────────┐  │
-│  │                                                                           │  │
-│  │  [micro-ROS Agent x2]   [SLAM Toolbox]   [Nav2]   [odom_to_tf]           │  │
-│  │    /dev/amr_drive          /map            /cmd_vel   odom→base_link      │  │
-│  │    /dev/amr_sensor         /scan                                          │  │
-│  │                                                                           │  │
-│  │  [cliff_safety_node]   [audio_feedback_node]   [can_bridge_node]          │  │
-│  │    /nav_cmd_vel →          /audio/play →          SocketCAN →             │  │
-│  │    /cmd_vel                aplay → /dev/snd       Queue 512, 100 Hz       │  │
-│  │                                                                           │  │
-│  │  [dashboard_bridge]                                                       │  │
-│  │    WSS:9090 ◄──► ROS2 Topics                                             │  │
-│  │    MJPEG:8082 ← /camera/image_raw                                        │  │
-│  └───────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│  [Browser: Benutzeroberflaeche React/Vite]  HTTPS:5173                                    │
-│    Zustand Store ◄──► useWebSocket ◄──WSS:9090──► dashboard_bridge              │
-│    Joystick → cmd_vel 10 Hz, Heartbeat 5 Hz                                    │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│  Ebene A — Fahrkern                                                             │
-│                                                                                 │
-│  [Drive-Knoten ESP32-S3]              [Sensor-Knoten ESP32-S3]                      │
-│    Core 0: micro-ROS Executor         Core 0: micro-ROS Executor                │
-│      Sub: /cmd_vel, /hardware_cmd      Sub: /servo_cmd, /hardware_cmd           │
-│      Pub: /odom 20 Hz                 Pub: /range/front, /cliff, /imu, /battery │
-│    Core 1: Takt 100 Hz, PID 50 Hz,    Core 1: Kante und CAN 200 Hz, I2C 100 Hz  │
-│      Encoder, CAN TX/RX                Ausgabe: Cliff 20 Hz, US 10 Hz,           │
-│                                        IMU 50 Hz, Batterie 2 Hz                 │
-│         │          ▲                       │          ▲                          │
-│         │ UART     │ UART                  │ UART     │ UART                    │
-│         │ 921600   │ 921600                │ 921600   │ 921600                  │
-│         ▼          │                       ▼          │                          │
-│      [Pi 5 /dev/amr_drive]          [Pi 5 /dev/amr_sensor]                      │
-│                                                                                 │
-│  ───── CAN-Bus 1 Mbit/s (MCP2515/TWAI) ─────                                   │
-│    Drive ◄──0x120 Cliff──► Sensor                                               │
-│    Drive ◄──0x141 Battery──► Sensor                                             │
-│    + Diagnostik-Frames (bidirektional)                                          │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+[![Fahrkern und Sensorik auf zwei ESP32-S3, Leitstand auf dem Pi 5 und optionale Bild- und Sprachverarbeitung.](assets/diagramme/system.svg)](assets/diagramme/system.svg "SVG in voller Größe öffnen")
+
+Die Grafik ordnet die Komponenten nach ihrer Aufgabe. Die [Knotenübersicht](ros2/nodes.md) und die [Topics und Startparameter](ros2_system.md) nennen die Programme und Schnittstellen. [Kamerabilder und Sprache](vision_pipeline.md) gehören zur optionalen Ebene C.
 
 ## Docker-Container-Grenzen
 
-```
-┌── Docker-Container (ros:jazzy-ros-base, arm64) ──────────────────────┐
-│                                                                       │
-│  ROS2 Nodes: micro-ROS Agents, SLAM, Nav2, cliff_safety,             │
-│              dashboard_bridge, audio_feedback, can_bridge,            │
-│              hailo_udp_receiver, gemini_semantic, tts_speak,          │
-│              odom_to_tf, aruco_docking                                │
-│                                                                       │
-│  Devices:  /dev/amr_drive, /dev/amr_sensor, /dev/ttyUSB0, /dev/snd   │
-│  Volumes:  src (rw), scripts (ro), dashboard (ro, TLS-Certs),         │
-│            hardware (ro), mcu_firmware (ro), amr_bags (rw),           │
-│            amr_maps (rw), asound.conf, X11, build/install/log         │
-│  Network:  host (kein Bridge-Netzwerk)                                │
-│  Privileged: true                                                     │
-│                                                                       │
-└───────────────────────────────────────────────────────────────────────┘
-
-┌── Host (Raspberry Pi 5, Debian Trixie) ────────────────────────────┐
-│  host_hailo_runner.py (Python 3.13, Hailo-8L SDK)                     │
-│  Dashboard Dev-Server (npm run dev, :5173)                            │
-│  mkcert-Zertifikate                                                   │
-└───────────────────────────────────────────────────────────────────────┘
-```
+[![Der Pi stellt ROS 2 im Container Geräte und Daten bereit. Karten liegen in ~/amr_maps auf dem Host.](assets/diagramme/docker.svg)](assets/diagramme/docker.svg "SVG in voller Größe öffnen")
 
 Der Container laeuft mit `network_mode: host` und `privileged: true`, um Zugriff auf serielle Geraete, Audio-Hardware und SocketCAN zu ermoeglichen. Host-only-Prozesse (Hailo-Runner, Dashboard-Dev-Server) kommunizieren ueber localhost-Ports.
 
 ## Datenfluss Ende-zu-Ende
 
-Beispiel: Cliff-Erkennung bis Dashboard-Anzeige und Motorstopp:
+Wie reagieren Fahrkern und Dashboard auf eine Kante?
 
-```
-1. Sensor-Knoten Core 1 (sensorTask, 200 Hz)
-   IR-Sensor → cliff_detected = true
-        │
-        ├──► Kopie im RAM (Spinlock) → Core 0 micro-ROS Pub /cliff
-        │                                      │
-        │                                      ▼
-        │                               micro-ROS Agent (UART 921600)
-        │                                      │
-        │                                      ▼
-        │                               cliff_safety_node
-        │                                 /cmd_vel = Zero-Twist (20 Hz)
-        │                                 /audio/play = "cliff_alarm"
-        │                                      │
-        │                                      ├──► dashboard_bridge → WSS → Browser
-        │                                      │     sensor_status (event)
-        │                                      │
-        │                                      └──► audio_feedback_node
-        │                                            aplay → MAX98357A
-        │
-        └──► CAN 0x120 (1 Byte: 0x01) ──► Drive-Knoten Core 1
-                                            Freigabepruefung sperrt
-                                            tv=0, tw=0
-```
+[![Bei einer Kante sperrt der Fahrkern über CAN. Parallel veranlasst /cliff den Nullbefehl auf dem Pi und informiert das Dashboard.](assets/diagramme/kantenerkennung.svg)](assets/diagramme/kantenerkennung.svg "SVG in voller Größe öffnen")
+
+Der Sensor-Knoten meldet die Kante über CAN direkt an den Fahrkern. Parallel veröffentlicht er `/cliff` über micro-ROS. Auf dem Pi lesen `cliff_safety_node` und `dashboard_bridge` dieses Topic unabhängig voneinander.
 
 Der Pi 5 benötigte vom Empfang von `/cliff` bis zum Nullbefehl auf `/cmd_vel` höchstens 1,9 ms. Den Bremsweg separat erfassen (SIA-01).
 
@@ -147,13 +48,7 @@ Zeitkritische Low-Level-Funktionen bleiben auf den MCU-Knoten. Koordination, Kar
 
 ## TF-Baum
 
-```
-map → odom                    (dynamisch, slam_toolbox, use_slam, 20 Hz)
-odom → base_link              (dynamisch, odom_to_tf, 20 Hz)
-  ├── laser                   (statisch, x=0.10, z=0.235, yaw=pi)
-  ├── camera_link             (statisch, x=0.10, z=0.08, use_camera)
-  └── ultrasonic_link         (statisch, x=0.15, z=0.05, use_sensors)
-```
+[![Von map über odom zu base_link. Laser, Kamera und Ultraschall sind feste Kindrahmen von base_link.](assets/diagramme/tf-baum.svg)](assets/diagramme/tf-baum.svg "SVG in voller Größe öffnen")
 
 Der LiDAR ist 180° gedreht montiert — die TF-Transformation (`yaw=pi`) kompensiert dies.
 

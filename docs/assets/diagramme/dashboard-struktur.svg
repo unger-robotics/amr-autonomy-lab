@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1188" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Welche Datei gehört zu welcher Ansicht?</title>
+  <desc id="beschreibung">Die Anwendung startet über main.tsx und App.tsx. Im Verzeichnis components liegen die fünf Ansichten und ihre Bedienelemente. Hooks, Zustand und Typen liegen daneben.</desc>
+  <rect x="0" y="0" width="1680" height="1188" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1680" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  DASHBOARD · DIN A4 QUER</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Welche Datei gehört zu welcher Ansicht?</text>
+    <text x="1626" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">13</text>
+  </g>
+  <g id="src">
+    <rect x="52" y="186" width="770" height="470" rx="16" fill="white" stroke="#61b5aa" stroke-width="2"/>
+    <rect x="54" y="188" width="766" height="83" rx="14" fill="#e2f6f1" stroke="none" stroke-width="2"/>
+    <path d="M 78 216 h 22 l 8 9 h 24 v 25 h -54 Z" fill="none" stroke="#006961" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="155" y="243" font-size="35" fill="#006961" font-weight="700" text-anchor="start">dashboard/src/</text>
+    <text x="80" y="316" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">main.tsx</text>
+    <text x="417" y="316" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Einstieg in React</text>
+    <text x="80" y="378" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">App.tsx</text>
+    <text x="417" y="378" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Navigation und Ereignisse</text>
+    <path d="M 76 338 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="80" y="440" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">index.css</text>
+    <text x="417" y="440" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Farben und Layout</text>
+    <path d="M 76 400 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="80" y="502" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">hooks/</text>
+    <text x="417" y="502" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Verbindung und Eingabe</text>
+    <path d="M 76 462 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="80" y="564" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">store/</text>
+    <text x="417" y="564" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Gemeinsamer Zustand</text>
+    <path d="M 76 524 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="80" y="626" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">types/</text>
+    <text x="417" y="626" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">WebSocket-Nachrichten</text>
+    <path d="M 76 586 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="komponenten">
+    <rect x="858" y="186" width="770" height="470" rx="16" fill="white" stroke="#7daade" stroke-width="2"/>
+    <rect x="860" y="188" width="766" height="83" rx="14" fill="#e9f3ff" stroke="none" stroke-width="2"/>
+    <path d="M 884 216 h 22 l 8 9 h 24 v 25 h -54 Z" fill="none" stroke="#1659a0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="961" y="243" font-size="35" fill="#1659a0" font-weight="700" text-anchor="start">src/components/</text>
+    <text x="886" y="316" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">Dashboard.tsx</text>
+    <text x="1307" y="316" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Steuerung</text>
+    <text x="886" y="378" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">AufgabenPage.tsx</text>
+    <text x="1307" y="378" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Aufträge</text>
+    <path d="M 882 338 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="886" y="440" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">DetailPage.tsx</text>
+    <text x="1307" y="440" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Geräte und Sensoren</text>
+    <path d="M 882 400 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="886" y="502" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">VoicePage.tsx</text>
+    <text x="1307" y="502" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Sprache und Text</text>
+    <path d="M 882 462 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="886" y="564" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">ControlReferencePage.tsx</text>
+    <text x="1307" y="564" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Bedienung und Schutz</text>
+    <path d="M 882 524 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="886" y="626" font-size="30" fill="#102f46" font-weight="700" text-anchor="start">EmergencyStop.tsx</text>
+    <text x="1307" y="626" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Stopp und Freigabe</text>
+    <path d="M 882 586 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="verhalten">
+    <rect x="52" y="695" width="770" height="368" rx="16" fill="white" stroke="#61b5aa" stroke-width="2"/>
+    <rect x="54" y="697" width="766" height="83" rx="14" fill="#e2f6f1" stroke="none" stroke-width="2"/>
+    <path d="M 78 725 h 22 l 8 9 h 24 v 25 h -54 Z" fill="none" stroke="#006961" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="155" y="752" font-size="35" fill="#006961" font-weight="700" text-anchor="start">src/hooks/</text>
+    <text x="80" y="820" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">useWebSocket.ts</text>
+    <text x="80" y="857" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Verbindung und Heartbeat</text>
+    <text x="80" y="910" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">useJoystick.ts</text>
+    <text x="80" y="947" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Fahrbefehle und Joystick</text>
+    <path d="M 76 875 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="80" y="1000" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">useImageFit.ts</text>
+    <text x="80" y="1037" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Bild in die Ansicht einpassen</text>
+    <path d="M 76 965 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="werkzeuge">
+    <rect x="858" y="695" width="770" height="368" rx="16" fill="white" stroke="#b89bda" stroke-width="2"/>
+    <rect x="860" y="697" width="766" height="83" rx="14" fill="#f3edfe" stroke="none" stroke-width="2"/>
+    <path d="M 884 725 h 22 l 8 9 h 24 v 25 h -54 Z" fill="none" stroke="#633d97" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="961" y="752" font-size="35" fill="#633d97" font-weight="700" text-anchor="start">dashboard/</text>
+    <text x="886" y="820" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">package.json</text>
+    <text x="886" y="857" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Skripte und Abhängigkeiten</text>
+    <text x="886" y="910" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">vite.config.ts</text>
+    <text x="886" y="947" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Lokaler HTTPS-Server</text>
+    <path d="M 882 875 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="886" y="1000" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">tsconfig.json und eslint.config.js</text>
+    <text x="886" y="1037" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">TypeScript und Quellcodeprüfung</text>
+    <path d="M 882 965 h 722" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="legende">
+    <path d="M 54 1090 H 1626" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="1150" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Daten</text>
+    <text x="240" y="1150" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Die Messwerte der Ansichten verwaltet src/store/telemetryStore.ts.</text>
+  </g>
+</svg>

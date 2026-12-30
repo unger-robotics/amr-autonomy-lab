@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Vom Kartenrahmen zu den Sensoren</title>
+  <desc id="beschreibung">map ist der Elternrahmen von odom. Von odom geht es zu base_link. Laser, Kamera und Ultraschall sind direkt an base_link gebunden.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  ROS 2</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Vom Kartenrahmen zu den Sensoren</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">03</text>
+  </g>
+  <g id="richtung">
+    <text x="54" y="211" font-size="34" fill="#1659a0" font-weight="700" text-anchor="start">Dynamische Transformationen</text>
+    <text x="1546" y="210" font-size="30" fill="#34556a" font-weight="400" text-anchor="end">Elternrahmen zum Kindrahmen</text>
+  </g>
+  <g id="map">
+    <rect x="50" y="246" width="348" height="154" rx="16" fill="#e9f3ff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="224" y="315" font-size="38" fill="#1659a0" font-weight="700" text-anchor="middle">map</text>
+    <text x="224" y="357" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Kartenrahmen</text>
+  </g>
+  <g id="odom">
+    <rect x="623" y="246" width="350" height="154" rx="16" fill="#e9f3ff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="798" y="315" font-size="38" fill="#1659a0" font-weight="700" text-anchor="middle">odom</text>
+    <text x="798" y="357" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Odometrie</text>
+  </g>
+  <g id="base_link">
+    <rect x="1198" y="246" width="352" height="154" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="1374" y="315" font-size="38" fill="#006961" font-weight="700" text-anchor="middle">base_link</text>
+    <text x="1374" y="357" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Fahrzeug</text>
+  </g>
+  <g id="dynamisch">
+    <path transform="translate(621 323) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path d="M 400 323 L 603 323" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="510" y="294" font-size="28" fill="#1659a0" font-weight="700" text-anchor="middle">slam_toolbox</text>
+    <text x="510" y="372" font-size="28" fill="#102f46" font-weight="400" text-anchor="middle">use_slam</text>
+    <path transform="translate(1196 323) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path d="M 975 323 L 1178 323" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1085" y="294" font-size="28" fill="#1659a0" font-weight="700" text-anchor="middle">odom_to_tf</text>
+    <text x="1085" y="372" font-size="28" fill="#102f46" font-weight="400" text-anchor="middle">/odom · 20 Hz</text>
+  </g>
+  <g id="statisch">
+    <text x="54" y="466" font-size="34" fill="#006961" font-weight="700" text-anchor="start">Feste Lage relativ zu base_link</text>
+    <path d="M 1374 402 V 506 H 284" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="284" cy="506" r="7" fill="#006961" stroke="none" stroke-width="0"/>
+    <path transform="translate(284 565) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+    <path d="M 284 506 L 284 547" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="800" cy="506" r="7" fill="#006961" stroke="none" stroke-width="0"/>
+    <path transform="translate(800 565) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+    <path d="M 800 506 L 800 547" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1316" cy="506" r="7" fill="#006961" stroke="none" stroke-width="0"/>
+    <path transform="translate(1316 565) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+    <path d="M 1316 506 L 1316 547" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="laser">
+    <rect x="50" y="568" width="468" height="204" rx="16" fill="#ffffff" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="284" y="633" font-size="35" fill="#006961" font-weight="700" text-anchor="middle">laser</text>
+    <text x="284" y="682" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">x = 0,10 m · z = 0,235 m</text>
+    <text x="284" y="731" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Gierwinkel 180°</text>
+  </g>
+  <g id="camera_link">
+    <rect x="566" y="568" width="468" height="204" rx="16" fill="#ffffff" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="800" y="633" font-size="35" fill="#006961" font-weight="700" text-anchor="middle">camera_link</text>
+    <text x="800" y="682" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">x = 0,10 m · z = 0,08 m</text>
+    <text x="800" y="731" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Option use_camera</text>
+  </g>
+  <g id="ultrasonic_link">
+    <rect x="1082" y="568" width="468" height="204" rx="16" fill="#ffffff" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="1316" y="633" font-size="35" fill="#006961" font-weight="700" text-anchor="middle">ultrasonic_link</text>
+    <text x="1316" y="682" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">x = 0,15 m · z = 0,05 m</text>
+    <text x="1316" y="731" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Option use_sensors</text>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Montage</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Die Positionen sind im Startskript festgelegt. Für alle drei Sensoren gilt y = 0 m.</text>
+  </g>
+</svg>

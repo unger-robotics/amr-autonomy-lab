@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Wer übernimmt welche Aufgabe?</title>
+  <desc id="beschreibung">Zwei ESP32-S3 regeln Antrieb und Sensorik. Auf dem Raspberry Pi 5 laufen Navigation und Bedienung. Bildanalyse und Sprache sind optional.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  ARCHITEKTUR</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Wer übernimmt welche Aufgabe?</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">01</text>
+  </g>
+  <g id="ebene-A">
+    <rect x="48" y="178" width="1504" height="164" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2"/>
+    <circle cx="100" cy="228" r="30" fill="#006961" stroke="none" stroke-width="0"/>
+    <text x="100" y="240" font-size="34" fill="white" font-weight="700" text-anchor="middle">A</text>
+    <text x="148" y="240" font-size="36" fill="#006961" font-weight="700" text-anchor="start">Fahrzeug</text>
+    <text x="76" y="299" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Zwei ESP32-S3</text>
+    <path d="M 383 199 v 122" fill="none" stroke="#61b5aa" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="ebene-B">
+    <rect x="48" y="392" width="1504" height="164" rx="16" fill="#e9f3ff" stroke="#7daade" stroke-width="2"/>
+    <circle cx="100" cy="442" r="30" fill="#1659a0" stroke="none" stroke-width="0"/>
+    <text x="100" y="454" font-size="34" fill="white" font-weight="700" text-anchor="middle">B</text>
+    <text x="148" y="454" font-size="36" fill="#1659a0" font-weight="700" text-anchor="start">Leitstand</text>
+    <text x="76" y="513" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Pi 5 und Browser</text>
+    <path d="M 383 413 v 122" fill="none" stroke="#7daade" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="ebene-C">
+    <rect x="48" y="606" width="1504" height="164" rx="16" fill="#f3edfe" stroke="#b89bda" stroke-width="2"/>
+    <circle cx="100" cy="656" r="30" fill="#633d97" stroke="none" stroke-width="0"/>
+    <text x="100" y="668" font-size="34" fill="white" font-weight="700" text-anchor="middle">C</text>
+    <text x="148" y="668" font-size="36" fill="#633d97" font-weight="700" text-anchor="start">Interaktion</text>
+    <text x="76" y="727" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Optional</text>
+    <path d="M 383 627 v 122" fill="none" stroke="#b89bda" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="fahrzeug">
+    <text x="417" y="225" font-size="34" fill="#006961" font-weight="700" text-anchor="start">Fahrkern</text>
+    <text x="417" y="270" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Motoren und Encoder</text>
+    <text x="417" y="309" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">PID-Regler mit 50 Hz</text>
+    <text x="814" y="225" font-size="34" fill="#006961" font-weight="700" text-anchor="start">Sensorik</text>
+    <text x="814" y="270" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Kante und Abstand</text>
+    <text x="814" y="309" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">IMU, Akku und Servos</text>
+    <text x="1206" y="225" font-size="34" fill="#006961" font-weight="700" text-anchor="start">CAN-Bus</text>
+    <text x="1206" y="270" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">1 Mbit/s</text>
+    <text x="1206" y="309" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Direkte Sperre</text>
+  </g>
+  <g id="leitstand">
+    <text x="417" y="439" font-size="34" fill="#1659a0" font-weight="700" text-anchor="start">ROS 2 Jazzy</text>
+    <text x="417" y="484" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">SLAM und Nav2</text>
+    <text x="417" y="523" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Sicherheitslogik</text>
+    <text x="814" y="439" font-size="34" fill="#1659a0" font-weight="700" text-anchor="start">Verbindungen</text>
+    <text x="814" y="484" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Zwei micro-ROS-Agenten</text>
+    <text x="814" y="523" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">SocketCAN am Pi</text>
+    <text x="1206" y="439" font-size="34" fill="#1659a0" font-weight="700" text-anchor="start">Dashboard</text>
+    <text x="1206" y="484" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">WSS 9090</text>
+    <text x="1206" y="523" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">MJPEG 8082</text>
+  </g>
+  <g id="interaktion">
+    <text x="417" y="653" font-size="34" fill="#633d97" font-weight="700" text-anchor="start">Bilderkennung</text>
+    <text x="417" y="698" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Hailo-8L auf dem Pi</text>
+    <text x="417" y="737" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">YOLOv8 mit 5 Hz</text>
+    <text x="814" y="653" font-size="34" fill="#633d97" font-weight="700" text-anchor="start">Szenenanalyse</text>
+    <text x="814" y="698" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Gemini verarbeitet</text>
+    <text x="814" y="737" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Objekte und Messwerte</text>
+    <text x="1206" y="653" font-size="34" fill="#633d97" font-weight="700" text-anchor="start">Sprache</text>
+    <text x="1206" y="698" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">ReSpeaker</text>
+    <text x="1206" y="737" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">gTTS und I²S</text>
+  </g>
+  <g id="schnittstellen">
+    <path transform="translate(338 390) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+    <path transform="translate(338 344) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+    <path d="M 338 362 L 338 372" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="406" y="377" font-size="28" fill="#006961" font-weight="700" text-anchor="start">micro-ROS über zwei serielle Verbindungen mit je 921600 Baud</text>
+    <path transform="translate(338 604) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path transform="translate(338 558) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+    <path d="M 338 576 L 338 586" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="406" y="591" font-size="28" fill="#1659a0" font-weight="700" text-anchor="start">ROS-Topics für Kamera, Objekte, Ton und Sprache</text>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">CAN-Bus</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Der Sensor-Knoten meldet Kante und Batteriesperre direkt an den Fahrkern.</text>
+  </g>
+</svg>

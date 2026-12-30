@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Direkte Sperren über den CAN-Bus</title>
+  <desc id="beschreibung">Der Sensor-Knoten sendet den Kantenzustand und die Batteriesperre auf getrennten CAN-IDs an den Fahrkern. DriveSafety prüft beide Signale vor der Freigabe.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  SICHERHEIT</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Direkte Sperren über den CAN-Bus</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">07</text>
+  </g>
+  <text x="48" y="221" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">1   Sensor-Knoten</text>
+  <text x="581" y="221" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">2   CAN mit 1 Mbit/s</text>
+  <text x="1126" y="221" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">3   Fahrkern</text>
+  <g id="quelle-0">
+    <rect x="48" y="266" width="421" height="210" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="258" y="335" font-size="34" fill="#006961" font-weight="700" text-anchor="middle">Kantenstatus</text>
+    <text x="258" y="383" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">IR-Sensor</text>
+    <text x="258" y="431" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">ESP32-S3</text>
+  </g>
+  <path transform="translate(574 371) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 472 371 L 556 371" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="can-0x120">
+    <rect x="577" y="266" width="442" height="210" rx="16" fill="#ffffff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="798" y="336" font-size="37" fill="#1659a0" font-weight="700" text-anchor="middle">0x120</text>
+    <text x="798" y="384" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">20 Hz und bei Änderung</text>
+    <text x="798" y="432" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">0x01 bei Kante</text>
+  </g>
+  <path transform="translate(1124 371) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 1022 371 L 1106 371" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="quelle-1">
+    <rect x="48" y="519" width="421" height="210" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="258" y="588" font-size="34" fill="#006961" font-weight="700" text-anchor="middle">Batteriesperre</text>
+    <text x="258" y="636" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Batterieüberwachung</text>
+    <text x="258" y="684" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">ESP32-S3</text>
+  </g>
+  <path transform="translate(574 624) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 472 624 L 556 624" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="can-0x141">
+    <rect x="577" y="519" width="442" height="210" rx="16" fill="#ffffff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="798" y="589" font-size="37" fill="#1659a0" font-weight="700" text-anchor="middle">0x141</text>
+    <text x="798" y="637" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">1 Hz und bei Änderung</text>
+    <text x="798" y="685" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">0x01 bei Sperre</text>
+  </g>
+  <path transform="translate(1124 624) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 1022 624 L 1106 624" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="drive-safety">
+    <rect x="1127" y="266" width="425" height="463" rx="14" fill="#fff0ea" stroke="#e69488" stroke-width="2"/>
+    <text x="1339" y="341" font-size="37" fill="#aa3327" font-weight="700" text-anchor="middle">DriveSafety</text>
+    <text x="1339" y="397" font-size="31" fill="#102f46" font-weight="400" text-anchor="middle">Core 1 prüft die</text>
+    <text x="1339" y="440" font-size="31" fill="#102f46" font-weight="400" text-anchor="middle">Freigabe mit 100 Hz.</text>
+    <path d="M 1170 490 H 1509" fill="none" stroke="#e69488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1339" y="551" font-size="34" fill="#aa3327" font-weight="700" text-anchor="middle">Bei Sperre</text>
+    <text x="1339" y="610" font-size="33" fill="#102f46" font-weight="700" text-anchor="middle">tv = 0 und tw = 0</text>
+    <text x="1339" y="668" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Neuer Befehl nötig</text>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Direktweg</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Der Fahrkern wertet beide CAN-Nachrichten unabhängig vom Pi 5 aus.</text>
+  </g>
+</svg>

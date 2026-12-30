@@ -35,45 +35,43 @@ Die aufgelösten Versionen stehen in der [Softwarereferenz](reference/hardware-s
 
 ## 2. Verzeichnisstruktur
 
-```
-dashboard/
-├── src/
-│   ├── components/              # 19 TSX-Dateien
-│   │   ├── Dashboard.tsx        # Hauptseite Steuerung (4-Spalten-Grid)
-│   │   ├── DetailPage.tsx       # Detailseite (4er-Grid)
-│   │   ├── AufgabenPage.tsx     # Einzelaufträge und Missionen
-│   │   ├── VoicePage.tsx        # Sprache (ReSpeaker, Transkription, Mute)
-│   │   ├── ControlReferencePage.tsx  # Bedienung und Sicherheit
-│   │   ├── StatusPanel.tsx      # Verbindung, Odometrie, IMU, Latenz
-│   │   ├── SystemMetrics.tsx    # CPU, RAM, Disk, Batterie, Netzwerk
-│   │   ├── CameraView.tsx       # MJPEG-Stream + Vision-BBox-Overlay
-│   │   ├── MapView.tsx          # SLAM-Karte (Canvas, Pfad-Trail, Ziel-Marker)
-│   │   ├── LidarView.tsx        # Polar-LiDAR-Visualisierung (360 Grad)
-│   │   ├── Joystick.tsx         # nipplejs-basiert (2D-Steuerung)
-│   │   ├── ServoControl.tsx     # Pan/Tilt-Regler (PCA9685)
-│   │   ├── HardwareControl.tsx  # Motor-Limit, Servo-Speed, LED-PWM
-│   │   ├── CommandInput.tsx     # Freitext-Kommando + Verlauf (15 Eintraege)
-│   │   ├── ActiveDevicesPanel.tsx  # 6 Geraete-Status mit Hz-Raten
-│   │   ├── SensorDetailPanel.tsx   # IMU, Ultraschall, Cliff
-│   │   ├── AudioPanel.tsx       # ReSpeaker DoA, Voice Activity, Sounds
-│   │   ├── RobotInfoPanel.tsx   # Roboter-Metadaten
-│   │   └── EmergencyStop.tsx    # STOP und Freigabe
-│   ├── hooks/
-│   │   ├── useWebSocket.ts      # WebSocket-Verbindung (auto-reconnect)
-│   │   ├── useJoystick.ts       # Joystick-Logik (rate-limited, Heartbeat)
-│   │   └── useImageFit.ts       # Bildausstattungs-Berechnung
-│   ├── store/
-│   │   └── telemetryStore.ts    # Zustand Store (60+ Properties)
-│   ├── types/
-│   │   └── ros.ts               # Type-Definitionen fuer WebSocket-Messages
-│   ├── App.tsx                  # Root (Tab-Navigation: Steuerung/Aufgaben/Details/Sprache/Referenz)
-│   ├── main.tsx                 # React-Einstiegspunkt
-│   └── index.css                # Tailwind + HUD-Theme
-├── vite.config.ts               # HTTPS via mkcert
-├── eslint.config.js             # ESLint Flat Config
-├── tsconfig.json                # TypeScript-Konfiguration
-└── package.json                 # Abhaengigkeiten und Scripts
-```
+[![Das Dashboard startet über main.tsx und App.tsx. Unter src liegen Komponenten, Hooks, Store und Typen.](assets/diagramme/dashboard-struktur.svg)](assets/diagramme/dashboard-struktur.svg "SVG in voller Größe öffnen")
+
+??? info "Alle Dateien der Übersicht mit Pfad und Aufgabe"
+
+    | Datei im Ordner `dashboard/` | Aufgabe |
+    |---|---|
+    | `src/components/Dashboard.tsx` | Hauptseite Steuerung (4-Spalten-Grid) |
+    | `src/components/DetailPage.tsx` | Detailseite (4er-Grid) |
+    | `src/components/AufgabenPage.tsx` | Einzelaufträge und Missionen |
+    | `src/components/VoicePage.tsx` | Sprache (ReSpeaker, Transkription, Mute) |
+    | `src/components/ControlReferencePage.tsx` | Bedienung und Sicherheit |
+    | `src/components/StatusPanel.tsx` | Verbindung, Odometrie, IMU, Latenz |
+    | `src/components/SystemMetrics.tsx` | CPU, RAM, Disk, Batterie, Netzwerk |
+    | `src/components/CameraView.tsx` | MJPEG-Stream + Vision-BBox-Overlay |
+    | `src/components/MapView.tsx` | SLAM-Karte (Canvas, Pfad-Trail, Ziel-Marker) |
+    | `src/components/LidarView.tsx` | Polar-LiDAR-Visualisierung (360 Grad) |
+    | `src/components/Joystick.tsx` | nipplejs-basiert (2D-Steuerung) |
+    | `src/components/ServoControl.tsx` | Pan/Tilt-Regler (PCA9685) |
+    | `src/components/HardwareControl.tsx` | Motor-Limit, Servo-Speed, LED-PWM |
+    | `src/components/CommandInput.tsx` | Texteingabe und Verlauf auf der Sprachseite |
+    | `src/components/ActiveDevicesPanel.tsx` | 6 Geraete-Status mit Hz-Raten |
+    | `src/components/SensorDetailPanel.tsx` | IMU, Ultraschall, Cliff |
+    | `src/components/AudioPanel.tsx` | ReSpeaker DoA, Voice Activity, Sounds |
+    | `src/components/RobotInfoPanel.tsx` | Roboter-Metadaten |
+    | `src/components/EmergencyStop.tsx` | STOP und Freigabe |
+    | `src/hooks/useWebSocket.ts` | WebSocket-Verbindung, Wiederverbindung und Heartbeat |
+    | `src/hooks/useJoystick.ts` | Joystick, Begrenzung auf 10 Hz und sofortiger Nullbefehl |
+    | `src/hooks/useImageFit.ts` | Bild in die Ansicht einpassen |
+    | `src/store/telemetryStore.ts` | Gemeinsamer Zustand der Anzeigen |
+    | `src/types/ros.ts` | Type-Definitionen fuer WebSocket-Messages |
+    | `src/App.tsx` | Navigation zwischen Steuerung, Aufgaben, Details, Sprache und Referenz |
+    | `src/main.tsx` | React-Einstiegspunkt |
+    | `src/index.css` | Tailwind + HUD-Theme |
+    | `vite.config.ts` | HTTPS via mkcert |
+    | `eslint.config.js` | ESLint Flat Config |
+    | `tsconfig.json` | TypeScript-Konfiguration |
+    | `package.json` | Abhaengigkeiten und Scripts |
 
 ---
 
@@ -81,14 +79,11 @@ dashboard/
 
 ### Steuerung (Standardansicht, `Dashboard.tsx`)
 
-4er-Grid-Layout (Desktop, responsive auf Mobile):
+Auf dem Desktop hat die Steuerungsseite vier Spalten. Auf schmalen Bildschirmen stehen die Ansichten untereinander.
 
-```
-[Sidebar 320px]  [Kamera]      [SLAM-Karte]  [LiDAR]
-[alle 6 Zeilen]  [Joystick]    [Servo + Hardware-Steuerung]
-```
+[![Links stehen die Statuswerte, rechts Kamera, Karte und LiDAR. Darunter liegen Joystick sowie Servo- und Hardwarebedienung.](assets/diagramme/dashboard-ansicht.svg)](assets/diagramme/dashboard-ansicht.svg "SVG in voller Größe öffnen")
 
-- **Sidebar:** StatusPanel + SystemMetrics + CommandInput
+- **Seitenleiste** mit `StatusPanel` und `SystemMetrics`. Das Eingabefeld `CommandInput` steht auf der Seite Sprache.
 - **Kamera:** MJPEG-Stream (`https://amr.local:8082/stream`) + Detection-BBox-Overlay (farbig nach Confidence)
 - **SLAM-Karte:** Canvas-basiert, Roboter-Position (Dreieck + Glow), Pfad-Trail (max 500 Punkte, dedupliziert < 2 cm), Klick-Navigation (sendet `nav_goal`)
 - **LiDAR:** Polar-Scan-Visualisierung (360 Grad)
@@ -221,13 +216,9 @@ Bei offener WebSocket-Verbindung sendet **STOP** einmal `estop`. Die Bridge send
 
 ## 6. Datenfluss
 
-```
-Server → Client:
-  WebSocket.onmessage → JSON.parse → App.tsx onMessage → Zustand Store → React Re-render
+[![Die Bridge sendet Messwerte und empfängt Befehle über WebSocket. Das Kamerabild kommt separat über MJPEG.](assets/diagramme/dashboard-daten.svg)](assets/diagramme/dashboard-daten.svg "SVG in voller Größe öffnen")
 
-Client → Server:
-  UI Event → Hook (useJoystick/useWebSocket) → Rate-Limiting/Throttling → WebSocket.send
-```
+`useWebSocket` liest die Nachrichten mit `JSON.parse`. `onMessage` in `App.tsx` verteilt die Daten an den Store. Bei einer Joystickbewegung sendet `useJoystick` die Sollwerte mit 10 Hz. Beim Loslassen sendet der Hook sofort null.
 
 ### Rate-Limiting
 
@@ -272,14 +263,7 @@ Custom Utilities: `.hud-glow` (Box-Shadow Glow), `.hud-scanline` (CRT-Effekt).
 
 ## 8. cmd_vel-Routing und Cliff-Safety
 
-```
-Nav2 ──► /nav_cmd_vel ──┐
-                        ├──► cliff_safety_node ──► /cmd_vel ──► Drive-Knoten
-Dashboard ──► /dashboard_cmd_vel ──┘       │
-                                           │
-Sensor-Knoten ──► /cliff (Bool, 20 Hz) ───────────────┘
-              ──► /range/front (Range, 10 Hz) ──┘
-```
+[![Die Sicherheitslogik prüft Nav2, Joystick und Sensordaten. Nur der ausgewählte und geprüfte Befehl gelangt auf /cmd_vel.](assets/diagramme/fahrbefehle.svg)](assets/diagramme/fahrbefehle.svg "SVG in voller Größe öffnen")
 
 - Bei `use_cliff_safety:=True` (Standard): `dashboard_bridge` wird per Launch-Remapping von `/cmd_vel` auf `/dashboard_cmd_vel` umgeleitet
 - Bei `use_cliff_safety:=False` ist das Dashboard nur als getrennter Einzelversuch ohne Nav2 moeglich. Der gemeinsame Start wird abgewiesen.

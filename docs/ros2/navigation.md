@@ -20,14 +20,9 @@ Zielpunkte koennen ueber RViz2 (`2D Nav Goal`), per Kartenklick in der Benutzero
 
 ## Cliff-Safety-Multiplexer
 
-Der `cliff_safety_node` (`use_cliff_safety:=True`) multiplext alle Fahrbefehle:
+Im Standardbetrieb (`use_cliff_safety:=True`) wählt `cliff_safety_node` zwischen Joystick und Nav2 und prüft die Freigabe.
 
-```
-Nav2 velocity_smoother ──→ /nav_cmd_vel ──→ cliff_safety_node ──→ /cmd_vel
-Dashboard Joystick ──→ /dashboard_cmd_vel ──→ cliff_safety_node ──→ /cmd_vel
-Sensor-Knoten ──→ /cliff ──→ cliff_safety_node (blockiert bei true)
-Sensor-Knoten ──→ /range/front ──→ cliff_safety_node (Stopp < 100 mm)
-```
+[![Die Sicherheitslogik prüft Nav2, Joystick und Sensordaten. Nur der ausgewählte und geprüfte Befehl gelangt auf /cmd_vel.](../assets/diagramme/fahrbefehle.svg)](../assets/diagramme/fahrbefehle.svg "SVG in voller Größe öffnen")
 
 ### Blockierungslogik
 

@@ -62,7 +62,11 @@ theme:
 # =============================================================================
 # Planung bleibt im Repository, erscheint aber nicht auf der Website:
 # Dort steht nur, was verbaut, umgesetzt und geprueft ist.
+# Theme-Vorlagen und lokale Kameraoriginale bleiben außerhalb der Website.
 exclude_docs: |
+  /overrides/
+  /images/*.HEIC
+  /images/*.heic
   /plan/
   /architecture/zielarchitektur.md
   /architecture/signalbedarf.md

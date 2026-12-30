@@ -26,92 +26,16 @@ Ebene A arbeitet autonom — der CAN-Notstopp funktioniert ohne Pi 5. Ebene B se
 
 ## Systemdiagramm
 
-``` mermaid
-graph TB
-  subgraph C["Ebene C — Intelligente Interaktion (optional)"]
-    HAILO["Host: Hailo-8L Runner<br>YOLOv8 @ 5 Hz"]
-    UDP["hailo_udp_receiver"]
-    GEMINI["gemini_semantic_node<br>Gemini 2.5 flash"]
-    TTS["tts_speak_node<br>gTTS → MAX98357A"]
-    RESPEAKER["ReSpeaker DoA"]
-    HAILO -->|UDP:5005| UDP
-    UDP -->|"/vision/detections"| GEMINI
-    GEMINI -->|"/vision/semantics"| TTS
-  end
-
-  subgraph B["Ebene B — Bedien- und Leitstandsebene"]
-    subgraph DOCKER["Docker-Container (ros:jazzy)"]
-      AGENT_D["micro-ROS Agent<br>/dev/amr_drive"]
-      AGENT_S["micro-ROS Agent<br>/dev/amr_sensor"]
-      SLAM["SLAM Toolbox"]
-      NAV["Nav2"]
-      ODOM_TF["odom_to_tf"]
-      CLIFF["cliff_safety_node"]
-      AUDIO["audio_feedback_node"]
-      CAN_BR["can_bridge_node"]
-      DASH_BR["dashboard_bridge<br>WSS:9090 / MJPEG:8082"]
-    end
-    BROWSER["Benutzeroberflaeche<br>React/Vite HTTPS:5173"]
-    BROWSER <-->|WSS:9090| DASH_BR
-  end
-
-  subgraph A["Ebene A — Fahrkern"]
-    DRIVE["Drive-Knoten ESP32-S3<br>Core 0: micro-ROS<br>Core 1: PID 50 Hz"]
-    SENSOR["Sensor-Knoten ESP32-S3<br>Core 0: micro-ROS<br>Core 1: Sensorerfassung"]
-    CAN_BUS["CAN-Bus 1 Mbit/s<br>Cliff 0x120 / Battery 0x141"]
-    DRIVE <--> CAN_BUS
-    SENSOR <--> CAN_BUS
-  end
-
-  RESPEAKER -->|"/sound_direction"| AUDIO
-  DRIVE <-->|"UART 921600"| AGENT_D
-  SENSOR <-->|"UART 921600"| AGENT_S
-
-  style C fill:#1a0a2e,stroke:#00E5FF,color:#cdd9e5
-  style B fill:#111D2B,stroke:#00E5FF,color:#cdd9e5
-  style A fill:#0B131E,stroke:#00E5FF,color:#cdd9e5
-  style DOCKER fill:#162435,stroke:#517C96,color:#cdd9e5
-```
+[![Fahrkern und Sensorik auf zwei ESP32-S3, Leitstand auf dem Pi 5 und optionale Bild- und Sprachverarbeitung.](../assets/diagramme/system.svg)](../assets/diagramme/system.svg "SVG in voller Größe öffnen")
 
 ## Docker-Container-Grenzen
 
-``` mermaid
-graph LR
-  subgraph CONTAINER["Docker-Container (arm64)"]
-    direction TB
-    NODES["ROS2 Nodes:<br>micro-ROS Agents, SLAM, Nav2,<br>cliff_safety, dashboard_bridge,<br>audio, can_bridge, vision, TTS"]
-    DEV["Devices:<br>/dev/amr_drive, /dev/amr_sensor,<br>/dev/ttyUSB0, /dev/snd"]
-    VOL["Volumes:<br>src (rw), scripts (ro), amr_bags (rw),<br>dashboard (ro), Named Volumes"]
-    NET["Network: host, Privileged: true"]
-  end
+[![Der Pi stellt ROS 2 im Container Geräte und Daten bereit. Karten liegen in ~/amr_maps auf dem Host.](../assets/diagramme/docker.svg)](../assets/diagramme/docker.svg "SVG in voller Größe öffnen")
 
-  subgraph HOST["Host (Pi 5, Debian Trixie)"]
-    HAILO_H["host_hailo_runner.py<br>Python 3.13, Hailo-8L"]
-    VITE["Dashboard Dev-Server<br>npm run dev :5173"]
-    CERT["mkcert-Zertifikate"]
-  end
-
-  HOST -->|localhost| CONTAINER
-  CONTAINER -->|localhost| HOST
-
-  style CONTAINER fill:#111D2B,stroke:#00E5FF,color:#cdd9e5
-  style HOST fill:#0B131E,stroke:#517C96,color:#cdd9e5
-```
+Der Pi behält [Karten](../ros2/slam.md#karte-speichern) in `~/amr_maps` und [Referenzaufnahmen](../ros2/referenz-bags.md) in `~/amr_bags`, wenn der Container neu angelegt wird. Vorher alle Karten sichern, die nur im Container liegen.
 
 ## TF-Baum
 
-``` mermaid
-graph LR
-  ODOM["odom"] -->|"dynamisch, 20 Hz<br>odom_to_tf"| BASE["base_link"]
-  BASE -->|"statisch<br>x=0.10, z=0.235, yaw=pi"| LASER["laser"]
-  BASE -->|"statisch<br>x=0.10, z=0.08"| CAM["camera_link"]
-  BASE -->|"statisch<br>x=0.15, z=0.05"| US["ultrasonic_link"]
-
-  style ODOM fill:#111D2B,stroke:#00E5FF,color:#00E5FF
-  style BASE fill:#111D2B,stroke:#00E5FF,color:#00E5FF
-  style LASER fill:#111D2B,stroke:#00FF66,color:#00FF66
-  style CAM fill:#111D2B,stroke:#517C96,color:#517C96
-  style US fill:#111D2B,stroke:#517C96,color:#517C96
-```
+[![Von map über odom zu base_link. Laser, Kamera und Ultraschall sind feste Kindrahmen von base_link.](../assets/diagramme/tf-baum.svg)](../assets/diagramme/tf-baum.svg "SVG in voller Größe öffnen")
 
 Der LiDAR ist 180 Grad gedreht montiert — die TF-Transformation (`yaw=pi`) kompensiert dies.

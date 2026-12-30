@@ -187,10 +187,17 @@
   }
 }
 
-/* ---------- Mermaid-Diagramme: responsive SVG ---------- */
-.md-typeset .mermaid svg {
-  max-width: 100%;
+/* Die SVG-Dateien haben nur eine viewBox. Den Platz bestimmt die Textspalte. */
+.md-typeset a[href*="assets/diagramme/"] > img {
+  display: block;
+  width: 100%;
   height: auto;
+  border-radius: .35rem;
+  cursor: zoom-in;
+}
+.md-typeset a:is(:hover, :focus-visible)[href*="assets/diagramme/"] > img {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 /* Drehansicht auf der Startseite, dieselbe Projektion wie im Messlabor. */
@@ -230,3 +237,9 @@
 .amr-werkstatt a:nth-child(-n+2) {grid-column:span 3}
 .amr-werkstatt img {display:block;width:100%;height:auto;margin:0 0 4px;border-radius:6px}
 .amr-werkstatt a:is(:hover,:focus-visible) img {outline:2px solid currentColor}
+
+@media screen and (max-width: 36em) {
+  .md-typeset .amr-werkstatt {grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .md-typeset .amr-werkstatt a {grid-column: span 1}
+  .md-typeset .amr-werkstatt a:last-child {grid-column: 1 / -1}
+}

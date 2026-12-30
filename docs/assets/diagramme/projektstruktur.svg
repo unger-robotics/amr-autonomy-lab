@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Wegweiser durch amr-autonomy-lab</title>
+  <desc id="beschreibung">Im Verzeichnis amr liegen Programme für die Controller und den Raspberry Pi. Die Benutzeroberfläche, die Dokumentation und die Versuchsprotokolle haben eigene Ordner.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  REPOSITORY</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Wegweiser durch amr-autonomy-lab</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">12</text>
+  </g>
+  <g id="roboter">
+    <rect x="48" y="188" width="482" height="574" rx="16" fill="white" stroke="#61b5aa" stroke-width="2"/>
+    <rect x="50" y="190" width="478" height="83" rx="14" fill="#e2f6f1" stroke="none" stroke-width="2"/>
+    <path d="M 74 218 h 22 l 8 9 h 24 v 25 h -54 Z" fill="none" stroke="#006961" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="151" y="245" font-size="35" fill="#006961" font-weight="700" text-anchor="start">amr/</text>
+    <text x="76" y="313" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">mcu_firmware/</text>
+    <text x="76" y="350" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Beide ESP32-S3-Knoten</text>
+    <text x="76" y="432" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">pi5/ros2_ws/</text>
+    <text x="76" y="469" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">ROS-2-Paket my_bot</text>
+    <path d="M 72 397 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="76" y="551" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">docker/</text>
+    <text x="76" y="588" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Image, Compose und run.sh</text>
+    <path d="M 72 516 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="76" y="670" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">scripts/</text>
+    <text x="76" y="707" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Knoten und Prüfprogramme</text>
+    <path d="M 72 635 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="entwicklung">
+    <rect x="559" y="188" width="482" height="574" rx="16" fill="white" stroke="#7daade" stroke-width="2"/>
+    <rect x="561" y="190" width="478" height="83" rx="14" fill="#e9f3ff" stroke="none" stroke-width="2"/>
+    <path d="M 585 218 h 22 l 8 9 h 24 v 25 h -54 Z" fill="none" stroke="#1659a0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="662" y="245" font-size="35" fill="#1659a0" font-weight="700" text-anchor="start">Entwicklung</text>
+    <text x="587" y="313" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">dashboard/</text>
+    <text x="587" y="350" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">React und TypeScript</text>
+    <text x="587" y="432" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">hardware/</text>
+    <text x="587" y="469" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Aufbau, CAN-Bus und Fotos</text>
+    <path d="M 583 397 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="587" y="551" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">validation/</text>
+    <text x="587" y="588" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Messwerte und Nachweise</text>
+    <path d="M 583 516 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="587" y="670" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">tests/</text>
+    <text x="587" y="707" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Automatische Prüfungen</text>
+    <path d="M 583 635 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="doku">
+    <rect x="1070" y="188" width="482" height="574" rx="16" fill="white" stroke="#b89bda" stroke-width="2"/>
+    <rect x="1072" y="190" width="478" height="83" rx="14" fill="#f3edfe" stroke="none" stroke-width="2"/>
+    <path d="M 1096 218 h 22 l 8 9 h 24 v 25 h -54 Z" fill="none" stroke="#633d97" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1173" y="245" font-size="35" fill="#633d97" font-weight="700" text-anchor="start">Dokumentation</text>
+    <text x="1098" y="313" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">docs/</text>
+    <text x="1098" y="350" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Seiten für MkDocs</text>
+    <text x="1098" y="432" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">mkdocs.yml</text>
+    <text x="1098" y="469" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Navigation und Design</text>
+    <path d="M 1094 397 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1098" y="551" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">projektarbeit/</text>
+    <text x="1098" y="588" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Markdown und LaTeX</text>
+    <path d="M 1094 516 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1098" y="670" font-size="31" fill="#102f46" font-weight="700" text-anchor="start">planung/</text>
+    <text x="1098" y="707" font-size="29" fill="#34556a" font-weight="400" text-anchor="start">Versuche und Protokolle</text>
+    <path d="M 1094 635 h 434" fill="none" stroke="#97b5c7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Einstieg</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Die README.md im Hauptverzeichnis führt zu Aufbau, Bedienung und Tests.</text>
+  </g>
+</svg>

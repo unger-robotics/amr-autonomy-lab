@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Was läuft im Container?</title>
+  <desc id="beschreibung">Der Pi stellt Geräte und Dateien bereit. Der Container betreibt die ROS-Knoten. Die Verzeichnisse für Karten und Aufnahmen liegen auf dem Host.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  ARCHITEKTUR</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Was läuft im Container?</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">02</text>
+  </g>
+  <g id="host">
+    <rect x="48" y="183" width="594" height="254" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="345" y="251" font-size="38" fill="#006961" font-weight="700" text-anchor="middle">Raspberry Pi 5</text>
+    <text x="345" y="299" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Raspberry Pi OS · Trixie</text>
+    <text x="345" y="347" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Hailo-Runner mit Python 3.13</text>
+    <text x="345" y="395" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Vite auf Port 5173 und TLS-Dateien</text>
+  </g>
+  <g id="container">
+    <rect x="958" y="183" width="594" height="254" rx="16" fill="#e9f3ff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="1255" y="251" font-size="38" fill="#1659a0" font-weight="700" text-anchor="middle">Docker · arm64</text>
+    <text x="1255" y="299" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">ROS 2 Jazzy mit Python 3.12</text>
+    <text x="1255" y="347" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">micro-ROS, SLAM, Nav2 und Audio</text>
+    <text x="1255" y="395" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Dashboard-Bridge und Vision</text>
+  </g>
+  <g id="netz">
+    <text x="800" y="251" font-size="32" fill="#102f46" font-weight="700" text-anchor="middle">Host-Netz</text>
+    <path transform="translate(954 294) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#102f46"/>
+    <path transform="translate(646 294) rotate(180)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#102f46"/>
+    <path d="M 664 294 L 936 294" fill="none" stroke="#102f46" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="800" y="345" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">localhost</text>
+    <text x="800" y="390" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">privileged</text>
+  </g>
+  <path transform="translate(338 523) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path transform="translate(338 441) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 338 459 L 338 505" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(1255 523) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path transform="translate(1255 441) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 1255 459 L 1255 505" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="800" y="497" font-size="34" fill="#102f46" font-weight="700" text-anchor="middle">Gemeinsam genutzte Ressourcen</text>
+  <g id="geraete">
+    <rect x="48" y="527" width="458" height="238" rx="16" fill="#ffffff" stroke="#9fb5c2" stroke-width="2.5"/>
+    <text x="277" y="589" font-size="34" fill="#102f46" font-weight="700" text-anchor="middle">Geräte</text>
+    <text x="277" y="635" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/dev/amr_drive</text>
+    <text x="277" y="681" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/dev/amr_sensor</text>
+    <text x="277" y="727" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/dev/ttyUSB0 und /dev/snd</text>
+  </g>
+  <g id="lesen">
+    <rect x="532" y="527" width="456" height="238" rx="16" fill="#ffffff" stroke="#9fb5c2" stroke-width="2.5"/>
+    <text x="760" y="589" font-size="34" fill="#102f46" font-weight="700" text-anchor="middle">Nur lesen</text>
+    <text x="760" y="635" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Skripte und Hardware</text>
+    <text x="760" y="681" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Firmware-Quellen</text>
+    <text x="760" y="727" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Dashboard mit Zertifikaten</text>
+  </g>
+  <g id="schreiben">
+    <rect x="1014" y="527" width="538" height="238" rx="16" fill="#ffffff" stroke="#9fb5c2" stroke-width="2.5"/>
+    <text x="1283" y="589" font-size="34" fill="#102f46" font-weight="700" text-anchor="middle">Lesen und schreiben</text>
+    <text x="1283" y="635" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/amr_maps und /amr_bags</text>
+    <text x="1283" y="681" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/ros2_ws/src und X11</text>
+    <text x="1283" y="727" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Volumes für build, install und log</text>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Karten</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Der Ordner ~/amr_maps auf dem Pi erscheint im Container unter /amr_maps.</text>
+  </g>
+</svg>

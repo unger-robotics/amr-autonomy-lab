@@ -13,17 +13,9 @@ Ablage- und Arbeitsregeln fuer Quellen, PDFs und Kernaussagen der Projektarbeit.
 
 ## Verzeichnisstruktur
 
-```
-sources/
-  01_Macenski_2022_ROS2_Arch.pdf
-  02_Macenski_2023_Nav2_Survey.pdf
-  ...
-  kernaussagen/
-    00_Uebersicht_Querverweise.md
-    01_ROS2_Architektur_Kernaussagen.md
-    02_Nav2_SLAM_Kernaussagen.md
-    ...
-```
+[![Von nummerierten Quellen und Kernaussagen über die Markdown-Kapitel zur LaTeX-Fassung mit BibTeX.](assets/diagramme/literatur.svg)](assets/diagramme/literatur.svg "SVG in voller Größe öffnen")
+
+Die Nummer verbindet die PDF-Datei mit den Kernaussagen. Zum Beispiel gehört `02_Macenski_2023_Nav2_Survey.pdf` zu `sources/kernaussagen/02_Nav2_SLAM_Kernaussagen.md`.
 
 ## Dateibenennung
 
@@ -51,16 +43,7 @@ Die Projektarbeit existiert in zwei Formaten:
 - **Markdown-Kapitel** in `projektarbeit/`: `kapitel_01_einleitung.md` bis `kapitel_07_fazit.md`
 - **LaTeX-Kapitel** in `projektarbeit/latex/`: `kap1.tex` bis `kap7.tex`
 
-```
-projektarbeit/
-  kapitel_01_einleitung.md - kapitel_07_fazit.md  # Markdown-Kapitel
-  latex/
-    main.tex          # Hauptdokument
-    amr.cls           # Dokumentklasse
-    literatur.bib     # BibTeX-Datenbank
-    kap1.tex - kap7.tex  # LaTeX-Kapitel
-    Makefile          # Build-Automatisierung
-```
+In `projektarbeit/latex/` bindet `main.tex` die sieben Kapitel ein. `amr.cls` legt das Layout fest, `literatur.bib` enthält die Quellen und das `Makefile` steuert den PDF-Build.
 
 ### Zitierkonventionen
 

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Vom Kamerabild zur Sprachausgabe</title>
+  <desc id="beschreibung">Der Pi stellt Kamerabilder im Container bereit. Der Hailo-Runner verarbeitet den MJPEG-Stream auf dem Host und sendet Detektionen über UDP zurück. Die Szenenanalyse und Ausgabe sind optional.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  BILDVERARBEITUNG</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Vom Kamerabild zur Sprachausgabe</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">08</text>
+  </g>
+  <text x="50" y="215" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">1   Bildübertragung</text>
+  <text x="578" y="215" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">2   Objekterkennung</text>
+  <text x="1106" y="215" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">3   Beschreibung</text>
+  <g id="stufe-1">
+    <rect x="48" y="251" width="444" height="214" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="270" y="305" font-size="34" fill="#006961" font-weight="700" text-anchor="middle">Kamera · Host</text>
+    <text x="270" y="348" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">IMX296 und rpicam-vid</text>
+    <text x="270" y="391" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">ffmpeg schreibt nach</text>
+    <text x="270" y="434" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/dev/video10</text>
+  </g>
+  <g id="ausgabe-1">
+    <rect x="48" y="552" width="444" height="214" rx="16" fill="#ffffff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="270" y="606" font-size="34" fill="#1659a0" font-weight="700" text-anchor="middle">ROS 2 · Container</text>
+    <text x="270" y="649" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/camera/image_raw</text>
+    <text x="270" y="692" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">dashboard_bridge</text>
+    <text x="270" y="735" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">MJPEG auf Port 8082</text>
+  </g>
+  <path transform="translate(270 549) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 270 468 L 270 531" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="stufe-2">
+    <rect x="578" y="251" width="444" height="214" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="800" y="305" font-size="34" fill="#006961" font-weight="700" text-anchor="middle">Hailo-8L · Host</text>
+    <text x="800" y="348" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Liest den MJPEG-Stream</text>
+    <text x="800" y="391" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">YOLOv8 mit 5 Hz</text>
+    <text x="800" y="434" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Python 3.13</text>
+  </g>
+  <g id="ausgabe-2">
+    <rect x="578" y="552" width="444" height="214" rx="16" fill="#ffffff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="800" y="606" font-size="34" fill="#1659a0" font-weight="700" text-anchor="middle">ROS 2 · Container</text>
+    <text x="800" y="649" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">hailo_udp_receiver_node</text>
+    <text x="800" y="692" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">empfängt Objekte auf</text>
+    <text x="800" y="735" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">UDP-Port 5005</text>
+  </g>
+  <path transform="translate(800 549) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 800 468 L 800 531" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="stufe-3">
+    <rect x="1108" y="251" width="444" height="214" rx="16" fill="#f3edfe" stroke="#b89bda" stroke-width="2.5"/>
+    <text x="1330" y="305" font-size="34" fill="#633d97" font-weight="700" text-anchor="middle">Gemini · Cloud</text>
+    <text x="1330" y="348" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Wertet Objekte aus</text>
+    <text x="1330" y="391" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Optional mit /scan</text>
+    <text x="1330" y="434" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">und /range/front</text>
+  </g>
+  <g id="ausgabe-3">
+    <rect x="1108" y="552" width="444" height="214" rx="16" fill="#ffffff" stroke="#b89bda" stroke-width="2.5"/>
+    <text x="1330" y="606" font-size="34" fill="#633d97" font-weight="700" text-anchor="middle">Sprachausgabe</text>
+    <text x="1330" y="649" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">tts_speak_node</text>
+    <text x="1330" y="692" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">gTTS und mpg123</text>
+    <text x="1330" y="735" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">I²S über MAX98357A</text>
+  </g>
+  <path transform="translate(1330 549) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#633d97"/>
+  <path d="M 1330 468 L 1330 531" fill="none" stroke="#633d97" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(575 357) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 495 651 L 535 651 L 535 357 L 557 357" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(1105 357) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#633d97"/>
+  <path d="M 1025 651 L 1065 651 L 1065 357 L 1087 357" fill="none" stroke="#633d97" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#1659a0" font-weight="700" text-anchor="start">ROS 2</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Die Objekte stehen auf /vision/detections, die Beschreibung auf /vision/semantics.</text>
+  </g>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Die Steuerungsseite auf dem Desktop</title>
+  <desc id="beschreibung">Links zeigt die Seitenleiste den Status und Systemwerte. Rechts folgen Kamera, SLAM-Karte und LiDAR. Darunter liegen Joystick, Servo- und Hardwarebedienung.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  DASHBOARD</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Die Steuerungsseite auf dem Desktop</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">10</text>
+  </g>
+  <g id="desktop">
+    <rect x="48" y="180" width="1504" height="586" rx="20" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="66" y="198" width="332" height="550" rx="14" fill="#1c405a" stroke="none" stroke-width="2"/>
+    <text x="94" y="255" font-size="36" fill="white" font-weight="700" text-anchor="start">Seitenleiste</text>
+    <text x="94" y="306" font-size="30" fill="#9be9df" font-weight="400" text-anchor="start">320 px</text>
+    <text x="94" y="379" font-size="33" fill="#9be9df" font-weight="700" text-anchor="start">Fahrzeug</text>
+    <text x="94" y="424" font-size="30" fill="white" font-weight="400" text-anchor="start">Verbindung</text>
+    <rect x="94" y="454" width="236" height="7" rx="3" fill="#77a4bb" stroke="none" stroke-width="2"/>
+    <rect x="94" y="474" width="184" height="7" rx="3" fill="#77a4bb" stroke="none" stroke-width="2"/>
+    <rect x="94" y="494" width="218" height="7" rx="3" fill="#77a4bb" stroke="none" stroke-width="2"/>
+    <text x="94" y="572" font-size="33" fill="#9be9df" font-weight="700" text-anchor="start">System</text>
+    <text x="94" y="617" font-size="30" fill="white" font-weight="400" text-anchor="start">CPU und Akku</text>
+    <rect x="94" y="647" width="236" height="7" rx="3" fill="#77a4bb" stroke="none" stroke-width="2"/>
+    <rect x="94" y="667" width="184" height="7" rx="3" fill="#77a4bb" stroke="none" stroke-width="2"/>
+    <rect x="94" y="687" width="218" height="7" rx="3" fill="#77a4bb" stroke="none" stroke-width="2"/>
+  </g>
+  <g id="anzeige-1">
+    <rect x="416" y="198" width="360" height="264" rx="14" fill="#eff6fa" stroke="none" stroke-width="2"/>
+    <text x="596" y="249" font-size="36" fill="#102f46" font-weight="700" text-anchor="middle">Kamera</text>
+    <rect x="471" y="275" width="250" height="156" rx="14" fill="#d4e5ee" stroke="#97b5c7" stroke-width="3"/>
+    <path d="M 480 418 l 72 -71 38 38 40 -54 77 87" fill="none" stroke="#34556a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="604" cy="311" r="15" fill="#16847c" stroke="none" stroke-width="0"/>
+    <rect x="617" y="317" width="76" height="88" rx="4" fill="none" stroke="#006961" stroke-width="5"/>
+  </g>
+  <g id="anzeige-2">
+    <rect x="795" y="198" width="360" height="264" rx="14" fill="#eff6fa" stroke="none" stroke-width="2"/>
+    <text x="975" y="249" font-size="36" fill="#102f46" font-weight="700" text-anchor="middle">SLAM-Karte</text>
+    <path d="M 858 413 V 284 H 986 V 325 M 1033 284 H 1093 V 414 H 985 M 942 414 H 904 V 363 H 972" fill="none" stroke="#34556a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 885 313 H 938 Q 959 313 985 348 T 1058 382" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 10"/>
+    <circle cx="1058" cy="382" r="11" fill="#006961" stroke="none" stroke-width="0"/>
+    <path d="M 871 300 L 904 313 871 326 Z" fill="#1659a0" stroke="#1659a0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="anzeige-3">
+    <rect x="1174" y="198" width="360" height="264" rx="14" fill="#eff6fa" stroke="none" stroke-width="2"/>
+    <text x="1354" y="249" font-size="36" fill="#102f46" font-weight="700" text-anchor="middle">LiDAR</text>
+    <circle cx="1354" cy="359" r="32" fill="none" stroke="#9abaca" stroke-width="3"/>
+    <circle cx="1354" cy="359" r="57" fill="none" stroke="#9abaca" stroke-width="3"/>
+    <circle cx="1354" cy="359" r="81" fill="none" stroke="#9abaca" stroke-width="3"/>
+    <path d="M 1354 277 V 441 M 1272 359 H 1436" fill="none" stroke="#34556a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1422" cy="359" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1431" cy="377" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1423" cy="393" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1404" cy="400" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1389" cy="403" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1380" cy="414" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1369" cy="431" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1353" cy="439" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1337" cy="429" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1327" cy="412" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1318" cy="402" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1301" cy="399" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1282" cy="391" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1278" cy="374" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1288" cy="357" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1300" cy="344" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1301" cy="331" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1299" cy="311" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1307" cy="294" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1325" cy="292" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1344" cy="300" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1357" cy="303" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1372" cy="296" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1392" cy="291" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1406" cy="301" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1409" cy="321" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1407" cy="338" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1413" cy="350" r="4" fill="#006961" stroke="none" stroke-width="0"/>
+    <circle cx="1354" cy="359" r="9" fill="#1659a0" stroke="none" stroke-width="0"/>
+  </g>
+  <g id="joystick">
+    <rect x="416" y="480" width="360" height="268" rx="14" fill="#e2f6f1" stroke="none" stroke-width="2"/>
+    <text x="596" y="531" font-size="36" fill="#006961" font-weight="700" text-anchor="middle">Joystick</text>
+    <circle cx="596" cy="636" r="78" fill="none" stroke="#006961" stroke-width="4"/>
+    <circle cx="596" cy="636" r="45" fill="#63b9ab" stroke="#006961" stroke-width="4"/>
+    <path d="M 506 636 H 536 M 656 636 H 686 M 596 546 V 576 M 596 696 V 726" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="regler">
+    <rect x="795" y="480" width="739" height="268" rx="14" fill="#e2f6f1" stroke="none" stroke-width="2"/>
+    <text x="825" y="531" font-size="33" fill="#006961" font-weight="700" text-anchor="start">Kameraservos</text>
+    <text x="825" y="574" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Schwenken und Neigen</text>
+    <path d="M 1250 531 h 244" fill="none" stroke="#006961" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1307" cy="531" r="12" fill="#006961" stroke="none" stroke-width="0"/>
+    <path d="M 1250 567 h 244" fill="none" stroke="#006961" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1399" cy="567" r="12" fill="#006961" stroke="none" stroke-width="0"/>
+    <text x="825" y="661" font-size="33" fill="#006961" font-weight="700" text-anchor="start">Hardware</text>
+    <text x="825" y="704" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Motorlimit, Servos, LED</text>
+    <path d="M 1250 661 h 244" fill="none" stroke="#006961" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1399" cy="661" r="12" fill="#006961" stroke="none" stroke-width="0"/>
+    <path d="M 1250 697 h 244" fill="none" stroke="#006961" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1307" cy="697" r="12" fill="#006961" stroke="none" stroke-width="0"/>
+    <path d="M 825 614 H 1498" fill="none" stroke="#61b5aa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Mobil</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Auf kleinen Bildschirmen stehen die Ansichten untereinander.</text>
+  </g>
+</svg>

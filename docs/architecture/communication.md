@@ -16,18 +16,9 @@ CAN-Sends laufen in den Core-1-Tasks (`controlTask`/`sensorTask`), damit sie una
 
 ## CAN-Notstopp-Redundanzpfad
 
-Der Drive-Knoten empfaengt Cliff- (0x120) und Battery-Shutdown-Signale (0x141) vom Sensor-Knoten ueber CAN-Bus und stoppt die Motoren direkt — unabhaengig von Pi 5 und micro-ROS.
+Der Fahrkern empfängt Kantenstatus (`0x120`) und Batteriesperre (`0x141`) vom Sensor-Knoten über CAN. Er prüft die Freigabe auf Core 1 unabhängig von Pi 5 und micro-ROS.
 
-``` mermaid
-graph TD
-  SENSOR["Sensor-Knoten<br>Core 1, sensorTask"] -->|"CAN 0x120<br>Cliff, 20 Hz + Aenderung"| DRIVE["Drive-Knoten<br>Core 1, controlTask"]
-  SENSOR -->|"CAN 0x141<br>Battery Shutdown, 1 Hz + Aenderung"| DRIVE
-  DRIVE --> STOP["tv=0, tw=0<br>Motoren stoppen"]
-
-  style SENSOR fill:#111D2B,stroke:#00E5FF,color:#cdd9e5
-  style DRIVE fill:#111D2B,stroke:#00E5FF,color:#cdd9e5
-  style STOP fill:#111D2B,stroke:#FF2A40,color:#FF2A40
-```
+[![Der Sensor-Knoten sendet den Kantenstatus auf 0x120 und die Batteriesperre auf 0x141 direkt zum Fahrkern.](../assets/diagramme/can-sperren.svg)](../assets/diagramme/can-sperren.svg "SVG in voller Größe öffnen")
 
 | Eigenschaft | Wert |
 |-------------|------|
@@ -39,27 +30,7 @@ graph TD
 
 ## Dashboard-Anbindung
 
-``` mermaid
-graph LR
-  subgraph S2C ["Server to Client"]
-    TOPICS["ROS2 Topics"] --> BRIDGE["dashboard_bridge<br>WSS:9090"]
-    BRIDGE --> WS["useWebSocket"]
-    WS --> STORE["Zustand Store"]
-    STORE --> REACT["React UI"]
-  end
-
-  subgraph C2S ["Client to Server"]
-    JOY["Joystick"] --> RATE["Rate-Limiting<br>10 Hz"]
-    RATE --> BRIDGE2["dashboard_bridge"]
-    BRIDGE2 --> ROS["ROS2 Publish"]
-  end
-
-  MJPEG["/camera/image_raw"] --> STREAM["MJPEG :8082"]
-  STREAM --> IMG["Browser img-Tag"]
-
-  style BRIDGE fill:#111D2B,stroke:#00E5FF,color:#cdd9e5
-  style BRIDGE2 fill:#111D2B,stroke:#00E5FF,color:#cdd9e5
-```
+[![Die Bridge sendet Messwerte und empfängt Befehle über WebSocket. Das Kamerabild kommt separat über MJPEG.](../assets/diagramme/dashboard-daten.svg)](../assets/diagramme/dashboard-daten.svg "SVG in voller Größe öffnen")
 
 ### Server → Client
 
@@ -82,31 +53,9 @@ graph LR
 
 ## Datenfluss Ende-zu-Ende (Cliff-Erkennung)
 
-``` mermaid
-graph TD
-  IR["IR-Sensor<br>cliff_detected = true"] --> SHARED["Kopie im RAM<br>Spinlock"]
-  IR --> CAN["CAN 0x120"]
+[![Bei einer Kante sperrt der Fahrkern über CAN. Parallel veranlasst /cliff den Nullbefehl auf dem Pi und informiert das Dashboard.](../assets/diagramme/kantenerkennung.svg)](../assets/diagramme/kantenerkennung.svg "SVG in voller Größe öffnen")
 
-  subgraph ROS2_Pfad ["ROS2-Pfad ueber den Pi 5"]
-    SHARED --> CORE0["Core 0<br>micro-ROS /cliff"]
-    CORE0 --> AGENT["micro-ROS Agent<br>UART 921600"]
-    AGENT --> SAFETY["cliff_safety_node"]
-    SAFETY --> CMDVEL["/cmd_vel = Zero-Twist"]
-    SAFETY --> ALARM["/audio/play = cliff_alarm"]
-    SAFETY --> DASH["dashboard_bridge<br>→ WSS → Browser"]
-  end
-
-  subgraph CAN_Pfad ["CAN-Pfad direkt zum Fahrkern"]
-    CAN --> DRIVE_CAN["Drive-Knoten<br>Freigabepruefung sperrt"]
-    DRIVE_CAN --> MOTOR_STOP["tv=0, tw=0"]
-  end
-
-  style IR fill:#111D2B,stroke:#FF2A40,color:#FF2A40
-  style MOTOR_STOP fill:#111D2B,stroke:#FF2A40,color:#FF2A40
-  style CMDVEL fill:#111D2B,stroke:#FF2A40,color:#FF2A40
-  style ROS2_Pfad fill:#0B131E,stroke:#517C96,color:#cdd9e5
-  style CAN_Pfad fill:#0B131E,stroke:#00FF66,color:#cdd9e5
-```
+Der Sensor-Knoten meldet die Kante über CAN direkt an den Fahrkern. Parallel veröffentlicht er `/cliff` über micro-ROS. Auf dem Pi lesen `cliff_safety_node` und `dashboard_bridge` dieses Topic unabhängig voneinander.
 
 Der Pi 5 benötigte vom Empfang von `/cliff` bis zum Nullbefehl auf `/cmd_vel` höchstens 1,9 ms. Den Bremsweg separat erfassen (SIA-01).
 

@@ -17,11 +17,7 @@ description: Module beider ESP32-S3-Knoten – Motoren, PID, Sensoren, I2C, CAN-
 
 ### PID-Regelung (50 Hz, Core 1)
 
-```
-Encoder-Ticks → Ist-Geschwindigkeit (m/s) → PID → PWM-Duty → Motor
-                                                ↑
-                                      Soll-Geschwindigkeit (aus /cmd_vel)
-```
+[![Der PID-Regler nutzt geglättete Encoderwerte, die Odometrie verwendet ungefilterte Messwerte.](../assets/diagramme/regelkreis.svg)](../assets/diagramme/regelkreis.svg "SVG in voller Größe öffnen")
 
 ### LED-Steuerung (MOSFET-PWM)
 

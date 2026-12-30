@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Welcher Fahrbefehl kommt am Antrieb an?</title>
+  <desc id="beschreibung">Mit aktiver Sicherheitslogik prüft der Pi die manuelle und die automatische Befehlsquelle. Kante und Not-Halt sperren alle Richtungen, der Ultraschall nur die Vorwärtsfahrt.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  NAVIGATION</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Welcher Fahrbefehl kommt am Antrieb an?</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">05</text>
+  </g>
+  <g id="nav2">
+    <rect x="48" y="191" width="441" height="156" rx="16" fill="#ffffff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="268" y="240" font-size="34" fill="#1659a0" font-weight="700" text-anchor="middle">Nav2</text>
+    <text x="268" y="281" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">velocity_smoother</text>
+    <text x="268" y="322" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/nav_cmd_vel</text>
+  </g>
+  <g id="joystick">
+    <rect x="48" y="393" width="441" height="156" rx="16" fill="#ffffff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="268" y="442" font-size="34" fill="#1659a0" font-weight="700" text-anchor="middle">Joystick</text>
+    <text x="268" y="483" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">dashboard_bridge</text>
+    <text x="268" y="524" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/dashboard_cmd_vel</text>
+  </g>
+  <g id="sensoren">
+    <rect x="48" y="595" width="441" height="156" rx="16" fill="#ffffff" stroke="#e69488" stroke-width="2.5"/>
+    <text x="268" y="643" font-size="33" fill="#aa3327" font-weight="700" text-anchor="middle">Sensoren und Not-Halt</text>
+    <text x="268" y="684" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/cliff und /range/front</text>
+    <text x="268" y="725" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/emergency_stop</text>
+  </g>
+  <path transform="translate(575 269) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 492 269 L 557 269" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(575 471) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 492 471 L 557 471" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(575 673) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#aa3327"/>
+  <path d="M 492 673 L 557 673" fill="none" stroke="#aa3327" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="auswahl">
+    <rect x="578" y="191" width="522" height="560" rx="14" fill="#edf3f7" stroke="#9fb5c2" stroke-width="2"/>
+    <text x="839" y="249" font-size="38" fill="#102f46" font-weight="700" text-anchor="middle">cliff_safety_node</text>
+    <text x="612" y="315" font-size="33" fill="#1659a0" font-weight="700" text-anchor="start">1   Quelle auswählen</text>
+    <text x="612" y="361" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Der Joystick behält Vorrang</text>
+    <text x="612" y="400" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">bis zur Rückgabe an Nav2.</text>
+    <text x="612" y="470" font-size="33" fill="#aa3327" font-weight="700" text-anchor="start">2   Sperren prüfen</text>
+    <text x="612" y="516" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Kante oder Not-Halt sperren</text>
+    <text x="612" y="555" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">alle Fahrtrichtungen.</text>
+    <text x="612" y="625" font-size="33" fill="#aa3327" font-weight="700" text-anchor="start">3   Vorwärtsfahrt prüfen</text>
+    <text x="612" y="671" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Freigabe erfordert Abstand</text>
+    <text x="612" y="710" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">und aktuelle Sensordaten.</text>
+  </g>
+  <path transform="translate(1186 331) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 1103 331 L 1168 331" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(1186 609) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#8b4700"/>
+  <path d="M 1103 609 L 1168 609" fill="none" stroke="#8b4700" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="cmd_vel">
+    <rect x="1189" y="226" width="363" height="210" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="1370" y="297" font-size="36" fill="#006961" font-weight="700" text-anchor="middle">/cmd_vel</text>
+    <text x="1370" y="343" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Fahrkern erhält</text>
+    <text x="1370" y="389" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Sollwert oder null</text>
+  </g>
+  <g id="alarm">
+    <rect x="1189" y="504" width="363" height="210" rx="16" fill="#fff4df" stroke="#dfaa65" stroke-width="2.5"/>
+    <text x="1370" y="575" font-size="36" fill="#8b4700" font-weight="700" text-anchor="middle">/audio/play</text>
+    <text x="1370" y="621" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">cliff_alarm</text>
+    <text x="1370" y="667" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">einmal je Kante</text>
+  </g>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#1659a0" font-weight="700" text-anchor="start">Navigation</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Für Nav2 müssen Ziel, Rückmeldung und Reglerbefehl gültig sein.</text>
+  </g>
+</svg>

@@ -50,6 +50,14 @@ Der AMR am 30.12.2026. Rechts und links beziehen sich auf die Fahrtrichtung. Wä
 [Werkstattfotos auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab#werkstattfotos) ·
 [AMR im Messlabor drehen](https://www.messlabor.cloud/#amr)
 
+## Vom Foto zum Schaubild
+
+- **Front** · Unter der Kamera sitzen die Ultraschallkapseln. Der Sensor-Knoten meldet eine [erkannte Kante](architecture/communication.md#datenfluss-ende-zu-ende-cliff-erkennung) über CAN und micro-ROS.
+- **Seiten und Heck** · Die Antriebsräder gehören zum [Regelkreis des Fahrkerns](firmware/sensors-actuators.md#pid-regelung-50-hz-core-1).
+- **Draufsicht** · Der [TF-Baum](architecture/system-overview.md#tf-baum) zeigt, wo LiDAR und Kamera relativ zum Fahrzeug sitzen.
+
+Ein Klick auf ein Schaubild öffnet die SVG-Datei. [Alle Schaubilder auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab/tree/main/docs/assets/diagramme) lassen sich mit einem Vektoreditor bearbeiten. Die Beschriftungen sind als Text gespeichert.
+
 ## Projektziel
 
 Das Projekt untersucht das **autonome Fahren im Raum** nach Winner (2024).
@@ -108,19 +116,9 @@ Die Dokumentation ist dann unter `http://127.0.0.1:8000` erreichbar.
 
 ## Projektstruktur
 
-```
-amr-autonomy-lab/
-├── amr/mcu_firmware/      # ESP32-S3 Firmware (PlatformIO + micro-ROS)
-├── amr/pi5/ros2_ws/       # ROS 2 Workspace (Pi 5)
-├── amr/docker/            # Dockerfile, docker-compose, run.sh
-├── amr/scripts/           # ROS2-Knoten und Validierungsskripte
-├── dashboard/             # React/TypeScript/Vite Benutzeroberflaeche
-├── docs/                  # Diese Dokumentation (MkDocs)
-├── projektarbeit/         # Projektarbeit (Markdown + LaTeX)
-├── planung/               # Testanleitungen, Messprotokolle
-├── mkdocs.yml             # MkDocs-Konfiguration
-└── README.md
-```
+[![Unter amr liegen Firmware, ROS-Workspace, Docker und Skripte. Dashboard, Hardware, Tests und Dokumentation sind eigene Ordner.](assets/diagramme/projektstruktur.svg)](assets/diagramme/projektstruktur.svg "SVG in voller Größe öffnen")
+
+Die Grafik zeigt die wichtigsten Verzeichnisse. Im [Repository](https://github.com/unger-robotics/amr-autonomy-lab) lassen sich die Dateien direkt öffnen.
 
 ## Weiterfuehrende Seiten
 

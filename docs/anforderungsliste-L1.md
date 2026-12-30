@@ -905,22 +905,7 @@ Moduswechsel, den der Pi 5 anfordert.
 
 ### 13.2 Zulaessige Uebergaenge
 
-```text
-SERIAL_REFERENCE  <-->  CAN_SHADOW  <-->  CAN_PRIMARY
-        |                   |                  |
-        +-------------------+------------------+
-                            |
-                    (Ereignis, nicht anforderbar)
-                            v
-                        FAILSAFE
-                            |
-                 (expliziter Moduswechsel
-                  nach Wegfall der Ursache)
-                            v
-                  SERIAL_REFERENCE / CAN_SHADOW / CAN_PRIMARY
-
-SERVICE  <-->  SERIAL_REFERENCE       (nur im Stillstand)
-```
+[![Entwurf für die Übergänge zwischen serieller Steuerung, CAN-Beobachtung, CAN-Steuerung, SERVICE und FAILSAFE.](assets/diagramme/betriebsmodi.svg)](assets/diagramme/betriebsmodi.svg "SVG in voller Größe öffnen")
 
 * Wechsel zwischen `SERIAL_REFERENCE`, `CAN_SHADOW` und `CAN_PRIMARY` erfolgen
   ausschliesslich auf ausdrueckliche Anforderung des Pi 5.

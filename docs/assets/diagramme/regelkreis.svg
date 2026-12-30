@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titel beschreibung" xml:lang="de" font-family="Arial, Helvetica, sans-serif">
+  <title id="titel">Drehzahlregelung für ein Antriebsrad</title>
+  <desc id="beschreibung">Die Kinematik bestimmt den Sollwert pro Rad. Der PID-Regler vergleicht ihn mit dem geglätteten Messwert. Die Odometrie verwendet die rohen Encoderwerte.</desc>
+  <rect x="0" y="0" width="1600" height="900" rx="0" fill="#f7fafb" stroke="none" stroke-width="2"/>
+  <g id="kopf">
+    <rect x="0" y="0" width="1600" height="144" rx="0" fill="#102f46" stroke="none" stroke-width="2"/>
+    <rect x="52" y="32" width="8" height="80" rx="3" fill="#3de1cc" stroke="none" stroke-width="2"/>
+    <text x="84" y="56" font-size="28" fill="#88eee0" font-weight="700" text-anchor="start">AMR  /  FAHRKERN</text>
+    <text x="82" y="114" font-size="50" fill="#ffffff" font-weight="700" text-anchor="start">Drehzahlregelung für ein Antriebsrad</text>
+    <text x="1546" y="96" font-size="54" fill="#88eee0" font-weight="700" text-anchor="end">06</text>
+  </g>
+  <text x="52" y="218" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">1   Sollwert</text>
+  <text x="581" y="218" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">2   Regelung</text>
+  <text x="1110" y="218" font-size="34" fill="#102f46" font-weight="700" text-anchor="start">3   Antrieb</text>
+  <g id="sollwert">
+    <rect x="48" y="253" width="444" height="180" rx="16" fill="#e9f3ff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="270" y="310" font-size="35" fill="#1659a0" font-weight="700" text-anchor="middle">/cmd_vel</text>
+    <text x="270" y="355" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Kinematik berechnet</text>
+    <text x="270" y="400" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Sollwert je Rad</text>
+  </g>
+  <g id="regler">
+    <rect x="578" y="253" width="444" height="180" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="800" y="310" font-size="35" fill="#006961" font-weight="700" text-anchor="middle">PID-Regler</text>
+    <text x="800" y="355" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Sollwert minus Istwert</text>
+    <text x="800" y="400" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Regelt mit 50 Hz</text>
+  </g>
+  <g id="motor">
+    <rect x="1108" y="253" width="444" height="180" rx="16" fill="#e2f6f1" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="1330" y="310" font-size="35" fill="#006961" font-weight="700" text-anchor="middle">Motor und Rad</text>
+    <text x="1330" y="355" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Treiber MDD3A</text>
+    <text x="1330" y="400" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">PWM mit 20 kHz</text>
+  </g>
+  <path transform="translate(575 343) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 495 343 L 557 343" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(1105 343) rotate(0)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 1025 343 L 1087 343" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(1330 553) rotate(90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 1330 436 L 1330 535" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="encoder">
+    <rect x="1108" y="556" width="444" height="164" rx="16" fill="#ffffff" stroke="#9fb5c2" stroke-width="2.5"/>
+    <text x="1330" y="605" font-size="35" fill="#102f46" font-weight="700" text-anchor="middle">Hall-Encoder</text>
+    <text x="1330" y="650" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Erfasst die Drehung</text>
+    <text x="1330" y="695" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">in Impulsen</text>
+  </g>
+  <g id="istwert">
+    <rect x="578" y="556" width="444" height="164" rx="16" fill="#ffffff" stroke="#61b5aa" stroke-width="2.5"/>
+    <text x="800" y="605" font-size="35" fill="#006961" font-weight="700" text-anchor="middle">Istwert</text>
+    <text x="800" y="650" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Winkelgeschwindigkeit</text>
+    <text x="800" y="695" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">geglättet mit α = 0,3</text>
+  </g>
+  <g id="odometrie">
+    <rect x="48" y="556" width="444" height="164" rx="16" fill="#ffffff" stroke="#7daade" stroke-width="2.5"/>
+    <text x="270" y="605" font-size="35" fill="#1659a0" font-weight="700" text-anchor="middle">Odometrie</text>
+    <text x="270" y="650" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">Ungefilterte Messwerte</text>
+    <text x="270" y="695" font-size="30" fill="#102f46" font-weight="400" text-anchor="middle">/odom mit 20 Hz</text>
+  </g>
+  <path transform="translate(1025 656) rotate(180)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 1105 656 L 1043 656" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(800 436) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#006961"/>
+  <path d="M 800 553 L 800 454" fill="none" stroke="#006961" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="826" y="513" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Rückführung</text>
+  <path transform="translate(270 723) rotate(-90)" d="M 0 0 L -18 -10 L -18 10 Z" fill="#1659a0"/>
+  <path d="M 1330 723 L 1330 768 L 270 768 L 270 741" fill="none" stroke="#1659a0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="272" y="511" font-size="30" fill="#1659a0" font-weight="700" text-anchor="middle">Weg und Orientierung</text>
+  <g id="legende">
+    <path d="M 54 802 H 1546" fill="none" stroke="#97b5c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="56" y="862" font-size="30" fill="#006961" font-weight="700" text-anchor="start">Freigabe</text>
+    <text x="240" y="862" font-size="30" fill="#102f46" font-weight="400" text-anchor="start">Der Fahrkern prüft die Freigabe mit 100 Hz, also zweimal je Regeltakt.</text>
+  </g>
+</svg>
