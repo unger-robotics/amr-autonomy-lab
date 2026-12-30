@@ -40,6 +40,27 @@ Die [Zeichenfunktionen](docs/assets/amr.js) verwenden die Proportionen der A3-Ze
 
 **Projektziel.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner (2024). Der AMR soll seine Position bestimmen, das Umfeld erfassen und seine Fahrt planen und ausfuehren. Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Die Dockingstation dient ausschliesslich zur Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
 
+## Technische Schaubilder
+
+Die Links öffnen die SVG-Dateien mit editierbaren Beschriftungen. Die Schaubilder 01 bis 12 sind im Format 16:9 angelegt, die Übersichten 13 und 14 im DIN-A4-Querformat.
+
+| Nr. | Bereich | Schaubild (SVG) |
+| --- | --- | --- |
+| 01 | Architektur | [Aufgaben der drei Systemebenen](docs/assets/diagramme/system.svg) |
+| 02 | Architektur | [Raspberry Pi und Docker-Container](docs/assets/diagramme/docker.svg) |
+| 03 | ROS 2 | [TF-Baum von der Karte bis zu den Sensoren](docs/assets/diagramme/tf-baum.svg) |
+| 04 | Sicherheit | [Kantenerkennung über CAN und micro-ROS](docs/assets/diagramme/kantenerkennung.svg) |
+| 05 | Navigation | [Fahrbefehle von Nav2 und Joystick bis zum Antrieb](docs/assets/diagramme/fahrbefehle.svg) |
+| 06 | Fahrkern | [Drehzahlregelung eines Antriebsrads](docs/assets/diagramme/regelkreis.svg) |
+| 07 | Sicherheit | [Kanten- und Batteriesperre über CAN](docs/assets/diagramme/can-sperren.svg) |
+| 08 | Bildverarbeitung | [Vom Kamerabild zur Sprachausgabe](docs/assets/diagramme/vision.svg) |
+| 09 | Dashboard | [Datenwege zwischen Browser und ROS 2](docs/assets/diagramme/dashboard-daten.svg) |
+| 10 | Dashboard | [Steuerungsseite auf dem Desktop](docs/assets/diagramme/dashboard-ansicht.svg) |
+| 11 | Anforderungen | [Wechsel der Betriebsart (Entwurf)](docs/assets/diagramme/betriebsmodi.svg) |
+| 12 | Repository | [Verzeichnisse und Aufgaben im Projekt](docs/assets/diagramme/projektstruktur.svg) |
+| 13 | Dashboard | [Zuordnung der Dateien zu den Ansichten](docs/assets/diagramme/dashboard-struktur.svg) |
+| 14 | Projektarbeit | [Von der Literaturquelle zum Kapitel](docs/assets/diagramme/literatur.svg) |
+
 ## Konstruktion
 
 ![Der AMR setzt sich aus den Baugruppen zusammen, faehrt eine Kurve und dreht auf der Stelle.](hardware/media/konstruktion/amr-fahrt.gif)
