@@ -33,10 +33,24 @@ Du kannst den Sensorkopf auch selbst drehen. Die vier Pfeile bewegen die Kamera 
 **↺ Kamera** stellt beide Achsen auf 90°. Du bedienst hier nur das Modell.
 
 Die [Firmware](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/amr/mcu_firmware/sensor_node/include/config_sensors.h)
-erlaubt 60° rechts bis 120° links und 85° unten bis 120° oben. Die Darstellung zeigt den Aufbau vom 28.12.2026 mit vereinfachten Kabelwegen und Halterungen.
+erlaubt 60° rechts bis 120° links und 85° unten bis 120° oben. Kabel und Halterungen sind im Modell vereinfacht.
+
+## Werkstattfotos
+
+Der AMR am 30.12.2026. Rechts und links beziehen sich auf die Fahrtrichtung. Wähle ein Bild für die große Ansicht.
+
+<div class="amr-werkstatt">
+  <a href="assets/werkstatt/seitenansicht.png"><img src="assets/werkstatt/seitenansicht.png" width="1280" height="960" loading="lazy" decoding="async" alt="Rechte Seite des AMR mit blauem Antriebsrad, Kamerabügel und grün leuchtendem Kantensensor">Rechts</a>
+  <a href="assets/werkstatt/links.png"><img src="assets/werkstatt/links.png" width="1280" height="960" loading="lazy" decoding="async" alt="Linke Seite des AMR mit Schwenkservo, drei Chassisebenen und Stromanschluss">Links</a>
+  <a href="assets/werkstatt/frontansicht.png"><img src="assets/werkstatt/frontansicht.png" width="1280" height="960" loading="lazy" decoding="async" alt="Kamera über den beiden Ultraschallkapseln und grüner Lichtschein auf dem Boden">Front</a>
+  <a href="assets/werkstatt/heckansicht.png"><img src="assets/werkstatt/heckansicht.png" width="1280" height="960" loading="lazy" decoding="async" alt="Heck mit beiden Antriebsrädern, Motoren und den Leitungen unter dem LiDAR">Heck</a>
+  <a href="assets/werkstatt/draufsicht.png"><img src="assets/werkstatt/draufsicht.png" width="1280" height="960" loading="lazy" decoding="async" alt="Draufsicht mit LiDAR und dem Verlauf des Flachbandkabels bis zum Objektiv">Draufsicht</a>
+</div>
 
 [Werkstattfotos auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab#werkstattfotos) ·
 [AMR im Messlabor drehen](https://www.messlabor.cloud/#amr)
+
+## Projektziel
 
 Das Projekt untersucht das **autonome Fahren im Raum** nach Winner (2024).
 Ein Kleinladungstraeger

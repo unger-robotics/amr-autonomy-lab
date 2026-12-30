@@ -223,3 +223,10 @@
   #amr .active img {visibility:visible}
   #amr canvas, #amr .amr-controls:not([hidden]) {display:none}
 }
+
+/* Beide Seiten groß, darunter Front, Heck und Draufsicht. */
+.md-typeset .amr-werkstatt {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}
+.amr-werkstatt a {grid-column:span 2;text-align:center;font-size:.86em;font-weight:600}
+.amr-werkstatt a:nth-child(-n+2) {grid-column:span 3}
+.amr-werkstatt img {display:block;width:100%;height:auto;margin:0 0 4px;border-radius:6px}
+.amr-werkstatt a:is(:hover,:focus-visible) img {outline:2px solid currentColor}

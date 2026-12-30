@@ -68,6 +68,9 @@ exclude_docs: |
   /architecture/signalbedarf.md
   /architecture/can-signalkatalog.md
 
+hooks:
+  - scripts/amr_werkstatt.py
+
 plugins:
   - search:
       lang: de

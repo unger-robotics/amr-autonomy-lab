@@ -19,18 +19,22 @@ Projektarbeit nach VDI 2206: Ein Autonomer Mobiler Roboter (AMR / Autonomous Mob
 
 ## Werkstattfotos
 
-| Front | Seite | Draufsicht |
-|:---:|:---:|:---:|
-| [![Kamera, Ultraschallkapseln und Kantensensor mit gruener LED](hardware/media/amr-frontansicht_web.png)](hardware/media/amr-frontansicht_web.png) | [![Kamerabuegel, drei Chassisebenen und LiDAR ueber der Radachse](hardware/media/amr-seitenansicht_web.png)](hardware/media/amr-seitenansicht_web.png) | [![LiDAR, USB-Leitungen und Flachbandkabel zum Kamerakopf](hardware/media/amr-draufsicht_web.png)](hardware/media/amr-draufsicht_web.png) |
+| Rechts | Links |
+|:---:|:---:|
+| [![Rechte Seite des AMR mit blauem Antriebsrad, Kamerabügel und grün leuchtendem Kantensensor](hardware/media/amr-seitenansicht_web.png)](hardware/media/amr-seitenansicht_web.png) | [![Linke Seite des AMR mit Schwenkservo, drei Chassisebenen und Stromanschluss](hardware/media/amr-links_web.png)](hardware/media/amr-links_web.png) |
 
-Die Aufnahmen vom 28.12.2026 zeigen den AMR auf einem Holzbock. Unter dem Kantensensor liegt ein weisses Blatt. Ein Klick auf ein Foto oeffnet die grosse Ansicht. In der Drehansicht sind Kabelwege und Halterungen vereinfacht.
+| Front | Heck | Draufsicht |
+|:---:|:---:|:---:|
+| [![Kamera über den beiden Ultraschallkapseln und grüner Lichtschein auf dem Boden](hardware/media/amr-frontansicht_web.png)](hardware/media/amr-frontansicht_web.png) | [![Heck mit beiden Antriebsrädern, Motoren und den Leitungen unter dem LiDAR](hardware/media/amr-heckansicht_web.png)](hardware/media/amr-heckansicht_web.png) | [![Draufsicht mit LiDAR und dem Verlauf des Flachbandkabels bis zum Objektiv](hardware/media/amr-draufsicht_web.png)](hardware/media/amr-draufsicht_web.png) |
+
+Die fünf Aufnahmen vom 30.12.2026 zeigen den AMR auf dem Boden. Rechts und links gelten in Fahrtrichtung. In der Frontansicht sind die beiden Ultraschallkapseln und der grüne Lichtschein des Kantensensors zu sehen. In der Draufsicht lässt sich das Kamerakabel bis zum Objektiv verfolgen. Ein Klick öffnet das jeweilige Foto in voller Größe.
 
 <details>
 <summary>Drehansicht aktualisieren</summary>
 
 Die [Sensor-Firmware](amr/mcu_firmware/sensor_node/include/config_sensors.h) begrenzt das Schwenken auf 60° rechts bis 120° links und die Neigung auf 85° unten bis 120° oben. Die [Servos](amr/mcu_firmware/sensor_node/include/sensor_bus.hpp) fahren nacheinander. Der LiDAR braucht in der Darstellung vier Sekunden pro Umlauf. Der Leuchtbogen zeigt die Drehrichtung. [Messwerte und Versuchsaufbau der Kameraservos](validation/Servo/README.md)
 
-Die [Zeichenfunktionen](docs/assets/amr.js) verwenden die Proportionen der A3-Zeichnung und Details der drei Fotos. Nach einer Aenderung im Projektordner mit `node scripts/amr-zeichnung.cjs` die [SVG-Ansicht](docs/assets/amr-schema.svg) neu erzeugen. Mit `node scripts/amr-zeichnung.cjs --check` den Stand und alle Drehwinkel pruefen. Die Vektorgrafik erscheint auch ohne JavaScript. Das Messlabor uebernimmt dieselben Dateien bei der separaten Veroeffentlichung auf dem Server.
+Die [Zeichenfunktionen](docs/assets/amr.js) verwenden die Proportionen der A3-Zeichnung und Details des Aufbaus. Nach einer Aenderung im Projektordner mit `node scripts/amr-zeichnung.cjs` die [SVG-Ansicht](docs/assets/amr-schema.svg) neu erzeugen. Mit `node scripts/amr-zeichnung.cjs --check` den Stand und alle Drehwinkel pruefen. Die Vektorgrafik erscheint auch ohne JavaScript. Das Messlabor uebernimmt dieselben Dateien bei der separaten Veroeffentlichung auf dem Server.
 
 </details>
 
