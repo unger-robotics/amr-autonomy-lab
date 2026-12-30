@@ -1,17 +1,19 @@
 # AMR-Projektübersicht · Autonomes Fahren im Raum
 
-**Planungsstand 28.12.2026** · Der mobile Roboter soll im Innenraum selbstständig sein Ziel erreichen und auf Hindernisse reagieren.
+**Planungsstand 30.12.2026** · Der mobile Roboter soll im Innenraum selbstständig sein Ziel erreichen und auf Hindernisse reagieren.
 
 ## 1. Anforderungsliste L1
 
-Die [Anforderungsliste L1 v1.17](../anforderungsliste-L1.md) weist **33 von 91 Anforderungen** als erfüllt aus, darunter **27 von 70 MUSS-Anforderungen**.
+Die [Anforderungsliste L1 v1.18](../anforderungsliste-L1.md) weist **32 von 91 Anforderungen** als erfüllt aus, darunter **27 von 70 MUSS-Anforderungen**.
 
 | Bereich | Erfüllt | Beispiel für ein Prüfkriterium |
 |---|---:|---|
-| Funktionen | 9 von 27 | **FA-10** · Zehn von zehn Zielanfahrten ohne Kollision. |
+| Funktionen | 8 von 27 | **FA-10** · Zehn von zehn Zielanfahrten ohne Kollision. |
 | Leistung und Qualität | 10 von 21 | **NFA-05** · Bei autonomer Fahrt höchstens 0,15 m/s. |
 | Schnittstellen | 10 von 22 | **SA-11** · Fahrbefehle über CAN mit 50 Hz (±10 %). |
 | Sicherheit | 4 von 21 | **SIA-01** · Der Pi sendet nach einer Kantenmeldung in weniger als 50 ms einen Nullbefehl. |
+
+**Dashboard (FA-14)** · Die fünf geforderten Phase-5-Ergebnisse fehlen im aktuellen Dashboard. Der Nachweis ist wieder offen.
 
 **Andocken (FA-16)** · In Versuch 9 betrug der seitliche Versatz 3,18 cm. Erlaubt sind weniger als 2 cm.
 

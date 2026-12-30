@@ -31,8 +31,8 @@ graph TD
 
 | Eigenschaft | Wert |
 |-------------|------|
-| Latenz | gemessen ≤ 73 ms bei der Kante (27.12.2026, aufgebockt, Firmware 4.3.0 und 3.3.0, obere Schranke wegen des 80-ms-Rasters von 0x220) |
-| Ausfall von 0x120 | Stopp nach 200 ms, gemessen ≤ 242 ms (27.12.2026); scharf ab dem ersten empfangenen Kantenstatus |
+| Kante | 0,4 / 17,4 / 72,5 ms bis zur Nullmeldung von `0x220`. Sperrzeit nach SIA-03 offen. |
+| Ausfall von 0x120 | Ab dem ersten Empfang überwacht der Fahrkern das Alter und sperrt ab 200 ms. Dreimal 242,4 ms bis zur Nullmeldung. Pinmessung für SIA-12 offen. |
 | Weiterfahrt | erst mit einem neuen Fahrbefehl |
 | Unabhaengigkeit | Funktioniert ohne Pi 5, Docker oder micro-ROS |
 | Non-blocking | `twai_receive()` mit `pdMS_TO_TICKS(0)` |
@@ -96,7 +96,7 @@ graph TD
     SAFETY --> DASH["dashboard_bridge<br>→ WSS → Browser"]
   end
 
-  subgraph CAN_Pfad ["CAN-Pfad (gemessen ≤ 73 ms)"]
+  subgraph CAN_Pfad ["CAN-Pfad direkt zum Fahrkern"]
     CAN --> DRIVE_CAN["Drive-Knoten<br>Freigabepruefung sperrt"]
     DRIVE_CAN --> MOTOR_STOP["tv=0, tw=0"]
   end
@@ -108,4 +108,6 @@ graph TD
   style CAN_Pfad fill:#0B131E,stroke:#00FF66,color:#cdd9e5
 ```
 
-Zwei parallele Pfade: ROS2 (ueber den Pi 5; dort gemessen hoechstens 1,9 ms von `/cliff` bis Nullbefehl) und CAN (direkt MCU-zu-MCU, gemessen ≤ 73 ms bis Motor-PWM 0).
+Der Pi 5 benötigte vom Empfang von `/cliff` bis zum Nullbefehl auf `/cmd_vel` höchstens 1,9 ms. Den Bremsweg separat erfassen (SIA-01).
+
+Am 27.12.2026 auf dem Bock (Drive 4.3.0, Sensor 3.3.0) meldete `0x220` bei Kante nach 0,4 / 17,4 / 72,5 ms null. Beim Ausfall von `0x120` vergingen dreimal 242,4 ms ab dem letzten Frame, jeweils in gleicher Taktlage. Das 80-ms-Raster der [Telemetrie](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/validation/Stoppzeiten/README.md) lässt die tatsächliche Sperrentscheidung (SIA-03), die PWM an beiden Pins (SIA-12) und den mechanischen Stillstand offen.

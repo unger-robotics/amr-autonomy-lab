@@ -3,8 +3,9 @@
 #
 # Verwendung:
 #   docker compose build          # Image amr-ros2-jazzy bauen (~20 Min auf Pi 5)
-#   docker compose run --rm amr   # Interaktive Shell
-#   docker compose run --rm amr ros2 launch my_bot full_stack.launch.py
+#   mkdir -p ~/amr_bags ~/amr_maps   # als Host-Benutzer
+#   ./run.sh                         # interaktive Shell
+#   ./run.sh ros2 launch my_bot full_stack.launch.py
 #
 # Entwicklung ohne Roboter (ohne Geraete, isoliert): docker-compose.dev.yml
 # =============================================================================
@@ -75,6 +76,8 @@ services:
       # Verzeichnis vorher als Benutzer anlegen (mkdir -p ~/amr_bags),
       # sonst legt Docker es mit Eigentuemer root an.
       - ${HOME}/amr_bags:/amr_bags:rw
+      # SLAM-Karten (YAML und Bild) gemeinsam auf dem Host erhalten.
+      - ${HOME}/amr_maps:/amr_maps:rw
 
       # Persistenter Build-Cache (colcon build/install/log). Eigene Namen fuer
       # Jazzy: die Humble-Volumes (ros2_*) enthalten Python-3.10-Artefakte

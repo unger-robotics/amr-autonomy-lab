@@ -38,14 +38,14 @@ Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die ersten vier liege
 
 | Ebene | Mechanismus | Ausloeser | Latenz | Abhaengigkeit |
 |-------|-------------|-----------|--------|---------------|
-| 1 | MCU Failsafe-Timer | Kein `/cmd_vel` > 500 ms | gemessen ≤ 521 ms | Keine (lokal auf Fahrkern) |
+| 1 | MCU Failsafe-Timer | Alter von `/cmd_vel` ab 500 ms im Quellstand | 521 ms bis zur historischen Nullmeldung | Keine (lokal auf Fahrkern) |
 | 2 | Batterie-Unterspannung | < 9.5 V (Hysterese +0.3 V), Messfehler oder kein Batteriestatus fuer 1500 ms | gemessen ≤ 98 ms (Unterspannung) | Sensor- und Sicherheitsbasis, INA260 |
-| 3 | CAN-Notstopp | Cliff (0x120), Battery-Shutdown (0x141) oder 0x120 fehlt laenger als 200 ms | gemessen ≤ 73 ms (Cliff), ≤ 242 ms (Ausfall) | CAN-Bus, kein Pi 5 noetig |
+| 3 | CAN-Notstopp | Cliff (0x120), Battery-Shutdown (0x141) oder Alter von 0x120 ab 200 ms nach erstem Empfang | Bis zur Nullmeldung 0x220 bei Kante 0,4 / 17,4 / 72,5 ms, bei Ausfall dreimal 242,4 ms | CAN-Bus, kein Pi 5 noetig |
 | 4 | Inter-Core-Watchdog | 50 Durchlaeufe von `loop()` ohne Fortschritt auf Core 1 | nicht gemessen | Lokal auf Fahrkern |
-| 5 | Cliff-Safety-Knoten (ROS2) | `/cliff` OR `/range/front` < 100 mm OR Sensorwert aelter als 0,5 s (nur Vorwaertsfahrt) | gemessen hoechstens 1,9 ms auf dem Pi 5 von `/cliff` bis Nullbefehl | Pi 5, Docker, micro-ROS |
+| 5 | Cliff-Safety-Knoten (ROS2) | Kante oder E-STOP sperrt alle Richtungen. Abstand < 100 mm oder fehlende bzw. über 0,5 s alte Werte sperren die Vorwärtsfahrt. | gemessen hoechstens 1,9 ms auf dem Pi 5 von `/cliff` bis Nullbefehl | Pi 5, Docker, micro-ROS |
 | 6 | Dashboard Deadman-Timer | Weder Heartbeat noch Fahrbefehl > 300 ms | gemessen hoechstens 348,2 ms bis Nullbefehl, ohne WLAN | Netzwerk, Browser |
 
-Die Messwerte der Ebenen 1 und 2 stammen vom 25.12.2026 (Firmware 4.2.0 und 3.2.0), die der Ebene 3 vom 27.12.2026 (Firmware 4.3.0 und 3.3.0), alle aufgebockt. Sie sind obere Schranken, weil der Drive-Knoten die Motor-PWM nur alle 100 ms meldete, seit 4.3.0 alle 80 ms. Der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt. Nach jeder Sperre der Ebenen 1 bis 3 faehrt der Roboter erst mit einem neuen Fahrbefehl weiter.
+Die Messwerte der Ebenen 1 und 2 stammen vom 25.12.2026 (Firmware 4.2.0 und 3.2.0), die der Ebene 3 vom 27.12.2026 (Firmware 4.3.0 und 3.3.0), alle aufgebockt. Der Drive-Knoten meldete die PWM alle 100 ms, seit 4.3.0 alle 80 ms. Die drei Ausfallversuche lagen in derselben Taktphase. [Sperrentscheidung, PWM an den Pins und Stillstand](communication.md#datenfluss-ende-zu-ende-cliff-erkennung) bleiben getrennt zu prüfen. SIA-03 und SIA-12 sind offen. Der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt. Nach jeder Sperre der Ebenen 1 bis 3 faehrt der Roboter erst mit einem neuen Fahrbefehl weiter.
 
 Zusaetzliche MCU-Schutzmechanismen:
 

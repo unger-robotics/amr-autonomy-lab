@@ -47,17 +47,14 @@ mcu_firmware/
 
 **Wichtig:** Beim Upload immer `-e <environment>` angeben! `pio run -t upload` ohne `-e` flasht ALLE Environments — das letzte ueberschreibt die vorherigen.
 
-```bash
-# Drive-Node (Antrieb):
-cd drive_node && pio run -e drive_node                      # Kompilieren
-cd drive_node && pio run -e drive_node -t upload -t monitor # Upload + Monitor
-cd drive_node && pio run -e led_test -t upload -t monitor   # LED/MOSFET-Diagnose (ohne micro-ROS, ~5s)
+Vor dem Upload die seriellen Links prüfen. Die Befehle einzeln ausführen und den Monitor (921600 Baud) vor dem nächsten Schritt schließen. Für einen reinen Build `-t upload -t monitor` weglassen.
 
-# Sensor-Node (Ultraschall + Cliff):
-cd sensor_node && pio run -e sensor_node                      # Kompilieren
-cd sensor_node && pio run -e sensor_node -t upload -t monitor # Upload + Monitor
-cd sensor_node && pio run -e servo_test -t upload -t monitor  # Servo-Kalibrierung (Pan/Tilt)
+```bash
+(cd drive_node && pio run -e drive_node -t upload -t monitor)
+(cd sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
+
+Die Umgebungen `led_test` und `servo_test` sind separate Diagnosen. Sie ersetzen die Betriebsfirmware. Danach wieder `drive_node` bzw. `sensor_node` flashen.
 
 Erster Build pro Knoten dauert ~15 Min (micro-ROS aus Source). Folgebuilds gecached. Host-Tests ohne Hardware: `.venv/bin/python -m pytest tests/test_firmware.py` im Projektstamm (Treiber und Schutzfunktionen, nicht `main.cpp`).
 

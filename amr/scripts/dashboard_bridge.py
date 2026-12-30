@@ -10,7 +10,7 @@ Sicherheitsmechanismen:
   - Geschwindigkeitsbegrenzung (0.4 m/s linear, 1.0 rad/s angular)
   - Deadman-Timer (mehr als 300 ms ohne Heartbeat/cmd_vel des Controllers -> Stopp)
   - Single-Controller (nur ein Client darf cmd_vel senden)
-  - Controller-Disconnect -> sofortiger Stopp
+  - Erkannter Controller-Disconnect -> Nullbefehl und Abbruchanforderung an Nav2
 
 Verwendung:
   ros2 run my_bot dashboard_bridge

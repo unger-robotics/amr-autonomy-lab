@@ -129,8 +129,10 @@ Die Validierung folgt einem V-Modell mit 5 Phasen:
 | SLAM (Phase 3) | TF-Rate map→odom | >= 1.5 Hz |
 | Navigation (Phase 4) | Positionsfehler (xy) | < 0.10 m |
 | Navigation (Phase 4) | Orientierungsfehler (yaw) | < 0.15 rad |
-| Docking (Phase 4) | Erfolgsquote | 100% (10/10) |
-| Cliff-Latenz | End-to-End | < 50 ms |
+| Docking (FA-16) | Erfolgsquote aller geplanten Fahrten und absoluter Seitenversatz je Erfolg | ≥ 80 % und bei jedem Erfolg < 2 cm, ungerundet |
+| Kantenlatenz (SIA-01) | Empfang von `/cliff` auf dem Pi bis zum ersten Nullbefehl auf `/cmd_vel` | < 50 ms |
+
+In Phase 4 waren 10 von 10 Andockversuchen erfolgreich. Versuch 9 hatte einen Versatz von −3,18 cm. Der Betrag überschreitet die Einzelgrenze, daher ist FA-16 verfehlt. Bei SIA-01 den Bremsweg ab Empfang von `/cliff` separat aus `/odom` bestimmen. Siehe [Anforderungsliste](anforderungsliste-L1.md).
 
 ### Ergebnisformat
 
@@ -161,7 +163,7 @@ pre-commit run --all-files
 | Python Types | `mypy --config-file mypy.ini` | `mypy.ini` |
 | C++ Format | `clang-format --dry-run --Werror amr/mcu_firmware/...` | `.clang-format` |
 | TypeScript | `cd dashboard && npm run lint` | `dashboard/eslint.config.js` |
-| TypeScript Types | `cd dashboard && npx tsc --noEmit` | `dashboard/tsconfig.json` |
+| TypeScript Types | `cd dashboard && npx tsc -b` | `dashboard/tsconfig.json` mit Referenzen auf App und Node |
 
 Detaillierte Konfiguration aller Hooks: `docs/quality_checks.md`.
 

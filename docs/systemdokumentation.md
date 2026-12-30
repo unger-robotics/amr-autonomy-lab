@@ -78,10 +78,10 @@ CAN-Sends laufen auf Core 1 der jeweiligen MCU-Knoten (`controlTask` bzw. `senso
 │  [Drive-Knoten ESP32-S3]              [Sensor-Knoten ESP32-S3]                  │
 │    Core 0: micro-ROS Executor         Core 0: micro-ROS Executor                │
 │      Sub: /cmd_vel, /hardware_cmd       Sub: /servo_cmd, /hardware_cmd          │
-│      Pub: /odom 20 Hz                   Pub: /range, /cliff, /imu, /battery     │
-│    Core 1: Takt 100 Hz, PID 50 Hz,    Core 1: Takt 100 Hz, Ausgabe              │
-│      Encoder, CAN TX/RX                 (Cliff 20 Hz, US 10 Hz,                │
-│                                          IMU 50 Hz, Batt 2 Hz), CAN TX/RX      │
+│      Pub: /odom 20 Hz                 Pub: /range/front, /cliff, /imu, /battery │
+│    Core 1: Takt 100 Hz, PID 50 Hz,    Core 1: Kante und CAN 200 Hz, I2C 100 Hz  │
+│      Encoder, CAN TX/RX                Ausgabe: Cliff 20 Hz, US 10 Hz,           │
+│                                        IMU 50 Hz, Batterie 2 Hz                 │
 │         │          ▲                       │          ▲                          │
 │         │ UART     │ UART                  │ UART     │ UART                    │
 │         │ 921600   │ 921600                │ 921600   │ 921600                  │
@@ -111,7 +111,7 @@ Details zu allen Parametern siehe [robot_parameters.md](robot_parameters.md).
 
 **IMU:** Eine MPU6050 (Inertial Measurement Unit) misst Beschleunigungen (+/- 2 g) und Drehraten (+/- 250 deg/s) am I2C-Bus (400 kHz, Adresse 0x68). Die Firmware liest sie mit 100 Hz. Ein Komplementaerfilter fusioniert Gyroskop-Integration und Encoder-Heading; das Gyroskop-Gewicht 0,98995 je 10 ms entspricht 0,98 je 20 ms. `/imu` erscheint mit 50 Hz (gemessen: 48,9 Hz).
 
-**Cliff-Sensor:** Ein MH-B-Infrarotsensor erkennt Kanten per GPIO-Poll mit 100 Hz. Der Sensor-Knoten publiziert den Status mit 20 Hz auf `/cliff` und meldet jede Aenderung sofort per CAN.
+**Cliff-Sensor:** Ein MH-B-Infrarotsensor erkennt Kanten per GPIO-Poll alle 5 ms (200 Hz). Der Sensor-Knoten publiziert den Status mit 20 Hz auf `/cliff` und meldet jede Aenderung sofort per CAN.
 
 **Ultraschall:** Ein HC-SR04 misst Distanzen mit 10 Hz per ISR-basiertem Trigger/tryRead-Pattern. Die Reichweite liegt zwischen 0,02 und 4,00 m.
 
@@ -197,7 +197,7 @@ Der Sensor-Knoten erfasst alle externen Sensordaten und publiziert sie ueber mic
 
 | Sensor | Rate | Topic | Beschreibung |
 |---|---|---|---|
-| Cliff (MH-B IR) | 20 Hz | `/cliff` | Kantenerkennung per GPIO-Poll (100 Hz) |
+| Cliff (MH-B IR) | 20 Hz | `/cliff` | Kantenerkennung per GPIO-Poll (200 Hz, alle 5 ms) |
 | Ultraschall (HC-SR04) | 10 Hz | `/range/front` | Distanzmessung per ISR |
 | IMU (MPU6050) | 50 Hz | `/imu` | Beschleunigung und Drehrate (Abtastung 100 Hz) |
 | Batterie (INA260) | 2 Hz | `/battery` | Spannung, Strom, Leistung (Abtastung 20 Hz) |
@@ -296,7 +296,7 @@ Dieser CAN-Pfad bildet die Rueckfallebene fuer den Fall, dass der Pi 5, der Dock
 
 ROS 2 Jazzy laeuft auf dem Raspberry Pi 5 in einem Docker-Container auf Basis des Images `ros:jazzy-ros-base` (Ubuntu 24.04, arm64; bis 20.12.2026 ROS 2 Humble auf Ubuntu 22.04). Debian Trixie auf dem Host stellt kein natives ROS2-Paket bereit (Trixie ist in REP-2000 nicht als unterstuetzte Plattform fuer ROS 2 Jazzy gelistet), weshalb die Containerisierung zwingend erforderlich ist. Der Container arbeitet im Host-Network-Modus (`network_mode: host`), um DDS-Multicast ohne Netzwerkbruecke zu ermoeglichen. Der privilegierte Modus gewaehrleistet den Zugriff auf serielle Geraete, Audio-Hardware und SocketCAN.
 
-Die Container-Konfiguration in `docker-compose.yml` bindet die seriellen Geraete (`/dev/amr_drive`, `/dev/amr_sensor`, `/dev/ttyUSB0`) sowie das Audio-Device (`/dev/snd`) als Devices ein. Das Quellverzeichnis `ros2_ws/src` mit dem ROS2-Paket `my_bot` wird als Volume im Lese-Schreib-Modus gemountet, die Skripte doppelt (`/amr_scripts` und `/scripts`), damit Symlinks in beiden Kontexten aufgeloest werden. Referenzaufnahmen (rosbag2) liegen ausserhalb des Repos unter `~/amr_bags` und erscheinen im Container unter `/amr_bags`. Benannte Volumes (`jazzy_build`, `jazzy_install`, `jazzy_log`) cachen die Build-Artefakte.
+Die Container-Konfiguration in `docker-compose.yml` bindet die seriellen Geraete (`/dev/amr_drive`, `/dev/amr_sensor`, `/dev/ttyUSB0`) sowie das Audio-Device (`/dev/snd`) als Devices ein. Das Quellverzeichnis `ros2_ws/src` mit dem ROS2-Paket `my_bot` wird als Volume im Lese-Schreib-Modus gemountet, die Skripte doppelt (`/amr_scripts` und `/scripts`), damit Symlinks in beiden Kontexten aufgeloest werden. Referenzaufnahmen (rosbag2) liegen ausserhalb des Repos unter `~/amr_bags` und erscheinen im Container unter `/amr_bags`. Für [SLAM-Karten](ros2/slam.md#karte-speichern) ist `~/amr_maps` unter `/amr_maps` eingebunden. Benannte Volumes (`jazzy_build`, `jazzy_install`, `jazzy_log`) cachen die Build-Artefakte.
 
 Der Convenience-Wrapper `run.sh` verwaltet den Container-Lebenszyklus. Er startet den Container bei Bedarf ueber `docker compose up -d`, legt udev-Symlinks (`/dev/amr_drive`, `/dev/amr_sensor`) im Container an und prueft die Kamera-Bridge bei aktivierter Kamera. Ein Rebuild erfolgt ueber:
 
@@ -441,9 +441,9 @@ Der Datenfluss gliedert sich in drei Stufen:
 
 3. **Sprachausgabe (optional):** `tts_speak_node` spricht die semantische Analyse ueber gTTS (Cloud, Deutsch) und mpg123 auf dem MAX98357A-Lautsprecher aus (Rate-Limit 10 s). Der Dashboard-AI-Schalter steuert sowohl das Broadcast-Gate in der Bridge als auch das Topic `/vision/enable` fuer die TTS-Ausgabe.
 
-Ein Fallback-Modus (`--fallback`) sendet Dummy-Detektionen ohne Hailo-Hardware fuer Entwicklung und Tests. Ohne Hailo-8L oder bei deaktivierter Vision (`use_vision:=False`) laufen Kamera und Dashboard-Stream weiterhin. Die Topics `/vision/detections` und `/vision/semantics` werden dann nicht publiziert. Navigation und Lokalisierung sind davon unabhaengig.
+Mit `use_vision:=True` startet der UDP-Empfänger. Der Host-Runner kann mit `--fallback` auch ohne Hailo synthetische Objekte auf `/vision/detections` liefern. Sie sind kein Nachweis einer Kameraerkennung. Bei `use_vision:=False` startet der Stack weder den Empfänger noch den Semantikknoten. Kamera und Dashboard lassen sich unabhängig davon aktivieren.
 
-Die Umgebungsvariable `GEMINI_API_KEY` muss gesetzt sein und wird ueber `docker-compose.yml` an den Container durchgereicht. Der Host-Runner wird separat gestartet und unterstuetzt die Argumente `--model` (Pfad zum HEF-Modell), `--threshold` (Confidence-Schwellwert, Standard 0,35) und `--fallback`.
+Die von Git ausgeschlossene HEF-Datei für den Hardwarebetrieb separat bereitstellen. Für die Cloud-Semantik muss die Umgebungsvariable `GEMINI_API_KEY` gesetzt sein und wird ueber `docker-compose.yml` an den Container durchgereicht. Der Host-Runner wird separat gestartet und unterstuetzt die Argumente `--model` (Pfad zum HEF-Modell), `--threshold` (Confidence-Schwellwert, Standard 0,35) und `--fallback`.
 
 Detaillierte Pipeline-Dokumentation: [vision_pipeline.md](vision_pipeline.md)
 
@@ -451,7 +451,7 @@ Die Aktivierung der vollstaendigen Vision-Pipeline erfordert folgende Launch-Arg
 
 ```
 ros2 launch my_bot full_stack.launch.py \
-    use_camera:=True use_vision:=True use_audio:=True use_tts:=True
+    use_camera:=True use_vision:=True use_dashboard:=True use_audio:=True use_tts:=True
 ```
 
 ### 8.2 Audio-Feedback und TTS-Sprachausgabe
@@ -462,7 +462,7 @@ Trigger-Quellen umfassen den Cliff-Safety-Knoten (`cliff_alarm`) und die Dashboa
 
 ### 8.3 ReSpeaker DoA/VAD
 
-Der Knoten `respeaker_doa_node` pollt Direction-of-Arrival und Voice Activity Detection vom ReSpeaker Mic Array v2.0 (XMOS XVF-3000) ueber USB Vendor Control Transfers (pyusb) mit 10 Hz. Er publiziert den Azimut (0–359 Grad) auf `/sound_direction` und den Spracherkennungsstatus auf `/is_voice`. Der Knoten erfordert eine udev-Regel (eingerichtet ueber `host_setup.sh`) und das Python-Paket `pyusb` im Docker-Image. Die Daten werden in der Detailseite der Benutzeroberflaeche im AudioPanel visualisiert.
+Der Knoten `respeaker_doa_node` pollt Direction-of-Arrival und Voice Activity Detection vom ReSpeaker Mic Array v2.0 (XMOS XVF-3000) ueber USB Vendor Control Transfers (pyusb) mit 10 Hz. Er publiziert den Azimut (0–359 Grad) auf `/sound_direction` und die Sprachaktivität auf `/is_voice`. Für die Erkennung von Befehlen wird zusätzlich `use_voice:=True` benötigt. Die Bridge (`use_dashboard:=True`) verarbeitet `/voice/command`. Der Knoten erfordert eine udev-Regel (eingerichtet ueber `host_setup.sh`) und das Python-Paket `pyusb` im Docker-Image. Die Daten werden in der Detailseite der Benutzeroberflaeche im AudioPanel visualisiert.
 
 ---
 
@@ -470,15 +470,15 @@ Der Knoten `respeaker_doa_node` pollt Direction-of-Arrival und Voice Activity De
 
 ### 9.1 Gestaffelte Sicherheitsebenen
 
-Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die Ebenen 1–4 liegen auf Ebene A (MCU), Ebene 5 auf Ebene B (ROS2) und Ebene 6 auf Ebene B (Benutzeroberflaeche). Die Redundanz stellt sicher, dass bei Ausfall von Ebene B die MCU-eigenen Mechanismen den Roboter schuetzen. Die Messwerte der Ebenen 1 und 2 stammen vom 25.12.2026 (Firmware 4.2.0 und 3.2.0), die der Ebene 3 vom 27.12.2026 (Firmware 4.3.0 und 3.3.0), alle aufgebockt und obere Schranken; der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt.
+Der AMR implementiert sechs gestaffelte Sicherheitsebenen. Die Ebenen 1–4 liegen auf Ebene A (MCU), Ebene 5 auf Ebene B (ROS2) und Ebene 6 auf Ebene B (Benutzeroberflaeche). Die Redundanz stellt sicher, dass bei Ausfall von Ebene B die MCU-eigenen Mechanismen den Roboter schuetzen. Die Messwerte der Ebenen 1 und 2 stammen vom 25.12.2026 (Firmware 4.2.0 und 3.2.0), die der Ebene 3 vom 27.12.2026 (Firmware 4.3.0 und 3.3.0), alle aufgebockt bis zur Nullmeldung. Der Messwert der Ebene 5 (3 Laeufe) und der der Ebene 6 (10 Laeufe) stammen vom 26.12.2026, ebenfalls aufgebockt.
 
 | Ebene | Mechanismus | Ausloeser | Latenz | Abhaengigkeit |
 |---|---|---|---|---|
-| 1 | MCU Failsafe-Timer | Alter von `/cmd_vel` > 500 ms im Bestand, lokal ab 500 ms | 521 ms bis historische Nullmeldung, Raster 100 ms | Keine (lokal auf Fahrkern) |
+| 1 | MCU Failsafe-Timer | Alter von `/cmd_vel` ab 500 ms im Quellstand | 521 ms bis historische Nullmeldung, Raster 100 ms | Keine (lokal auf Fahrkern) |
 | 2 | Batterie-Unterspannung | < 9,5 V (Hysterese +0,3 V), Messfehler oder kein Batteriestatus fuer 1500 ms | gemessen ≤ 98 ms (Unterspannung) | Sensor- und Sicherheitsbasis, INA260 |
-| 3 | CAN-Direktpfad | Kante (0x120), Batteriesperre (0x141) oder 0x120 fehlt ab 200 ms nach Aktivierung | bis 0x220 null hoechstens 72,5 ms (Kante), 242,4 ms (Ausfall) | CAN-Bus |
+| 3 | CAN-Direktpfad | Kante (0x120), Batteriesperre (0x141) oder 0x120 fehlt ab 200 ms nach Aktivierung | Bis zur Nullmeldung 0x220 bei Kante 0,4 / 17,4 / 72,5 ms, bei Ausfall dreimal 242,4 ms | CAN-Bus |
 | 4 | Inter-Core-Watchdog | lokal ab dem 50. unveraenderten Vergleich, im Bestand ab dem 51. | Dauer je Schleife variabel, Wirkung am Ziel offen | Fahrknoten PWM null, Sensorknoten Warn-LED |
-| 5 | Cliff-Safety-Knoten (ROS2) | `/cliff` ODER `/range/front` < 100 mm ODER Sensorwert aelter als 0,5 s (beides nur Vorwaertsfahrt) | gemessen hoechstens 1,9 ms auf dem Pi 5 von `/cliff` bis Nullbefehl | Pi 5, Docker, micro-ROS |
+| 5 | Cliff-Safety-Knoten (ROS2) | Kante oder E-STOP sperrt alle Richtungen. Abstand < 100 mm oder fehlende bzw. über 0,5 s alte Werte sperren die Vorwärtsfahrt. | gemessen hoechstens 1,9 ms auf dem Pi 5 von `/cliff` bis Nullbefehl | Pi 5, Docker, micro-ROS |
 | 6 | Dashboard Deadman-Timer | Weder Heartbeat noch Fahrbefehl > 300 ms | gemessen hoechstens 348,2 ms bis Nullbefehl, ohne WLAN | Netzwerk, Browser |
 
 Zusaetzliche MCU-Schutzmechanismen ergaenzen die gestaffelten Ebenen:
@@ -504,9 +504,8 @@ Die Benutzeroberflaeche implementiert mehrere Sicherheitsmechanismen:
 - **Deadman-Timer:** Die Benutzeroberflaeche sendet alle 200 ms einen Heartbeat. Die `dashboard_bridge` prueft alle 50 ms auf einer monotonen Uhr. Nach mehr als 300 ms ohne Heartbeat oder gueltigen Fahrbefehl der steuernden Verbindung sendet sie einen Nullbefehl. Die Ueberwachung erfasst die Verbindung. Ein weiterhin gesendeter Heartbeat belegt keine aktive Bedienung.
 - **Single-Controller:** Der erste gueltige WebSocket-Fahrbefehl bestimmt die steuernde Sitzung und aktiviert die Ueberwachung auch ohne vorherigen Heartbeat. Nachrichten anderer Clients erneuern ihre Frist nicht. Nach Trennung kann eine andere Verbindung mit einem eigenen gueltigen Fahrbefehl uebernehmen.
 - **Geschwindigkeitsbegrenzung:** 0,4 m/s linear, 1,0 rad/s angular — doppelt geprueft auf Client- und Server-Seite.
-- **E-Stop:** Sendet fuenfmal Zero-Velocity bei Betaetigung.
-- **Client-Disconnect:** Sofortiger Stopp bei Verbindungsverlust des steuernden Clients.
-- **Joystick-Release:** Sofort-Stopp bei Loslassen, Deadman-Backup nach 300 ms.
+- **Trennung und Loslassen** · Beim erkannten Verbindungsabbruch des steuernden Clients fordert die Bridge einen Stopp an. Beim Loslassen sendet der Joystick einen Nullbefehl.
+- **[Softwarestopp](dashboard.md#softwarestopp-und-freigabe)** · STOP sendet bei offener Verbindung einmal `estop`. Die Bridge fordert den Navigationsabbruch an, sendet einen Nullbefehl und setzt `/emergency_stop`. Erst der Sicherheitsknoten wiederholt nach Empfang die Nullbefehle. E-STOP bestätigt den Zustand der Bridge. Den mechanischen Stillstand separat prüfen.
 
 ---
 

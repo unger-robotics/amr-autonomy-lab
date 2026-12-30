@@ -15,11 +15,17 @@ echo ""
 echo "--- Gruppen-Zugehoerigkeit pruefen ---"
 MISSING_GROUPS=""
 
-for GROUP in docker dialout video; do
-    if id -nG "$USER" | grep -qw "$GROUP"; then
-        echo "[OK] $USER ist in Gruppe '$GROUP'"
+TARGET_USER="${SUDO_USER:-$(id -un)}"
+if ! id "$TARGET_USER" >/dev/null 2>&1 || [ "$(id -u "$TARGET_USER")" = 0 ]; then
+    echo "[FEHLER] Bitte als regulaerer Benutzer mit sudo bash host_setup.sh starten."
+    exit 1
+fi
+
+for GROUP in docker dialout video audio; do
+    if id -nG "$TARGET_USER" | grep -qw "$GROUP"; then
+        echo "[OK] $TARGET_USER ist in Gruppe '$GROUP'"
     else
-        echo "[FEHLT] $USER ist NICHT in Gruppe '$GROUP'"
+        echo "[FEHLT] $TARGET_USER ist NICHT in Gruppe '$GROUP'"
         MISSING_GROUPS="$MISSING_GROUPS $GROUP"
     fi
 done
@@ -28,11 +34,11 @@ if [ -n "$MISSING_GROUPS" ]; then
     echo ""
     echo "Fehlende Gruppen hinzufuegen:"
     for GROUP in $MISSING_GROUPS; do
-        echo "  sudo usermod -aG $GROUP $USER"
-        sudo usermod -aG "$GROUP" "$USER"
+        echo "  sudo usermod -aG $GROUP $TARGET_USER"
+        sudo usermod -aG "$GROUP" "$TARGET_USER"
     done
     echo ""
-    echo "WICHTIG: Nach dem Hinzufuegen ab- und wieder anmelden (oder 'newgrp docker')."
+    echo "WICHTIG: Nach dem Hinzufuegen ab- und wieder anmelden."
 fi
 echo ""
 
@@ -301,7 +307,12 @@ echo ""
 echo "=== Host-Setup abgeschlossen ==="
 echo ""
 echo "Naechste Schritte:"
-echo "  cd amr/docker/"
+echo "  # In amr/docker als $TARGET_USER, nach erneuter Anmeldung"
+echo "  id -nG  # docker dialout video audio"
+if [ ! -f "$UDEV_MCU" ]; then
+    echo "  sudo bash ../scripts/udev_setup.sh  # vor dem Firmware-Upload"
+fi
+echo '  mkdir -p "$HOME/amr_bags" "$HOME/amr_maps"'
 echo "  docker compose build     # Image bauen (~15-20 Min)"
 echo "  ./run.sh                 # Container-Shell starten"
 if [ -n "$MISSING_GROUPS" ]; then

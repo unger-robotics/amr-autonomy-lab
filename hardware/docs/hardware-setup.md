@@ -580,10 +580,10 @@ Seit 20.12.2026 nur noch Jazzy (Arbeitspaket WP-J, Abschnitt 4.2). Das Humble-Im
 
   | Ausloeser | Gemessen | Grenze im Test |
   |---|---|---|
-  | Kante (CAN 0x120) | 0,4 / 17 / 73 ms | 110 ms |
-  | Sensor-Knoten faellt aus (0x120 fehlt) | 242 / 242 / 242 ms | 310 ms |
+  | Kante (CAN 0x120) | 0,4 / 17,4 / 72,5 ms | 110 ms |
+  | Sensor-Knoten faellt aus (0x120 fehlt) | 242,4 / 242,4 / 242,4 ms | 310 ms |
 
-  Auch diese Werte sind obere Schranken, 0x220 kommt alle 80 ms. Batteriesperre, Fahrbefehlsende und `docker stop` sind nicht wiederholt.
+  Gemessen bis zur Nullmeldung 0x220 im 80-ms-Raster. Alle drei Ausfälle lagen in derselben Taktphase. Sperrentscheidung, PWM an den Pins und mechanischen Stillstand getrennt nachweisen (SIA-03 und SIA-12 offen). Batteriesperre, Fahrbefehlsende und `docker stop` sind nicht wiederholt.
 - **Geflashter Stand vom 25.12.2026 bis 27.12.2026:** 100-Hz-Firmware aus Pull Request #1 (`d8dfd09`, in `main` mit `85657f0`), Drive-Knoten 4.2.0 und Sensor-Knoten 3.2.0. Beide Knoten nur zusammen tauschen (`docs/firmware/freertos.md`). Auf dem Mac gebaut, nach dem Flashen `Hash of data verified`:
 
   | Knoten | Groesse `firmware.bin` | sha256 |

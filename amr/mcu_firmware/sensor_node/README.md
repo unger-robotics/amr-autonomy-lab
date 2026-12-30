@@ -36,6 +36,11 @@ Zeitlimit pro Transfer betraegt 3 ms.
 ```bash
 pio run -e sensor_node                       # Kompilieren
 pio run -e sensor_node -t upload -t monitor  # Upload + Monitor (921600 Baud, /dev/amr_sensor)
+```
+
+**Separate Diagnose** · `servo_test` ersetzt die Betriebsfirmware. Nur bei Bedarf einzeln ausführen und danach `sensor_node` wieder flashen. Den Monitor vor dem Agentenstart schließen.
+
+```bash
 pio run -e servo_test -t upload -t monitor   # Servo-Kalibrierung Pan/Tilt (ohne micro-ROS)
 ```
 

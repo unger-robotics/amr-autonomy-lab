@@ -4,36 +4,29 @@ Benutzeroberflaeche (Bedien- und Leitstandsebene) fuer den Autonomen Mobilen Rob
 
 ## Tech-Stack
 
-| Bereich | Technologie |
-|---|---|
-| Framework | React 19.2 + TypeScript 5.9 |
-| Build | Vite 7.3 |
-| Styling | Tailwind CSS 4.2 (HUD-Theme, JetBrains Mono) |
-| State | Zustand 5.0 (flacher Store, 72 Properties) |
-| Joystick | nipplejs |
+React 19.3.1, TypeScript 5.9.3, Vite 7.3.8, Tailwind CSS 4.3.5, Zustand 5.1.0 und nipplejs 0.10.2. Siehe [Softwarereferenz](../docs/reference/hardware-software.md#2-software-und-versionen) und [Lockdatei](package-lock.json).
 
-## Voraussetzungen
+## Build und Entwicklung
 
-- Node.js 20+
-- mkcert-Zertifikate im Projektverzeichnis (`amr.local+5.pem`, `amr.local+5-key.pem`) fuer HTTPS
-- Laufendes ROS2-Backend mit `use_dashboard:=True` (startet `dashboard_bridge.py`)
-
-## Entwicklung
+Die folgenden Befehle im Verzeichnis `dashboard` ausführen. Der Build wurde mit Node.js 24.24.0 geprüft. Die genauen Anforderungen stehen in der Lockdatei.
 
 ```bash
-npm install
-npm run dev    # https://amr.local:5173
-npm run build                     # Produktion (tsc + vite build)
-npm run lint                      # ESLint
-npx tsc --noEmit                  # TypeScript Type-Check (ohne Build)
+npm ci
+npm run lint
+npx tsc -b
+npm run build
 ```
 
-Das Dashboard benoetigt parallel den ROS2-Stack:
+Der Build enthält die Typprüfung beider Teilprojekte. Für `npm run dev` müssen vor dem Start von Bridge und Vite `amr.local+5.pem` und `amr.local+5-key.pem` in `dashboard/` liegen. [Zertifikate lokal einrichten](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/https-setup-amr-dashboard.md) und den privaten Schlüssel weder weitergeben noch einchecken. Der HTTP-Fallback der Bridge gilt für Vite nicht. `npm run build` benötigt keine PEM-Dateien.
+
+Für den Livebetrieb in einem zweiten Terminal ab dem Projektstamm die Bridge starten. Für das Kamerabild zusätzlich `use_camera:=True` setzen.
 
 ```bash
-cd amr/docker/
+cd amr/docker
 ./run.sh ros2 launch my_bot full_stack.launch.py use_dashboard:=True use_rviz:=False
 ```
+
+Im Dashboard-Verzeichnis `npm run dev` ausführen und [die Oberfläche](https://amr.local:5173/) öffnen. **J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
 
 ## Seiten (5 Tabs)
 
@@ -54,8 +47,10 @@ cd amr/docker/
 
 ### Aufgaben
 
+Einzelne Aufträge ersetzen den früheren Validierungstab nicht. Fünf Phase-5-Ergebnisse sind derzeit nicht sichtbar (FA-14 offen).
+
 - **Navigation:** Waypoint-Ziele, Kartenklick-Navigation, Abbruch
-- **SLAM:** Kartierung starten/stoppen, Karte speichern
+- **SLAM:** Status und Kartenabmessungen. [Karte im Terminal sichern](../docs/ros2/slam.md#karte-speichern)
 - **Cliff-Safety:** Status, Sicherheitsmechanismen
 - **Docking:** ArUco-Marker-Docking
 - **Vision/Semantik:** AI-Toggle, Gemini-Analyse mit Sensorfusion (Ultraschall + LiDAR), Sensorwerte-Anzeige
@@ -79,7 +74,7 @@ cd amr/docker/
 
 - **Steuerungskette:** Datenflusspfade cmd_vel → Motor
 - **Parameter:** Kinematik, PID, Timing
-- **Sicherheitsmechanismen:** Cliff-Safety, Failsafe, Notaus
+- **Sicherheitsmechanismen:** Cliff-Safety, Failsafe, STOP und Freigabe
 
 ## Kommunikation
 
@@ -106,7 +101,7 @@ cd amr/docker/
 | `test_list` | Event | Verfuegbare Tests (nach Phasen) |
 | `voice_transcript` | Event | Erkannter Sprachbefehl (Text + Intent) |
 | `voice_mute_status` | Event | Mikrofon-Mute-Status |
-| `estop_status` | Event | Notaus-Status |
+| `estop_status` | Event | Sperrstatus der Bridge |
 
 ### WebSocket-Nachrichten (Client → Server)
 
@@ -127,8 +122,8 @@ cd amr/docker/
 | `test_stop` | — | Laufenden Test abbrechen |
 | `test_list` | — | Testliste anfordern |
 | `voice_mute` | — | Mikrofon stumm/aktiv schalten |
-| `estop` | — | Notaus ausloesen (5x Zero-Velocity) |
-| `estop_release` | — | Notaus aufheben |
+| `estop` | — | Softwarestopp anfordern |
+| `estop_release` | — | Software-Sperre aufheben |
 
 Vollstaendige Typdefinitionen: `src/types/ros.ts`
 
@@ -146,7 +141,10 @@ src/
 
 ## Sicherheitsmechanismen
 
-- **Deadman-Timer:** 300 ms ohne Heartbeat → automatischer Stopp
-- **Notaus-Button:** Sendet 5× Zero-Velocity (Redundanz bei Paketverlust)
+Bei offener WebSocket-Verbindung sendet **STOP** einmal `estop`. Die Bridge sendet im Standardaufbau einen Nullbefehl auf `/dashboard_cmd_vel`, fordert den Abbruch der Navigation an und setzt `/emergency_stop`. Nach Empfang sperrt `cliff_safety_node` beide Eingänge und sendet während der Sperre wiederholt Null auf `/cmd_vel`.
+
+**E-STOP** zeigt die von der Bridge gemeldete Sperre. Bei Verbindungsverlust kann die Anforderung ausbleiben. Den mechanischen Stillstand unabhängig prüfen. **Freigabe** sendet `estop_release` und hebt nur diese Sperre auf. Andere Sperren und die Bedingungen für die [Rückgabe an Nav2](../docs/ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) bleiben wirksam. Für Bewegung ist ein frischer Befehl erforderlich.
+
+- **Deadman-Timer** · Nach mehr als 300 ms ohne Heartbeat oder Fahrbefehl der steuernden Verbindung sendet die Bridge einen Nullbefehl.
 - **Geschwindigkeitsbegrenzung:** 0,4 m/s / 1,0 rad/s (Benutzeroberflaeche + Backend)
 - **Cliff-Safety:** Backend-seitiger Multiplexer blockiert Fahrbefehle bei Kantenerkennung

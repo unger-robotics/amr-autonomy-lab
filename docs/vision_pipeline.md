@@ -78,14 +78,14 @@ Docker (Python 3.12, ROS 2 Jazzy):
 
 ## Aktivierung
 
-Vision-Komponenten sind standardmaessig deaktiviert. Aktivierung ueber Launch-Parameter:
+Vision-Komponenten sind standardmäßig deaktiviert. Für den Hardwarebetrieb das von Git ausgeschlossene Modell `hardware/models/yolov8s.hef` separat bereitstellen. Der Runner erwartet den HTTPS-Kamerastream, daher vor dem Start die [Zertifikate](dashboard.md#https-zertifikate-mkcert) einrichten. In `amr/docker` starten.
 
 ```bash
 ./run.sh ros2 launch my_bot full_stack.launch.py \
     use_camera:=True use_vision:=True use_dashboard:=True
 ```
 
-Den Host-Runner separat starten:
+Den Host-Runner in einem zweiten Terminal im Projektstamm starten.
 
 ```bash
 python3 amr/scripts/host_hailo_runner.py --model hardware/models/yolov8s.hef
@@ -107,7 +107,7 @@ Der Host-Runner unterstuetzt einen `--fallback`-Modus, der Dummy-Detektionen ohn
 python3 amr/scripts/host_hailo_runner.py --fallback
 ```
 
-Ohne Hailo-8L NPU oder bei deaktivierter Vision (`use_vision:=False`) laufen Kamera und Dashboard-Stream weiterhin. Die Topics `/vision/detections` und `/vision/semantics` werden dann nicht publiziert. Navigation und SLAM sind davon unabhaengig.
+Mit `use_vision:=True` startet der UDP-Empfänger. Der Host-Runner kann mit `--fallback` auch ohne Hailo synthetische Objekte auf `/vision/detections` liefern. Sie sind kein Nachweis einer Kameraerkennung. Bei `use_vision:=False` startet der Stack weder den Empfänger noch den Semantikknoten. Kamera und Dashboard lassen sich unabhängig davon aktivieren.
 
 ## Detektions-JSON
 
@@ -137,7 +137,7 @@ Aktivierung:
 
 ```bash
 ./run.sh ros2 launch my_bot full_stack.launch.py \
-    use_camera:=True use_vision:=True use_audio:=True use_tts:=True
+    use_camera:=True use_vision:=True use_dashboard:=True use_audio:=True use_tts:=True
 ```
 
 Abhaengigkeiten im Docker-Image: `gTTS` (pip), `mpg123` (apt). Internetzugang erforderlich fuer gTTS-Cloud-Synthese.

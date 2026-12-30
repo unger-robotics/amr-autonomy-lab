@@ -107,7 +107,7 @@ Pfad 3: Sollwert-Timeout in der Firmware (ohne Pi 5)
   ab 500 ms ohne /cmd_vel im seriellen Betrieb → tv=0, tw=0
 ```
 
-Mit `use_can:=True use_sensors:=True` arbeitet die CAN-Brücke passiv. Die fünf Sensorausgänge liegen unter `/can/imu`, `/can/range/front`, `/can/cliff`, `/can/battery` und `/can/battery_shutdown`. Die Standard-Topics gehören dem Sensor-Agenten. Die Brücke abonniert in diesem Modus kein `/servo_cmd` und sendet kein 0x150. Mit `use_sensors:=False` bleibt die bisherige aktive Brücke verfügbar. Beide Modi melden `/can/health`. [IT-10 und Messgrenzen](docs/validation.md#it-10).
+Mit `use_can:=True use_sensors:=True` arbeitet die CAN-Brücke passiv. Die fünf Sensorausgänge liegen unter `/can/imu`, `/can/range/front`, `/can/cliff`, `/can/battery` und `/can/battery_shutdown`. Die Standard-Topics gehören dem Sensor-Agenten. Die Brücke abonniert in diesem Modus kein `/servo_cmd` und sendet kein 0x150. Mit `use_can:=True use_sensors:=False` publiziert die aktive Brücke auf den Standard-Topics. Die Vorwärtssperre hängt von den Sensordaten und ihrem Alter ab. Beide Modi melden `/can/health`. [IT-10 und Messgrenzen](docs/validation.md#it-10).
 
 ## Dual-Core-Architektur (Kfz: ECU-Partitionierung)
 
@@ -162,11 +162,11 @@ Fahrversuche und Phasentests vom Maerz 2026, CAN-Baseline vom 02.09.2026, jeweil
 | PID-Regelfrequenz        | 50 Hz, Jitter < 2 ms                     | ECU-Zykluszeit         | PASS   |
 | Geradeausfahrt mit IMU   | 2,1 cm Drift, 0,06° Heading              | Spurhaltung (LKA)      | PASS   |
 | Rotation 360°            | 1,88° Fehler                             | Lenkwinkelkalibrierung | PASS   |
-| Cliff-Bremsweg           | 1,0 cm                                   | Bremsweg bei v_max     | PASS   |
+| Cliff-Bremsweg           | 1,0 cm                                   | Bremsweg bei 0,2 m/s     | PASS   |
 | LiDAR-Scanrate           | 7,7 Hz                                   | Lidar-Scanrate         | PASS   |
 | Datenverlust micro-ROS   | < 0,1 %                                  | Botschaftsverlust      | PASS   |
 | Hailo-8L Inferenz        | 34 ms                                    | ADAS-Latenz            | PASS   |
-| ArUco-Docking | 10/10, mittlerer Betrag 0,726 cm, Maximum 3,18 cm | FA-16, je Erfolg < 2 cm | FAIL nach AP04 |
+| ArUco-Docking | 10/10, mittlerer Betrag 0,726 cm, Maximum 3,18 cm | FA-16, ≥ 80 % und je Erfolg < 2 cm | FAIL nach AP04 |
 | Pfadfolgefehler (ATE)    | MAE 0,16 m / RMSE 0,19 m (T3.1)          | Fahrdynamik-Pruefstand | PASS   |
 | CAN-Bus (K0-Baseline)    | 193 Frames/s, 11/12 IDs, 0,46 % Verlust  | CAN-Frameverlust       | PASS   |
 
@@ -176,8 +176,8 @@ Stoppfaelle unter ROS 2 Jazzy, aufgebockt mit drehenden Raedern, historische Zei
 
 | Ausloeser                               | Gemessen (hoechster Wert) | Grenze im Test | Status |
 |-----------------------------------------|---------------------------|----------------|--------|
-| Kante ueber CAN                         | 73 ms                     | 110 ms         | PASS   |
-| Sensor-Knoten faellt aus                | 242 ms                    | 310 ms         | PASS   |
+| Kante ueber CAN                         | 72,5 ms                   | 110 ms         | PASS   |
+| Sensor-Knoten faellt aus                | 242,4 ms                  | 310 ms         | PASS   |
 | Batteriesperre unter 9,5 V              | 98 ms                     | 130 ms         | PASS   |
 | Fahrbefehl endet (Firmware-Stopp)       | 521 ms                    | 700 ms         | PASS   |
 | `docker stop` waehrend der Fahrt        | 80 ms                     | 150 ms         | PASS   |
@@ -186,7 +186,7 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 - Cliff-Latenz des Sicherheitsknotens (26.12.2026, aufgebockt, 3 Laeufe): hoechstens 1,9 ms, Grenze 50 ms. Gemessen auf dem Pi 5 vom Empfang von `/cliff` bis zum Null-Sollwert auf `/cmd_vel`, nicht bis zum Motorstillstand (`planung/messprotokoll_phase1_phase2.md`).
 - Ausfall des Navigators (26.12.2026, aufgebockt, 4 Versuche): Null-Sollwert auf `/cmd_vel` nach hoechstens 545 ms (`validation/VZ-21/`). Ohne Navigationsziel kam in 3 von 3 Versuchen kein Nav2-Fahrbefehl durch (`validation/VZ-20/`).
-- Die Stoppzeiten sind obere Schranken, weil der Fahrkern die Motor-PWM nur alle 80 ms meldet (bis 4.2.0 alle 100 ms). Der Wert fuer das Ende des Fahrbefehls entstand mit dem Stand `6b39d14`. Fahrversuche auf dem Boden stehen mit Jazzy-Firmware aus.
+- Die Nullmeldung `0x220` erfolgt im 80-ms-Raster (bis 4.2.0 alle 100 ms). Bei Kante vergingen 0,4 / 17,4 / 72,5 ms, bei Sensorausfall dreimal 242,4 ms in gleicher Taktlage. SIA-03 und SIA-12 bleiben offen. Der Wert fuer das Ende des Fahrbefehls entstand mit dem Stand `6b39d14`. Fahrversuche auf dem Boden stehen mit Jazzy-Firmware aus.
 - CAN-Frameverlust am Pi 5 (27.12.2026, Firmware 4.3.0/3.3.0, aufgebockt, Gesamtstack ohne Objekterkennung, 600 s): 0 % auf allen 12 Kennungen, kein Empfangsueberlauf. Vorher gingen auf 0x200 bis zu 30 % verloren, weil die Knoten bis zu vier Frames direkt hintereinander sendeten und der MCP2515 nur zwei Empfangspuffer hat. Beide Knoten halten jetzt den Sendeplan der Signaldatenbank ein (`validation/P-CAN2/20261227_1605_K2b/README.md`).
 
 ## Architekturvergleich AMR vs. Kfz
@@ -206,7 +206,9 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 
 **28.12.2026 · [Gesamtprüfung AP00–AP11](docs/plan/gesamtpruefung-ap00-ap11.md) · [Nächste Schritte mit und ohne Roboter](docs/plan/naechste-schritte.md)**
 
-K0 bis K2 sind abgeschlossen. [L1 1.17](docs/anforderungsliste-L1.md) weist 33 von 91 Anforderungen als erfüllt aus, darunter 27 von 70 MUSS. Die [Korrekturen AP00–AP07](docs/plan/arbeitsplan-korrekturen.md) sind lokal geprüft, der Akkuschutz AP03d bleibt offen. AP08–AP11 sind lokal vorbereitet. Für die Abnahme gelten der [Phasenplan](docs/plan/phasenplan-v2.md) und der [jeweilige Messstand](docs/reference/hardware-software.md).
+**Stand 30.12.2026** · K0 bis K2 sind abgeschlossen. [L1 1.18](docs/anforderungsliste-L1.md) weist **32 von 91 Anforderungen** als erfüllt aus, darunter **27 von 70 MUSS**. FA-14 (SOLL) ist wieder offen. Im [Dashboard](docs/dashboard.md) fehlt der Validierungstab mit fünf Phase-5-Ergebnissen.
+
+Die [Korrekturen AP00–AP07](docs/plan/arbeitsplan-korrekturen.md) sind lokal geprüft, der Akkuschutz AP03d bleibt offen. AP08–AP11 sind lokal vorbereitet. Für die Abnahme gelten der [Phasenplan](docs/plan/phasenplan-v2.md) und der [jeweilige Messstand](docs/reference/hardware-software.md).
 
 **[AP08, Schritt 1](docs/plan/bericht-ap08.md#schritt-1) ist am Mac geprüft.** Die Auswertung trennt Fehlalarme vom Stillstandsbeleg und prüft den Befehlsvorrang nach beiden Eingängen. [Schritt 2](docs/plan/bericht-ap08.md#schritt-2) klärt Messpunkte und Versionsstände am Mac. Die lokale Drive-Datei weicht in der Größe vom dokumentierten Pi-Build ab. Im Wartungsarchiv des Pi liegt die zum Flashprotokoll passende Drive-Datei.
 
@@ -234,9 +236,10 @@ K0 bis K2 sind abgeschlossen. [L1 1.17](docs/anforderungsliste-L1.md) weist 33 v
 
 Der AMR ist eine Lernplattform und kein sicherheitsbewertetes Produkt.
 
-- **Aktorik-Tests:** `motor_test`, `pid_tuning` und `encoder_test` nur aufgebockt mit freien Raedern ausfuehren. Fahrversuche nur auf einer definierten Flaeche mit Auffangsicherung an Kanten.
+- **Aktorik-Tests:** `motor_test`, `pid_tuning` und `encoder_test` nur aufgebockt mit freien Raedern ausfuehren. Fahrversuche erst nach J5 und nur auf einer definierten Flaeche mit Auffangsicherung an Kanten.
 - **Netz:** Benutzeroberflaeche (WebSocket, MJPEG) und ROS-2-Kommunikation (DDS) haben keine Anmeldung. Jeder Teilnehmer im selben Netz kann Fahrbefehle senden. Den Roboter nur in einem vertrauenswuerdigen, abgeschotteten Netz betreiben.
-- **Sicherheitslogik:** `use_cliff_safety:=False` schaltet sie ab. Nav2 und Benutzeroberflaeche publizieren dann direkt auf `/cmd_vel`.
+- **Sicherheitslogik** · Ohne `use_cliff_safety` kann der einzelne aktive Sender direkt auf `/cmd_vel` schreiben. Der Launch lehnt Nav2 und Dashboard gemeinsam ohne Sicherheitslogik ab (SIA-15).
+- **STOP** fordert über eine offene WebSocket-Verbindung einen Softwarestopp an. E-STOP ist die Rückmeldung der Bridge. Den mechanischen Stillstand separat prüfen. [STOP und Freigabe](docs/benutzerhandbuch.md#54-softwarestopp-und-freigabe)
 - **Referenzaufnahmen:** Bags enthalten Fahrbefehle. Abspielen nur im isolierten dev-Container (siehe [Entwicklung ohne Roboter](#entwicklung-ohne-roboter)).
 - **API-Schluessel:** Nur in `amr/docker/.env` (per `.gitignore` ausgeschlossen) oder in der Shell-Umgebung ablegen, nie im Repository.
 
@@ -249,13 +252,37 @@ Für die [Prüfung ohne Roboter](docs/plan/naechste-schritte.md) genügen die lo
 
 - Raspberry Pi 5 (Debian Trixie) mit Docker und docker-compose
 - PlatformIO CLI (MCU-Firmware)
-- Node.js 20+ (Dashboard)
+- Node.js für das Dashboard, getestet mit 24.24.0. Abhängigkeiten siehe [Lockdatei](dashboard/package-lock.json).
 - mkcert (HTTPS-Zertifikate fuer Dashboard)
 - Optional `GEMINI_API_KEY`: fuer die Gemini-Szenenanalyse (`use_vision`) und Gemini Audio-STT (`use_voice`). Hailo-Runner, Sprachausgabe (gTTS) und Whisper-Fallback kommen ohne Schluessel aus.
 
 Alle Befehle gelten relativ zum Wurzelverzeichnis des Repositorys.
 
-### 1. MCU-Firmware flashen
+### 1. Host und serielle Ports vorbereiten
+
+Aus dem Projektstamm auf dem Pi ausführen. `host_setup.sh` prüft die vier Gruppen des aufrufenden Kontos und das Vorhandensein der MCU-Regeln. Fehlen die Regeln, ordnet das interaktive `udev_setup.sh` die Seriennummern zu.
+
+```bash
+cd amr/docker
+sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
+```
+
+Nach Gruppenänderungen vollständig ab- und wieder anmelden. Als regulärer Benutzer vor dem Upload prüfen, ob `docker`, `dialout`, `video` und `audio` aktiv sind und beide Links auf die richtigen Geräte zeigen.
+
+```bash
+id -nG
+ls -l /dev/amr_drive /dev/amr_sensor
+mkdir -p "$HOME/amr_bags" "$HOME/amr_maps"
+```
+
+Vor dem Anschluss des Akkus die **10-A-Hauptsicherung** am Akku prüfen (SIA-10). Im [Pre-Flight-Check](docs/benutzerhandbuch.md#61-pre-flight-checkliste) ergibt eine verneinte Sicherungsfrage `FAIL`. Bei Abbruch oder fehlender Bestätigung ohne bekannten Fehler lautet das Ergebnis `INCOMPLETE`. Ein `PASS` erteilt keine Fahrfreigabe. **J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
+
+### 2. MCU-Firmware flashen
+
+Beide Befehle einzeln vom Projektstamm aus ausführen. Vor dem Upload die seriellen Ports freigeben. Jeden Monitor (921600 Baud) mit `Ctrl+C` schließen, bevor der nächste Schritt oder ein micro-ROS-Agent startet.
 
 ```bash
 # Drive-Knoten (Kfz: Motorsteuergeraet)
@@ -268,19 +295,22 @@ Alle Befehle gelten relativ zum Wurzelverzeichnis des Repositorys.
 > **Wichtig:** Immer `-e <environment>` angeben! Ohne `-e` werden alle Environments geflasht.
 > Erster Build: ~15 Min (micro-ROS aus Source). Folgebuilds gecached.
 
-### 2. ROS 2-Container bauen und starten
+### 3. ROS 2-Container bauen und starten
+
+Vor dem Wechsel der Compose-Konfiguration [bestehende Karten aus dem Container exportieren](docs/ros2/slam.md#karte-speichern). Für neue Karten bindet der Dienst `~/amr_maps` als `/amr_maps` ein.
 
 ```bash
 cd amr/docker/
-sudo bash host_setup.sh          # Einmalig: udev, Gruppen, Kamera
 docker compose build              # Image bauen (~15-20 Min)
 ./run.sh colcon build --packages-select my_bot --symlink-install
 ./run.sh ros2 launch my_bot full_stack.launch.py
 ```
 
-`run.sh` startet den Container bei Bedarf, aktualisiert die seriellen Symlinks `/dev/amr_drive` und `/dev/amr_sensor` und gibt belegte Ports frei. SLAM, Nav2, Sensor-Knoten und Cliff-Safety sind per Default aktiv. Der Start aktiviert den LiDAR-Motor und die micro-ROS-Agents; ab dann nimmt der Fahrkern Fahrbefehle an.
+`run.sh` startet den Container bei Bedarf, aktualisiert die seriellen Symlinks `/dev/amr_drive` und `/dev/amr_sensor` und weist beim Start auf sichtbare Portbelegungen hin. SLAM, Nav2, Sensor-Knoten und Cliff-Safety sind per Default aktiv. Der Start aktiviert den LiDAR-Motor und die micro-ROS-Agents; ab dann nimmt der Fahrkern Fahrbefehle an.
 
-### 3. Vollstart mit allen Teilsystemen (vier Terminals)
+### 4. Vollstart mit allen Teilsystemen (vier Terminals)
+
+Alternative zum Standardstart. Einen laufenden Stack vorher geordnet beenden. Für `npm run dev` müssen vor dem Start von Bridge und Vite `amr.local+5.pem` und `amr.local+5-key.pem` in `dashboard/` liegen. [Zertifikate lokal einrichten](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/https-setup-amr-dashboard.md) und den privaten Schlüssel weder weitergeben noch einchecken. Der HTTP-Fallback der Bridge gilt für Vite nicht. `npm run build` benötigt keine PEM-Dateien.
 
 ```bash
 # T1: Beide ESP32-S3 per DTR/RTS zuruecksetzen (vor dem Stackstart)
@@ -291,19 +321,20 @@ python3 -c "import serial,time; [exec('s=serial.Serial(p,921600);s.dtr=False;s.r
 cd amr/docker
 ./run.sh ros2 launch my_bot full_stack.launch.py \
     use_dashboard:=True use_camera:=True use_vision:=True \
-    use_audio:=True use_respeaker:=True use_tts:=True use_voice:=True
+    use_audio:=True use_respeaker:=True use_tts:=True use_voice:=True use_can:=True
 
 # T3: Hailo-8L Vision auf dem Host (Python 3.13, nicht im Container)
 python3 amr/scripts/host_hailo_runner.py
 
 # T4: Dashboard (Vite-Dev-Server, https://amr.local:5173)
 cd dashboard
-npm install && npm run dev
+npm ci && npm run dev
 ```
 
 - **T1** ist noetig, weil die ESP32-S3 nach Verlust der Agent-Verbindung nicht selbst neu verbinden. Bleibt ein Knoten nach dem Start stumm, den Reset wiederholen.
-- **T3:** Ohne diesen Prozess wartet `hailo_udp_receiver_node` dauerhaft.
-- **T4:** Ohne mkcert-Zertifikate (`dashboard/amr.local+5*.pem`) bricht Vite ab.
+- **T3** benötigt das separat bereitzustellende Modell `hardware/models/yolov8s.hef`. Mit `--fallback` sendet der Runner synthetische Objekte. Auch diese können auf `/vision/detections` erscheinen.
+
+**Beenden** · Stillstand prüfen, T3 und T4 mit `Ctrl+C` beenden, dann ROS in T2 mit `Ctrl+C` beenden. Nach Rückkehr zur Eingabeaufforderung in `amr/docker` nur `docker compose stop amr` ausführen.
 
 Nur Dashboard ohne Vision und Sprache: T2 mit `use_dashboard:=True`, dazu T4.
 
@@ -311,7 +342,7 @@ Nuetzliche Varianten (in `amr/docker/`):
 
 ```bash
 # Nur SLAM, ohne Navigation
-./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false
+./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False
 
 # Sprachsteuerung offline (faster-whisper statt Gemini Audio-STT)
 ./run.sh ros2 run my_bot voice_command_node --ros-args -p use_gemini_stt:=false
@@ -322,12 +353,16 @@ Nuetzliche Varianten (in `amr/docker/`):
 
 `use_gemini_stt` ist ein Knotenparameter (Default `True`), kein Launch-Argument. Im Gesamtstack laeuft die Sprachsteuerung also mit Gemini Audio-STT und faellt ohne API-Schluessel automatisch auf Whisper zurueck.
 
-### 4. System verifizieren
+### 5. System verifizieren
 
 ```bash
 cd amr/docker/
 ./verify.sh
 ```
+
+Bei `Verifikation BESTANDEN` ist `FAIL` null. Auch die `WARN`-Einträge prüfen. Fehlende Geräte können als Warnung erscheinen.
+
+Für die [Dashboard-Prüfung](docs/dashboard.md) nach `npm ci` im Ordner `dashboard` zuerst `npm run lint` und dann `npm run build` ausführen. Der Build prüft mit `tsc -b` beide TypeScript-Teilprojekte. Für den separaten Typcheck genügt `npx tsc -b`.
 
 ### Entwicklung ohne Roboter
 

@@ -69,7 +69,7 @@ export function EmergencyStop({ onStop, onRelease, inline }: EmergencyStopProps)
         flex items-center justify-center shrink-0
         transition-transform active:scale-95
         ${isMoving ? 'animate-pulse' : ''}`}
-      aria-label="Notaus"
+      aria-label="STOP – Softwarestopp anfordern"
     >
       STOP
     </button>

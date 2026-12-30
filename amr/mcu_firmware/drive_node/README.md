@@ -10,6 +10,7 @@ Echtzeit-Firmware fuer den Differentialantrieb eines autonomen mobilen Roboters 
 | Motortreiber | Cytron MDD3A (Dual-PWM-Modus) | GPIO 1-4 (D0-D3) |
 | Motoren | JGA25-370 DC-Getriebemotoren (1:34) | Quadratur-Encoder Phase A+B |
 | Encoder | Hall-Encoder 11 CPR (2x-Zaehlung, ~748 Ticks/Umdrehung) | GPIO 5-8 (D4-D9) |
+| Interne Status-LED | Heartbeat im Automatikbetrieb | GPIO 21 |
 | LED-Streifen | SMD 5050 via IRLZ24N Low-Side MOSFET | GPIO 9 (D10), LEDC-Kanal 4 |
 | CAN-Transceiver | SN65HVD230 (3.3 V) | GPIO 43 TX / GPIO 44 RX |
 
@@ -22,6 +23,11 @@ Pin-Belegung, Encoder-Kalibrierung und alle weiteren Parameter sind in `include/
 ```bash
 pio run -e drive_node                       # Kompilieren
 pio run -e drive_node -t upload -t monitor  # Upload + Monitor (921600 Baud, /dev/amr_drive)
+```
+
+**Separate Diagnose** · `led_test` ersetzt die Betriebsfirmware. Nur bei Bedarf einzeln ausführen und danach `drive_node` wieder flashen. Den Monitor vor dem Agentenstart schließen.
+
+```bash
 pio run -e led_test -t upload -t monitor    # LED/MOSFET-Diagnose (ohne micro-ROS, ~5 s)
 ```
 

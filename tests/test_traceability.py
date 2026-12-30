@@ -92,7 +92,7 @@ def test_missing_or_duplicate_row(
         ),
         (
             "plan",
-            "| L1 | Anforderungsliste L1 v1.17,",
+            "| L1 | Anforderungsliste L1 v1.18,",
             "| L1 | Anforderungsliste L1 v1.16,",
             "L1-Version",
         ),
@@ -106,9 +106,9 @@ def test_missing_or_duplicate_row(
         ("l1", "| Bestand / Navigation |", "| Bestand / — |", "verantwortlichen Bereich"),
         ("l1", "| P4, 4.2 | Bestand", "| — | Bestand", "Protokoll"),
         ("l1", "| Offen · IT-05 erreicht", "| IT-05 erreicht", "konkreten Nachweis"),
-        ("l1", "| Erfuellt | 33 | 27 |", "| Erfuellt | 34 | 27 |", "Statustabelle"),
+        ("l1", "| Erfuellt | 32 | 27 |", "| Erfuellt | 34 | 27 |", "Statustabelle"),
         ("l1", "| Summe | 91 | 70 |", "| Summe | 91 | 69 |", "Statustabelle"),
-        ("guide", "33 von 91 erfuellt", "41 von 91 erfuellt", "Statusbezug"),
+        ("guide", "32 von 91 erfuellt", "41 von 91 erfuellt", "Statusbezug"),
         ("guide", "| PLAN | Phasenplan v2.11,", "| PLAN | Phasenplan v2.9,", "Version"),
         ("setup", "pid_tuning =", "other_name =", "T-03 hat keinen"),
     ],
@@ -130,7 +130,7 @@ def test_inconsistent_cell(
 
 def test_external_version(inventory: trace.Inventory) -> None:
     """Prüfe bei lokaler Angabe Version und Zahlen, ohne die private Liste zu kopieren."""
-    todo = 'version: "1.18"\nL1 1.17 meldet 33 von 91 erfüllt, davon 27 von 70 MUSS. Phasenplan 2.11 und Verzahnung 1.23 lokal.'
+    todo = 'version: "1.18"\nL1 1.18 meldet 32 von 91 erfüllt, davon 27 von 70 MUSS. Phasenplan 2.11 und Verzahnung 1.23 lokal.'
     trace.check(inventory, todo)
     with pytest.raises(ValueError, match="To-do-Version"):
         trace.check(inventory, todo.replace("1.18", "1.1", 1))

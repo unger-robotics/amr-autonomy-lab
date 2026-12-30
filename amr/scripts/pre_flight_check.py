@@ -5,7 +5,8 @@ Interaktives Skript zur Pruefung aller Subsysteme vor Inbetriebnahme.
 Laeuft auf Raspberry Pi 5, kein ROS2 erforderlich.
 
 Prueft: USB-Enumeration, Spannungsversorgung, Pin-Belegung, Firmware-Upload.
-Erzeugt: Markdown-Protokoll mit Timestamp und Pass/Fail pro Pruefpunkt.
+Erzeugt: Markdown-Protokoll mit Timestamp und PASS/FAIL/SKIP pro Pruefpunkt.
+Rueckgabecode 0 = PASS, 1 = FAIL, 2 = INCOMPLETE (Abbruch oder offener Sicherungsnachweis).
 """
 
 import datetime
@@ -44,6 +45,11 @@ SENSOR_PIN_MAPPING = {
 }
 # Servos: PCA9685 I2C (Adresse 0x41), Kanal 0 = Pan, Kanal 1 = Tilt
 
+MAIN_FUSE = "Hauptsicherung 10 A"  # SIA-10, config_sensors.h: fuse_rating_a
+
+DRIVE_UPLOAD = "(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload)"
+SENSOR_UPLOAD = "(cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload)"
+
 VOLTAGE_SPECS = {
     "3S Li-Ion Akku": ("11.1 - 12.6 V", "Messung am Akku-Connector"),
     "DC/DC USB-C 5V/5A (25W)": ("5.0 - 5.2 V", "Ausgang Buck-Converter, RPi5-Versorgung"),
@@ -61,6 +67,7 @@ class CheckResult:
 
     def __init__(self):
         self.items = []
+        self.aborted = False
         self.start_time = datetime.datetime.now()
 
     def add(self, kategorie, pruefpunkt, status, kommentar=""):
@@ -83,8 +90,15 @@ class CheckResult:
     def count_skip(self):
         return sum(1 for i in self.items if i["status"] is None)
 
-    def all_passed(self):
-        return self.count_fail() == 0
+    def overall_status(self) -> str:
+        """Bewerte Fehler, Abbruch und den Sichtnachweis der Hauptsicherung."""
+        if self.count_fail():
+            return "FAIL"
+        if self.aborted or not any(
+            item["pruefpunkt"] == MAIN_FUSE and item["status"] is True for item in self.items
+        ):
+            return "INCOMPLETE"
+        return "PASS"
 
 
 # ===========================================================================
@@ -151,7 +165,7 @@ def check_usb_enumeration(result):
         print("  WARNUNG: /dev/amr_drive nicht gefunden.")
         print("    - USB-C Kabel angeschlossen?")
         print("    - udev-Regeln mit Seriennummer konfiguriert?")
-        print("    - Firmware: cd amr/mcu_firmware/drive_node/ && pio run -t upload")
+        print(f"    - Firmware: {DRIVE_UPLOAD}")
         print_result_line(False, "Drive-Node (/dev/amr_drive)")
         result.add("USB", "Drive-Node (/dev/amr_drive)", False, "Nicht gefunden")
 
@@ -165,7 +179,7 @@ def check_usb_enumeration(result):
         print("  WARNUNG: /dev/amr_sensor nicht gefunden.")
         print("    - USB-C Kabel angeschlossen?")
         print("    - udev-Regeln mit Seriennummer konfiguriert?")
-        print("    - Firmware: cd amr/mcu_firmware/sensor_node/ && pio run -t upload")
+        print(f"    - Firmware: {SENSOR_UPLOAD}")
         print_result_line(False, "Sensor-Node (/dev/amr_sensor)")
         result.add("USB", "Sensor-Node (/dev/amr_sensor)", False, "Nicht gefunden")
 
@@ -201,11 +215,11 @@ def check_spannungsversorgung(result):
         print()
 
     # Zusaetzliche Pruefpunkte: Sicherung und Masse
-    print("  --- Hauptsicherung 15 A ---")
-    print("  Visuell pruefen: Sicherung nahe Akku vorhanden und korrekt dimensioniert (15 A).")
-    fuse_ok = ask_yes_no("Hauptsicherung 15 A vorhanden und korrekt?")
-    print_result_line(fuse_ok, "Hauptsicherung 15 A")
-    result.add("Spannung", "Hauptsicherung 15 A", fuse_ok, "Visuelle Pruefung nahe Akku")
+    print(f"  --- {MAIN_FUSE} ---")
+    print(f"  Visuell pruefen: {MAIN_FUSE} nahe am Akku.")
+    fuse_ok = ask_yes_no(f"{MAIN_FUSE} vorhanden und korrekt?")
+    print_result_line(fuse_ok, MAIN_FUSE)
+    result.add("Spannung", MAIN_FUSE, fuse_ok, "Visuelle Pruefung nahe Akku")
     print()
 
     print("  --- Gemeinsame Masse / Sternpunkt-GND ---")
@@ -283,10 +297,10 @@ def check_firmware(result):
 
     # 4a: Firmware-Upload
     print("  4a) Firmware-Upload (Zwei-Node-Architektur)")
-    print("  Drive:  cd amr/mcu_firmware/drive_node/ && pio run -t upload")
-    print("  Sensor: cd amr/mcu_firmware/sensor_node/ && pio run -t upload")
+    print(f"  Drive:  {DRIVE_UPLOAD}")
+    print(f"  Sensor: {SENSOR_UPLOAD}")
     upload_ok = ask_yes_no("Wurde die Firmware erfolgreich hochgeladen (SUCCESS)?")
-    kommentar_upload = "pio run -t upload"
+    kommentar_upload = f"{DRIVE_UPLOAD} / {SENSOR_UPLOAD}"
     if upload_ok is False:
         fehler = input("  Fehlermeldung (kurz): ").strip()
         kommentar_upload += f" -> Fehler: {fehler}"
@@ -297,10 +311,12 @@ def check_firmware(result):
     # 4b: Serial Monitor Boot-Meldung
     print()
     print("  4b) Serial Monitor Boot-Meldung")
-    print("  Kommando: pio run -t monitor (115200 Baud)")
-    print("  Erwartete Ausgabe: micro-ROS Initialisierung, PID-Start")
-    boot_ok = ask_yes_no("Zeigt der Serial Monitor eine korrekte Boot-Meldung?")
-    kommentar_boot = "115200 Baud, Boot-Log"
+    print("  Ab Projektstamm, einzeln bei gestoppten Agenten (921600 Baud):")
+    print("  (cd amr/mcu_firmware/drive_node && pio run -e drive_node -t monitor)")
+    print("  (cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t monitor)")
+    print("  micro-ROS uebertraegt auch Binaerdaten. Monitor vor Agentenstart schliessen.")
+    boot_ok = ask_yes_no("Boot beider Nodes geprueft? Bei fehlendem Nachweis ueberspringen.")
+    kommentar_boot = "921600 Baud, Boot-Log"
     if boot_ok is False:
         fehler = input("  Symptom (kurz): ").strip()
         kommentar_boot += f" -> Problem: {fehler}"
@@ -377,7 +393,7 @@ def generate_markdown(result):
     passed = result.count_pass()
     failed = result.count_fail()
     skipped = result.count_skip()
-    gesamtergebnis = "PASS" if result.all_passed() else "FAIL"
+    gesamtergebnis = result.overall_status()
 
     lines = []
     lines.append("# Pre-Flight Checkliste AMR")
@@ -387,6 +403,8 @@ def generate_markdown(result):
     lines.append(f"| Datum/Start | {ts} |")
     lines.append(f"| Datum/Ende | {end_time} |")
     lines.append(f"| Gesamtergebnis | **{gesamtergebnis}** |")
+    if result.aborted:
+        lines.append("| Abgebrochen | Ja |")
     lines.append(f"| Gesamt | {total} Pruefpunkte |")
     lines.append(f"| Bestanden | {passed} |")
     lines.append(f"| Fehlgeschlagen | {failed} |")
@@ -465,8 +483,9 @@ def main():
         check_firmware(result)
         check_micro_ros(result)
         check_sensoren(result)
-    except KeyboardInterrupt:
-        print("\n\n  Abgebrochen durch Benutzer (Ctrl+C).")
+    except (KeyboardInterrupt, EOFError):
+        result.aborted = True
+        print("\n\n  Abgebrochen (Ctrl+C oder Eingabeende).")
         print("  Bisherige Ergebnisse werden gespeichert.\n")
 
     # Zusammenfassung
@@ -482,10 +501,11 @@ def main():
     print(f"  \033[33mUebersprungen:   {skipped}\033[0m")
     print()
 
-    if result.all_passed():
-        print("  \033[32m>>> ERGEBNIS: PASS - Roboter ist einsatzbereit <<<\033[0m")
-    else:
-        print("  \033[31m>>> ERGEBNIS: FAIL - Probleme muessen behoben werden <<<\033[0m")
+    status = result.overall_status()
+    print(f"  >>> ERGEBNIS: {status} <<<")
+    if status == "INCOMPLETE":
+        print("  Pruefung abgebrochen oder Hauptsicherung nicht bestaetigt.")
+    print("  Uebersprungene Pruefpunkte bleiben offen. Keine Fahrfreigabe.")
 
     # Protokoll speichern
     md = generate_markdown(result)
@@ -493,7 +513,7 @@ def main():
     print(f"\n  Protokoll gespeichert: {filepath}")
     print()
 
-    return 0 if result.all_passed() else 1
+    return {"PASS": 0, "FAIL": 1, "INCOMPLETE": 2}[status]
 
 
 if __name__ == "__main__":

@@ -8,9 +8,10 @@
 | Dokumenttyp | Phasenplan (Ausbauplan) nach VDI 2206, zwei Makrozyklen |
 | Version | 2.11 (AP08 bis AP11, lokaler Arbeitsentwurf) |
 | Datum | 2026-12-28 |
+| Nachtrag | 2026-12-30 · L1 v1.18 stuft FA-14 (SOLL) wegen des fehlenden Validierungstabs als nicht umgesetzt ein. Keine Aenderung der Gates. |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent, Freigabe offen) |
 | Ersetzt | Phasenplan v2.10, v2.9 und v2.8 (alle 2026-12-27), v2.7 und v2.6 (beide 2026-12-26), v2.5 und v2.4 (beide 2026-12-25), v2.3 (2026-12-20), v2.2 (2026-09-03), v2.1 und v2.0 (beide 2026-09-03) und Phasenplan v1 (linearer Ausbauplan K0–K10, Stand nach K1) |
-| Bezugsdokumente | Anforderungsliste L1 v1.17 (2026-12-27), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
+| Bezugsdokumente | Anforderungsliste L1 v1.18 (2026-12-30), docs/architecture/communication.md, docs/architecture/signalbedarf.md (K1), planung/roadmap.md, docs/plan/arbeitsplan-k0-k2-s-a.md, validation/P-CAN2/ (Teil A, 2026-09-03; Lauf K2b, 2026-12-27) |
 | Projektfragen | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Bedien- und Leitstandsebene, intelligente Interaktion); Zuordnung fuer Makrozyklus 2 offen (D-04) |
 
 ## 1 Ziel und Abgrenzung
@@ -284,7 +285,7 @@ G0 liefert den gemeinsamen Schnittstellenstand. Z2 kann mit dem Simulator arbeit
 
 Die **Standprüfung BA-04 (T-05)** dauert 600 s mit Bodenkontakt ohne Fahrt. Die [aufgebockte Vorprobe vom 28.12.](bericht-ap08.md#schritt-4) lässt diesen Nachweis offen. **J5** bezeichnet die Fahrversuche unter Jazzy und bedarf eigener Freigabe. Bei den Referenzaufnahmen K7-V ist nur Szene b eine Fahrt.
 
-Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.17 vom 27.12.2026 meldet 33 von 91 erfuellt, davon 27 von 70 MUSS. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist der Sendeplan der Signaldatenbank. Die lokalen Prüfmittel für AP08 bis AP11 ändern die Paketabschlüsse nicht.
+Drei von 14 Paketen sind abgeschlossen (K0, K1, K2). L1 v1.18 vom 30.12.2026 meldet 32 von 91 erfuellt, davon 27 von 70 MUSS. K3 bis K10 sind seit dem 2026-12-21 zurueckgestellt; vorgezogen umgesetzt ist der Sendeplan der Signaldatenbank. Die lokalen Prüfmittel für AP08 bis AP11 ändern die Paketabschlüsse nicht.
 
 | Paket | Stand | Vorhanden | Offen |
 | --- | --- | --- | --- |
@@ -577,7 +578,7 @@ L1 Abschnitt 8.1 fuehrt 38 Testfaelle. Hier stehen die im Ausbau neuen oder erne
 
 ### 6.2 Kreuztabelle Anforderung → Testfall → Paket
 
-Die 43 Ausbauanforderungen aus L1 1.17, Abschnitt 8.2, haben je eine Zeile. Die Reihenfolge der Abschluesse entspricht der Paketfolge der jeweiligen Zeile. Die Zuordnung zu einem Gate benennt den Pruefzeitpunkt im Arbeitsablauf. Ausschliesslich Abschnitt 7 legt die verbindlichen Gate-Bedingungen fest. Die Belege gelten jeweils fuer die dort bezeichnete Version. Freigaben werden daraus nicht automatisch abgeleitet.
+Die 43 Ausbauanforderungen aus L1 1.18, Abschnitt 8.2, haben je eine Zeile. Die Reihenfolge der Abschluesse entspricht der Paketfolge der jeweiligen Zeile. Die Zuordnung zu einem Gate benennt den Pruefzeitpunkt im Arbeitsablauf. Ausschliesslich Abschnitt 7 legt die verbindlichen Gate-Bedingungen fest. Die Belege gelten jeweils fuer die dort bezeichnete Version. Freigaben werden daraus nicht automatisch abgeleitet.
 
 K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungskette. G4 ist die Voraussetzung fuer K10. Z2 umfasst die dortige Systempruefung. Der Stand mit Simulator ist gesondert auszuweisen. Den historischen Abschluss G0 und die verbliebene Arbeit an SA-10 getrennt behandeln.
 
@@ -705,7 +706,7 @@ K2 bis K6 verantworten den E/E-Ausbau. K7 bis K10 verantworten die Verarbeitungs
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
-| L1 | Anforderungsliste L1 v1.17, 2026-12-27 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
+| L1 | Anforderungsliste L1 v1.18, 2026-12-30 (docs/anforderungsliste-L1.md) | ID-Schema, Spalten, Randbedingungen, Bestandsschwellwerte |
 | COMM | docs/architecture/communication.md | Dual-Path-Bestand, CAN-Notstopp 0x120/0x141, Latenz < 20 ms |
 | K1 | docs/architecture/signalbedarf.md | Signalbedarf, Betriebsmodi, Safety-Regeln (A1) |
 | PLAN-v1 | Ausbauplan K0–K10, Gesamtueberblick nach K0 und K1 | Paketinhalte, Befunde BA-01–BA-04, T-09, P-CAN2 |

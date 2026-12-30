@@ -31,7 +31,7 @@ description: Verbaute Hardware-Komponenten der AMR-Plattform mit Spezifikationen
 | MPU-6050 | 6-Achsen, I2C (0x68) | IMU (Beschleunigung + Gyroskop) |
 | INA260 | I2C (0x40), 1.25 mA/mV LSB | Batterieueberwachung |
 | HC-SR04 | 0.02–4.00 m, ISR-basiert | Ultraschall (Hinderniserkennung) |
-| MH-B IR | GPIO-Poll 100 Hz, Ausgabe 20 Hz | Cliff-Sensor (Kantenerkennung) |
+| MH-B IR | GPIO-Poll 200 Hz (5 ms), Ausgabe `/cliff` 20 Hz | Cliff-Sensor (Kantenerkennung) |
 
 ## Kamera und Vision
 

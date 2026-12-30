@@ -12,21 +12,23 @@ Fuer eine schrittweise Inbetriebnahme-Anleitung siehe [benutzerhandbuch.md](benu
 
 Die MCU-Firmware besteht aus zwei getrennten PlatformIO-Projekten mit identischem Dual-Core-Pattern (Core 0: micro-ROS Executor, Core 1: Echtzeit-Datenerfassung + CAN).
 
-### Drive-Knoten (Antrieb, PID, Odometrie, LED)
+Vor dem Upload die [einmalige Einrichtung](#einmalige-einrichtung) abschließen und [die Zuordnung beider Geräte prüfen](serial_port_management.md#einrichtung). Beide Befehle einzeln vom Projektstamm aus ausführen. Vor dem Upload die seriellen Ports freigeben. Jeden Monitor (921600 Baud) mit `Ctrl+C` schließen, bevor der nächste Schritt oder ein micro-ROS-Agent startet.
+
+### Betriebsfirmware
 
 ```bash
-cd amr/mcu_firmware/drive_node
-pio run -e drive_node                      # Kompilieren
-pio run -e drive_node -t upload -t monitor # Upload + Monitor
-pio run -e led_test -t upload -t monitor   # LED/MOSFET-Diagnose (~5s)
+(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor)
+(cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
 
-### Sensor-Knoten (Ultraschall, Cliff, IMU, Batterie, Servo)
+Zum Kompilieren ohne Upload jeweils `-t upload -t monitor` weglassen.
+
+### Separate LED-Diagnose
+
+`led_test` ersetzt die Betriebsfirmware des Drive-Knotens. Nur für die Diagnose des MOSFET-Ausgangs D10/GPIO 9 verwenden. Vor dem Betrieb wieder `drive_node` flashen. Die interne Status-LED liegt an GPIO 21.
 
 ```bash
-cd amr/mcu_firmware/sensor_node
-pio run -e sensor_node                      # Kompilieren
-pio run -e sensor_node -t upload -t monitor # Upload + Monitor
+(cd amr/mcu_firmware/drive_node && pio run -e led_test -t upload -t monitor)
 ```
 
 Erster Build pro Knoten: ~15 Min (micro-ROS aus Source). Folgebuilds gecached.
@@ -41,7 +43,7 @@ timeout 3 cat /dev/amr_drive | od -A x -t x1z | head -3
 
 Kriterium:
 
-* Binaere XRCE-DDS-Daten mit `0x7e`-Header: korrekt
+* Binäre XRCE-DDS-Daten mit `0x7e`-Header zeigen Protokollverkehr. Den Firmwarestand separat prüfen.
 * Text wie `duty= 255/1023`: falsches Environment (`led_test`)
 
 Falls die falsche Firmware aktiv ist:
@@ -57,10 +59,28 @@ ROS 2 Jazzy laeuft auf dem Pi 5 im Docker-Container (`amr_ros2`, Image `amr-ros2
 
 ### Einmalige Einrichtung
 
+Aus dem Projektstamm auf dem Pi ausführen. `host_setup.sh` prüft die vier Gruppen des aufrufenden Kontos und das Vorhandensein der MCU-Regeln. Fehlen die Regeln, ordnet das interaktive `udev_setup.sh` die Seriennummern zu.
+
 ```bash
-cd amr/docker/
-sudo bash host_setup.sh     # udev-Regeln, Gruppen, Kamera-Bridge, CAN-Service
-docker compose build         # Image bauen (~15-20 Min auf Pi 5)
+cd amr/docker
+sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
+```
+
+Nach Gruppenänderungen vollständig ab- und wieder anmelden. Als regulärer Benutzer vor dem Upload prüfen, ob `docker`, `dialout`, `video` und `audio` aktiv sind und beide Links auf die richtigen Geräte zeigen.
+
+```bash
+id -nG
+ls -l /dev/amr_drive /dev/amr_sensor
+mkdir -p "$HOME/amr_bags" "$HOME/amr_maps"
+```
+
+Vor dem ersten Start mit geänderter Compose-Datei [alte Karten sichern](ros2/slam.md#karte-speichern). Dann aus dem Projektstamm das Image bauen.
+
+```bash
+(cd amr/docker && docker compose build)
 ```
 
 ### Container-Wrapper `run.sh`
@@ -92,10 +112,14 @@ cd amr/docker/
 ### Verifikation
 
 ```bash
-./verify.sh    # Gesamttest (Topics, TF, Raten)
+./verify.sh    # Image, Gerätezugriff, Pakete und Build
 ```
 
+Bei `Verifikation BESTANDEN` ist `FAIL` null. Auch die `WARN`-Einträge prüfen. Fehlende Geräte können als Warnung erscheinen.
+
 ## Full-Stack Launch
+
+**J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
 
 ### Launch-Argumente
 
@@ -104,7 +128,7 @@ cd amr/docker/
 | `use_slam` | `True` | SLAM Toolbox (async Modus) |
 | `use_nav` | `True` | Nav2 Navigation Stack |
 | `use_rviz` | `False` | RViz2 Visualisierung |
-| `use_sensors` | `True` | Sensor-Knoten ESP32-S3 |
+| `use_sensors` | `True` | Serieller Sensor-Agent. Bei `False` und `use_can:=True` publiziert die CAN-Brücke auf den Standard-Topics |
 | `use_dashboard` | `False` | Dashboard-Bridge (WebSocket :9090, MJPEG :8082) |
 | `use_camera` | `False` | Kamera-Knoten (v4l2_camera_node) |
 | `use_vision` | `False` | Vision-Pipeline (Hailo UDP + Gemini) |
@@ -113,7 +137,7 @@ cd amr/docker/
 | `use_can` | `False` | CAN-to-ROS2 Bridge (SocketCAN) |
 | `use_tts` | `False` | TTS-Sprachausgabe (Gemini-Semantik via gTTS) |
 | `use_respeaker` | `False` | ReSpeaker Mic Array DoA/VAD |
-| `use_voice` | `False` | Sprachsteuerung (erfordert `use_respeaker:=True`, Gemini Audio-STT primaer / faster-whisper Fallback) |
+| `use_voice` | `False` | Spracherkennung mit `use_respeaker:=True`. Die Verarbeitung von `/voice/command` benötigt `use_dashboard:=True` |
 | `drive_serial_port` | `/dev/amr_drive` | Serieller Port Drive-Knoten |
 | `sensor_serial_port` | `/dev/amr_sensor` | Serieller Port Sensor-Knoten |
 | `camera_device` | `/dev/video10` | Video-Device (v4l2loopback-Bridge) |
@@ -126,7 +150,7 @@ cd amr/docker/
 cd amr/docker/
 
 # Nur SLAM (ohne Navigation)
-./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false
+./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False
 
 # SLAM + Navigation + Dashboard (ohne RViz)
 ./run.sh ros2 launch my_bot full_stack.launch.py use_dashboard:=True use_rviz:=False
@@ -186,7 +210,8 @@ Dieser Ablauf startet das Gesamtsystem fuer den Live-Betrieb mit SLAM, Kamera, D
 
 ### Voraussetzungen
 
-- Das HEF-Modell liegt unter `hardware/models/yolov8s.hef`.
+- Für echte Detektionen das HEF-Modell separat unter `hardware/models/yolov8s.hef` ablegen. Die Datei ist von Git ausgeschlossen.
+- Für `npm run dev` müssen vor dem Start von Bridge und Vite `amr.local+5.pem` und `amr.local+5-key.pem` in `dashboard/` liegen. [Zertifikate lokal einrichten](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/https-setup-amr-dashboard.md) und den privaten Schlüssel weder weitergeben noch einchecken. Der HTTP-Fallback der Bridge gilt für Vite nicht. `npm run build` benötigt keine PEM-Dateien.
 - `GEMINI_API_KEY` ist in `amr/docker/.env` oder der Host-Umgebung gesetzt (siehe oben), sonst laeuft die Szenenanalyse nicht.
 - Das Docker-Image ist aktuell (`docker compose build`).
 - Kein anderer Prozess blockiert die seriellen Ports.
@@ -232,17 +257,14 @@ cd ~/amr-autonomy-lab
 python3 amr/scripts/host_hailo_runner.py
 ```
 
-Falls keine Hailo-Hardware angeschlossen ist:
+Zum Testen ohne Hailo sendet der folgende alternative Start **synthetische** Objekte per UDP. Mit aktivem Empfänger erscheinen diese auf `/vision/detections`.
 
 ```bash
 cd ~/amr-autonomy-lab
 PYTHONUNBUFFERED=1 python3 amr/scripts/host_hailo_runner.py --fallback
 ```
 
-Kriterium:
-
-* Der Runner verbindet sich mit dem MJPEG-Stream der `dashboard_bridge`.
-* Erste Detektionen erscheinen nach erfolgreichem Stream-Zugriff.
+Im Hardwarebetrieb muss der Runner den MJPEG-Stream der Dashboard-Bridge erreichen. Der Fallback benötigt diesen Stream nicht und belegt keine Erkennung am Fahrzeug.
 
 ### T4: Vite-Dev-Server Dashboard
 
@@ -282,20 +304,23 @@ Erwartete Kerndaten:
 
 ### System herunterfahren
 
-1. Host-Runner und Benutzeroberflaeche mit `Ctrl+C` beenden.
-2. ROS2-Launch in Terminal 1 mit `Ctrl+C` beenden und warten, bis die Eingabeaufforderung wieder erscheint.
-3. Erst danach Container und Ports bereinigen:
+1. Fahrzeug zum Stillstand bringen, Stillstand prüfen und benötigte [Karten sichern](ros2/slam.md#karte-speichern).
+2. Im Vier-Terminal-Ablauf den Host-Runner in T3 und Vite in T4 mit `Ctrl+C` beenden.
+3. ROS 2 in **T2** mit `Ctrl+C` beenden. Warten, bis die Eingabeaufforderung wieder erscheint.
+4. In `amr/docker` nur den AMR-Dienst stoppen und den Zustand prüfen.
 
 ```bash
-docker stop $(docker ps -q) && docker rm $(docker ps -aq)
-fuser -k 8082/tcp 9090/tcp 5173/tcp
+docker compose stop amr
+docker compose ps -a amr
 ```
 
-Laeuft der Stack noch, beendet ihn auch `docker stop` geordnet: Ein Waechter im Container sendet den Knoten dasselbe Signal wie `Ctrl+C`, und der finale Stopp-Befehl erreicht den Fahrkern. Geprueft am 24.12.2026 aufgebockt bei 0,1 m/s, je drei Laeufe mit und ohne SLAM und Navigation: Motoren nach hoechstens 156 ms aus. `docker kill` und `docker rm -f` nicht bei laufendem Stack verwenden, sie umgehen den Waechter. `docker stop` ist kein Notstopp.
+Der Container bleibt erhalten. Der Wächter im Container leitet bei `docker stop` ein geordnetes Ende ein.
+
+`docker stop` ist kein Notstopp. Erzwungenes Beenden mit `docker kill` oder `docker rm -f` umgeht den Wächter. Die [historische Messung](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/testanleitung_pr1_100hz.md) vom 25.12.2026 ergab aufgebockt ohne SLAM und Nav2 einmal 80 ms bis zur Nullmeldung. Die Zeit bis zum mechanischen Stillstand ist gesondert zu messen.
 
 ## CAN-Bus (SocketCAN)
 
-`host_setup.sh` Sektion 6 installiert `can-utils` und den `can0.service` (systemd, 1 Mbit/s, txqueuelen=1000). Nach Aenderungen an `/boot/firmware/config.txt` ist ein Reboot noetig.
+`host_setup.sh` Sektion 7 installiert `can-utils` und den `can0.service` (systemd, 1 Mbit/s, txqueuelen=1000). Nach Aenderungen an `/boot/firmware/config.txt` ist ein Reboot noetig.
 
 ```bash
 # CAN-Status pruefen
@@ -315,10 +340,11 @@ python3 amr/scripts/can_validation_test.py --duration 30
 
 ```bash
 cd dashboard/
-npm install && npm run dev                      # Entwicklung (https://amr.local:5173)
+npm ci
 npm run build                                   # Produktion (tsc + vite build)
 npm run lint                                    # ESLint
-npx tsc --noEmit                                # TypeScript Type-Check
+npx tsc -b                                      # Beide TypeScript-Teilprojekte
+npm run dev                                     # HTTPS mit lokalen Zertifikaten
 ```
 
 Die Benutzeroberflaeche verbindet sich automatisch per WebSocket (`wss://amr.local:9090`) mit der `dashboard_bridge` im Container. SLAM-Kartenklick sendet ein Nav2 NavigateToPose Goal.
@@ -362,23 +388,18 @@ Falls keine Daten: Drive-Knoten Reset und micro-ROS-Agent-Verbindung pruefen.
 
 ### Hailo meldet `HAILO_OUT_OF_PHYSICAL_DEVICES`
 
-Ursache:
-
-* Alter Runner-Prozess blockiert das Device
-
-Massnahme:
-
-```bash
-pkill -f host_hailo_runner
-```
+Mit `pgrep -af host_hailo_runner` die laufenden Prozesse prüfen. Nur die eigene alte Instanz in ihrem Terminal mit `Ctrl+C` beenden.
 
 ### Port-Konflikte bei Neustart
 
-Massnahme:
+In `amr/docker` zuerst den Dienst und die Prozesse identifizieren.
 
 ```bash
-fuser -k 8082/tcp 9090/tcp 5173/tcp 5174/tcp
+docker compose ps -a amr
+sudo fuser -v 8082/tcp 9090/tcp 5173/tcp 5174/tcp
 ```
+
+Nur den eindeutig zugeordneten AMR-Prozess im zugehörigen Terminal beenden. Einen laufenden AMR-Stack geordnet herunterfahren. Andere Dienste unverändert lassen.
 
 ## Regel
 

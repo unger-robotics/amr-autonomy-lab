@@ -123,7 +123,7 @@ Alle Parameter fuer `full_stack.launch.py`:
 | `use_rviz` | `False` | RViz2 Visualisierung |
 | `drive_serial_port` | `/dev/amr_drive` | Serieller Port Drive-Node (USB-CDC) |
 | `sensor_serial_port` | `/dev/amr_sensor` | Serieller Port Sensor-Node (USB-CDC) |
-| `use_sensors` | `True` | Sensor-Node ESP32-S3. Mit `False` und aktiver Cliff-Safety bleibt die Vorwaertsfahrt gesperrt |
+| `use_sensors` | `True` | Serieller Sensor-Agent. Bei `False` und `use_can:=True` publiziert die CAN-Brücke auf den Standard-Topics. Cliff-Safety prüft Alter und Inhalt der Werte. |
 | `params_file` | `config/nav2_params.yaml` | Nav2-Parameter |
 | `slam_params_file` | `config/mapper_params_online_async.yaml` | SLAM-Parameter |
 | `use_camera` | `False` | Kamera-Knoten (v4l2loopback) |
@@ -135,7 +135,7 @@ Alle Parameter fuer `full_stack.launch.py`:
 | `use_can` | `False` | Bei `use_sensors:=True` passiv auf `/can/*`, sonst aktive CAN-Brücke |
 | `use_tts` | `False` | TTS-Sprachausgabe (gTTS, Deutsch) |
 | `use_respeaker` | `False` | ReSpeaker DoA/VAD (USB, pyusb) |
-| `use_voice` | `False` | Sprachsteuerung (erfordert `use_respeaker:=True`, Gemini Audio-STT primaer / faster-whisper Fallback) |
+| `use_voice` | `False` | Spracherkennung mit `use_respeaker:=True`. Für die Verarbeitung von `/voice/command` zusätzlich `use_dashboard:=True` setzen |
 
 **Beispiele:**
 
@@ -177,6 +177,7 @@ services:
       - ../scripts:/amr_scripts:ro
       - ../scripts:/scripts:ro         # Dual-Mount fuer Symlinks
       - ${HOME}/amr_bags:/amr_bags:rw  # Referenzaufnahmen (rosbag2)
+      - ${HOME}/amr_maps:/amr_maps:rw  # SLAM-Karten (YAML und Bild)
       - jazzy_build:/ros2_ws/build
       - jazzy_install:/ros2_ws/install
     environment:

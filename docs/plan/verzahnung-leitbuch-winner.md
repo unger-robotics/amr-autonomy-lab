@@ -8,9 +8,10 @@
 | Dokumenttyp | Verzahnungsdokument (Planung): ordnet Leitbuch, Anforderungsliste, Phasenplan, Entwicklungsumgebung und Weiterbildungsplan einander zu |
 | Version | 1.23 (Entwurf) |
 | Datum | 2026-12-28 |
+| Nachtrag | 2026-12-30 · L1 v1.18 stuft FA-14 (SOLL) wegen des fehlenden Validierungstabs als nicht umgesetzt ein. Keine Aenderung der Gates. |
 | Autor | Jan (Entwurf erstellt mit KI-Assistent; Abschnitt 3 freigegeben am 2026-12-25, Freigabe des uebrigen Dokuments offen) |
 | Projektstand | AP00 bis AP07 bei `334a0e2`, lokale Vorbereitung AP08 bis AP11 bei `fca5b98`. Zuletzt als geflasht dokumentiert sind 4.3.0 und 3.4.1. Die CAN-Messung K2b lief mit 4.3.0 und 3.3.0 unter ROS 2 Jazzy. |
-| Bezug | `docs/anforderungsliste-L1.md` (v1.17), `docs/plan/phasenplan-v2.md` (v2.11), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.18), Orientierung zum Winner-Handbuch in der Fachbibliothek |
+| Bezug | `docs/anforderungsliste-L1.md` (v1.18), `docs/plan/phasenplan-v2.md` (v2.11), `docs/reference/hardware-software.md`, `planung/testanleitung_pr1_100hz.md`, `transfer/auftrag-k7v.md`. Ausserhalb des Repositorys: Weiterbildungsplan Ausgabe 6, ARM64-Dokument (Stand 25.12.2026), To-do-Liste Lyrical und ARM64 (Version 1.18), Orientierung zum Winner-Handbuch in der Fachbibliothek |
 | Abgrenzung | Neues Dokument. Der Lernplan `Verzahnung-Winner-AMR.md` mit den Transferpaketen, den `transfer/auftrag-k7v.md` und `docs/plan/bericht-k7v-phase0.md` zitieren, liegt nicht im Repository und lag bei der Erstellung nicht vor. Seine Kennungen (O6, A1/A3/A4, T1) werden hier weder verwendet noch neu vergeben |
 | Zweck | Eine Stelle, an der steht, welche Unterlage wofuer gilt, welches Winner-Kapitel zu welcher Stufe der Funktionskette, welchem Ausbaupaket und welcher Anforderung gehoert und in welcher Reihenfolge gelesen wird. Liefert die Kapitelzuordnung, auf die Annahme A4 des Phasenplans verweist |
 
@@ -28,7 +29,7 @@ Jede Unterlage hat genau eine Aufgabe:
 
 | Unterlage | Ort | Aufgabe | Stand |
 | --- | --- | --- | --- |
-| Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.17 vom 27.12.2026. 33 von 91 erfuellt, davon 27 von 70 MUSS |
+| Anforderungsliste L1 | `docs/anforderungsliste-L1.md` | Was das System koennen muss, mit Schwellwert, Testfall und Status | v1.18 vom 30.12.2026. 32 von 91 erfuellt, davon 27 von 70 MUSS |
 | Phasenplan v2 | [Phasenplan](phasenplan-v2.md#paketstand) | Voraussetzungen der Ausbaupakete und Gates | v2.11 vom 28.12.2026 |
 | Arbeitsplan | [Naechste Schritte](naechste-schritte.md) | Aktuelle Reihenfolge mit und ohne Roboter | [Korrekturauftrag](arbeitsplan-korrekturen.md) und [Gesamtpruefung](gesamtpruefung-ap00-ap11.md) als Hintergrund |
 | Hardware, Software und Nachweise | `docs/reference/hardware-software.md` | Verbauter Stand, Versionen, aktuelle und fruehere Messwerte | 2026-12-27 |
@@ -106,7 +107,7 @@ Die deutschen Begriffe aus Abb. 20.1 entsprechen weitgehend denen in L1, Abschni
 
 ### 4.2 Zuordnung Stufe → Kapitel → Plattform → Paket → Anforderung
 
-Kennungen nach L1 v1.17. Der Phasenplan verwendet seit v2.6 dieselben (Abschnitt 6, VZ-2). SA-22 und FA-31 gelten fuer die ganze Kette und stehen deshalb bei keiner einzelnen Stufe. L1 und Phasenplan unterscheiden die Teilpakete K8a bis K9c.
+Kennungen nach L1 v1.18. Der Phasenplan verwendet seit v2.6 dieselben (Abschnitt 6, VZ-2). SA-22 und FA-31 gelten fuer die ganze Kette und stehen deshalb bei keiner einzelnen Stufe. L1 und Phasenplan unterscheiden die Teilpakete K8a bis K9c.
 
 | Stufe (Phasenplan Z2) | In Abb. 20.1 | Winner: Kapitel und Seiten | AMR: Ort und Bestand | Paket | L1 |
 | --- | --- | --- | --- | --- | --- |
@@ -255,7 +256,7 @@ Version 1.23 (2026-12-27). Phasenplan v2.11 und To-do-Liste 1.18 fuehren den MCP
 
 | Kuerzel | Quelle | Verwendung |
 | --- | --- | --- |
-| L1 | Anforderungsliste L1 v1.17, 2026-12-27 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
+| L1 | Anforderungsliste L1 v1.18, 2026-12-30 (`docs/anforderungsliste-L1.md`) | Kennungen, Status, Schwellwerte, Testebenen R1 bis R3 |
 | PLAN | Phasenplan v2.11, 2026-12-28 (`docs/plan/phasenplan-v2.md`) | Ziele Z1 und Z2, Pakete, Annahmen A3 und A4, Entscheidungen D-02 und D-06 |
 | IST | `docs/reference/hardware-software.md`, 2026-12-27 | Messstaende und Grenzen der Fahrzeugnachweise. Lokale Pruefungen je AP im zugehoerigen Bericht |
 | PR1 | `planung/testanleitung_pr1_100hz.md` | Messwerte vom 24. und 25.12.2026 |

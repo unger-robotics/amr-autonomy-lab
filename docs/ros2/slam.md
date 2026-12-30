@@ -21,7 +21,7 @@ Der AMR nutzt SLAM Toolbox im asynchronen Online-Modus (`use_slam:=True`):
 |-----------|------|-------------|
 | `resolution` | 0.05 m | Rasteraufloesung der Karte |
 | `max_laser_range` | 12.0 m | Maximale LiDAR-Reichweite |
-| `minimum_laser_range` | 0.2 m | Minimale LiDAR-Reichweite |
+| `min_laser_range` | 0.2 m | Minimale LiDAR-Reichweite |
 | `minimum_travel_distance` | 0.3 m | Mindestfahrstrecke vor neuem Scan-Matching |
 | `do_loop_closing` | true | Automatische Schleifenerkennung |
 | `loop_search_maximum_distance` | 8.0 m | Suchradius fuer Loop Closure |
@@ -30,18 +30,38 @@ Der AMR nutzt SLAM Toolbox im asynchronen Online-Modus (`use_slam:=True`):
 
 ## Kartierungsmodus
 
-Dieser Modus erzeugt eine zweidimensionale Karte der Umgebung:
+**J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
+
+Für die spätere Kartierung mit Joystick in `amr/docker` SLAM und Dashboard-Bridge ohne Nav2 starten. Das [Dashboard](../dashboard.md) braucht zusätzlich den Vite-Server in einem eigenen Terminal. Für RViz2 bei eingerichtetem X11 `use_rviz:=True` ergänzen. Beide Oberflächen sind im Standardstart deaktiviert.
 
 ```bash
-./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False
+./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False use_dashboard:=True
 ```
-
-Den Roboter langsam manuell durch die Umgebung bewegen (Joystick oder Teleoperation). Optimale Kartiergeschwindigkeit: circa 0,10–0,15 m/s.
 
 ### Karte speichern
 
+**Beim Umstieg zuerst vorhandene Karten sichern.** Im alten Container liegt `/ros2_ws/my_map` außerhalb der persistenten Verzeichnisse. Noch vor einem Neuerstellen des Containers die YAML-Datei und die unter `image` genannte Bilddatei in einen neuen Host-Ordner kopieren. Für die übliche PGM-Datei gilt folgendes Beispiel. Bei abweichendem Namen den zweiten Kopierbefehl und gegebenenfalls den Bildpfad in der Kopie anpassen.
+
 ```bash
-./run.sh exec ros2 run nav2_map_server map_saver_cli -f /ros2_ws/my_map
+mkdir -p "$HOME/amr_maps"
+backup=$(mktemp -d "$HOME/amr_maps/alt.XXXXXX") || exit 1
+docker cp amr_ros2:/ros2_ws/my_map.yaml "$backup/"
+grep '^image:' "$backup/my_map.yaml"
+docker cp amr_ros2:/ros2_ws/my_map.pgm "$backup/"
+ls -lh "$backup"
+```
+
+Beide Dateien prüfen. Der neue Compose-Dienst bindet `~/amr_maps` als `/amr_maps` ein. Den Ordner auf dem Pi als Benutzer anlegen und den Stack nach dem geordneten Stoppen über `./run.sh` neu starten. Vor dem Speichern in einem zweiten Terminal unter `amr/docker` prüfen, dass der Mount vorhanden ist. Bei fehlendem Mount zuerst die Containerkonfiguration aktualisieren.
+
+```bash
+docker inspect amr_ros2 --format '{{range .Mounts}}{{println .Source .Destination}}{{end}}'
+```
+
+Bei laufendem SLAM einen freien Kartennamen wählen. YAML und Bild müssen anschließend gemeinsam auf dem Host liegen.
+
+```bash
+./run.sh exec ros2 run nav2_map_server map_saver_cli -f /amr_maps/my_map
+ls -lh "$HOME"/amr_maps/my_map.*
 ```
 
 ## Datenquellen

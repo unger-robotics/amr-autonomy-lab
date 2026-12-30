@@ -64,7 +64,7 @@ Die [Rueckgabe an Nav2](navigation.md#vorrang-und-rueckgabe-an-nav2) nutzt den D
 | `use_slam` | True | SLAM Toolbox |
 | `use_nav` | True | Nav2 Navigation |
 | `use_rviz` | False | RViz2 Visualisierung |
-| `use_sensors` | True | Sensor-Knoten |
+| `use_sensors` | True | Serieller Sensor-Agent. Bei `False` und aktivem CAN liefert die Brücke die Standard-Topics |
 | `use_cliff_safety` | True | Cliff-Safety Multiplexer |
 | `use_camera` | False | Kamera (v4l2loopback) |
 | `use_dashboard` | False | WebSocket + MJPEG |
@@ -73,4 +73,4 @@ Die [Rueckgabe an Nav2](navigation.md#vorrang-und-rueckgabe-an-nav2) nutzt den D
 | `use_can` | False | Mit Sensor-Agent passiv auf `/can/*` ohne 0x150, sonst aktiv. [Diagnose und IT-10](../validation.md#it-10) |
 | `use_tts` | False | TTS-Sprachausgabe |
 | `use_respeaker` | False | ReSpeaker DoA/VAD |
-| `use_voice` | False | Sprachsteuerung |
+| `use_voice` | False | Spracherkennung mit ReSpeaker, für die Befehlsverarbeitung zusätzlich `use_dashboard:=True` |

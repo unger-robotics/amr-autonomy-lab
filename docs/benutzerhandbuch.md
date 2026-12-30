@@ -16,7 +16,7 @@ Fuer den Betrieb werden die folgenden Hardware-Komponenten benoetigt:
 * Zwei XIAO ESP32-S3 als Drive-Knoten (Fahrkern) und Sensor-Knoten (Sensor- und Sicherheitsbasis), jeweils per USB-C mit dem Raspberry Pi verbunden.
 * Cytron MDD3A Motortreiber mit zwei JGA25-370-Gleichstrommotoren inklusive Hall-Encoder.
 * RPLIDAR A1, per USB mit dem Raspberry Pi verbunden.
-* 3S1P-Li-Ion-Akkupack mit 10,8 bis 12,6 V und 10 A Sicherung.
+* 3S1P-Li-Ion-Akkupack mit 10,8 bis 12,6 V und 10-A-Hauptsicherung.
 * Raspberry Pi Global Shutter Camera IMX296 mit CSI-Adapter von 22-polig Mini auf 15-polig.
 * MPU6050-IMU, per I2C an D4 und D5 des Sensor-Knotens angebunden.
 * Hailo-8L PCIe-KI-Beschleuniger ueber M.2-Anbindung am Raspberry Pi 5.
@@ -31,7 +31,7 @@ Fuer den Betrieb werden die folgenden Software-Komponenten benoetigt:
 * Docker Compose ab Version 2.x.
 * PlatformIO CLI, installiert ueber `pip install platformio`.
 * Zwei Firmware-Verzeichnisse unter `amr/mcu_firmware/drive_node/` und `amr/mcu_firmware/sensor_node/`.
-* Ein gueltiger Gemini-API-Schluessel als Umgebungsvariable `GEMINI_API_KEY` in `amr/docker/.env`.
+* Für die Cloud-Funktionen optional ein Gemini-API-Schlüssel als Umgebungsvariable `GEMINI_API_KEY` in `amr/docker/.env`.
 
 Das Benutzerkonto muss Mitglied der Gruppen `docker`, `dialout`, `video` und `audio` sein. Gruppenzugehoerigkeit pruefen:
 
@@ -49,14 +49,25 @@ Die Ersteinrichtung ist nur einmal erforderlich. Danach genuegt der Schnellstart
 
 ### 2.1 Host-Setup ausfuehren
 
-Das Host-Setup richtet udev-Regeln, Gruppenzugehoerigkeiten, X11-Zugriff, CAN-Service und die Kamera-Bridge ein.
+Aus dem Projektstamm auf dem Pi ausführen. `host_setup.sh` prüft die vier Gruppen des aufrufenden Kontos und das Vorhandensein der MCU-Regeln. Fehlen die Regeln, ordnet das interaktive `udev_setup.sh` die Seriennummern zu.
 
 ```bash
-cd amr/docker/
+cd amr/docker
 sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
 ```
 
-Nach Abschluss muessen Benutzerkonto und Sitzung neu angemeldet werden, damit Gruppenaenderungen wirksam werden.
+Nach Gruppenänderungen vollständig ab- und wieder anmelden. Als regulärer Benutzer vor dem Upload prüfen, ob `docker`, `dialout`, `video` und `audio` aktiv sind und beide Links auf die richtigen Geräte zeigen.
+
+```bash
+id -nG
+ls -l /dev/amr_drive /dev/amr_sensor
+mkdir -p "$HOME/amr_bags" "$HOME/amr_maps"
+```
+
+Bei getauschten Geräten die [Regeln neu erstellen](serial_port_management.md#einrichtung). Bestehende [Karten vor der Umstellung sichern](ros2/slam.md#karte-speichern). Alle weiteren Blöcke mit `cd amr/…` beginnen im Projektstamm.
 
 ### 2.2 Docker-Image bauen
 
@@ -74,33 +85,33 @@ cd amr/docker/
 ./verify.sh
 ```
 
-Die Ausgabe `Verifikation BESTANDEN` mit `0 FAIL` bestaetigt ein vollstaendiges Setup.
+Bei `Verifikation BESTANDEN` ist `FAIL` null. Auch die `WARN`-Einträge prüfen. Fehlende Geräte können als Warnung erscheinen.
 
 ### 2.4 Firmware der ESP32-S3 flashen
 
 Die Firmware muss auf beiden Knoten vorhanden sein. Updates werden getrennt fuer den Fahrkern und die Sensor- und Sicherheitsbasis eingespielt. Beim Upload immer `-e <environment>` angeben, da `pio run -t upload` ohne `-e` alle Environments flasht und das letzte die vorherigen ueberschreibt.
 
+Beide Befehle einzeln vom Projektstamm aus ausführen. Vor dem Upload die seriellen Ports freigeben. Jeden Monitor (921600 Baud) mit `Ctrl+C` schließen, bevor der nächste Schritt oder ein micro-ROS-Agent startet.
+
 Drive-Knoten flashen:
 
 ```bash
-cd amr/mcu_firmware/drive_node/
-pio run -e drive_node -t upload -t monitor
+(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor)
 ```
 
 Sensor-Knoten flashen:
 
 ```bash
-cd amr/mcu_firmware/sensor_node/
-pio run -e sensor_node -t upload -t monitor
+(cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
 
-Die Upload-Geschwindigkeit betraegt 921600 Baud. Der erste Build pro Knoten dauert etwa 15 Minuten, da micro-ROS aus den Quellen kompiliert wird. Folgebuilds sind durch den Cache deutlich schneller.
+Upload und Monitor verwenden 921600 Baud. Der erste Build pro Knoten dauert etwa 15 Minuten, da micro-ROS aus den Quellen kompiliert wird. Folgebuilds sind durch den Cache deutlich schneller.
 
-Die Status-LED an D10 des Drive-Knotens signalisiert den Betriebszustand:
+Am Drive-Knoten steuert D10/GPIO 9 den externen LED-Streifen über einen MOSFET. Die interne LED an GPIO 21 zeigt den Betriebszustand.
 
 * Langsames Blinken: Suche nach dem micro-ROS-Agenten, normal vor dem Container-Start.
 * Schnelles Blinken: Initialisierungsfehler, der Knoten startet nach 4 s neu. Wiederholt sich das, Agent-Konfiguration pruefen.
-* Gedimmtes Heartbeat-Muster: Betriebsbereitschaft.
+* Heartbeat im Automatikbetrieb: Betriebsbereitschaft.
 
 ### 2.5 ROS2-Workspace bauen
 
@@ -131,19 +142,23 @@ docker ps
 
 Die Inbetriebnahme erfolgt in vier Schritten:
 
-1. Akkupack anschliessen und Hauptsicherung pruefen.
+1. Vor dem Anschluss des Akkupacks die **10-A-Hauptsicherung** nahe am Akku prüfen (SIA-10).
 2. USB-C-Verbindungen zwischen beiden ESP32-S3-Knoten und dem Raspberry Pi pruefen.
 3. RPLIDAR A1 per USB anschliessen.
 4. Warten, bis die Status-LED des Drive-Knotens langsam blinkt.
 
 ### 3.3 ROS2-Stack starten
 
+**J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
+
+Für Kamerabild, Vision und Dashboard die zusätzlichen Prozesse und Voraussetzungen in [Abschnitt 4.3](#43-bedien-und-leitstandsebene-mit-vision) beachten. Die folgende Variante aktiviert auch RViz2 und benötigt X11.
+
 Vollstaendigen Stack mit Lokalisierung und Kartierung (SLAM), Navigation, Bedien- und Leitstandsebene, Vision und Audio starten:
 
 ```bash
 cd amr/docker/
 ./run.sh ros2 launch my_bot full_stack.launch.py \
-    use_sensors:=True use_dashboard:=True use_vision:=True use_audio:=True
+    use_rviz:=True use_sensors:=True use_dashboard:=True use_camera:=True use_vision:=True use_audio:=True
 ```
 
 Headless-Betrieb ohne RViz2 starten:
@@ -151,7 +166,7 @@ Headless-Betrieb ohne RViz2 starten:
 ```bash
 cd amr/docker/
 ./run.sh ros2 launch my_bot full_stack.launch.py \
-    use_rviz:=False use_sensors:=True use_dashboard:=True use_vision:=True use_audio:=True
+    use_rviz:=False use_sensors:=True use_dashboard:=True use_camera:=True use_vision:=True use_audio:=True
 ```
 
 Der Host-Prozess `host_hailo_runner` muss separat auf dem Host-System laufen, damit die hardwarebeschleunigte Bildverarbeitung verfuegbar ist (siehe Abschnitt 4.3).
@@ -181,37 +196,38 @@ Fuer die vollstaendige Tabelle aller Launch-Parameter siehe [ros2_system.md](ros
 
 ### 4.1 Modus fuer Lokalisierung und Kartierung (SLAM)
 
-Dieser Modus erzeugt eine zweidimensionale Karte der Umgebung mit `slam_toolbox`.
+**J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
+
+Für die spätere Kartierung per Joystick die Dashboard-Bridge einschalten und Vite wie in Abschnitt 4.3 separat starten.
 
 ```bash
-cd amr/docker/
-./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false
+cd amr/docker
+./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False use_dashboard:=True
 ```
 
-Fuer den Kartenaufbau den Roboter langsam manuell durch die Umgebung bewegen, zum Beispiel per Joystick in der Benutzeroberflaeche oder per Teleoperation.
-
-Karte speichern:
+Die [Karte in einem zweiten Terminal sichern](ros2/slam.md#karte-speichern). Zuerst den Mount `~/amr_maps` prüfen. Nach dem Speichern müssen YAML und Bild auf dem Host vorhanden sein.
 
 ```bash
-./run.sh exec ros2 run nav2_map_server map_saver_cli -f /ros2_ws/my_map
+cd amr/docker
+./run.sh exec ros2 run nav2_map_server map_saver_cli -f /amr_maps/my_map
 ```
 
 ### 4.2 Navigationsmodus
 
-Dieser Modus faehrt Ziele autonom an. Die Karte entsteht dabei laufend durch SLAM, deshalb muss SLAM eingeschaltet bleiben (Standard).
+Die Standardkonfiguration aktiviert SLAM und Nav2. Dashboard und RViz2 sind standardmäßig aus. Für die spätere Bedienung per Kartenklick die Bridge mitstarten und Vite in einem zweiten Terminal öffnen. Navigationsziele erst nach Freigabe J5 senden.
 
 ```bash
-cd amr/docker/
-./run.sh ros2 launch my_bot full_stack.launch.py
+cd amr/docker
+./run.sh ros2 launch my_bot full_stack.launch.py use_dashboard:=True
 ```
 
-Mit `use_slam:=False` fehlen Nav2 Karte und Position.
-
-Zielpunkte koennen ueber RViz2 mit `2D Nav Goal`, per Kartenklick in der Benutzeroberflaeche oder programmatisch gesetzt werden. Der Regulated-Pure-Pursuit-Controller begrenzt die Fahrgeschwindigkeit auf maximal 0,15 m/s (autonom) bzw. 0,4 m/s (Joystick).
+Für ein Ziel über RViz2 mit eingerichtetem X11 `use_rviz:=True` wählen. Bei `use_slam:=False` fehlen in diesem Aufbau Karte und Position. Die Geschwindigkeitsgrenzen sind 0,15 m/s für Nav2 und 0,4 m/s für den Dashboard-Joystick.
 
 ### 4.3 Bedien- und Leitstandsebene mit Vision
 
-Dieser Modus stellt die Benutzeroberflaeche, das Kamerabild und die Vision-Pipeline bereit. Fuer Komponentendetails, WebSocket-Protokoll und State Management siehe [dashboard.md](dashboard.md). Der Betrieb erfordert drei Terminals.
+Dieser Modus stellt die Benutzeroberflaeche, das Kamerabild und die Vision-Pipeline bereit. Fuer Komponentendetails, WebSocket-Protokoll und State Management siehe [dashboard.md](dashboard.md). Der Betrieb erfordert drei Terminals. Für `npm run dev` müssen vor dem Start von Bridge und Vite `amr.local+5.pem` und `amr.local+5-key.pem` in `dashboard/` liegen. [Zertifikate lokal einrichten](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/https-setup-amr-dashboard.md) und den privaten Schlüssel weder weitergeben noch einchecken. Der HTTP-Fallback der Bridge gilt für Vite nicht. `npm run build` benötigt keine PEM-Dateien.
+
+Für echte Detektionen die von Git ausgeschlossene Datei `hardware/models/yolov8s.hef` separat auf dem Pi bereitstellen.
 
 **Terminal 1 — ROS2-Stack:**
 
@@ -229,7 +245,7 @@ PYTHONUNBUFFERED=1 python3 amr/scripts/host_hailo_runner.py \
     --model hardware/models/yolov8s.hef --threshold 0.35
 ```
 
-Falls keine Hailo-Hardware angeschlossen ist, den Fallback-Modus verwenden:
+Alternativ für einen Test ohne Hailo im Projektstamm starten. Der Fallback sendet synthetische Objekte per UDP. Mit aktivem Empfänger erscheinen auch diese auf `/vision/detections`.
 
 ```bash
 PYTHONUNBUFFERED=1 python3 amr/scripts/host_hailo_runner.py --fallback
@@ -246,16 +262,16 @@ Die Benutzeroberflaeche ist danach erreichbar unter `https://amr.local:5173/`. D
 
 ### 4.4 Manuelles Fahren
 
-Im integrierten Betrieb den Dashboard-Joystick verwenden. Nach Loslassen oder Totmannstopp bleibt Nav2 gesperrt. Fuer die [Rueckgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) ist ein eigener ROS-Dienst vorgesehen.
+Fahrversuche erst nach J5. Im integrierten Betrieb den Dashboard-Joystick verwenden. Nach Loslassen oder Totmannstopp bleibt Nav2 gesperrt. Fuer die [Rueckgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) ist ein eigener ROS-Dienst vorgesehen.
 
-**Nur direkter Einzelversuch.** Das folgende Kommando umgeht die Sicherheitslogik. Es ist fuer die integrierte Abnahme ausgeschlossen.
+**Nur als getrennter, aufgebockter Prüfstandsversuch mit freien Rädern.** Der direkte Befehl auf `/cmd_vel` umgeht die Sicherheitslogik. Keine anderen Sender auf diesem Topic zulassen. Der Versuch ist von der integrierten Abnahme ausgeschlossen.
 
 ```bash
 ./run.sh exec ros2 topic pub /cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 0.1}, angular: {z: 0.0}}" --rate 10
 ```
 
-Das Beenden mit `Ctrl+C` stoppt die Kommandouebertragung. Der Failsafe stoppt die Motoren automatisch nach 500 ms ohne neue Geschwindigkeitskommandos.
+Das Beenden mit `Ctrl+C` stoppt die Kommandouebertragung. Ab 500 ms ohne neuen Fahrbefehl sperrt die Firmware den Antrieb. Den mechanischen Stillstand separat prüfen.
 
 ### 4.5 CAN-Bus-Redundanz aktivieren
 
@@ -276,23 +292,22 @@ ip -details link show can0
 
 ### 4.6 Sprachschnittstelle (ReSpeaker)
 
-Das System verfuegt ueber eine Sprachschnittstelle fuer die freihaendige Bedienung der Bedien- und Leitstandsebene, ohne dabei die primaere Navigations- oder Sicherheitslogik auszuhebeln:
+`use_respeaker:=True` aktiviert die Richtungserkennung (`/sound_direction`) und die Erkennung von Sprachaktivität (`/is_voice`). Für die Spracherkennung kommt `use_voice:=True` hinzu. Die Dashboard-Bridge verarbeitet `/voice/command`.
 
 ```bash
-cd amr/docker/
-./run.sh ros2 launch my_bot full_stack.launch.py use_respeaker:=True
+cd amr/docker
+./run.sh ros2 launch my_bot full_stack.launch.py use_respeaker:=True use_voice:=True use_dashboard:=True
 ```
 
-Das ReSpeaker Mic Array v2.0 erfasst Audiobefehle. Der Knoten `respeaker_doa_node` publiziert die Sprachrichtung auf `/sound_direction` (10 Hz) und den Spracherkennungsstatus auf `/is_voice`. Die Sprachverarbeitung arbeitet intent-basiert: Sprachbefehle werden nicht direkt in Motorbewegungen umgesetzt, sondern durch einen Multiplexer in definierte Missionskommandos uebersetzt.
-
-* Ein Befehl wie "Notstopp" erzwingt einen sofortigen Halt.
-* Ein Befehl wie "Fahre zur Ladestation" loest eine ROS2-Aktion fuer den Nav2-Stack aus, ohne direkte PWM-Werte zu senden.
+Der Parser erwartet für Navigation Koordinaten im Format `nav <x> <y>`. Die Dockingstation hat keine Ladefunktion. Vor der Freigabe J5 keine Fahrziele auslösen. Ein erkanntes „Stopp“ kann einen Softwarestopp anfordern. Spracherkennung und Übertragung garantieren keinen Halt.
 
 ---
 
 ## 5. Benutzeroberflaeche (Dashboard)
 
-Die Benutzeroberflaeche ist unter `https://amr.local:5173/` erreichbar und bietet vier Tabs (Steuerung, Details, Validierung, Sprache), zwischen denen ueber die obere Tab-Leiste gewechselt wird. Technische Details zu Architektur, State Management und WebSocket-Protokoll stehen in [dashboard.md](dashboard.md).
+Die Benutzeroberflaeche ist unter `https://amr.local:5173/` erreichbar und bietet fünf Tabs (Steuerung, Aufgaben, Details, Sprache, Referenz), zwischen denen ueber die obere Tab-Leiste gewechselt wird. Technische Details zu Architektur, State Management und WebSocket-Protokoll stehen in [dashboard.md](dashboard.md).
+
+„Aufgaben“ bietet einzelne Aufträge. Der frühere Validierungstab mit fünf Phase-5-Ergebnissen fehlt (FA-14 offen). „Referenz“ erklärt Bedienung und Sicherheit.
 
 ### 5.1 Steuerungsseite
 
@@ -320,11 +335,13 @@ Die Detailseite zeigt erweiterte System- und Sensorinformationen:
 
 ### 5.3 Navigationsziel per Kartenklick
 
-In der Steuerungsseite kann ein Navigationsziel durch Klick auf die SLAM-Karte gesetzt werden. Der Klick erzeugt ein `nav_goal`-Kommando mit den Kartenkoordinaten. Waehrend der Navigation zeigt ein Overlay den Status (NAV + verbleibende Distanz) und bietet eine Abbrechen-Schaltflaeche. Nach Erreichen des Ziels oder bei Fehler wechselt die Statusanzeige entsprechend (ZIEL ERREICHT / NAV FEHLER / ABGEBROCHEN).
+Erst nach Freigabe J5 Ziele senden. In der Steuerungsseite kann ein Navigationsziel durch Klick auf die SLAM-Karte gesetzt werden. Der Klick erzeugt ein `nav_goal`-Kommando mit den Kartenkoordinaten. Waehrend der Navigation zeigt ein Overlay den Status (NAV + verbleibende Distanz) und bietet eine Abbrechen-Schaltflaeche. Nach Erreichen des Ziels oder bei Fehler wechselt die Statusanzeige entsprechend (ZIEL ERREICHT / NAV FEHLER / ABGEBROCHEN).
 
-### 5.4 Notaus-Funktion
+### 5.4 Softwarestopp und Freigabe
 
-Der Notaus-Button (roter STOP-Button, oben rechts neben dem Verbindungsindikator) sendet fuenf aufeinanderfolgende Zero-Velocity-Kommandos an den Fahrkern. Dies garantiert auch bei Paketverlust einen sofortigen Halt. Der Notaus ist auf beiden Seiten (Steuerung und Details) sichtbar.
+Bei offener WebSocket-Verbindung sendet **STOP** einmal `estop`. Die Bridge sendet im Standardaufbau einen Nullbefehl auf `/dashboard_cmd_vel`, fordert den Abbruch der Navigation an und setzt `/emergency_stop`. Nach Empfang sperrt `cliff_safety_node` beide Eingänge und sendet während der Sperre wiederholt Null auf `/cmd_vel`.
+
+**E-STOP** zeigt die von der Bridge gemeldete Sperre. Bei Verbindungsverlust kann die Anforderung ausbleiben. Den mechanischen Stillstand unabhängig prüfen. **Freigabe** sendet `estop_release` und hebt nur diese Sperre auf. Andere Sperren und die Bedingungen für die [Rückgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) bleiben wirksam. Für Bewegung ist ein frischer Befehl erforderlich.
 
 ---
 
@@ -334,11 +351,21 @@ Fuer Akzeptanzkriterien, JSON-Ergebnisformat und phasenweise Testanleitungen sie
 
 ### 6.1 Pre-Flight-Checkliste
 
-Die Pre-Flight-Pruefung arbeitet ohne laufenden ROS2-Stack und prueft USB-Enumeration, Spannungsversorgung, Pin-Belegung, Firmware-Status und Sensorik.
+Die Checkliste führt durch USB-Erkennung, Spannungsversorgung, Pin-Belegung, Firmware und Sensorik. Der optionale micro-ROS-Schritt benötigt einen gestarteten Agenten. Ohne Agenten diesen Schritt überspringen.
 
 ```bash
 python3 amr/scripts/pre_flight_check.py
 ```
+
+Für SIA-10 den Nennwert **10 A** nahe am Akku ablesen. Das ist eine Sichtprüfung. Das Skript prüft das Auslösen der Sicherung nicht.
+
+| Ergebnis | Rückgabecode | Bedeutung |
+|---|---:|---|
+| `FAIL` | 1 | Mindestens ein Fehler, auch bei späterem Abbruch. |
+| `INCOMPLETE` | 2 | Kein bekannter Fehler, aber Abbruch oder fehlende Bestätigung der 10-A-Hauptsicherung. |
+| `PASS` | 0 | Kein Fehler, kein Abbruch und Hauptsicherung bestätigt. Andere übersprungene Punkte bleiben als `SKIP` offen. |
+
+Das Markdown-Protokoll festhalten. Kein Ergebnis ersetzt die Fahrfreigabe.
 
 ### 6.2 Validierungsskripte im ROS2-Betrieb
 
@@ -390,7 +417,7 @@ Firmware-Pruefung des Drive-Knotens (ausserhalb von Docker):
 timeout 3 cat /dev/amr_drive | od -A x -t x1z | head -3
 ```
 
-Binaere XRCE-DDS-Daten mit `0x7e`-Header bedeuten korrekte Firmware. Text wie `duty= 255/1023` weist auf das falsche Environment (`led_test`) hin.
+Binäre XRCE-DDS-Daten mit `0x7e`-Header zeigen Protokollverkehr. Den Firmwarestand separat prüfen. Text wie `duty= 255/1023` weist auf das falsche Environment (`led_test`) hin.
 
 ---
 
@@ -443,17 +470,14 @@ Zur manuellen Abfrage der Batteriespannung waehrend des Betriebs:
 
 ### 9.1 Firmware-Update
 
-Beim Update immer das Environment explizit angeben. Beide Knoten werden getrennt aktualisiert:
+Den Stack zuvor nach Abschnitt 9.5 beenden. Beide Befehle einzeln vom Projektstamm aus ausführen. Vor dem Upload die seriellen Ports freigeben. Jeden Monitor (921600 Baud) mit `Ctrl+C` schließen, bevor der nächste Schritt oder ein micro-ROS-Agent startet.
 
 ```bash
-cd amr/mcu_firmware/drive_node/
-pio run -e drive_node -t upload -t monitor
-
-cd amr/mcu_firmware/sensor_node/
-pio run -e sensor_node -t upload -t monitor
+(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor)
+(cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
 
-Nach dem Firmware-Upload den Docker-Container neu starten, damit der micro-ROS-Agent die neue Session aufbaut. Falls der Agent keine Session etabliert, den ESP32 manuell per DTR/RTS zuruecksetzen (siehe [build_and_deploy.md](build_and_deploy.md)).
+Danach den Stack neu starten. Falls der Agent keine Session etabliert, den [DTR/RTS-Reset](build_and_deploy.md#esp32-reset) prüfen.
 
 ### 9.2 Docker-Image aktualisieren
 
@@ -477,14 +501,19 @@ Ein Wartungs- und Diagnoseskript fuer das Host-System gibt es nicht mehr (`rover
 
 ### 9.5 System herunterfahren
 
-1. ROS2-Launch in seinem Terminal mit `Ctrl+C` beenden und warten, bis die Eingabeaufforderung wieder erscheint.
-2. Erst danach die Container stoppen und entfernen:
+1. Fahrzeug zum Stillstand bringen, Stillstand prüfen und benötigte [Karten sichern](ros2/slam.md#karte-speichern).
+2. Im Vier-Terminal-Ablauf den Host-Runner in T3 und Vite in T4 mit `Ctrl+C` beenden.
+3. ROS 2 in **T2** mit `Ctrl+C` beenden. Warten, bis die Eingabeaufforderung wieder erscheint.
+4. In `amr/docker` nur den AMR-Dienst stoppen und den Zustand prüfen.
 
 ```bash
-docker stop $(docker ps -q) && docker rm $(docker ps -aq)
+docker compose stop amr
+docker compose ps -a amr
 ```
 
-Laeuft der Stack noch, beendet ihn auch `docker stop` geordnet: Ein Waechter im Container sendet den Knoten dasselbe Signal wie `Ctrl+C`, und der finale Stopp-Befehl erreicht den Fahrkern. Geprueft am 24.12.2026 aufgebockt bei 0,1 m/s, je drei Laeufe mit und ohne SLAM und Navigation: Motoren nach hoechstens 156 ms aus. `docker kill` und `docker rm -f` nicht bei laufendem Stack verwenden, sie umgehen den Waechter. `docker stop` ist kein Notstopp.
+Der Container bleibt erhalten. Der Wächter im Container leitet bei `docker stop` ein geordnetes Ende ein. Im Drei-Terminal-Beispiel aus Abschnitt 4.3 läuft ROS in Terminal 1.
+
+`docker stop` ist kein Notstopp. Erzwungenes Beenden mit `docker kill` oder `docker rm -f` umgeht den Wächter. Die [historische Messung](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/testanleitung_pr1_100hz.md) vom 25.12.2026 ergab aufgebockt ohne SLAM und Nav2 einmal 80 ms bis zur Nullmeldung. Die Zeit bis zum mechanischen Stillstand ist gesondert zu messen.
 
 ---
 
@@ -502,8 +531,7 @@ sudo fuser -v /dev/amr_drive
 Falls die falsche Firmware aktiv ist:
 
 ```bash
-cd amr/mcu_firmware/drive_node/
-pio run -e drive_node -t upload
+(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload)
 ```
 
 ### 10.2 Kanten-Sensor stoppt nicht
@@ -564,13 +592,14 @@ Liegt die Rate dauerhaft unter 45 Hz, zuerst die Firmware-Version pruefen, dann 
 
 ### 10.7 Port-Konflikte bei Neustart
 
-Moegliche Ursache: Alte Container oder Prozesse belegen Netzwerk-Ports oder serielle Schnittstellen. Laeuft noch ein Stack, ihn zuerst mit `Ctrl+C` oder `docker stop amr_ros2` beenden (siehe Abschnitt 9.5).
+In `amr/docker` zuerst den Dienst und die Prozesse identifizieren.
 
 ```bash
-fuser -k 8082/tcp 9090/tcp 5173/tcp 5174/tcp
-docker stop $(docker ps -q) 2>/dev/null
-docker rm $(docker ps -aq) 2>/dev/null
+docker compose ps -a amr
+sudo fuser -v 8082/tcp 9090/tcp 5173/tcp 5174/tcp
 ```
+
+Nur den eindeutig zugeordneten AMR-Prozess im zugehörigen Terminal beenden. Einen laufenden AMR-Stack geordnet herunterfahren. Andere Dienste unverändert lassen.
 
 ### 10.8 SLAM meldet Message Filter dropping message
 
@@ -591,28 +620,30 @@ Der Sicherheitsknoten sperrt die Vorwaertsfahrt: Hindernis unter 100 mm oder kei
 ./run.sh exec ros2 topic hz /range/front
 ```
 
-Fehlt ein Topic, den Sensor-Knoten zuruecksetzen (`docs/serial_port_management.md`). Mit `use_sensors:=False` bleibt die Vorwaertsfahrt gesperrt, solange die Sicherheitslogik aktiv ist.
+`use_sensors:=False` deaktiviert den seriellen Sensor-Agenten. Bei `use_can:=True` liefert die aktive CAN-Brücke die Standard-Topics. Alter und Inhalt der Werte entscheiden über die Sperre. Bei fehlenden Werten je nach Quelle die [seriellen Ports](serial_port_management.md) oder `can0` prüfen. Eine erkannte Kante sperrt alle Richtungen.
 
 ---
 
 ## 11. Kurzreferenz
 
+`./run.sh` und Compose in `amr/docker` ausführen. Für Vision und Vite gilt Abschnitt 4.3. Für Fahrten fehlt die Freigabe J5.
+
 | Aktion | Befehl |
 |---|---|
-| Vollstaendigen Stack starten | `./run.sh ros2 launch my_bot full_stack.launch.py use_sensors:=True use_dashboard:=True use_vision:=True use_audio:=True` |
-| Headless starten | `./run.sh ros2 launch my_bot full_stack.launch.py use_rviz:=False use_sensors:=True use_dashboard:=True use_vision:=True use_audio:=True` |
-| Nur Lokalisierung und Kartierung | `./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false` |
+| Vollstaendigen Stack starten | `./run.sh ros2 launch my_bot full_stack.launch.py use_rviz:=True use_sensors:=True use_dashboard:=True use_camera:=True use_vision:=True use_audio:=True` |
+| Headless starten | `./run.sh ros2 launch my_bot full_stack.launch.py use_rviz:=False use_sensors:=True use_dashboard:=True use_camera:=True use_vision:=True use_audio:=True` |
+| Nur Lokalisierung und Kartierung | `./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False` |
 | Navigation (mit SLAM, ohne RViz2) | `./run.sh ros2 launch my_bot full_stack.launch.py` |
 | CAN-Bus aktivieren | `./run.sh ros2 launch my_bot full_stack.launch.py use_can:=True` |
-| Sprachschnittstelle aktivieren | `./run.sh ros2 launch my_bot full_stack.launch.py use_respeaker:=True` |
-| Karte speichern | `./run.sh exec ros2 run nav2_map_server map_saver_cli -f /ros2_ws/my_map` |
+| Sprachschnittstelle aktivieren | `./run.sh ros2 launch my_bot full_stack.launch.py use_respeaker:=True use_voice:=True use_dashboard:=True` |
+| Karte speichern | `./run.sh exec ros2 run nav2_map_server map_saver_cli -f /amr_maps/my_map` |
 | Frequenzen pruefen | `./run.sh exec ros2 topic hz /odom` |
 | TF pruefen | `./run.sh exec ros2 run tf2_ros tf2_echo odom base_link` |
 | Batteriespannung abfragen | `./run.sh exec ros2 topic echo /battery` |
 | ROS2-Workspace bauen | `./run.sh colcon build --packages-select my_bot --symlink-install` |
 | Benutzeroberflaeche starten | `cd dashboard && npm run dev` |
-| Ports freigeben | `fuser -k 8082/tcp 9090/tcp 5173/tcp` |
+| Portbelegung prüfen | `sudo fuser -v 8082/tcp 9090/tcp 5173/tcp 5174/tcp` |
 | Gesamt-Verifikation | `./verify.sh` |
 | Firmware Drive flashen | `cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload` |
 | Firmware Sensor flashen | `cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload` |
-| System herunterfahren | ROS2-Launch mit `Ctrl+C` beenden, dann `docker stop $(docker ps -q) && docker rm $(docker ps -aq)` |
+| System herunterfahren | ROS2-Launch mit `Ctrl+C` beenden, dann `docker compose stop amr` |

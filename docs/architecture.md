@@ -63,10 +63,10 @@ Versionen und Testnachweise: [Hardware und Software](reference/hardware-software
 │  [Drive-Knoten ESP32-S3]              [Sensor-Knoten ESP32-S3]                      │
 │    Core 0: micro-ROS Executor         Core 0: micro-ROS Executor                │
 │      Sub: /cmd_vel, /hardware_cmd      Sub: /servo_cmd, /hardware_cmd           │
-│      Pub: /odom 20 Hz                   Pub: /range, /cliff, /imu, /battery     │
-│    Core 1: Takt 100 Hz, PID 50 Hz,    Core 1: Takt 100 Hz, Ausgabe              │
-│      Encoder, CAN TX/RX                 (Cliff 20 Hz, US 10 Hz,                │
-│                                          IMU 50 Hz, Batt 2 Hz), CAN TX/RX      │
+│      Pub: /odom 20 Hz                 Pub: /range/front, /cliff, /imu, /battery │
+│    Core 1: Takt 100 Hz, PID 50 Hz,    Core 1: Kante und CAN 200 Hz, I2C 100 Hz  │
+│      Encoder, CAN TX/RX                Ausgabe: Cliff 20 Hz, US 10 Hz,           │
+│                                        IMU 50 Hz, Batterie 2 Hz                 │
 │         │          ▲                       │          ▲                          │
 │         │ UART     │ UART                  │ UART     │ UART                    │
 │         │ 921600   │ 921600                │ 921600   │ 921600                  │
@@ -93,7 +93,7 @@ Versionen und Testnachweise: [Hardware und Software](reference/hardware-software
 │  Devices:  /dev/amr_drive, /dev/amr_sensor, /dev/ttyUSB0, /dev/snd   │
 │  Volumes:  src (rw), scripts (ro), dashboard (ro, TLS-Certs),         │
 │            hardware (ro), mcu_firmware (ro), amr_bags (rw),           │
-│            asound.conf, X11, Named (build/install/log)                │
+│            amr_maps (rw), asound.conf, X11, build/install/log         │
 │  Network:  host (kein Bridge-Netzwerk)                                │
 │  Privileged: true                                                     │
 │                                                                       │
@@ -137,7 +137,9 @@ Beispiel: Cliff-Erkennung bis Dashboard-Anzeige und Motorstopp:
                                             tv=0, tw=0
 ```
 
-Zwei parallele Pfade: ROS2 (ueber den Pi 5; dort gemessen hoechstens 1,9 ms von `/cliff` bis Nullbefehl) und CAN (direkt MCU-zu-MCU, gemessen ≤ 73 ms bis Motor-PWM 0). Der CAN-Pfad ist die Rueckfallebene bei Ausfall von Pi 5 oder micro-ROS.
+Der Pi 5 benötigte vom Empfang von `/cliff` bis zum Nullbefehl auf `/cmd_vel` höchstens 1,9 ms. Den Bremsweg separat erfassen (SIA-01).
+
+Am 27.12.2026 auf dem Bock (Drive 4.3.0, Sensor 3.3.0) meldete `0x220` bei Kante nach 0,4 / 17,4 / 72,5 ms null. Beim Ausfall von `0x120` vergingen dreimal 242,4 ms ab dem letzten Frame, jeweils in gleicher Taktlage. Das 80-ms-Raster der [Telemetrie](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/validation/Stoppzeiten/README.md) lässt die tatsächliche Sperrentscheidung (SIA-03), die PWM an beiden Pins (SIA-12) und den mechanischen Stillstand offen.
 
 ## Architekturregel
 

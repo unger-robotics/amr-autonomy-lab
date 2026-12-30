@@ -30,24 +30,44 @@ cd amr-autonomy-lab
 
 ### 2. Host-Setup und Docker-Image
 
+Aus dem Projektstamm auf dem Pi ausführen. `host_setup.sh` prüft die vier Gruppen des aufrufenden Kontos und das Vorhandensein der MCU-Regeln. Fehlen die Regeln, ordnet das interaktive `udev_setup.sh` die Seriennummern zu.
+
 ```bash
-cd amr/docker/
-sudo bash host_setup.sh        # udev, Gruppen, Kamera-Bridge
-docker compose build            # ~15–20 Min auf Pi 5
+cd amr/docker
+sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
+```
+
+Nach Gruppenänderungen vollständig ab- und wieder anmelden. Als regulärer Benutzer vor dem Upload prüfen, ob `docker`, `dialout`, `video` und `audio` aktiv sind und beide Links auf die richtigen Geräte zeigen.
+
+```bash
+id -nG
+ls -l /dev/amr_drive /dev/amr_sensor
+mkdir -p "$HOME/amr_bags" "$HOME/amr_maps"
+```
+
+Die folgenden Blöcke beginnen im Projektstamm. [Alte Karten sichern](../ros2/slam.md#karte-speichern), bevor Compose den Container neu erstellt.
+
+```bash
+cd amr/docker
+docker compose build
 ./run.sh colcon build --packages-select my_bot --symlink-install
 ```
 
 ### 3. Firmware flashen
 
-```bash
-cd amr/mcu_firmware/drive_node/
-pio run -e drive_node -t upload -t monitor
+Beide Befehle einzeln vom Projektstamm aus ausführen. Vor dem Upload die seriellen Ports freigeben. Jeden Monitor (921600 Baud) mit `Ctrl+C` schließen, bevor der nächste Schritt oder ein micro-ROS-Agent startet.
 
-cd amr/mcu_firmware/sensor_node/
-pio run -e sensor_node -t upload -t monitor
+```bash
+(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor)
+(cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
 
 ### 4. ROS2-Stack starten
+
+Vor dem Anschluss des Akkus die **10-A-Hauptsicherung** prüfen. **J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
 
 ```bash
 cd amr/docker/
@@ -55,6 +75,8 @@ cd amr/docker/
 ```
 
 ### 5. Verbindung pruefen
+
+In einem zweiten Terminal in `amr/docker` prüfen.
 
 ```bash
 ./run.sh exec ros2 topic list

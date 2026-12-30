@@ -16,9 +16,9 @@ description: >-
 |---------------------|---------------------------------------------------------------------|
 | Projekt             | Autonomer Mobiler Roboter (AMR) zum autonomen Fahren im Raum |
 | Dokumenttyp         | Anforderungsliste nach VDI 2206, Stufe L1 (Lastenheft)             |
-| Version             | 1.17 (AP05 bis AP07, Arbeitsentwurf, Abschnitt 11.2)   |
-| Datum               | 2026-12-27 (Erstfassung 2026-03-22)                                 |
-| Nachtrag            | 28.12.2026 · Vorprobe zu OP-11, OP-12 für FA-13 entschieden, Nachweisstand unverändert |
+| Version             | 1.18 (Dashboard-Abgleich, Arbeitsentwurf, Abschnitt 11.2)   |
+| Datum               | 2026-12-30 (Erstfassung 2026-03-22)                                 |
+| Historie            | 28.12.2026 · Vorprobe zu OP-11, OP-12 für FA-13 entschieden, Nachweisstand unverändert |
 | Autor               | Jan                                                                 |
 | VDI-2206-Stufe      | L1 – Anforderungen definieren                                      |
 | Projektfragen       | PF1 (Echtzeitarchitektur), PF2 (Navigationsgenauigkeit), PF3 (Navigation und Bedien- und Leitstandsebene) |
@@ -27,17 +27,19 @@ description: >-
 
 ### Stand der Umsetzung
 
-**Arbeitsentwurf 1.17 vom 27.12.2026, geprüft am 28.12.2026.** Die Einzelzeilen in den Abschnitten 4 bis 7 bestimmen die Verteilung. `python3 scripts/check_traceability.py --status` erzeugt die Tabelle. Die [Gesamtprüfung AP00 bis AP11](validation.md#gesamtpruefung) bestätigt die Zählung. Der Quellstand `334a0e2` umfasst AP00 bis AP07. Die lokale Vorbereitung bis `fca5b98` ergänzt Prüfmittel und ändert keinen Fahrzeugnachweis.
+**Arbeitsentwurf 1.18 vom 30.12.2026.** Die [Gesamtprüfung AP00 bis AP11](validation.md#gesamtpruefung) bezog sich auf L1 1.17. Der [Validierungstab wurde entfernt](https://github.com/unger-robotics/amr-autonomy-lab/commit/45630bf). Die Seite „Aufgaben“ zeigt keine fünf Phase-5-Ergebnisse. Damit entfällt der bisherige Beleg für FA-14 (SOLL). Die übrigen Nachweise und die Fahrfreigabe bleiben unverändert.
+
+Die Einzelzeilen in den Abschnitten 4 bis 7 bestimmen die Verteilung. `python3 scripts/check_traceability.py --status` erzeugt die Tabelle.
 
 | Status | Alle | MUSS | FA | NFA | SA | SIA |
 |---|---|---|---|---|---|---|
-| Erfuellt | 33 | 27 | 9 | 10 | 10 | 4 |
+| Erfuellt | 32 | 27 | 8 | 10 | 10 | 4 |
 | Teilweise erfuellt | 9 | 4 | 5 | 3 | 0 | 1 |
 | Umgesetzt, Nachweis offen | 11 | 9 | 2 | 0 | 1 | 8 |
 | Teilweise umgesetzt | 6 | 6 | 0 | 0 | 5 | 1 |
 | Nicht nachgewiesen | 4 | 3 | 0 | 4 | 0 | 0 |
 | Nicht erfuellt | 1 | 1 | 1 | 0 | 0 | 0 |
-| Nicht umgesetzt | 27 | 20 | 10 | 4 | 6 | 7 |
+| Nicht umgesetzt | 28 | 20 | 11 | 4 | 6 | 7 |
 | Summe | 91 | 70 | 27 | 21 | 22 | 21 |
 
 **Leseregel.** Erfuellt bedeutet, dass der konkrete Schwellwert fuer den angegebenen Stand belegt oder die geforderte Eigenschaft am Bestand geprueft wurde. Teilweise erfuellt bedeutet einen Teilnachweis. Umgesetzt mit offenem Nachweis, teilweise umgesetzt und nicht umgesetzt beschreiben den Funktionsumfang. Nicht nachgewiesen bedeutet fehlende belastbare Messung. Nicht erfuellt bedeutet eine gemessene Grenzverletzung. Ein lokaler Test aendert keine Fahrzeugfreigabe.
@@ -111,7 +113,7 @@ Quelle: Shi, E.; Gasser, T. M.: Klassifizierung automatisierter Fahrfunktionen. 
 |---|---|---|---|---|---|---|---|---|---|
 | FA-12 | ueberg. | MUSS | Echtzeit-Telemetrie ueber WebSocket und MJPEG-Stream | Telemetrie-Rate, Ports | >= 4 Hz Telemetrie, WS 9090, MJPEG 8082 (Ist: 9,9 Hz) | Kombiinstrument | Messprotokoll P5 (Test 5.2), dashboard_bridge.py | SV-03 | Erfuellt |
 | FA-13 | ueberg. | MUSS | Joystick-Fernsteuerung mit Deadman-Sicherung | Befehlslatenz vom WebSocket-Versand bis zum zugeordneten `/cmd_vel`. Deadman ab letztem Heartbeat oder Fahrbefehl der steuernden Sitzung bis zum ersten Nullbefehl auf `/cmd_vel` | Maximum der 100 eindeutig zugeordneten Latenzen < 300 ms (OP-12), Deadman < 500 ms | Fernbedienung | Messprotokoll P5 (Test 5.1, 5.3), dashboard_bridge.py | IT-09 (dashboard_latency_test) | Teilweise erfuellt (P5 vom 26.12.2026, Pi lokal, 100 Werte mit Maximum 251,6 ms ohne Einzelzuordnung, 10 Deadman-Laeufe bis 348,2 ms. AP01 und AP04 lokal geprueft. Integrierte Wiederholung und WLAN offen) |
-| FA-14 | ueberg. | SOLL | Validierungstab zeigt Phase-5-Testergebnisse an | Dargestellte Testfaelle | >= 5 Phase-5-Tests sichtbar | Diagnosemodus OBD | Messprotokoll P5, Dashboard TestPanel | SV-03 | Erfuellt |
+| FA-14 | ueberg. | SOLL | Validierungstab zeigt Phase-5-Testergebnisse an | Dargestellte Testfaelle | >= 5 Phase-5-Tests sichtbar | Diagnosemodus OBD | Dashboard, SV-03 | SV-03 | Nicht umgesetzt (Validierungstab seit 45630bf entfernt) |
 
 ### 4.3 Ebene C – Intelligente Interaktion
 
@@ -241,7 +243,7 @@ reserviert (Abschnitt 11.4). Schwellwerte mit dem Zusatz *(Vorschlag)* legt K7 f
 | SIA-07 | PF1 | MUSS | Die Endstufe begrenzt die Stellgroesse je Rad | normierter PID-Ausgang und signierte PWM in Zaehlschritten | Betrag < 0,08 oder nicht endlich ergibt 0. Sonst Betrag 35 bis 255 in beiden Richtungen | Stellgroessenbegrenzung | motor_pwm.hpp, robot_hal.hpp | T-01 (motor_test) | Umgesetzt, Nachweis offen (lokal geprueft, Pins offen. Keine Grenze fuer v in m/s oder omega in rad/s.) |
 | SIA-08 | ueberg. | MUSS | Der Sensorknoten fordert die Motorsperre an und sperrt Servos bei Unterspannung oder Messausfall | Packspannung in V, Alter in ms, Folge gueltiger Messungen | < 9,5 V, ungueltig oder Alter >= 150 ms sperrt. Drei frische Werte in Folge > 9,8 V zur Freigabe | Verbraucherabschaltung | sensor_bus.hpp, drive_safety.hpp | T-05 (sensor_test) | Umgesetzt, Nachweis offen (Messlogik lokal geprueft. Wirkung bis zu den Ausgaengen offen.) |
 | SIA-09 | ueberg. | MUSS | Geordnetes Herunterfahren und unabhaengige Lasttrennung mit Einzelzellueberwachung | Zellspannungen, Bestaetigung, Trennzeit und Reststrom | Grenzwerte und Fristen offen bis zur Fachpruefung OP-13. Schutz auch ohne Pi-Bestaetigung erforderlich | Tiefentladeschutz | OP-13 | T-05, SV-03 | Nicht umgesetzt (OP-13) |
-| SIA-10 | ueberg. | MUSS | Hauptsicherung mit festgelegtem Nennstrom | Sicherungswert | 10 A (Audit P-F05: nicht 15 A) | Kfz-Sicherung | Hardwareliste Abschnitt 1, hardware/docs/hardware-setup.md und config_sensors.h (fuse_rating_a) | Inspektion | Erfuellt (dokumentierter Nennwert, Inspektion am 27.12.2026, kein Ausloesetest) |
+| SIA-10 | ueberg. | MUSS | Hauptsicherung mit festgelegtem Nennstrom | Sicherungswert | 10 A | Kfz-Sicherung | Hardwareliste Abschnitt 1, hardware/docs/hardware-setup.md und config_sensors.h (fuse_rating_a) | Inspektion | Erfuellt (dokumentierter Nennwert, Inspektion am 27.12.2026, kein Ausloesetest) |
 
 ### 7.1 Sicherheitsanforderungen der Steuergeraetearchitektur (Erweiterung K1)
 
@@ -377,7 +379,7 @@ Eine Zeile je ID. Fuer den Bestand nennt die letzte Spalte den Abschluss oder ei
 | FA-11 | IT-05 | PF2 | Fahrversuch | Kap. 6, OP-01 | Bestand / Navigation | Offen · Blockaden und erfolgreiche Wiederanlaeufe einzeln zaehlen. |
 | FA-12 | SV-03 | ueberg. | Typgenehmigung | P5, 5.2 und dashboard_bridge.py | Bestand / Bedienung | Beleg · 9,9 Hz Telemetrie und Portkonfiguration des Streams. |
 | FA-13 | IT-09 | ueberg. | Fahrversuch | P5, 5.1 und 5.3 | Bestand / Bedienung | Offen · IT-09 mit Einzelzuordnung und getrennten Sitzungen aus AP01 wiederholen. Lastprofil separat in K3. |
-| FA-14 | SV-03 | ueberg. | Typgenehmigung | Dashboard, Validierungstab | Bestand / Bedienung | Beleg · Sichtbarkeit der fuenf Teiltests in der Oberflaeche. |
+| FA-14 | SV-03 | ueberg. | Typgenehmigung | Dashboard, Validierungstab | Bestand / Bedienung | Offen · Mindestens fuenf sichtbare Phase-5-Ergebnisse im Validierungstab des aktuellen Builds nachweisen. |
 | FA-15 | SV-02 | PF3 | Typgenehmigung | Kap. 6 | Bestand / Wahrnehmung | Beleg · Inferenzmessung am Hailo, Stand der damaligen Konfiguration. |
 | FA-16 | IT-07 | PF3 | Fahrversuch | P4, 4.2 | Bestand / Andocken | Verfehlt · Versuch 9 mit -3,18 cm. Neue Zehnerserie mit Einzelgrenze und Quote erforderlich. |
 | FA-17 | SV-03 | PF3 | Typgenehmigung | Missionsprotokoll | Bestand / Bedienung | Offen · Intent und ausgeloestes Missionskommando gemeinsam dokumentieren. |
@@ -512,7 +514,7 @@ Folgende Ist-Werte stammen aus Kapitel 6, besitzen jedoch kein eigenes Messproto
 
 ### OP-05: Phase-5-Ergebnisse nicht in Kapitel 6 dokumentiert
 
-Die fuenf Phase-5-Testfaelle (cmd_vel-Latenz, Telemetrie-Vollstaendigkeit, Deadman-Timer, Audio-Feedback, Notaus) wurden erfolgreich durchgefuehrt (Messprotokoll P5: 5/5 PASS), erscheinen jedoch nicht im Ergebniskapitel der Projektarbeit. **Kfz-Analogie:** Die HMI-Abnahme (Kombiinstrument, Warnleuchten, Sprachsteuerung) wurde durchgefuehrt, aber nicht im Pruefbericht erwaehnt. **Massnahme:** Phase-5-Ergebnisse in Kapitel 6 aufnehmen.
+Die fuenf Phase-5-Testfaelle (cmd_vel-Latenz, Telemetrie-Vollstaendigkeit, Deadman-Timer, Audio-Feedback, Notaus) wurden erfolgreich durchgefuehrt (Messprotokoll P5: 5/5 PASS), erscheinen jedoch nicht im Ergebniskapitel der Projektarbeit. **Kfz-Analogie:** Die HMI-Abnahme (Kombiinstrument, Warnleuchten, Sprachsteuerung) wurde durchgefuehrt, aber nicht im Pruefbericht erwaehnt. **Massnahme:** Phase-5-Ergebnisse in Kapitel 6 aufnehmen. Test 5.5 sendet fünf manuelle Nullbefehle. Die Messung belegt weder den aktuellen [STOP-Befehl](dashboard.md#softwarestopp-und-freigabe) noch die Sichtbarkeit im Dashboard (FA-14).
 
 ### OP-06: Sprachschnittstelle konsolidiert (1 Knoten statt geplante 5)
 
@@ -734,6 +736,7 @@ Versionsnummer im Kopfbereich wird erhoeht.
 | — | — | — | — | Version 1.17. Projektgrenze festgelegt, Nachweise in 8.1 bis 8.3 abgeglichen. NFA-08 zu SV-03, SIA-10 als Inspektion des vermerkten Nennwerts. Kein zusaetzliches Lastenheftmerkmal, keine neue ID. Abschnitte 12 und 13 bleiben massgeblich. | 2026-12-27 | AP05 |
 | — | NFA-15 | Nicht nachgewiesen | Teilweise erfuellt | AP06, T-10 im Messordner K2b. Die Grenzwerte bleiben gleich. SA-10 bleibt teilweise umgesetzt. | 2026-12-27 | AP06 |
 | — | SA-15, SIA-18 | Nicht umgesetzt | Umgesetzt, Nachweis offen | AP07, passive Brücke und Diagnose lokal geprüft. NFA-16 und NFA-20 bleiben ohne Fahrzeugnachweis. Abschnitt 12 präzisiert die Messpunkte. | 2026-12-27 | AP07 |
+| — | FA-14 | Erfuellt | Nicht umgesetzt | Version 1.18. Die fruehere Anzeige im TestPanel fehlt im aktuellen Dashboard. SIA-10 bleibt eine Inspektion des Nennwerts von 10 A. | 2026-12-30 | Dokuabgleich |
 
 ### 11.3 Aufnahmen in der Erweiterung K1
 

@@ -221,7 +221,7 @@ Knoten werden ueber definierte Schnittstellen eingebunden.
 | Trajektorienplanung | FA-22 | offen (K9) |
 | Radar-Abstraktion und Simulator | SA-13, FA-23 | offen (K7) |
 | Reale Radaranbindung ueber SPI3 | SA-17 | offen (K10) |
-| Bedien- und Leitstandsebene | FA-12 bis FA-14 | vorhanden |
+| Bedien- und Leitstandsebene | FA-12 bis FA-14 | Dashboard vorhanden, Validierungstab (FA-14) fehlt |
 | Sprachschnittstelle | FA-17 | vorhanden |
 
 ### 5.2 Drive-ECU (Fahrkern)

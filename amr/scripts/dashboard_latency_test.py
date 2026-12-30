@@ -2,7 +2,7 @@
 """Phase-5-Validierung: Bedien- und Leitstandsebene.
 
 Automatisierte Tests fuer Dashboard-Latenz, Telemetrie-Vollstaendigkeit,
-Deadman-Timer, Audio-Feedback und Notaus.
+Deadman-Timer, Audio-Feedback und historischer Nullbefehlstest (P5.5).
 
 Voraussetzung:
   - Stack mit use_dashboard:=True use_cliff_safety:=True use_audio:=True
@@ -441,8 +441,8 @@ async def test_audio_feedback(ws_url, node):
 
 
 async def test_notaus(ws_url, node):
-    """Test 5.5: Notaus — sofortiger Stopp durch 5x Null-Twist."""
-    node.get_logger().info("Test 5.5: Notaus...")
+    """Prüfe für P5.5 fünf manuelle Nullbefehle. Der STOP-Button sendet stattdessen estop."""
+    node.get_logger().info("Test 5.5: Fünf Nullbefehle (historischer Test ohne estop)...")
 
     # Queue leeren
     while not node.cmd_vel_queue.empty():
@@ -473,7 +473,7 @@ async def test_notaus(ws_url, node):
             except queue.Empty:
                 break
 
-        # Notaus: 5x Null-Twist (EmergencyStop-Pattern)
+        # Historische P5-Sequenz für die Vergleichbarkeit der Messprotokolle.
         t_notaus = time.monotonic()
         for _ in range(5):
             await ws.send(json.dumps({"op": "cmd_vel", "linear_x": 0.0, "angular_z": 0.0}))
@@ -508,9 +508,9 @@ async def test_notaus(ws_url, node):
         }
 
     node.get_logger().info(
-        f"  Notaus-Stopp: {stopp_ms:.1f} ms -> {result['result']}"
+        f"  P5.5 bis Null-Twist: {stopp_ms:.1f} ms -> {result['result']}"
         if stopp_ms
-        else "  Notaus-Stopp: TIMEOUT -> FAIL"
+        else "  P5.5 bis Null-Twist: TIMEOUT -> FAIL"
     )
     return result
 

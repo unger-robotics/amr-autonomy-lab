@@ -28,12 +28,25 @@ cat /etc/udev/rules.d/99-amr-mcu.rules
 
 ## Einrichtung
 
-Die udev-Regeln werden durch `host_setup.sh` installiert:
+Aus dem Projektstamm auf dem Pi ausführen. `host_setup.sh` prüft die vier Gruppen des aufrufenden Kontos und das Vorhandensein der MCU-Regeln. Fehlen die Regeln, ordnet das interaktive `udev_setup.sh` die Seriennummern zu.
 
 ```bash
-cd ~/amr-autonomy-lab/amr/docker
+cd amr/docker
 sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
 ```
+
+Nach Gruppenänderungen vollständig ab- und wieder anmelden. Als regulärer Benutzer vor dem Upload prüfen, ob `docker`, `dialout`, `video` und `audio` aktiv sind und beide Links auf die richtigen Geräte zeigen.
+
+```bash
+id -nG
+ls -l /dev/amr_drive /dev/amr_sensor
+mkdir -p "$HOME/amr_bags" "$HOME/amr_maps"
+```
+
+Bei fehlenden Links die Geräte neu anstecken und die Zuordnung erneut prüfen. Nach einem Tausch der Controller die Regeln mit `sudo bash ../scripts/udev_setup.sh` aus `amr/docker` neu erstellen. Bei unklarer Zuordnung den Upload auslassen.
 
 Die `platformio.ini` beider Knoten verwenden diese Symlinks als `upload_port` und `monitor_port`.
 
@@ -54,7 +67,7 @@ setDTR(False)
 ## Konfliktvermeidung
 
 - **Kein paralleler Zugriff:** Nur ein Prozess darf einen seriellen Port gleichzeitig oeffnen. PlatformIO-Monitor, micro-ROS Agent und `docker compose run` konkurrieren um denselben Port.
-- **`docker compose run` vs `up -d`:** Alte `run`-Container blockieren den Serial-Port auch nach Beendigung des Vordergrundprozesses. Immer `docker compose up -d` verwenden oder gestoppte Container entfernen.
+- Für den Hardwarebetrieb `./run.sh` verwenden. Bei Konflikten den Portinhaber mit `sudo fuser -v /dev/amr_drive /dev/amr_sensor` ermitteln.
 - **Pruefschritte vor Agent-Start:**
   1. `ls -la /dev/amr_*` — Symlinks vorhanden?
   2. `lsof /dev/amr_drive /dev/amr_sensor` — kein anderer Prozess aktiv?

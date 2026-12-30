@@ -85,6 +85,7 @@ Wo die Tabelle nichts anderes nennt, stammen die Messungen vom 25.12.2026, Proto
 | Servos Pan/Tilt (27.12.2026, Sensor-Knoten 3.4.1) | alle vier Grenzen halten, 30 bis 35° mit einer Achse in 0,33 bis 0,47 s, beide Achsen nacheinander in 0,93 bis 1,00 s |
 | micro-ROS-Agent endet beim Verbindungsaufbau | 10 von 10 Faellen ohne Watchdog-Neustart, danach wieder verbunden |
 | Softwaretest ohne Fahrzeug (`tests/`) | Gesamtprüfung vom 28.12.2026. 859 Python-Fälle auf dem Mac und weitere 19 im isolierten Linux-Container bestanden. C17 und C23 jeweils 8, C++17 und C++20 jeweils 47 bestanden. |
+| Spätere [AP08-Prüfung der Zeitlücken](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/bericht-ap08.md#zeitluecken) | 971 Python-Tests auf dem Mac bestanden, einschließlich der 20 Diagnosetests. Die dort ausgelassenen 19 Tests bestanden separat im netzlosen Linux-Container. Die beiden Mac-Gesamtläufe überlappen sich. |
 
 FA-13 ist teilweise belegt. Bei den 100 Messwerten aus P5 fehlt die Einzelzuordnung von Befehl und Antwort. IT-09 mit Sitzungspruefung und WLAN steht aus. Die Servozeiten messen Bewegungsdauer und belegen keine Befehlslatenz nach FA-29.
 

@@ -45,7 +45,7 @@ Software-Regressionen, sondern auch unbeabsichtigte reale Fahrzeugbewegung.
 | Versionsstand | `git status`, `git diff`, `git log`, `git tag` |
 | Software-Build | `colcon build`, `docker compose build`, `npm run build` |
 | Firmware-Build **ohne** Upload | `pio run -e drive_node`, `pio run -e sensor_node` |
-| Lint und Typpruefung | `ruff check`, `ruff format --check`, `mypy`, `clang-format --dry-run`, `npm run lint`, `npx tsc --noEmit`, `pre-commit run` |
+| Lint und Typpruefung | `ruff check`, `ruff format --check`, `mypy`, `clang-format --dry-run`, `npm run lint`, `npx tsc -b`, `pre-commit run` |
 | Statische Tests | `can_dbc_check` und andere Konsistenzpruefungen ohne Hardwarezugriff |
 | Systempruefung | `./verify.sh`, `pre_flight_check.py` |
 | Passive CAN-Diagnose | `candump can0`, `ip -details -statistics link show can0`, `can_validation_test`, `can_bus_load_test`, `baseline_snapshot` |
@@ -127,7 +127,7 @@ Haeufig genutzte Toggles (`use_<name>:=True/False`):
 | `use_respeaker` | False | ReSpeaker DoA |
 | `use_voice` | False | Sprachsteuerung (Gemini Audio-STT / faster-whisper Fallback) |
 
-Beispiel: `./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false use_dashboard:=True use_rviz:=False`
+Beispiel: `./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False use_dashboard:=True use_rviz:=False`
 
 ## Feste Architekturregeln
 
@@ -174,17 +174,14 @@ except ImportError:
 
 **Wichtig:** Beim Upload immer `-e <environment>` angeben! `pio run -t upload` ohne `-e` flasht ALLE Environments — das letzte ueberschreibt die vorherigen.
 
-```bash
-# Drive-Node (Antrieb, PID, Odometrie, LED):
-cd amr/mcu_firmware/drive_node && pio run -e drive_node                      # Kompilieren
-cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor # Upload + Monitor
-cd amr/mcu_firmware/drive_node && pio run -e led_test -t upload -t monitor   # LED/MOSFET-Diagnose
+Vor dem Upload die seriellen Links prüfen. Die Befehle einzeln ausführen und den Monitor (921600 Baud) vor dem nächsten Schritt schließen. Für einen reinen Build `-t upload -t monitor` weglassen.
 
-# Sensor-Node (Ultraschall, Cliff, IMU, Batterie, Servo):
-cd amr/mcu_firmware/sensor_node && pio run -e sensor_node                      # Kompilieren
-cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor # Upload + Monitor
-cd amr/mcu_firmware/sensor_node && pio run -e servo_test -t upload -t monitor  # Servo-Kalibrierung
+```bash
+(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor)
+(cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
+
+Die Umgebungen `led_test` und `servo_test` sind separate Diagnosen. Sie ersetzen die Betriebsfirmware. Danach wieder `drive_node` bzw. `sensor_node` flashen.
 
 Erster Build pro Knoten: ~15 Min (micro-ROS aus Source). Folgebuilds gecached.
 
@@ -192,11 +189,17 @@ Erster Build pro Knoten: ~15 Min (micro-ROS aus Source). Folgebuilds gecached.
 
 ```bash
 cd amr/docker/
-sudo bash host_setup.sh                     # Einmalig: udev, Gruppen, Kamera-Bridge
+sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
+# Nach Gruppenänderungen neu anmelden, in diesen Ordner zurückkehren.
+id -nG  # docker dialout video audio
+mkdir -p ~/amr_bags ~/amr_maps
 docker compose build                        # Image bauen (~15-20 Min)
 ./run.sh colcon build --packages-select my_bot --symlink-install
 ./run.sh ros2 launch my_bot full_stack.launch.py                    # Full-Stack
-./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false     # Nur SLAM
+./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False     # Nur SLAM
 ./run.sh exec bash                          # Zweites Terminal im Container
 ./verify.sh                                 # Gesamttest (Packages, Devices, Build)
 ```
@@ -215,16 +218,17 @@ Nach ESP32-Flash muessen Symlinks aktualisiert werden — naechster `./run.sh`-A
 
 ```bash
 cd dashboard/
-npm install && npm run dev     # Entwicklung (https://amr.local:5173)
+npm ci
 npm run build                  # Produktion (tsc + vite build)
 npm run lint                   # ESLint
-npx tsc --noEmit               # TypeScript Type-Check (ohne Build)
+npx tsc -b                     # App und Node
+npm run dev                    # HTTPS mit lokalem Zertifikatspaar
 ```
 
 HTTPS via mkcert-Zertifikate (`amr.local+5.pem` / `amr.local+5-key.pem` in `dashboard/`).
 WebSocket-Server (`wss://`, Port 9090) und MJPEG-Server (`https://`, Port 8082) nutzen
 dieselben Zertifikate via Volume-Mount (`/dashboard:ro` im Container). Ohne Zertifikate:
-Backend (dashboard_bridge.py) faellt auf HTTP/WS zurueck; Vite-Frontend erfordert Zertifikate (crasht ohne).
+Die Bridge kann auf HTTP/WS zurückfallen. Der Vite-Server benötigt das Paar, der Produktionsbuild läuft auch ohne Zertifikate.
 
 ### Vollstart (alle Subsysteme, vier Terminals)
 
@@ -366,7 +370,7 @@ Alle Werte kommen aus der Host-Umgebung oder aus `amr/docker/.env` (gitignored) 
 - **ESP32 Boot-Reihenfolge**: Sensor-Node braucht ggf. DTR/RTS-Reset NACH Container-Start, da `setup()` blockiert bis der micro-ROS Agent den Port geoeffnet hat. Wenn der Agent vor dem ESP32 startet, verbindet sich der ESP32 nicht automatisch. Die Reset-Sequenz muss mit `dtr=False` enden (`docs/serial_port_management.md`); bleibt DTR gesetzt, bootet der ESP32-S3 bei offenem Agent-Port nicht in die Firmware (kein CAN-Heartbeat 0x1F0)
 - **MCU-Zeitabgleich**: Beide Knoten gleichen ihre Uhr alle 10 s mit dem Agenten ab (`amr::timing::time_sync_period_ms`, seit 20.12.2026). Vorher nur einmal in `setup()`: Die ESP32-Uhren drifteten gegen die Pi-Uhr (J4: 49 ms nach 17 min), die Nav2-Range-Layer wartete je Ultraschallwert bis zu 0,3 s auf TF, staute sich auf, und `controller_server` liess sich nur per SIGKILL beenden
 - **TWAI CAN-Bus Interrupt**: `TWAI_GENERAL_CONFIG_DEFAULT` setzt `intr_flags = ESP_INTR_FLAG_LEVEL1`, der auf ESP32-S3 mit USB-CDC belegt sein kann. Fix: `g_config.intr_flags = 0` (automatische Auswahl). Ohne Fix crasht die Firmware mit `abort()` in `twai_driver_install`
-- **Hailo-8L Device-Lock**: `host_hailo_runner.py` haelt `/dev/hailo0` exklusiv. Bei Absturz bleibt das Device gesperrt — vor Neustart `sudo fuser /dev/hailo0` pruefen und ggf. `sudo kill -9 <PID>`
+- **Hailo-8L Device-Lock**: `host_hailo_runner.py` haelt `/dev/hailo0` exklusiv. Bei Absturz bleibt das Device gesperrt — vor Neustart `sudo fuser /dev/hailo0` pruefen und den eigenen Runner im zugehörigen Terminal beenden
 - **run.sh ALSA-Sync**: `run.sh` synchronisiert `/dev/snd/*`-Geraete in den Container, da USB-Audio (ReSpeaker) nach Container-Start enumeriert werden kann. Audio-Device-Name fuer Voice: `plughw:CARD=ArrayUAC10,DEV=0` (hardcoded in Launch)
 - **Dashboard-Zertifikate**: Ohne mkcert-Zertifikate (`amr.local+5.pem`) crasht `npm run dev` sofort — `vite.config.ts` liest sie synchron, kein Fallback
 - **Vite ohne `--host 0.0.0.0`**: `amr.local` loest per mDNS zuerst auf IPv6 auf. `--host 0.0.0.0` bindet nur IPv4, Browser erreichen `https://amr.local:5173` dann ggf. nicht. `npm run dev` nutzt `host: true` aus `vite.config.ts` und lauscht auf IPv4 und IPv6

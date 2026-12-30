@@ -67,7 +67,7 @@ function Code({ children }: { children: string }) {
 const JOYSTICK_PARAMS: ParamRow[] = [
   { param: 'Max. Lineargeschwindigkeit', wert: '0,4 m/s', quelle: 'dashboard_bridge.py' },
   { param: 'Max. Winkelgeschwindigkeit', wert: '1,0 rad/s', quelle: 'dashboard_bridge.py' },
-  { param: 'Deadman-Timer', wert: '300 ms', quelle: 'dashboard_bridge.py' },
+  { param: 'Deadman-Timer', wert: '> 300 ms', quelle: 'dashboard_bridge.py' },
   { param: 'Heartbeat-Rate', wert: '5 Hz (200 ms)', quelle: 'useWebSocket.ts' },
   { param: 'Sende-Rate', wert: '10 Hz', quelle: 'useJoystick.ts' },
 ];
@@ -99,20 +99,19 @@ const HARDWARE_PARAMS: ParamRow[] = [
 
 const SAFETY_ROWS = [
   { mechanismus: 'Geschwindigkeitslimit', beschreibung: 'Hart in Bridge begrenzt', wert: '0,4 m/s / 1,0 rad/s' },
-  { mechanismus: 'Deadman-Timer (Bridge)', beschreibung: 'Stopp bei fehlendem Heartbeat', wert: '300 ms' },
-  { mechanismus: 'Failsafe-Timeout (Firmware)', beschreibung: 'MCU stoppt ohne cmd_vel', wert: '500 ms' },
-  { mechanismus: 'Cliff-Safety', beschreibung: 'Blockiert bei Abgrund (IR-Sensor)', wert: '20 Hz Abtastung' },
+  { mechanismus: 'Deadman-Timer (Bridge)', beschreibung: 'Nullbefehl ohne Heartbeat oder Fahrbefehl', wert: '300 ms' },
+  { mechanismus: 'Failsafe-Timeout (Firmware)', beschreibung: 'MCU sperrt ohne cmd_vel', wert: 'ab 500 ms' },
+  { mechanismus: 'Cliff-Safety', beschreibung: 'Blockiert bei Abgrund (IR-Sensor)', wert: '200 Hz intern, /cliff 20 Hz' },
   { mechanismus: 'Ultraschall-Schutz', beschreibung: 'Stoppt Vorwaertsfahrt bei Hindernis, Rueckwaerts erlaubt', wert: '< 100 mm Stopp, > 140 mm frei' },
   { mechanismus: 'CAN-Bus', beschreibung: 'MCU-zu-MCU Notstopp + Servo-Redundanz', wert: '0x120 Cliff, 0x141 Bat, 0x150 Servo' },
-  { mechanismus: 'Verbindungsverlust', beschreibung: 'Sofortiger Stopp', wert: 'Deadman + Firmware-Timeout' },
+  { mechanismus: 'Verbindungsverlust', beschreibung: 'Reaktion abhängig von Erkennung und Zeitgrenzen', wert: 'Deadman + Firmware-Timeout' },
 ] as const;
 
 const ESTOP_ACTIONS = [
-  'Null-Twist auf /cmd_vel (5× gesendet)',
-  'Laufende Navigation abgebrochen',
-  '/emergency_stop Bool publiziert',
-  'Audio-Alarm ausgelöst (cliff_alarm)',
-  'Broadcast an alle Dashboard-Clients',
+  'Der Browser sendet bei offener Verbindung einmal estop.',
+  'Die Bridge fordert den Abbruch der Navigation an, sendet einmal Null auf /dashboard_cmd_vel und setzt /emergency_stop.',
+  'Nach Empfang sperrt cliff_safety_node beide Eingänge und sendet bei aktiver Sperre wiederholt Null auf /cmd_vel.',
+  'E-STOP meldet den Zustand der Bridge. Den mechanischen Stillstand separat prüfen.',
 ] as const;
 
 /* ── Hauptkomponente ──────────────────────────────────────────────── */
@@ -160,7 +159,7 @@ CAN-Bus (1 Mbit/s):
           <Desc>
             nipplejs-basierter 2D-Joystick im Steuerung-Tab. Sendet Fahrbefehle
             als Twist-Nachrichten. Single-Controller-Logik: nur ein aktiver Client
-            kann gleichzeitig steuern. Bei Verbindungsverlust erfolgt sofortiger Stopp.
+            kann gleichzeitig steuern. Bei Verbindungsverlust greifen zeitabhängige Schutzfunktionen.
           </Desc>
           <ParamTable rows={JOYSTICK_PARAMS} />
         </Section>
@@ -203,8 +202,9 @@ CAN-Bus (1 Mbit/s):
         {/* 5. CLI-Steuerung */}
         <Section title="Programmatische Steuerung (CLI)">
           <Desc>
-            Manuelles Fahren über die ROS2-Kommandozeile. Der Firmware-Failsafe stoppt
-            die Motoren automatisch nach 500 ms ohne neue Befehle.
+            Der direkte Befehl auf /cmd_vel umgeht die Sicherheitslogik. Nur aufgebockt mit
+            freien Rädern und ohne andere Sender testen. Die Firmware sperrt ab 500 ms ohne
+            neuen Fahrbefehl.
           </Desc>
           <div className="bg-hud-bg border border-hud-border/40 p-3 mb-2">
             <code className="text-[11px] font-mono text-hud-cyan break-all">
@@ -239,11 +239,10 @@ CAN-Bus (1 Mbit/s):
         </Section>
 
         {/* 8. E-Stop */}
-        <Section title="Notstopp (E-Stop)" titleColor="text-hud-red/70">
+        <Section title="Softwarestopp (E-STOP)" titleColor="text-hud-red/70">
           <Desc>
-            Der Notstopp kann über drei Wege ausgelöst werden: den E-Stop-Button
-            im Dashboard, den Sprachbefehl <Code>Stopp!</Code> oder einen
-            Hardware-E-Stop. Bei Auslösung werden folgende Aktionen ausgeführt:
+            STOP fordert im Standardaufbau einen Softwarestopp an. Bei unterbrochener
+            Verbindung kann die Anforderung ausbleiben.
           </Desc>
           <ol className="list-decimal list-inside text-xs text-hud-text space-y-1 mb-3">
             {ESTOP_ACTIONS.map((action) => (
@@ -251,8 +250,8 @@ CAN-Bus (1 Mbit/s):
             ))}
           </ol>
           <p className="text-[10px] text-hud-text-dim">
-            Freigabe über den Release-Button im Dashboard. Nach Freigabe muss die Steuerung
-            manuell wieder aufgenommen werden.
+            „Freigabe“ sendet estop_release. Für die Rückgabe an Nav2 gelten zusätzlich
+            die Bedingungen von /cliff_safety_node/release_to_nav.
           </p>
         </Section>
 

@@ -18,15 +18,17 @@ Dashboard-spezifische Details (Komponenten, Hooks, Store, Theme) gehoeren in die
 
 ## 1. Tech-Stack
 
+Die aufgelösten Versionen stehen in der [Softwarereferenz](reference/hardware-software.md#2-software-und-versionen) und in der [npm-Lockdatei](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/dashboard/package-lock.json).
+
 | Bereich | Technologie | Version |
 |---|---|---|
-| Framework | React | 19.2.0 |
-| Sprache | TypeScript | ~5.9.3 |
-| Build-Tool | Vite | 7.3.1 |
-| CSS-Framework | Tailwind CSS | 4.2.0 |
-| State Management | Zustand | 5.0.11 |
+| Framework | React | 19.3.1 |
+| Sprache | TypeScript | 5.9.3 |
+| Build-Tool | Vite | 7.3.8 |
+| CSS-Framework | Tailwind CSS | 4.3.5 |
+| State Management | Zustand | 5.1.0 |
 | Joystick | nipplejs | 0.10.2 |
-| Linting | ESLint (Flat Config) | 9.39.1 |
+| Linting | ESLint (Flat Config) | 9.39.5 |
 | Type-Check | TypeScript strict mode | — |
 
 ---
@@ -36,12 +38,12 @@ Dashboard-spezifische Details (Komponenten, Hooks, Store, Theme) gehoeren in die
 ```
 dashboard/
 ├── src/
-│   ├── components/              # 22 React-Komponenten
+│   ├── components/              # 19 TSX-Dateien
 │   │   ├── Dashboard.tsx        # Hauptseite Steuerung (4-Spalten-Grid)
 │   │   ├── DetailPage.tsx       # Detailseite (4er-Grid)
-│   │   ├── ValidationPage.tsx   # Validierung (TestPanel-Wrapper)
+│   │   ├── AufgabenPage.tsx     # Einzelaufträge und Missionen
 │   │   ├── VoicePage.tsx        # Sprache (ReSpeaker, Transkription, Mute)
-│   │   ├── TestPanel.tsx        # 15 Validierungstests (Sensorik, Antrieb, Nav, System)
+│   │   ├── ControlReferencePage.tsx  # Bedienung und Sicherheit
 │   │   ├── StatusPanel.tsx      # Verbindung, Odometrie, IMU, Latenz
 │   │   ├── SystemMetrics.tsx    # CPU, RAM, Disk, Batterie, Netzwerk
 │   │   ├── CameraView.tsx       # MJPEG-Stream + Vision-BBox-Overlay
@@ -55,7 +57,7 @@ dashboard/
 │   │   ├── SensorDetailPanel.tsx   # IMU, Ultraschall, Cliff
 │   │   ├── AudioPanel.tsx       # ReSpeaker DoA, Voice Activity, Sounds
 │   │   ├── RobotInfoPanel.tsx   # Roboter-Metadaten
-│   │   └── EmergencyStop.tsx    # E-Stop-Button (5x Zero-Velocity)
+│   │   └── EmergencyStop.tsx    # STOP und Freigabe
 │   ├── hooks/
 │   │   ├── useWebSocket.ts      # WebSocket-Verbindung (auto-reconnect)
 │   │   ├── useJoystick.ts       # Joystick-Logik (rate-limited, Heartbeat)
@@ -64,7 +66,7 @@ dashboard/
 │   │   └── telemetryStore.ts    # Zustand Store (60+ Properties)
 │   ├── types/
 │   │   └── ros.ts               # Type-Definitionen fuer WebSocket-Messages
-│   ├── App.tsx                  # Root (Tab-Navigation: Steuerung/Details/Validierung/Sprache)
+│   ├── App.tsx                  # Root (Tab-Navigation: Steuerung/Aufgaben/Details/Sprache/Referenz)
 │   ├── main.tsx                 # React-Einstiegspunkt
 │   └── index.css                # Tailwind + HUD-Theme
 ├── vite.config.ts               # HTTPS via mkcert
@@ -94,6 +96,12 @@ dashboard/
 - **Servo:** Pan/Tilt-Slider (Pan: 60–120 Grad, Tilt: 85–120 Grad), Center-Button, 10 Hz throttled
 - **Hardware:** Motor-Limit (0–100%), Servo-Speed (1–10), LED-PWM (0–255)
 
+### Aufgaben (`AufgabenPage.tsx`)
+
+Hier stehen einzelne Aufträge wie Docking und die Quadratfahrt zur Verfügung. Ein Auftrag kann eine Bewegung auslösen. **J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
+
+Der frühere Validierungstab entfiel mit [Commit 45630bf](https://github.com/unger-robotics/amr-autonomy-lab/commit/45630bf). Die Seite zeigt keine fünf Phase-5-Ergebnisse. Der Nachweis [FA-14](anforderungsliste-L1.md) ist offen.
+
 ### Details (Detailansicht, `DetailPage.tsx`)
 
 2-Spalten-Grid (Desktop, 1 Spalte Mobile):
@@ -103,17 +111,18 @@ dashboard/
 - **AudioPanel:** ReSpeaker DoA (Azimut), Voice Activity, Sound-Wiedergabe, Lautstaerke-Slider
 - **RobotInfoPanel:** Position, Yaw, Servo-Position, Hardware-Grenzen
 
-### Validierung (`ValidationPage.tsx`)
-
-- **TestPanel:** 15 Validierungstests gruppiert nach Kategorie (Sensorik, Antrieb, Navigation, System), per Klick ausfuehrbar, Live-Statusanzeige (PASS/FAIL/laeuft)
-- Kommunikation: `test_list` (einmalig) zum Laden der Tests, `test_run` zum Starten, `command_response` fuer Ergebnisse
-
 ### Sprache (`VoicePage.tsx`)
 
 - **ReSpeaker DoA:** Azimut-Richtungsanzeige (4 Quadranten)
 - **Sprach-Transkription:** Live-Text aus `voice_transcript`
 - **Voice Mute:** Mikrofon stummschalten per `voice_mute`
 - **E-Stop:** Notstopp-Button (identisch mit EmergencyStop)
+
+---
+
+### Referenz (`ControlReferencePage.tsx`)
+
+Die Referenz beschreibt die Steuerungskette, die Grenzen des Joysticks, die Sicherheitslogik und [STOP und Freigabe](#softwarestopp-und-freigabe).
 
 ---
 
@@ -144,7 +153,7 @@ Zentraler Store in `src/store/telemetryStore.ts` mit 60+ Properties:
 
 ### WebSocket (Port 9090)
 
-- **URL:** `wss://amr.local:9090` (HTTPS) oder `ws://localhost:9090` (HTTP-Fallback)
+- **URL:** `wss://amr.local:9090` (HTTPS) oder `ws://<host>:9090` bei einer über HTTP geladenen Seite. Der Browser verwendet jeweils den Hostnamen der Seite.
 - **Auto-Reconnect:** Exponentiell (1s, 2s, 4s, 8s)
 - **Latenz-Tracking:** `Date.now() - msg.ts * 1000`
 
@@ -185,8 +194,8 @@ Zentraler Store in `src/store/telemetryStore.ts` mit 60+ Properties:
 | `test_list` | einmalig | Verfuegbare Tests anfordern |
 | `test_run` | — | Einzelnen Test starten (test_key) |
 | `voice_mute` | — | Mikrofon stummschalten (true/false) |
-| `estop` | — | Notstopp aktivieren |
-| `estop_release` | — | Notstopp freigeben |
+| `estop` | — | Softwarestopp anfordern |
+| `estop_release` | — | Software-Sperre aufheben |
 
 ### MJPEG-Stream (Port 8082)
 
@@ -200,8 +209,13 @@ Zentraler Store in `src/store/telemetryStore.ts` mit 60+ Properties:
 - **Geschwindigkeitsbegrenzung:** 0.4 m/s linear, 1.0 rad/s angular (hart im Bridge-Node)
 - **Deadman-Timer:** Die Bridge prueft alle 50 ms mit monotoner Uhr. Nach mehr als 300 ms ohne Heartbeat oder Fahrbefehl der steuernden Verbindung sendet sie einen Nullbefehl.
 - **Single-Controller:** Der erste gueltige `cmd_vel` aktiviert die Ueberwachung auch ohne vorherigen Heartbeat. `linear_x` in m/s und `angular_z` in rad/s muessen beide als endliche JSON-Zahlen vorliegen. Andere Clients koennen bis zur Trennung weder die Steuerung uebernehmen noch die Frist verlaengern.
-- **Client-Disconnect:** Sofortiger Stopp bei Verbindungsverlust des Controllers
-- **E-Stop:** Sendet 5x Zero-Velocity bei Betaetigung
+- **Verbindungsabbruch** · Erkennt die Bridge die Trennung des steuernden Clients, fordert sie einen Stopp an. Die Erkennungszeit hängt vom Verbindungszustand ab.
+
+### Softwarestopp und Freigabe
+
+Bei offener WebSocket-Verbindung sendet **STOP** einmal `estop`. Die Bridge sendet im Standardaufbau einen Nullbefehl auf `/dashboard_cmd_vel`, fordert den Abbruch der Navigation an und setzt `/emergency_stop`. Nach Empfang sperrt `cliff_safety_node` beide Eingänge und sendet während der Sperre wiederholt Null auf `/cmd_vel`.
+
+**E-STOP** zeigt die von der Bridge gemeldete Sperre. Bei Verbindungsverlust kann die Anforderung ausbleiben. Den mechanischen Stillstand unabhängig prüfen. **Freigabe** sendet `estop_release` und hebt nur diese Sperre auf. Andere Sperren und die Bedingungen für die [Rückgabe an Nav2](ros2/navigation.md#vorrang-und-rueckgabe-an-nav2) bleiben wirksam. Für Bewegung ist ein frischer Befehl erforderlich.
 
 ---
 
@@ -286,26 +300,28 @@ Laufendes Ziel per `nav_cancel` abbrechbar.
 
 ## 10. Build und Entwicklung
 
+Im Projektstamm beginnen. `tsconfig.json` verweist auf die beiden Teilprojekte für App und Node. `tsc -b` prüft beide. Der Produktionsbuild enthält diese Prüfung bereits.
+
 ```bash
-cd dashboard/
-npm install                    # Abhaengigkeiten installieren
-npm run dev                    # Entwicklungsserver (https://amr.local:5173, IPv4 und IPv6)
-npm run build                  # Produktion (tsc + vite build)
-npm run lint                   # ESLint
-npx tsc --noEmit               # TypeScript Type-Check
+cd dashboard
+npm ci
+npm run lint
+npx tsc -b
+npm run build
 ```
-
-### Entwicklungsmodus (zwei Prozesse noetig)
-
-1. ROS2-Launch: `./run.sh ros2 launch my_bot full_stack.launch.py use_dashboard:=True use_rviz:=False`
-2. Vite-Dev: `cd dashboard && npm run dev`
 
 ### HTTPS-Zertifikate (mkcert)
 
-- `amr.local+5.pem` und `amr.local+5-key.pem` in `dashboard/`
-- Vite, WebSocket-Server und MJPEG-Server nutzen dieselben Zertifikate
-- Ohne Zertifikate: Fallback auf HTTP/WS (unverschluesselt)
-- Setup-Dokumentation: `planung/https-setup-amr-dashboard.md`
+Für `npm run dev` müssen vor dem Start von Bridge und Vite `amr.local+5.pem` und `amr.local+5-key.pem` in `dashboard/` liegen. [Zertifikate lokal einrichten](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/planung/https-setup-amr-dashboard.md) und den privaten Schlüssel weder weitergeben noch einchecken. Der HTTP-Fallback der Bridge gilt für Vite nicht. `npm run build` benötigt keine PEM-Dateien.
+
+### Entwicklungsmodus (zwei Prozesse noetig)
+
+Beide Befehle in getrennten Terminals ab dem Projektstamm starten.
+
+1. `cd amr/docker && ./run.sh ros2 launch my_bot full_stack.launch.py use_dashboard:=True use_rviz:=False`
+2. `cd dashboard && npm run dev`
+
+Anschließend [das Dashboard](https://amr.local:5173/) öffnen. Für das Kamerabild zusätzlich `use_camera:=True` setzen.
 
 ### TypeScript-Konfiguration
 

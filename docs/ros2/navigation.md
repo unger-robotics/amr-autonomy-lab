@@ -58,13 +58,15 @@ Nach Aufhebung von Kante oder Notstopp sind ebenfalls neue Befehle erforderlich.
 
 ## Betriebsmodi
 
+**J5 ist noch nicht freigegeben.** Die Standprüfung BA-04 über 600 Sekunden mit Bodenkontakt steht aus. Keine Fahrbefehle oder Navigationsziele senden.
+
 ### Navigation braucht SLAM
 
 Die Karte (`/map`) und die Transformation `map` → `odom` liefert nur `slam_toolbox`. Fuer Zielanfahrten muss `use_slam` deshalb eingeschaltet bleiben (Standard).
 
 ### Mit Benutzeroberflaeche
 
-Navigationsziele per Kartenklick setzen. Waehrend der Navigation zeigt ein Overlay den Status und die verbleibende Distanz:
+Für Ziele per Kartenklick die Bridge einschalten und [Vite](../dashboard.md#10-build-und-entwicklung) separat starten. Für RViz2 bei eingerichtetem X11 `use_rviz:=True` setzen. Waehrend der Navigation zeigt ein Overlay den Status und die verbleibende Distanz:
 
 ```bash
 ./run.sh ros2 launch my_bot full_stack.launch.py use_dashboard:=True
@@ -72,11 +74,11 @@ Navigationsziele per Kartenklick setzen. Waehrend der Navigation zeigt ein Overl
 
 ### Direkter Einzelversuch ohne Sicherheitslogik
 
-Im integrierten Betrieb den Joystick verwenden. Der folgende Direktaufruf ist vom integrierten Nachweis ausgeschlossen.
+Im integrierten Betrieb den Joystick verwenden. Den Direktaufruf nur als getrennten Prüfstandsversuch aufgebockt mit freien Rädern und ohne andere Sender auf `/cmd_vel` ausführen. Er ist vom integrierten Nachweis ausgeschlossen.
 
 ```bash
 ./run.sh exec ros2 topic pub /cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 0.1}, angular: {z: 0.0}}" --rate 10
 ```
 
-Dieser Befehl geht direkt an den Drive-Knoten und umgeht den `cliff_safety_node`. Nur die Stopps in der Firmware wirken noch, der Ultraschall-Stopp nicht. Der Failsafe stoppt die Motoren automatisch nach 500 ms ohne neue Kommandos.
+Dieser Befehl geht direkt an den Drive-Knoten und umgeht den `cliff_safety_node`. Nur die Stopps in der Firmware wirken noch, der Ultraschall-Stopp nicht. Die Firmware sperrt ab 500 ms ohne neuen Fahrbefehl. Den Stillstand separat prüfen.

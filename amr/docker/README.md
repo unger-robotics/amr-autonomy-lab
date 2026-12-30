@@ -6,18 +6,30 @@ Docker-basierte ROS 2 Jazzy Umgebung fuer den Autonomen Mobilen Roboter (Differe
 
 - Raspberry Pi 5 (aarch64, Debian Trixie)
 - Docker >= 20.10 mit Compose V2 (`docker compose`)
-- Benutzer in den Gruppen `docker`, `dialout`, `video`
+- Benutzer in den Gruppen `docker`, `dialout`, `video` und `audio`
 - Optional: X11-Display fuer RViz2
 
 ## Ersteinrichtung
 
-Einmalig auf dem Host ausfuehren (erfordert `sudo`):
+Aus dem Projektstamm auf dem Pi ausführen. `host_setup.sh` prüft die vier Gruppen des aufrufenden Kontos und das Vorhandensein der MCU-Regeln. Fehlen die Regeln, ordnet das interaktive `udev_setup.sh` die Seriennummern zu.
 
 ```bash
+cd amr/docker
 sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
 ```
 
-Das Skript erledigt: Gruppenzugehoerigkeit pruefen und korrigieren, udev-Regeln fuer ESP32 und RPLIDAR anlegen, X11-Zugriff konfigurieren, v4l2loopback fuer die Kamera-Bridge installieren und den systemd-Service registrieren, ReSpeaker-udev-Regel (USB Vendor Control ohne sudo), CAN-Bus-Setup (SocketCAN can0, MCP2515-Overlay, can-utils, systemd-Service). Nach Aenderungen an den Gruppen ist ein Re-Login noetig.
+Nach Gruppenänderungen vollständig ab- und wieder anmelden. Als regulärer Benutzer vor dem Upload prüfen, ob `docker`, `dialout`, `video` und `audio` aktiv sind und beide Links auf die richtigen Geräte zeigen.
+
+```bash
+id -nG
+ls -l /dev/amr_drive /dev/amr_sensor
+mkdir -p "$HOME/amr_bags" "$HOME/amr_maps"
+```
+
+Das Setup richtet außerdem X11, Kamera-Bridge, ReSpeaker-Regel und CAN-Dienst ein. Vor dem ersten Start mit der neuen Compose-Datei [ältere Karten sichern](../../docs/ros2/slam.md#karte-speichern). Die folgenden Befehle gelten in `amr/docker`.
 
 ## Build & Run
 
@@ -31,11 +43,11 @@ docker compose build
 # ROS2-Workspace bauen (im Container)
 ./run.sh colcon build --packages-select my_bot --symlink-install
 
-# Full-Stack starten (micro-ROS Agent + SLAM + Nav2 + RViz2)
+# Standardstart mit micro-ROS, SLAM und Nav2. RViz2 bei Bedarf mit use_rviz:=True
 ./run.sh ros2 launch my_bot full_stack.launch.py
 
 # Nur SLAM ohne Navigation
-./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false
+./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False
 
 # Mit Kamera (ArUco-Docking)
 ./run.sh ros2 launch my_bot full_stack.launch.py use_camera:=True
@@ -64,10 +76,11 @@ docker compose build
 | `dashboard/`         | `/dashboard`                 | ro    | TLS-Zertifikate fuer HTTPS/WSS                   |
 | `asound.conf`        | `/etc/asound.conf`           | ro    | ALSA-Konfiguration                               |
 | `/tmp/.X11-unix`     | `/tmp/.X11-unix`             | rw    | X11-Socket fuer RViz2                            |
+| `~/amr_maps`         | `/amr_maps`                  | rw    | SLAM-Karten mit Bild und YAML                    |
 | `~/amr_bags`         | `/amr_bags`                  | rw    | Referenzaufnahmen (rosbag2, K7-V)                |
 | Docker Volumes       | `/ros2_ws/build,install,log` | rw    | Persistenter Build-Cache                         |
 
-`~/amr_bags` vor dem ersten Start als Benutzer anlegen (`mkdir -p ~/amr_bags`), sonst legt Docker das Verzeichnis mit Eigentuemer root an.
+Beide Ordner vor dem ersten Start als Benutzer anlegen (`mkdir -p ~/amr_bags ~/amr_maps`), sonst legt Docker das Verzeichnis mit Eigentuemer root an.
 
 **Umgebungsvariablen:**
 
@@ -81,7 +94,9 @@ docker compose build
 
 **Entrypoint:** `entrypoint.sh` sourced automatisch alle Workspaces (ROS 2 Jazzy, micro-ROS Agent, Projekt-Workspace) und erstellt bei Bedarf eine ALSA-Konfiguration fuer den MAX98357A-Verstaerker. Kein manuelles `source setup.bash` noetig.
 
-**Beenden:** Als PID 1 startet `entrypoint.sh` den Waechter `stop_guard.py`. Bei `docker stop` und `docker compose down` sendet er allen Prozessen im Container SIGINT (wie Strg+C), wartet auf ihr Ende und beendet die micro-ROS-Agenten zuletzt, damit der finale Nullbefehl den Fahrkern erreicht. `docker kill` und `docker rm -f` umgehen den Waechter. `init: true` in der Compose-Datei wuerde ihn abschalten, weil `entrypoint.sh` dann nicht mehr PID 1 ist.
+**Beenden.** Nach geprüftem Stillstand den Launch mit `Ctrl+C` beenden, auf das Terminal warten und in `amr/docker` gezielt `docker compose stop amr` ausführen.
+
+**Wächter.** Als PID 1 startet `entrypoint.sh` den Waechter `stop_guard.py`. Bei `docker stop` und `docker compose down` sendet er allen Prozessen im Container SIGINT (wie Strg+C), wartet auf ihr Ende und beendet die micro-ROS-Agenten zuletzt, damit der finale Nullbefehl den Fahrkern erreicht. `docker kill` und `docker rm -f` umgehen den Waechter. `init: true` in der Compose-Datei wuerde ihn abschalten, weil `entrypoint.sh` dann nicht mehr PID 1 ist.
 
 **launch faellt weg:** Nach SIGTERM oder SIGKILL endet `ros2 launch`, ohne seine Knoten zu beenden. `full_stack.launch.py` startet deshalb `launch_guard`: Er bemerkt das Ende von `launch` nach hoechstens rund 50 ms, beendet alle Prozesse dieses Starts in derselben Reihenfolge wie `stop_guard.py` und meldet das in `docker logs amr_ros2`. Grenze: Werden `launch` und `launch_guard` zugleich hart beendet, bleiben Prozesse zurueck, die `docker stop amr_ros2` beendet. Nach einem Start am Terminal sind das nur die Agenten, der Antrieb steht. Nach einem Start ohne Terminal oder aus einer Shell laufen alle Knoten weiter und der Antrieb faehrt weiter.
 
@@ -89,7 +104,7 @@ docker compose build
 
 **run.sh** -- Convenience-Wrapper fuer `docker compose up -d` + `docker compose exec`. Beliebige Befehle via `./run.sh <befehl>` ausfuehrbar (z.B. `./run.sh ros2 topic list`). Bei jedem Aufruf:
 - Startet Container via `docker compose up -d` falls nicht laufend
-- Gibt Ports 5173, 5174, 8082, 9090 frei falls belegt (via `fuser -k`)
+- Meldet beim Containerstart sichtbare Belegungen der Ports 5173, 5174, 8082 und 9090. Prozesse mit `sudo fuser -v 9090/tcp` prüfen. Der Wrapper beendet keine fremden Prozesse.
 - Aktualisiert serielle Symlinks (`/dev/amr_drive`, `/dev/amr_sensor`) im Container (Host-udev greift im Container nicht)
 - Synchronisiert `/dev/snd/*`-Geraete in den Container via `mknod` (USB-Audio/ReSpeaker kann nach Container-Start enumeriert werden)
 - Setzt X11-Zugriff (`xhost +local:docker`)
@@ -98,7 +113,7 @@ docker compose build
 
 **verify.sh** -- Automatischer Verifikationstest: Prueft Image-Existenz, ROS2-Distribution, installierte Pakete, Device-Zugriff, Kamera-Bridge, Workspace-Build und Paket-Executables. Gibt eine PASS/FAIL/WARN-Zusammenfassung aus.
 
-**host_setup.sh** -- Einmalige Host-Konfiguration: Gruppen, udev-Regeln (`/dev/amr_drive`, `/dev/amr_sensor`, `/dev/amr_lidar`), X11-Pakete, v4l2loopback-Installation mit modprobe-Config, IMX296-Kamera-Erkennung, und Installation des systemd-Services fuer die Kamera-Bridge.
+**host_setup.sh** -- Einmalige Host-Konfiguration: Gruppen, Prüfung der durch `udev_setup.sh` erzeugten MCU-Regeldatei, X11-Pakete, v4l2loopback-Installation mit modprobe-Config, IMX296-Kamera-Erkennung, und Installation des systemd-Services fuer die Kamera-Bridge.
 
 ## Entwicklung ohne Roboter (docker-compose.dev.yml)
 

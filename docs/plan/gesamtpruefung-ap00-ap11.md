@@ -6,6 +6,8 @@
 
 ## Ergebnis
 
+**Nachtrag vom 30.12.2026.** Die Zahlen unten beziehen sich auf die damalige Prüfung. [L1 1.18](../anforderungsliste-L1.md) führt FA-14 wegen des fehlenden Validierungstabs wieder offen. Aktuell sind 32 von 91 Anforderungen erfüllt, darunter unverändert 27 von 70 MUSS.
+
 **Nachtrag vom 28.12.2026.** [Schritt 1](bericht-ap08.md#schritt-1) korrigiert die Auswertung der Gegenproben 1 und 2 am Mac. Die Tabelle dokumentiert den ursprünglichen Befund auf `fca5b98`. [Schritt 3](#schritt-3) sichert die Gegenproben 3 bis 5 ab. Alle fünf Gegenproben sind jetzt Teil der lokalen Tests. Die erste spätere Sitzung mit Roboter dient der Bestandsaufnahme und der Standprüfung BA-04 (T-05). Die Fahrversuche J5 bleiben gesondert freizugeben.
 
 - **K0 bis K2 und G0** sind dokumentiert abgeschlossen. Das sind 3 von 14 Ausbaupaketen. AP-Nummern bezeichnen Korrekturarbeiten. K3 ist teilweise vorgezogen, K7-V vorbereitet. G1 bis G4, Z1 und Z2 sind offen.

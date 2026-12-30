@@ -149,7 +149,7 @@ clang-format --dry-run --Werror \
     amr/mcu_firmware/common/*.hpp
 
 # TypeScript (Dashboard), Unterschale haelt das Arbeitsverzeichnis im Projektstamm
-(cd dashboard && npx tsc --noEmit)
+(cd dashboard && npx tsc -b)
 (cd dashboard && npm run lint)
 
 # Host-Tests ohne Hardware

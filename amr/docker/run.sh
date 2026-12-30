@@ -60,17 +60,20 @@ fi
 # --- Container sicherstellen (up -d statt run) ---
 # docker compose up -d wendet devices:, device_cgroup_rules: und volumes: korrekt an.
 # docker compose run ignoriert devices:-Mappings, was zu "Serial port not found" fuehrt.
-# Belegte Ports freigeben (Dashboard, WebSocket, MJPEG)
-_cleanup_ports() {
+# Nur diagnostizieren. Auch andere Projekte koennen diese Ports belegen.
+_check_ports() {
+    command -v fuser >/dev/null 2>&1 || return 0
     for port in 5173 5174 8082 9090; do
-        fuser -k "$port/tcp" 2>/dev/null || true
+        if fuser -s "$port/tcp" 2>/dev/null; then
+            echo "Hinweis: Port $port belegt. Prozess mit sudo fuser -v $port/tcp pruefen."
+        fi
     done
 }
 
 _ensure_container() {
     if ! docker ps --format '{{.Names}}' | grep -q "^${AMR_CONTAINER}\$"; then
         echo "Container $AMR_CONTAINER wird gestartet..."
-        _cleanup_ports
+        _check_ports
         docker compose -f "$AMR_COMPOSE_FILE" up -d
         # udev-Symlinks existieren im Container nicht — manuell anlegen
         sleep 1

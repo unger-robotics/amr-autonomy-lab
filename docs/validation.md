@@ -32,6 +32,8 @@ Beschreibung von Testablaeufen, Validierungsskripten und Nachweisen.
 | AP06–AP07 | CAN-Belegung je Sollzyklus, Signalvergleich und passive Diagnose | Die historische Messung K2b betrifft das Profil A1 mit 4.3.0/3.3.0. |
 | AP08–AP11 | Vier Werkzeuge mit künstlichen Eingaben geprüft | Alle fünf Gegenproben sind lokal abgesichert. [Schritt 3](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/gesamtpruefung-ap00-ap11.md#schritt-3) dokumentiert die Ergebnisse und den GitHub-Filter. |
 
+**Nachtrag vom 30.12.2026.** Die [aktuelle Zählung](anforderungsliste-L1.md#stand-der-umsetzung) umfasst 32 erfüllte Anforderungen von 91. FA-14 ist wieder offen. Der historische Test P5.5 sendet fünf manuelle Nullbefehle. Der aktuelle [STOP-Button](dashboard.md#softwarestopp-und-freigabe) sendet einmal `estop`. Ein Test der Nachrichtenfolge ersetzt keine Messung des mechanischen Stillstands.
+
 **Standprüfung BA-04 (T-05)** bedeutet 600 Sekunden mit Bodenkontakt ohne Fahrt. Der Stillstand ist zusätzlich zur Zahl der Kantenmeldungen zu belegen. **J5** bezeichnet ausschließlich die gesondert freizugebenden Fahrversuche unter Jazzy. Bei den [Referenzaufnahmen K7-V](ros2/referenz-bags.md) steht der Roboter in den Szenen a und c. Nur Szene b umfasst eine Fahrt.
 
 ## AP08

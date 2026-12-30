@@ -38,6 +38,12 @@ Station ohne Ladefunktion wird das Andocken wie bei einem Saugroboter
 untersucht. Die [Anforderungsliste](anforderungsliste-L1.md) beschreibt
 die Messgroessen und den jeweiligen Nachweisstand.
 
+## Konstruktion und Planung
+
+- [FreeCAD-Testmodell und Blender-Szene](https://github.com/unger-robotics/amr-autonomy-lab/tree/main/hardware/konstruktion/AMR-FreeCAD) und [drei A3-Zeichnungen (PDF)](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/hardware/konstruktion/AMR-FreeCAD/ableitung/zeichnung/AMR_Zeichnung_A3.pdf). Lochpositionen und Zuschnitt sind vorläufig. Die [Konstruktion](https://github.com/unger-robotics/amr-autonomy-lab#konstruktion) hat noch keine Fertigungsfreigabe.
+- [Fahrsimulation im Browser](https://www.messlabor.cloud/amr-simulation.html) mit sechs Fahrfällen ohne Verbindung zum Fahrzeug.
+- [Projektübersicht auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/docs/plan/projektuebersicht.md) mit Anforderungen, Phasen und nächsten Schritten.
+
 ## Zwei-Ebenen-Architektur
 
 Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
@@ -55,11 +61,13 @@ Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
 - **Sensorik:** RPLIDAR A1 (360 Grad LiDAR), MPU-6050 (IMU), HC-SR04 (Ultraschall), IR-Cliff-Sensor
 - **KI-Beschleuniger:** Hailo-8L (13 TOPS)
 - **Kamera:** Pan/Tilt mit TowerPro MG996R Servos (11 kg cm @ 6 V)
-- **Versorgung im Labor** über Labornetzteil mit langen Leitungen oder wechselweise 3S-Akku. Der INA260 misst Strom und Spannung. [Aufbau und Grenzen der Anzeige](reference/hardware-software.md)
+- **Versorgung im Labor** über Labornetzteil mit langen Leitungen oder wechselweise 3S-Akku. Die Hauptsicherung am Akku hat **10 A** (SIA-10). Der INA260 misst Strom und Spannung. [Aufbau und Grenzen der Anzeige](reference/hardware-software.md)
 
 ## Stand der Validierung
 
-Am 28.12.2026 sind K0 bis K2 abgeschlossen. Die [Anforderungsliste](anforderungsliste-L1.md) weist 33 von 91 als erfüllt aus. [AP00 bis AP11](validation.md#gesamtpruefung) wurden zusammen geprüft. Für [AP08](validation.md#ap08) sind Stillstand, Befehlsvorrang, Messdatenformate und Versionsabgleich am Mac geprüft. Für [AP09](validation.md#ap09) bis [AP11](validation.md#ap11) sind die drei weiteren Gegenproben lokal abgesichert. Der MCP2515 bleibt verbaut.
+**Stand 30.12.2026** · K0 bis K2 sind abgeschlossen. Laut [L1 1.18](anforderungsliste-L1.md) sind **32 von 91 Anforderungen** erfüllt, darunter **27 von 70 MUSS**. FA-14 ist wieder offen. Im [Dashboard](dashboard.md) fehlt der Validierungstab mit fünf Phase-5-Ergebnissen.
+
+[AP00 bis AP11](validation.md#gesamtpruefung) wurden zusammen geprüft. Für [AP08](validation.md#ap08) sind Stillstand, Befehlsvorrang, Messdatenformate und Versionsabgleich am Mac geprüft. Für [AP09](validation.md#ap09) bis [AP11](validation.md#ap11) sind die drei weiteren Gegenproben lokal abgesichert. Der MCP2515 bleibt verbaut.
 
 In [Schritt 4](validation.md#ap08) wurden der Bestand erfasst und der Kantensensor auf dem Bock beobachtet. Die **Standprüfung BA-04 (T-05)** über zehn Minuten mit Bodenkontakt steht aus. **J5** bezeichnet die Fahrversuche unter Jazzy. Ihre Freigabe steht aus.
 

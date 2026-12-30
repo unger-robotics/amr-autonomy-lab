@@ -26,17 +26,14 @@ amr/
 
 ### MCU Firmware (Zwei-Node-Architektur)
 
-```bash
-# Drive-Node (Antrieb, PID, Odometrie, LED):
-cd mcu_firmware/drive_node && pio run -e drive_node                      # Kompilieren
-cd mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor # Upload + Monitor
-cd mcu_firmware/drive_node && pio run -e led_test -t upload -t monitor   # LED/MOSFET-Diagnose (~5s)
+Vor dem Upload die seriellen Links prüfen. Die Befehle einzeln ausführen und den Monitor (921600 Baud) vor dem nächsten Schritt schließen. Für einen reinen Build `-t upload -t monitor` weglassen.
 
-# Sensor-Node (Ultraschall, Cliff, IMU, Batterie, Servo):
-cd mcu_firmware/sensor_node && pio run -e sensor_node                      # Kompilieren
-cd mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor # Upload + Monitor
-cd mcu_firmware/sensor_node && pio run -e servo_test -t upload -t monitor  # Servo-Kalibrierung
+```bash
+(cd mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor)
+(cd mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
+
+Die Umgebungen `led_test` und `servo_test` sind separate Diagnosen. Sie ersetzen die Betriebsfirmware. Danach wieder `drive_node` bzw. `sensor_node` flashen.
 
 Erster Build pro Node: ~15 Min (micro-ROS aus Source). Folgebuilds gecached.
 
@@ -44,11 +41,17 @@ Erster Build pro Node: ~15 Min (micro-ROS aus Source). Folgebuilds gecached.
 
 ```bash
 cd docker/
-sudo bash host_setup.sh                    # Einmalig: udev, Gruppen, Kamera-Bridge
+sudo bash host_setup.sh
+if [ ! -f /etc/udev/rules.d/99-amr-mcu.rules ]; then
+    sudo bash ../scripts/udev_setup.sh
+fi
+# Nach Gruppenänderungen neu anmelden, in diesen Ordner zurückkehren.
+id -nG  # docker dialout video audio
+mkdir -p ~/amr_bags ~/amr_maps
 docker compose build                        # Image bauen (~15-20 Min)
 ./run.sh colcon build --packages-select my_bot --symlink-install
 ./run.sh ros2 launch my_bot full_stack.launch.py                    # Full-Stack
-./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=false     # Nur SLAM
+./run.sh ros2 launch my_bot full_stack.launch.py use_nav:=False     # Nur SLAM
 ./run.sh ros2 launch my_bot full_stack.launch.py use_camera:=True use_vision:=True use_dashboard:=True use_rviz:=False
 ./run.sh exec bash                          # Zweites Terminal im Container
 ./verify.sh                                 # Gesamttest
@@ -58,10 +61,11 @@ docker compose build                        # Image bauen (~15-20 Min)
 
 ```bash
 cd ../dashboard/
-npm install && npm run dev                      # Entwicklung (https://amr.local:5173)
+npm ci
 npm run build                                   # Produktion (tsc + vite build)
 npm run lint                                    # ESLint
-npx tsc --noEmit                                # TypeScript Type-Check
+npx tsc -b                     # App und Node
+npm run dev                    # HTTPS mit lokalem Zertifikatspaar
 ```
 
 Dashboard-Entwicklung erfordert zwei Prozesse: `use_dashboard:=True` im Launch UND `cd dashboard && npm run dev`. HTTPS via mkcert-Zertifikate in `dashboard/`.

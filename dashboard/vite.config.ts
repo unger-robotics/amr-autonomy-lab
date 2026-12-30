@@ -4,14 +4,15 @@ import tailwindcss from '@tailwindcss/vite'
 import fs from 'fs'
 import path from 'path'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
-  server: {
+  // Only the local HTTPS server needs the device's private key.
+  server: command === 'serve' ? {
     host: true,
     port: 5173,
     https: {
       key:  fs.readFileSync(path.resolve(__dirname, 'amr.local+5-key.pem')),
       cert: fs.readFileSync(path.resolve(__dirname, 'amr.local+5.pem')),
     },
-  },
-})
+  } : undefined,
+}))

@@ -65,16 +65,13 @@ self.create_subscription(Bool, "/cliff", self.cliff_callback, qos_sensor)
 
 ## Build-Befehle
 
-```bash
-# Drive-Knoten
-cd amr/mcu_firmware/drive_node
-pio run -e drive_node                      # Kompilieren
-pio run -e drive_node -t upload -t monitor # Upload + Serial Monitor
+Zuerst die [seriellen Ports einrichten](../serial_port_management.md#einrichtung). Zum reinen Kompilieren `-t upload -t monitor` weglassen.
 
-# Sensor-Knoten
-cd amr/mcu_firmware/sensor_node
-pio run -e sensor_node                      # Kompilieren
-pio run -e sensor_node -t upload -t monitor # Upload + Serial Monitor
+```bash
+# Ab Projektstamm, bei gestoppten Agenten
+# Nach jedem Upload den Monitor (921600 Baud) mit Ctrl+C schließen.
+(cd amr/mcu_firmware/drive_node && pio run -e drive_node -t upload -t monitor)
+(cd amr/mcu_firmware/sensor_node && pio run -e sensor_node -t upload -t monitor)
 ```
 
 !!! warning "Immer `-e` angeben"
