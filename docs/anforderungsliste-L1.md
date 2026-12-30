@@ -1052,7 +1052,7 @@ und Taktschwankungen.
 aus 0,2 m/s. Gemessen wurde ab der Kantenmeldung und aus der Odometrie, die
 bei dieser Geschwindigkeit nur etwa jeden Zentimeter einen Punkt liefert. Der
 Bremsweg liegt damit bei hoechstens rund 2 cm. Bei gleichmaessiger
-Verzoegerung sind das hoechstens 0,2 s (t = 2 s / v). Der Wert stammt aus dem
+Verzoegerung sind das hoechstens 0,2 s ($t = \frac{2s}{v}$). Der Wert stammt aus dem
 Stand mit ROS 2 Humble und Firmware 4.0.0 und ist mit dem aktuellen Stand
 nicht wiederholt; die erste Messung am Boden muss die Annahme bestaetigen.
 Die Stillstandszeit gilt fuer die Pruefgeschwindigkeit 0,2 m/s. Bei hoeherer

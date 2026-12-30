@@ -1,0 +1,19 @@
+Lokale Schriften und Formelsatz der AMR-Dokumentation
+
+Roboto und Roboto Mono
+  https://www.npmjs.com/package/@fontsource-variable/roboto/v/6.0.1
+  https://www.npmjs.com/package/@fontsource-variable/roboto-mono/v/6.0.1
+  SIL Open Font License 1.1, siehe roboto/LICENSE.txt und roboto-mono/LICENSE.txt.
+  Variable WOFF2-Dateien für latin und latin-ext, jeweils normal und kursiv.
+  Die Regeln aus wght.css und wght-italic.css stehen in stylesheets/schriften.css
+  mit lokalen Pfaden und an das Theme angepassten Familiennamen.
+
+MathJax 3.2.2
+  https://www.npmjs.com/package/mathjax/v/3.2.2
+  Apache License 2.0, siehe mathjax/LICENSE.txt.
+  Aus es5/ stammen startup.js, core.js, input/tex.js, output/chtml.js,
+  output/chtml/fonts/tex.js, a11y/assistive-mml.js und die WOFF-Dateien
+  aus output/chtml/fonts/woff-v2/. Zeilenenden am Dateiende vereinheitlicht.
+  assets/formelsatz.js lädt diese Komponenten für Markierungen der
+  Markdown-Erweiterung pymdownx.arithmatex. Bei einem Versionswechsel
+  Direktaufrufe und interne Navigation mit und ohne Formeln prüfen.

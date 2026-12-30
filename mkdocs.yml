@@ -40,9 +40,8 @@ theme:
       toggle:
         icon: material/brightness-7
         name: Dunkelmodus aktivieren
-  font:
-    text: Roboto
-    code: Roboto Mono
+  # Roboto und Roboto Mono liefert die Dokumentation selbst aus.
+  font: false
   logo: assets/amr_hud_icon.svg
   favicon: assets/amr_hud_icon.svg
   icon:
@@ -140,6 +139,7 @@ extra:
   #   property: G-XXXXXXXXXX
 
 extra_css:
+  - stylesheets/schriften.css
   - stylesheets/extra.css
   - stylesheets/amr.css
   - stylesheets/amr-bedienung.css
@@ -147,7 +147,7 @@ extra_css:
 extra_javascript:
   - assets/amr.js
   - assets/amr-bedienung.js
-  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+  - assets/formelsatz.js
 
 # =============================================================================
 # Navigation
