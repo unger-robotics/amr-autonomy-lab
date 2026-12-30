@@ -1,7 +1,7 @@
 % AMR-Projektarbeit mit KOMA-Script. Gestaltung nach dem hellen Notizenstil
 % von Jan Unger in schreiben_md_pdf, Stand 491767d. Siehe README.md.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{amr}[2026/12/30 v2.1 AMR-Projektarbeit]
+\ProvidesClass{amr}[2026/12/30 v2.2 AMR-Projektarbeit]
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{scrreprt}}
 \ProcessOptions\relax
 \LoadClass[fontsize=11pt,a4paper,parskip=half-,headings=normal,
@@ -87,39 +87,67 @@
   pdfsubject={AMR-Fahrzeuglabor},pdfauthor={Jan Unger},pdflang={de-DE}}
 \AtBeginDocument{\color{amrtxt}}
 
-% Dieselbe Vektorgrafik wie in der GitHub-README. Der QR-Code funktioniert
-% auch ohne den lokalen Vorlagenordner.
+% Das Titelblatt verwendet die originalen Webmedien aus dem AMR-Projekt.
+% Beide Links bleiben auch bei einem Bau ohne Notizenvorlage erhalten.
 \newcommand{\amrmodell}[1]{\href{https://www.messlabor.cloud/\#amr}{#1}}
+\newcommand{\amrfoto}[1]{\href{https://www.messlabor.cloud/assets/amr.png}{#1}}
+
+% Die beiden Motive nutzen je eine halbe Zeile mit 5 mm Zwischenraum.
+% Der Ausschnitt der 1280 × 960 px großen PNG folgt dem Seitenverhältnis
+% der Zeichnung (700 : 566). Nur Hintergrund am linken und rechten Rand entfällt.
+\newcommand{\amrvergleich}{%
+  \begingroup
+  \sffamily\setlength{\parskip}{0pt}%
+  \noindent\begin{minipage}[t]{\dimexpr(\linewidth-5mm)/2\relax}
+    \amrmodell{\includegraphics[width=\linewidth]{out/amr.pdf}}\par
+    \vspace{4mm}
+    \amrmodell{\texttt{01}\quad\textcolor{amrdark}{\large\bfseries Interaktives Modell}}\par
+    \vspace{1.5mm}
+    {\small\color{amrmut}\ttfamily AMR \textcolor{amrcyan}{/} FAHRZEUGLABOR\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr(\linewidth-5mm)/2\relax}
+    \amrfoto{\includegraphics[trim=46.36bp 0 46.36bp 0,clip,width=\linewidth]{../../hardware/media/amr-seitenansicht_web.png}}\par
+    \vspace{4mm}
+    \amrfoto{\texttt{02}\quad\textcolor{amrdark}{\large\bfseries Aufbau in der Werkstatt}}\par
+    \vspace{1.5mm}
+    {\small\color{amrmut}\ttfamily WERKSTATTFOTO\enspace\textperiodcentered\enspace 30.12.2026\par}
+  \end{minipage}\par
+  \endgroup
+}
 \newcommand{\maketitlepage}{%
+  \newgeometry{left=20mm,right=20mm,top=20mm,bottom=22mm}
   \begin{titlepage}
     \raggedright\amrheading
     \noindent\IfFileExists{logo-jan-rund-klein.pdf}{%
       \raisebox{-3mm}{\includegraphics[width=11mm]{logo-jan-rund-klein.pdf}}\hspace{3mm}}{}%
-    {\bfseries\color{amrdark}AMR-FAHRZEUGLABOR}\hfill
+    {\bfseries\color{amrdark}ROBOTIK \& FAHRZEUGTECHNIK}\hfill
     {\small\color{amrmut}PROJEKTARBEIT\enspace/\enspace VDI 2206}\par
     \vspace{2mm}
     {\color{amrcyan}\hrule height 1.4pt}
-    \vspace{6mm}
-    {\bfseries\fontsize{35}{41}\selectfont\color{amrdark}Autonomous Mobile Robot\par}
-    {\fontsize{18}{23}\selectfont\color{amrcyan}Autonomes Fahren im Raum\par}
-    \vfill
-    \noindent\amrmodell{\includegraphics[width=\linewidth]{out/amr.pdf}}\par
+    \vspace{7mm}
+    \resizebox{.95\linewidth}{!}{\bfseries\fontsize{40}{46}\selectfont
+      \color{amrdark}Autonomous Mobile Robot}\par
+    {\fontsize{22}{27}\selectfont\color{amrcyan}Autonomes Fahren im Raum\par}
+    \vspace{10mm}
+    \amrvergleich
     \vfill
     \noindent{\large\bfseries\color{amrdark}Jan Unger}\hfill
-    {\color{amrmut}28. Dezember 2026}\par
+    {\color{amrmut}Projektstand\enspace 28. Dezember 2026}\par
     \medskip
     {\color{amrline}\hrule height 0.7pt}
     \vspace{3mm}
-    \noindent\begin{minipage}[c]{\dimexpr\linewidth-26mm}
+    \noindent\begin{minipage}[c]{\dimexpr\linewidth-32mm\relax}
       \amrmodell{\large\bfseries AMR im Messlabor drehen}\par
       \amrmodell{www.messlabor.cloud/\#amr}\par
       \href{https://github.com/unger-robotics/amr-autonomy-lab}{%
         \small\color{amrmut}github.com/unger-robotics/amr-autonomy-lab}%
     \end{minipage}\hfill
-    \begin{minipage}[c]{19mm}
-      \raggedleft\amrmodell{\color{amrdark}\qrcode*[height=18mm,level=M]{https://www.messlabor.cloud/\#amr}}%
+    \begin{minipage}[c]{22mm}
+      \raggedleft\amrmodell{\XeTeXLinkBox{\color{black}%
+        \qrcode*[height=21mm,level=M]{https://www.messlabor.cloud/\#amr}}}%
     \end{minipage}\par
   \end{titlepage}%
+  \restoregeometry
 }
 \newcommand{\abstractpage}[1]{\addchap{Zusammenfassung}#1\clearpage}
 \endinput

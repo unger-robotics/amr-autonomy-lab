@@ -8,6 +8,7 @@
 #    make distclean  → alles außer Quellen löschen
 #    make watch      → kontinuierlich bauen (benötigt latexmk)
 #    make check      → Warnungen/Fehler anzeigen
+#    make druckfassung → Geprüfte PDF für die Projektseite übernehmen
 #    make wc         → Wörter zählen (benötigt texcount)
 # =============================================================================
 
@@ -32,17 +33,18 @@ export OPENTYPEFONTS := $(abspath $(AMR_NOTES_DIR))/fonts:$(OPENTYPEFONTS):
 STYLE_FILES := $(wildcard $(AMR_NOTES_DIR)/fonts/*.*tf $(AMR_NOTES_DIR)/*-klein.pdf)
 endif
 TITLE := out/amr.pdf
-SOURCES += $(TITLE) $(STYLE_FILES) Makefile
+PHOTO := ../../hardware/media/amr-seitenansicht_web.png
+SOURCES += $(TITLE) $(PHOTO) $(STYLE_FILES) Makefile
 
 # -------------------------  Standardziel  ------------------------------------
-.PHONY: all once clean distclean watch check wc help
+.PHONY: all once clean distclean watch check druckfassung wc help
 
 all: $(MAIN).pdf
 
 # Aus derselben SVG-Zeichnung wie in der README. Die Vektoren bleiben erhalten.
-$(TITLE): ../../docs/assets/amr-schema.svg
+$(TITLE): ../../docs/assets/amr-schema.svg titelbild.css
 	@mkdir -p $(@D)
-	rsvg-convert --format=pdf --output=$@ $<
+	rsvg-convert --stylesheet=titelbild.css --background-color='#0b131e' --format=pdf --output=$@ $<
 
 # -------------------------  PDF erzeugen  ------------------------------------
 $(MAIN).pdf: $(SOURCES)
@@ -55,7 +57,7 @@ $(MAIN).pdf: $(SOURCES)
 	@echo "=== Fertig: $@ ==="
 
 # Schnelldurchlauf (1×, ohne Verweise)
-once: $(TITLE)
+once: $(TITLE) $(PHOTO)
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 
 # -------------------------  Mit BibTeX  --------------------------------------
@@ -67,7 +69,7 @@ once: $(TITLE)
 # 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 
 # -------------------------  Kontinuierlich bauen  ----------------------------
-watch: $(TITLE)
+watch: $(TITLE) $(PHOTO)
 	$(LATEXMK) -xelatex -pvc -interaction=nonstopmode $(MAIN).tex
 
 # -------------------------  Prüfungen  ---------------------------------------
@@ -83,6 +85,10 @@ check: $(MAIN).pdf
 	@echo "=== Undefined References ==="
 	@grep -i "undefined" $(MAIN).log || echo "(keine)"
 	@! grep -E 'Missing character:|Overfull|undefined references|undefined citations' $(MAIN).log
+
+# Normale Builds lassen die veröffentlichte Fassung unverändert.
+druckfassung: check
+	install -m 644 $(MAIN).pdf ../AMR-Projektarbeit.pdf
 
 wc:
 	@command -v texcount >/dev/null 2>&1 && \
@@ -113,6 +119,7 @@ help:
 	@echo "  make once       Schnelldurchlauf (1×)"
 	@echo "  make watch      Kontinuierlich bauen (latexmk)"
 	@echo "  make check      Warnungen/Fehler anzeigen"
+	@echo "  make druckfassung  Geprüfte PDF für die Projektseite übernehmen"
 	@echo "  make wc         Wörter zählen"
 	@echo "  make clean      Hilfsdateien löschen"
 	@echo "  make distclean  Alles außer Quellen löschen"

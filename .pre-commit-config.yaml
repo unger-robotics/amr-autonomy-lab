@@ -61,7 +61,7 @@ repos:
         args: [--allow-multiple-documents, --unsafe]
       - id: check-added-large-files
         args: [--maxkb=500]
-        # Fuenf weitere Ausnahmen fuer das AMR-Modell und seine Ableitungen.
+        # Hardware-Medien und CAD-Dateien. Die Projektarbeit wird separat geprueft.
         exclude: >-
           (?x)^hardware/(
               .*\.(pdf|png|HEIC|heic|svg)
@@ -71,5 +71,10 @@ repos:
                   |ableitung/geometrie\.json|simulation/AMR_Offline\.html
               )
           )$
+          |^projektarbeit/AMR-Projektarbeit\.pdf$
+      - id: check-added-large-files
+        name: Projektarbeit als PDF (max. 1 MiB)
+        files: ^projektarbeit/AMR-Projektarbeit\.pdf$
+        args: [--maxkb=1024, --enforce-all]
       - id: check-merge-conflict
       - id: check-symlinks

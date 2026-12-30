@@ -15,7 +15,9 @@
 
 Klicke auf die Zeichnung, um das Modell im Messlabor zu öffnen. Ziehe am Chassis, am LiDAR oder direkt am Objektiv. Die Pfeile bewegen die Kamera aus Sicht des Roboters um 5°, mit Umschalttaste um 1°. **↺ Kamera** stellt beide Achsen auf 90°. Die Bedienung bewegt nur das Modell.
 
-Projektarbeit nach VDI 2206: Ein Autonomer Mobiler Roboter (AMR / Autonomous Mobile Robot) mit Differentialantrieb als skaliertes Modell eines autonomen Fahrzeugs (Kfz). Zwei ESP32-S3 Mikrocontroller steuern unter FreeRTOS die Echtzeit-Regelung und kommunizieren via micro-ROS mit einem Raspberry Pi 5, der ROS 2 Jazzy fuer Navigation, SLAM und Sensorfusion ausfuehrt. Die Dreischicht-Architektur bildet die Subsysteme eines modernen Kfz nach — vom Motorsteuergeraet ueber Sensorfusion bis zur ADAS-Objekterkennung.
+**[Projektarbeit nach VDI 2206 (PDF, 46 Seiten)](projektarbeit/AMR-Projektarbeit.pdf)** · [XeLaTeX-Quellen](projektarbeit/latex/)
+
+Ein Autonomer Mobiler Roboter (AMR / Autonomous Mobile Robot) mit Differentialantrieb als skaliertes Modell eines autonomen Fahrzeugs (Kfz). Zwei ESP32-S3 Mikrocontroller steuern unter FreeRTOS die Echtzeit-Regelung und kommunizieren via micro-ROS mit einem Raspberry Pi 5, der ROS 2 Jazzy fuer Navigation, SLAM und Sensorfusion ausfuehrt. Die Dreischicht-Architektur bildet die Subsysteme eines modernen Kfz nach — vom Motorsteuergeraet ueber Sensorfusion bis zur ADAS-Objekterkennung.
 
 ## Werkstattfotos
 
@@ -440,7 +442,7 @@ amr-autonomy-lab/
 │   └── plan/                       Planungsunterlagen und Berichte (nicht auf der Website)
 ├── hardware/                       Spezifikationen, Akku, CAN-Bus mit DBC
 ├── planung/                        Roadmap, Testanleitungen, Messprotokolle
-├── projektarbeit/                  Projektarbeit (Markdown + LaTeX)
+├── projektarbeit/                  Projektarbeit (PDF, Markdown und LaTeX)
 ├── validation/                     Messdaten und Auswertungen je Pruefung
 ├── tests/                          pytest und GoogleTest auf dem Host (CAN, bag_check, Sicherheitslogik, Firmware)
 ├── scripts/                        Wartung, CAN-Codegenerator, Sync
@@ -500,7 +502,7 @@ Die uebrige Validierung erfolgt experimentell ueber ROS-2-Testknoten auf dem Pi 
 | `docs/serial_port_management.md`        | udev-Regeln fuer die ESP32-S3-Zuordnung         |
 | `docs/build_and_deploy.md`              | Build- und Deployment-Prozesse                  |
 | `docs/validation.md`                    | Validierungskonzept (V-Modell)                  |
-| [Projektarbeit](projektarbeit/kapitel_06_validierung.md) · [LaTeX](projektarbeit/latex/main.tex) | Kapitel 6 behandelt die Schritte 1 bis 3 und die aufgebockte Vorprobe aus Schritt 4. [PDF im Stil von schreiben_md_pdf](projektarbeit/kapitel_06_validierung.md#pdf-im-stil-von-schreiben_md_pdf) lokal mit `make -C projektarbeit/latex -B` erzeugen. |
+| [Projektarbeit (PDF)](projektarbeit/AMR-Projektarbeit.pdf) · [LaTeX](projektarbeit/latex/main.tex) | [Kapitel 6](projektarbeit/kapitel_06_validierung.md) behandelt die Schritte 1 bis 3 und die aufgebockte Vorprobe aus Schritt 4. [PDF im Stil von schreiben_md_pdf](projektarbeit/kapitel_06_validierung.md#pdf-im-stil-von-schreiben_md_pdf) lokal mit `make -C projektarbeit/latex -B` erzeugen. |
 | `hardware/can-bus/amr_vehicle.dbc`      | CAN-Signaldatenbank                             |
 | `planung/baseline_k0_referenzwerte.md`  | Referenzwerte und Regressionsschwellen (K0)     |
 | `planung/testanleitung_pr1_100hz.md`    | Abnahme der 100-Hz-Firmware, Stoppzeiten        |
