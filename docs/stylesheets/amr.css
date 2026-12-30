@@ -1,0 +1,81 @@
+/* AMR-Sensoren auf GitHub Pages und im Messlabor */
+#amr { container-type:inline-size }
+#amr .amr-grip {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  width:16%;
+  height:14%;
+  border-radius:50%;
+  cursor:move;
+  touch-action:pinch-zoom;
+}
+#amr .amr-rotor { cursor:ew-resize; touch-action:pan-y pinch-zoom }
+#amr .amr-controls:not([hidden]), #amr .amr-tools {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+#amr .amr-tools { margin-top:8px }
+#amr .amr-tools div, #amr .amr-center, #amr .amr-scan {
+  display:flex;
+  align-items:center;
+  background:#0a1c29;
+  border:1px solid #2e5467;
+  border-radius:24px;
+}
+#amr .amr-tools button, #amr .amr-scan {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:42px;
+  margin:0;
+  padding:0 12px;
+  cursor:pointer;
+  border-radius:24px;
+  color:#b9eefa;
+  font:500 14px/1 var(--head,sans-serif);
+  touch-action:manipulation;
+}
+#amr .amr-tools div button {
+  min-width:42px;
+  padding:0;
+  background:transparent;
+  color:#26e2f5;
+  border:0;
+}
+#amr .amr-tools svg, #amr .amr-scan svg {
+  width:18px;
+  height:18px;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+}
+#amr .amr-scan[aria-pressed=true] { border-color:#227585; color:#26e2f5; background:#0b303c }
+#amr .amr-scan[aria-pressed=true] svg { stroke-width:3.3 }
+#amr .amr-tools output {
+  min-width:4ch;
+  text-align:center;
+  color:#dcf4fc;
+  font:500 14px/1 var(--mono,monospace);
+}
+#amr .amr-tools button:hover, #amr .amr-scan:hover { background:#173849 }
+#amr button:focus-visible { outline:2px solid #26e2f5; outline-offset:2px }
+#amr .amr-tools button[aria-disabled=true] { color:#537380; cursor:default }
+@container (max-width:440px) {
+  #amr .amr-controls #amr-hilfe { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  #amr .amr-tools { gap:5px }
+  #amr .amr-tools .amr-center { padding:0 8px; gap:4px; font-size:13px }
+  #amr .amr-tools div button { min-width:36px }
+}
+@container (max-width:338px) {
+  #amr .amr-tools .amr-center { font-size:0; gap:0 }
+  #amr .amr-tools div button { min-width:33px }
+  #amr .amr-tools output { font-size:13px }
+}
+@media print {
+  #amr .amr-controls:not([hidden]), #amr .amr-tools, #amr .amr-grip { display:none }
+}

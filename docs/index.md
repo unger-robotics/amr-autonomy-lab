@@ -25,11 +25,18 @@ die Entwicklung folgt dem **VDI-2206-V-Modell** fuer mechatronische Systeme.
       <button type="button" data-turn="15" aria-label="15 Grad nach rechts drehen">›</button>
     </div>
   </div>
+  <figcaption><a href="https://www.messlabor.cloud/">Zum Messlabor ↗</a></figcaption>
 </figure>
 
-Die Drehansicht zeigt den Werkstattstand vom 28.12.2026. Kabel und Halterungen sind vereinfacht.
+Ziehe am Chassis, um den AMR zu drehen. Mit **LiDAR** startest oder pausierst du die Zeitlupe.
+Du kannst den Sensorkopf auch selbst drehen. Die vier Pfeile bewegen die Kamera aus Sicht des Roboters.
+**↺ Kamera** stellt beide Achsen auf 90°. Du bedienst hier nur das Modell.
+
+Die [Firmware](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/amr/mcu_firmware/sensor_node/include/config_sensors.h)
+erlaubt 60° rechts bis 120° links und 85° unten bis 120° oben. Die Darstellung zeigt den Aufbau vom 28.12.2026 mit vereinfachten Kabelwegen und Halterungen.
+
 [Werkstattfotos auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab#werkstattfotos) ·
-[AMR im Messlabor](https://www.messlabor.cloud/#amr)
+[AMR im Messlabor drehen](https://www.messlabor.cloud/#amr)
 
 Das Projekt untersucht das **autonome Fahren im Raum** nach Winner (2024).
 Ein Kleinladungstraeger

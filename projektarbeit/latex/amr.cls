@@ -1,7 +1,7 @@
 % AMR-Projektarbeit mit KOMA-Script. Gestaltung nach dem hellen Notizenstil
 % von Jan Unger in schreiben_md_pdf, Stand 491767d. Siehe README.md.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{amr}[2026/12/28 v2.0 AMR-Projektarbeit]
+\ProvidesClass{amr}[2026/12/30 v2.1 AMR-Projektarbeit]
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{scrreprt}}
 \ProcessOptions\relax
 \LoadClass[fontsize=11pt,a4paper,parskip=half-,headings=normal,
@@ -81,38 +81,44 @@
 \KOMAoptions{captions=nooneline}
 \setcapindent{0pt}
 \RequirePackage{hyperref}
+\RequirePackage{qrcode}
 \hypersetup{colorlinks=true,linkcolor=amrcyan,urlcolor=amrcyan,citecolor=amrcyan,
   pdfstartview=Fit,pdftitle={Autonomous Mobile Robot – Autonomes Fahren im Raum},
   pdfsubject={AMR-Fahrzeuglabor},pdfauthor={Jan Unger},pdflang={de-DE}}
 \AtBeginDocument{\color{amrtxt}}
 
-% Das Titelbild ist bereits Bestandteil des Fahrzeugprojekts.
+% Dieselbe Vektorgrafik wie in der GitHub-README. Der QR-Code funktioniert
+% auch ohne den lokalen Vorlagenordner.
+\newcommand{\amrmodell}[1]{\href{https://www.messlabor.cloud/\#amr}{#1}}
 \newcommand{\maketitlepage}{%
   \begin{titlepage}
-    \raggedright
-    {\amrheading\bfseries\fontsize{25}{31}\selectfont\color{amrdark}%
-      \IfFileExists{logo-jan-rund-klein.pdf}{%
-        \leavevmode\llap{\raisebox{-6pt}[0pt][0pt]{\includegraphics[width=31pt]{logo-jan-rund-klein.pdf}}\hspace{10pt}}}{}%
-      Autonomous Mobile Robot\par}
-    {\amrheading\Large\color{amrmut}Autonomes Fahren im Raum\par}
-    {\amrheading\small\color{amrred}\#Robotik\quad\#Fahrzeugtechnik\quad\#ROS2\par}
-    {\color{amrcyan}\hrule height 2pt}
-    \medskip
-    {\amrheading\color{amrmut}AMR-Fahrzeuglabor\quad\textperiodcentered\quad
-      Jan Unger\quad\textperiodcentered\quad 28. Dezember 2026\par}
+    \raggedright\amrheading
+    \noindent\IfFileExists{logo-jan-rund-klein.pdf}{%
+      \raisebox{-3mm}{\includegraphics[width=11mm]{logo-jan-rund-klein.pdf}}\hspace{3mm}}{}%
+    {\bfseries\color{amrdark}AMR-FAHRZEUGLABOR}\hfill
+    {\small\color{amrmut}PROJEKTARBEIT\enspace/\enspace VDI 2206}\par
+    \vspace{2mm}
+    {\color{amrcyan}\hrule height 1.4pt}
+    \vspace{6mm}
+    {\bfseries\fontsize{35}{41}\selectfont\color{amrdark}Autonomous Mobile Robot\par}
+    {\fontsize{18}{23}\selectfont\color{amrcyan}Autonomes Fahren im Raum\par}
     \vfill
-    \noindent\includegraphics[width=\linewidth]{../../hardware/media/amr-seitenansicht_web.png}\par
+    \noindent\amrmodell{\includegraphics[width=\linewidth]{out/amr.pdf}}\par
     \vfill
-    {\color{amrline}\hrule height 0.6pt}
+    \noindent{\large\bfseries\color{amrdark}Jan Unger}\hfill
+    {\color{amrmut}28. Dezember 2026}\par
     \medskip
-    \noindent\makebox[\linewidth][s]{%
-      {\amrheading\small\href{https://github.com/unger-robotics/amr-autonomy-lab}%
-        {github.com/unger-robotics/amr-autonomy-lab}}%
-      \hfill
-      \IfFileExists{qr-github-unger-robotics.pdf}{%
-        \href{https://github.com/unger-robotics}{%
-          \raisebox{-5mm}{\includegraphics[width=13.2mm]{qr-github-unger-robotics.pdf}}}}{}%
-    }\par
+    {\color{amrline}\hrule height 0.7pt}
+    \vspace{3mm}
+    \noindent\begin{minipage}[c]{\dimexpr\linewidth-26mm}
+      \amrmodell{\large\bfseries AMR im Messlabor drehen}\par
+      \amrmodell{www.messlabor.cloud/\#amr}\par
+      \href{https://github.com/unger-robotics/amr-autonomy-lab}{%
+        \small\color{amrmut}github.com/unger-robotics/amr-autonomy-lab}%
+    \end{minipage}\hfill
+    \begin{minipage}[c]{19mm}
+      \raggedleft\amrmodell{\color{amrdark}\qrcode*[height=18mm,level=M]{https://www.messlabor.cloud/\#amr}}%
+    \end{minipage}\par
   \end{titlepage}%
 }
 \newcommand{\abstractpage}[1]{\addchap{Zusammenfassung}#1\clearpage}

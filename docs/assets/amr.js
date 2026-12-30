@@ -4,7 +4,34 @@
 // sind aus Front-, Seiten- und Draufsicht vereinfacht, keine Fertigungsdaten.
 (function () {
   'use strict';
-  function draw(g, angle, small) {
+  // Logische Sollwerte aus config_sensors.h. Die PWM-Offsets gehören nur
+  // zur Hardware. scripts/amr-zeichnung.cjs --check vergleicht die Werte.
+  const servo={pan:[60,120], tilt:[85,120], period:20, step:2, accel:.2};
+  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+  function drive(){
+    const axis=()=>({pos:90,vel:0,goal:90});
+    const pan=axis(),tilt=axis();
+    const moving=a=>a.vel!==0||a.pos!==a.goal;
+    function set(name,degrees,instant=false){
+      if(!Number.isFinite(degrees))return;
+      const a=name==='pan'?pan:tilt;
+      a.goal=clamp(Math.round(degrees),...servo[name]);
+      if(instant){a.pos=a.goal;a.vel=0}
+    }
+    // SensorBus::applyServo und Ramp::next, eine Achse je Servotakt.
+    function tick(){
+      const a=!tilt.vel&&moving(pan)?pan:tilt;
+      const d=a.goal-a.pos, acc=servo.accel;
+      const brake=Math.sqrt(acc*acc/4+2*acc*Math.abs(d))-acc/2;
+      const want=Math.abs(d)<=acc?d:Math.sign(d)*Math.min(brake,servo.step);
+      a.vel=clamp(want,a.vel-acc,a.vel+acc);
+      a.pos=clamp(a.pos+a.vel,...(a===pan?servo.pan:servo.tilt));
+      if(Math.abs(a.pos-a.goal)<1e-8)a.pos=a.goal;
+      if(Math.abs(a.vel)<1e-8)a.vel=0;
+    }
+    return {pan,tilt,set,tick,busy:()=>moving(pan)||moving(tilt)};
+  }
+  function draw(g, angle, small, {pan=90,tilt=90,scan=0}={}) {
     const {sin, cos, PI, atan2} = Math, deg = PI / 180;
     const a = (34 - angle) * deg, c = cos(a), s = sin(a);
     const near = c >= 0 ? 1 : -1, front = s >= 0;
@@ -12,7 +39,29 @@
     const arr = (n, fn) => Array.from({length:n}, (_,i) => fn(i));
     const ink='#96e8fb', hi='#24edff', rim='#5599b3', dim='#37677f', night='#061321', black='#030d17';
     const brass='#edbf75', blue='#26adff', green='#4ef7a2';
-    const xy = ([x,y,z]) => [350+scale*(c*(x-72)-s*y),455+scale*(k*(s*(x-72)+c*y)-h*z)];
+    // Zwei echte Gelenke um die Achse des Kamerabügels. Die Sichtbarkeit
+    // der Flächen folgt dem Blickvektor im Koordinatensystem des Bauteils.
+    const world={point:p=>p,vx:h*s,vy:h*c,vz:k};
+    const yaw=(90-clamp(pan,...servo.pan))*deg;
+    function joint(pitch){
+      const cp=cos(pitch),sp=sin(pitch),cy=cos(yaw),sy=sin(yaw);
+      function vector([x,y,z]){
+        const u=x*cp-z*sp;
+        return [u*cy-y*sy,u*sy+y*cy,x*sp+z*cp];
+      }
+      function point([x,y,z]){
+        const [u,v,w]=vector([x-141,y-8,z-120]);
+        return [141+u,8+v,120+w];
+      }
+      const vx=h*sin(a+yaw);
+      return {point,vector,vx:vx*cp+k*sp,vy:h*cos(a+yaw),vz:k*cp-vx*sp};
+    }
+    const pivot=joint(0), head=joint((clamp(tilt,...servo.tilt)-90)*deg);
+    let view=world;
+    const xy = p => {
+      const [x,y,z]=view.point(p);
+      return [350+scale*(c*(x-72)-s*y),455+scale*(k*(s*(x-72)+c*y)-h*z)];
+    };
     const path = (pts, stroke=ink, width=1.1, fill=null) => g.shape(pts.map(xy),fill,stroke,width);
     const line = (p,q,color,w) => path([p,q],color,w);
     const flat = (poly,z) => poly.map(([x,y])=>[x,y,z]);
@@ -36,9 +85,9 @@
       const base=flat(poly,z), cap=flat(poly,z+t);
       for(let i=0;i<poly.length;i++) {
         const j=(i+1)%poly.length, dx=base[j][0]-base[i][0],dy=base[j][1]-base[i][1];
-        if(dy*s>dx*c) path([base[i],base[j],cap[j],cap[i]],edge,w,side||(Math.abs(dx)>Math.abs(dy)?'#102b42':'#091d30'));
+        if(dy*view.vx>dx*view.vy) path([base[i],base[j],cap[j],cap[i]],edge,w,side||(Math.abs(dx)>Math.abs(dy)?'#102b42':'#091d30'));
       }
-      path(cap,edge,w,top);
+      path(view.vz>=0?cap:base,edge,w,top);
     }
     function rect(x,y,l,b,f=0) {
       return f ? [[x+f,y],[x+l-f,y],[x+l,y+f],[x+l,y+b-f],[x+l-f,y+b],[x+f,y+b],[x,y+b-f],[x,y+f]] :
@@ -63,10 +112,10 @@
     }
     // Punkt auf einem waagerechten Zylinder, wahlweise entlang der x- oder y-Achse.
     function barrel(alongX,x,y,z,lo,up,r,edge=ink,body=null,w=1) {
-      const facing = (alongX?s:c)>=0, close=facing?up:lo, far=facing?lo:up;
+      const facing = (alongX?view.vx:view.vy)>=0, close=facing?up:lo, far=facing?lo:up;
       const p=alongX ? (u,b,R=r)=>[x+u,y+R*cos(b),z+R*sin(b)] :
                            (u,b,R=r)=>[x+R*cos(b),y+u,z+R*sin(b)];
-      const start=atan2(k,h*(alongX?c:s))-PI/2;
+      const start=atan2(view.vz,alongX?view.vy:view.vx)-PI/2;
       const ring=(u,R,fill,stroke=edge,width=w,n=48)=>path(arr(n+1,i=>p(u,2*PI*i/n,R)),stroke,width,fill);
       const half=arr(27,i=>start+PI*i/26);
       const paint=body||grad(p(close,start),p(close,start+PI),['#081824','#25485d','#12293c','#050e1d']);
@@ -84,9 +133,9 @@
       path(q,black,w+2.2);
       path(q,color,w);
     }
-    function ribbon(points,q,width,colors,strips) {
+    function ribbon(points,q,width,colors,strips,end=q) {
       const mid=curve(points,32);
-      const lane=i=>mid.map(p=>p.map((v,j)=>v+q[j]*width*(i/strips-.5)));
+      const lane=i=>mid.map((p,n)=>p.map((v,j)=>v+(q[j]+(end[j]-q[j])*n/32)*width*(i/strips-.5)));
       path([...lane(0),...lane(strips).reverse()],colors[1],1.2,colors[0]);
       for(let i=1;i<strips;i++) path(lane(i),colors[2],.54);
     }
@@ -203,6 +252,31 @@
       for(const r of [33.3,15.2,14.1])disk(6,0,255,r,null,r>15?dim:rim,.9);
       disk(6,0,255,5.7,night,hi,.98);
       disk(6,0,255,2.1,hi,null);
+    }
+    // RPLIDAR A1 im Uhrzeigersinn von oben. Markierung und Scanbogen
+    // veranschaulichen die Drehung, die Montageplatte bleibt fest.
+    function rotor(degrees,showArc){
+      const t=degrees*deg;
+      const p=(r,b,z=255)=>[6+r*cos(t+b),r*sin(t+b),z];
+      const arc=(r,from,to,z=255)=>arr(19,i=>p(r,from+(to-from)*i/18,z));
+      path(arc(29,-.88,0),rim,2.4);
+      path(arc(29,-.35,0),hi,2.4);
+      line(p(17,0),p(31,0),hi,1.8);
+      light(p(29,0),hi,2.3);
+      if(sin(a+t)>.26){
+        path([...arc(35.3,-.24,.24,239),...arc(35.3,.24,-.24,250)],rim,1,black);
+        light(p(35.5,0,244.5),hi,2.4);
+      }
+      if(!showArc)return;
+      // Kurze, auslaufende Spur in der Scanebene, keine Messpunkte.
+      for(let i=0;i<9;i++){
+        const b=-i*.10;
+        path([...arc(91,b-.1,b,234),...arc(78,b,b-.1,234)],null,0,
+          'rgba(36,237,255,'+(.34-i*.037)+')');
+      }
+      path(arc(91,-.9,0,234),hi,1.04);
+      line(p(sin(a+t)>0?36:78,0,234),p(92,0,234),hi,1.2);
+      light(p(91,0,234),hi,2.1);
     }
     function piStack() {
       for(const x of [-23,26])for(const y of [-45,13])post(x,y,160,170,2);
@@ -327,6 +401,7 @@
       if(front)cliff();
     }
     function lens() {
+      const front=head.vx>=0;
       const cyl=(l,r,R)=>barrel(true,0,8,120,l,r,R,ink);
       const mount=()=>cyl(214.6,224,18);
       const glass=()=>{
@@ -345,6 +420,7 @@
       if(front){mount();glass()}else{glass();mount()}
     }
     function cameraHead() {
+      const front=head.vx>=0;
       const bracket=()=>{
         box(198,-17,107.5,2,50,25,'#14354a',rim);
         box(200,-17,95,1.6,50,50,'#503a24',brass,1.02,0,'#463821');
@@ -364,6 +440,7 @@
       box(131,-14.35,58,20,40.7,43,'#0c2135',ink,1.02,2);
       for(const z of [64,92])box(129,-16,z,24,44,2.3,'#204155',rim,.84);
       shaft(141,8,101,10.5,4);
+      const near=head.vy>=0?1:-1, front=head.vx>=0;
       function arm(i) {
         const y=8+i*24;
         box(105,y-1,107.5,93,2,25,'#2a5363',ink,1.1,0,'#102941');
@@ -377,11 +454,15 @@
         const {ring,close}=barrel(false,141,y,120,-2,2,5.6,ink);
         ring(close,4,'#12273a',brass,.9,6);ring(close,1.7,'#caeaff',rim,.7);
       }
+      view=head;
       if(!front)cameraHead();
       arm(-near);
+      view=pivot;
       box(112.65,-6,105,40.7,32,20,'#193a50',rim,1,2);
+      view=head;
       arm(near);
       if(front)cameraHead();
+      view=world;
     }
     function nose() {
       function toggle() {
@@ -403,9 +484,10 @@
       }
     }
     function csi() {
-      // Das kupferfarbene Band schwingt vom Kamerakopf zum Rechner.
-      ribbon([[211,8,145],[199,14,225],[79,62,87],[26,33,172]],[0,1,0],14,
-        ['#955326','#ffc983','#e9a364'],6);
+      // Der Anschluss folgt der Kamera, das andere Ende bleibt am Rechner.
+      const socket=head.point([211,8,145]);
+      ribbon([socket,[socket[0]-12,socket[1]+6,socket[2]+80],[79,62,87],[26,33,172]],
+        head.vector([0,1,0]),14,['#955326','#ffc983','#e9a364'],6,[0,1,0]);
     }
     function lead(target,left,y,label) {
       const [x0,y0]=xy(target), x=left?20:680, end=left?26:674, size=small?20:16;
@@ -426,11 +508,16 @@
     wheel(near);
     lead([6,0,255],c>=0,65,'LiDAR');
     // Bei direkter Rückansicht liegt der Kamerakopf hinter den Platinen.
-    if(s>-.918)lead(s>.2?[258,8,120]:[211,8,144],c<0,front?205:171,'KAMERA');
+    const lensTip=head.point([258,8,120]);
+    const cameraTarget=head.vx>.18?lensTip:head.point([211,8,144]);
+    const cameraVisible=s>-.918||Math.abs(xy(lensTip)[0]-350)>120;
+    if(cameraVisible)lead(cameraTarget,xy(cameraTarget)[0]<350,front?205:171,'KAMERA');
     const axle=[0,near*102,32.835];
     lead(Math.abs(c)>.34?axle:[28*Math.sign(s),near*89,47],xy(axle)[0]<350,495,'ANTRIEB');
+    if(scan!==null)rotor(scan,false);
+    return {rotor,lidar:xy([6,0,245]),camera:cameraVisible?xy(head.point([232,8,120])):null,lensTip};
   }
-  if(typeof module==='object' && module.exports){module.exports=draw;return}
+  if(typeof module==='object' && module.exports){module.exports=Object.assign(draw,{servo,drive});return}
   function painter(ctx) {
     const paint=(fill,stroke,width)=>{
       if(fill){ctx.fillStyle=fill;ctx.fill()}
@@ -478,32 +565,190 @@
     const value=controls.querySelector('[data-turn="0"] span');
     const g=painter(ctx);
     const wrap=a=>((a%360)+360)%360;
-    let angle=0,frame=0,drag=null;
-    function render(){
-      frame=0;
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motor=drive();
+    // Bei laufendem LiDAR nur den Rotor neu zeichnen.
+    const still=document.createElement('canvas'),cache=still.getContext('2d');
+    const events=new AbortController();
+    const on=(item,key,fn)=>item.addEventListener(key,fn,{signal:events.signal});
+    let angle=0,frame=0,drag=null,scene=null,dirty=true;
+    let spin=0,scanning=!motion.matches,visible=true,last=0,remaining=0;
+    const tools=document.createElement('div');
+    tools.className='amr-tools';
+    tools.setAttribute('role','group');
+    tools.setAttribute('aria-label','Kamera im Modell ausrichten, aus Sicht des Roboters');
+    controls.after(tools);
+    // Nur direkt auf dem Objektiv gehört vertikales Wischen der Kamera.
+    // Über dem restlichen Modell kann die Seite weiter gescrollt werden.
+    function grip(name,title){
+      const el=document.createElement('span');
+      el.className='amr-grip amr-'+name;
+      el.title=title;
+      el.setAttribute('aria-hidden','true');
+      box.append(el);
+      return el;
+    }
+    const camera=grip('lens','Kamera schwenken und neigen');
+    const lidar=grip('rotor','LiDAR von Hand drehen');
+    function place(el,p){
+      el.hidden=!p;
+      if(p){el.style.left=p[0]/7+'%';el.style.top=p[1]*100/566+'%'}
+    }
+    function button(parent,icon,text,title,action){
+      const b=document.createElement('button');
+      b.type='button';
+      b.title=title;
+      b.setAttribute('aria-label',title);
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      const path=document.createElementNS(svg.namespaceURI,'path');
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('aria-hidden','true');
+      path.setAttribute('d',icon);
+      svg.append(path);
+      b.append(svg);
+      if(text)b.append(text);
+      on(b,'click',action);
+      parent.append(b);
+      return b;
+    }
+    const play='M6 4l13 8-13 8Z',pause='M8 5v14M16 5v14';
+    const laser=button(controls,play,'LiDAR','LiDAR in Zeitlupe',()=>scan(!scanning));
+    laser.className='amr-scan';
+    function scan(on){
+      scanning=on;
+      laser.setAttribute('aria-pressed',String(on));
+      laser.title=on?'LiDAR anhalten':'LiDAR in Zeitlupe starten';
+      laser.querySelector('path').setAttribute('d',on?pause:play);
+      invalidate();
+    }
+    function aim(pan,tilt){
+      motor.set('pan',pan,motion.matches);
+      motor.set('tilt',tilt,motion.matches);
+      for(const row of rows){
+        const {goal}=motor[row.name];
+        row.output.value=goal+'°';
+        for(const [b,step] of row.keys){
+          const limit=servo[row.name][step>0?1:0];
+          b.setAttribute('aria-disabled',String(goal===limit));
+        }
+      }
+      invalidate();
+    }
+    const center=button(tools,'M3 9V4h5 M3 9a9 9 0 1 1 0 6','Kamera',
+      'Kamera zentrieren, beide Achsen auf 90 Grad',()=>aim(90,90));
+    center.className='amr-center';
+    function axis(name,label,first,second){
+      const row=document.createElement('div');
+      row.setAttribute('role','group');
+      row.setAttribute('aria-label',label);
+      tools.append(row);
+      const keys=[];
+      function arrow([step,path,title]){
+        const b=button(row,path,'',title,e=>{
+          const change=step*(e.shiftKey?1:5);
+          const target=motor[name].goal+change;
+          if(name==='pan')aim(target,motor.tilt.goal);
+          else aim(motor.pan.goal,target);
+        });
+        keys.push([b,step]);
+      }
+      arrow(first);
+      const output=document.createElement('output');
+      output.setAttribute('aria-label',label);
+      row.append(output);
+      arrow(second);
+      return {name,output,keys};
+    }
+    const rows=[
+      axis('pan','Schwenkwinkel',
+        [1,'M20 12H4m7-7-7 7 7 7','Kamera nach links'],
+        [-1,'M4 12h16m-7-7 7 7-7 7','Kamera nach rechts']),
+      axis('tilt','Neigung',
+        [-1,'M12 4v16m-7-7 7 7 7-7','Kamera nach unten'],
+        [1,'M12 20V4m-7 7 7-7 7 7','Kamera nach oben'])
+    ];
+    function background(){
+      dirty=false;
       const scale=Math.min(2.5,Math.max(1,box.clientWidth*Math.max(1.7,window.devicePixelRatio||1)/700));
       const w=Math.round(700*scale),height=Math.round(566*scale);
-      if(canvas.width!==w||canvas.height!==height){canvas.width=w;canvas.height=height}
+      if(canvas.width!==w||canvas.height!==height){
+        canvas.width=still.width=w;
+        canvas.height=still.height=height;
+      }
       ctx.setTransform(w/700,0,0,height/566,0,0);
       ctx.lineCap=ctx.lineJoin='round';
       ctx.clearRect(0,0,700,566);
-      draw(g,angle,box.clientWidth<460);
+      scene=draw(g,angle,box.clientWidth<460,{pan:motor.pan.pos,tilt:motor.tilt.pos,scan:null});
+      place(camera,scene.camera);
+      place(lidar,scene.lidar);
+      cache.clearRect(0,0,w,height);
+      cache.drawImage(canvas,0,0);
       const n=wrap(Math.round(angle));
-      value.textContent=n+'°';
+      if(value.textContent!==n+'°')value.textContent=n+'°';
       canvas.setAttribute('aria-valuenow',String(n));
       canvas.setAttribute('aria-valuetext',n+' Grad');
     }
-    function invalidate(){if(!frame)frame=requestAnimationFrame(render)}
+    function render(time){
+      frame=0;
+      const elapsed=last?Math.min(time-last,100):0;
+      last=time;
+      if(scanning)spin=wrap(spin+elapsed*.09); // vier Sekunden je Umlauf
+      if(motor.busy()){
+        remaining+=elapsed;
+        while(remaining>=servo.period){
+          motor.tick();
+          remaining-=servo.period;
+          dirty=true;
+        }
+      }else remaining=0;
+      if(dirty)background();
+      else {
+        ctx.clearRect(0,0,700,566);
+        ctx.drawImage(still,0,0,700,566);
+      }
+      scene.rotor(spin,scanning);
+      if(scanning||motor.busy())schedule();
+      else last=0;
+    }
+    function schedule(){
+      if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(render);
+    }
+    function invalidate(){dirty=true;schedule()}
     function turn(a){angle=wrap(a);invalidate()}
-    const events=new AbortController();
-    const on=(item,key,fn)=>item.addEventListener(key,fn,{signal:events.signal});
-    on(canvas,'pointerdown',e=>{
+    on(motion,'change',()=>{
+      if(motion.matches){
+        scan(false);
+        aim(motor.pan.goal,motor.tilt.goal);
+      }
+    });
+    function visibility(inView){
+      visible=inView;
+      last=0;
+      cancelAnimationFrame(frame);
+      frame=0;
+      schedule();
+    }
+    const inView=window.IntersectionObserver?new IntersectionObserver(entries=>{
+      visibility(entries[entries.length-1].isIntersecting);
+    }):null;
+    inView?.observe(canvas);
+    on(document,'visibilitychange',()=>visibility(visible));
+    on(box,'pointerdown',e=>{
       if(drag||!e.isPrimary||e.button!==0)return;
+      const part=e.target===lidar?'lidar':e.target===camera?'camera':'body';
+      if(part==='lidar')scan(false);
       canvas.setPointerCapture(e.pointerId);
-      drag={id:e.pointerId,x:e.clientX,angle,width:canvas.getBoundingClientRect().width};
+      drag={part,id:e.pointerId,x:e.clientX,y:e.clientY,angle,spin,
+        pan:motor.pan.goal,tilt:motor.tilt.goal,width:canvas.getBoundingClientRect().width};
       canvas.classList.add('dragging');
     });
-    function move(e){if(drag&&drag.id===e.pointerId)turn(drag.angle+(e.clientX-drag.x)*270/drag.width)}
+    function move(e){
+      if(!drag||drag.id!==e.pointerId)return;
+      const dx=(e.clientX-drag.x)/drag.width,dy=(e.clientY-drag.y)/drag.width;
+      if(drag.part==='lidar'){spin=wrap(drag.spin+dx*720);schedule()}
+      else if(drag.part==='camera')aim(drag.pan-dx*150,drag.tilt-dy*150);
+      else turn(drag.angle+dx*270);
+    }
     function end(e){
       if(drag&&drag.id===e.pointerId){
         drag=null;canvas.classList.remove('dragging');
@@ -523,13 +768,18 @@
       const step=Number(button.dataset.turn);
       turn(step?angle+step:0);
     });
-    render();
+    aim(90,90);
+    scan(scanning);
+    background();
     const observer=window.ResizeObserver?new ResizeObserver(invalidate):null;
     observer?.observe(box);
     on(window,'resize',invalidate);
     box.classList.add('active');
     canvas.hidden=controls.hidden=false;
-    dispose=()=>{observer?.disconnect();events.abort();cancelAnimationFrame(frame);dispose=null};
+    dispose=()=>{
+      observer?.disconnect();inView?.disconnect();events.abort();cancelAnimationFrame(frame);
+      laser.remove();tools.remove();lidar.remove();camera.remove();dispose=null;
+    };
   }
   if(typeof document$!=='undefined')document$.subscribe(mount);
   else mount();

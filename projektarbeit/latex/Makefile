@@ -29,14 +29,20 @@ ifneq ($(strip $(AMR_NOTES_DIR)),)
 export TEXINPUTS := .:$(abspath $(AMR_NOTES_DIR)):$(abspath $(AMR_NOTES_DIR))/fonts:$(TEXINPUTS):
 export TTFONTS := $(abspath $(AMR_NOTES_DIR))/fonts:$(TTFONTS):
 export OPENTYPEFONTS := $(abspath $(AMR_NOTES_DIR))/fonts:$(OPENTYPEFONTS):
-STYLE_FILES := $(wildcard $(AMR_NOTES_DIR)/fonts/*.*tf $(AMR_NOTES_DIR)/*-klein.pdf $(AMR_NOTES_DIR)/qr-*.pdf)
+STYLE_FILES := $(wildcard $(AMR_NOTES_DIR)/fonts/*.*tf $(AMR_NOTES_DIR)/*-klein.pdf)
 endif
-SOURCES += ../../hardware/media/amr-seitenansicht_web.png $(STYLE_FILES) Makefile
+TITLE := out/amr.pdf
+SOURCES += $(TITLE) $(STYLE_FILES) Makefile
 
 # -------------------------  Standardziel  ------------------------------------
 .PHONY: all once clean distclean watch check wc help
 
 all: $(MAIN).pdf
+
+# Aus derselben SVG-Zeichnung wie in der README. Die Vektoren bleiben erhalten.
+$(TITLE): ../../docs/assets/amr-schema.svg
+	@mkdir -p $(@D)
+	rsvg-convert --format=pdf --output=$@ $<
 
 # -------------------------  PDF erzeugen  ------------------------------------
 $(MAIN).pdf: $(SOURCES)
@@ -49,7 +55,7 @@ $(MAIN).pdf: $(SOURCES)
 	@echo "=== Fertig: $@ ==="
 
 # Schnelldurchlauf (1×, ohne Verweise)
-once:
+once: $(TITLE)
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 
 # -------------------------  Mit BibTeX  --------------------------------------
@@ -61,7 +67,7 @@ once:
 # 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 
 # -------------------------  Kontinuierlich bauen  ----------------------------
-watch:
+watch: $(TITLE)
 	$(LATEXMK) -xelatex -pvc -interaction=nonstopmode $(MAIN).tex
 
 # -------------------------  Prüfungen  ---------------------------------------
@@ -96,7 +102,7 @@ clean:
 
 distclean: clean
 	@echo "Lösche PDF ..."
-	@rm -f $(MAIN).pdf
+	@rm -f $(MAIN).pdf $(TITLE)
 
 # -------------------------  Hilfe  -------------------------------------------
 help:

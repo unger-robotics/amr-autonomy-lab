@@ -6,11 +6,18 @@
 [![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy-blue)](https://docs.ros.org/en/jazzy/)
 [![Platform](https://img.shields.io/badge/platform-Raspberry_Pi_5-c51a4a)](https://www.raspberrypi.com/products/raspberry-pi-5/)
 
+<p align="center">
+  <a href="https://www.messlabor.cloud/#amr"><img src="docs/assets/amr-schema.svg" width="600" alt="AMR mit LiDAR, Schwenkkamera und Antrieb. Zum Drehen im Messlabor öffnen."></a><br>
+  <strong><a href="https://www.messlabor.cloud/#amr">AMR im Messlabor drehen</a></strong> ·
+  <a href="https://unger-robotics.github.io/amr-autonomy-lab/#amr">Auf GitHub Pages ausprobieren</a> ·
+  <a href="https://www.messlabor.cloud/">messlabor.cloud</a>
+</p>
+
+Klicke auf die Zeichnung, um das Modell im Messlabor zu öffnen. Ziehe am Chassis, am LiDAR oder direkt am Objektiv. Die Pfeile bewegen die Kamera aus Sicht des Roboters um 5°, mit Umschalttaste um 1°. **↺ Kamera** stellt beide Achsen auf 90°. Die Bedienung bewegt nur das Modell.
+
 Projektarbeit nach VDI 2206: Ein Autonomer Mobiler Roboter (AMR / Autonomous Mobile Robot) mit Differentialantrieb als skaliertes Modell eines autonomen Fahrzeugs (Kfz). Zwei ESP32-S3 Mikrocontroller steuern unter FreeRTOS die Echtzeit-Regelung und kommunizieren via micro-ROS mit einem Raspberry Pi 5, der ROS 2 Jazzy fuer Navigation, SLAM und Sensorfusion ausfuehrt. Die Dreischicht-Architektur bildet die Subsysteme eines modernen Kfz nach — vom Motorsteuergeraet ueber Sensorfusion bis zur ADAS-Objekterkennung.
 
 ## Werkstattfotos
-
-[**AMR im Messlabor drehen**](https://www.messlabor.cloud/#amr) · [Drehansicht auf GitHub Pages](https://unger-robotics.github.io/amr-autonomy-lab/#amr)
 
 | Front | Seite | Draufsicht |
 |:---:|:---:|:---:|
@@ -20,6 +27,8 @@ Die Aufnahmen vom 28.12.2026 zeigen den AMR auf einem Holzbock. Unter dem Kanten
 
 <details>
 <summary>Drehansicht aktualisieren</summary>
+
+Die [Sensor-Firmware](amr/mcu_firmware/sensor_node/include/config_sensors.h) begrenzt das Schwenken auf 60° rechts bis 120° links und die Neigung auf 85° unten bis 120° oben. Die [Servos](amr/mcu_firmware/sensor_node/include/sensor_bus.hpp) fahren nacheinander. Der LiDAR braucht in der Darstellung vier Sekunden pro Umlauf. Der Leuchtbogen zeigt die Drehrichtung. [Messwerte und Versuchsaufbau der Kameraservos](validation/Servo/README.md)
 
 Die [Zeichenfunktionen](docs/assets/amr.js) verwenden die Proportionen der A3-Zeichnung und Details der drei Fotos. Nach einer Aenderung im Projektordner mit `node scripts/amr-zeichnung.cjs` die [SVG-Ansicht](docs/assets/amr-schema.svg) neu erzeugen. Mit `node scripts/amr-zeichnung.cjs --check` den Stand und alle Drehwinkel pruefen. Die Vektorgrafik erscheint auch ohne JavaScript. Das Messlabor uebernimmt dieselben Dateien bei der separaten Veroeffentlichung auf dem Server.
 

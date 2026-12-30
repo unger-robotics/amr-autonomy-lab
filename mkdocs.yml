@@ -131,6 +131,7 @@ extra:
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/amr.css
 
 extra_javascript:
   - assets/amr.js

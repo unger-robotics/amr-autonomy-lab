@@ -196,6 +196,7 @@
 /* Drehansicht auf der Startseite, dieselbe Projektion wie im Messlabor. */
 .md-typeset #amr {
   display: block;
+  width: min(100%, 580px);
   margin: 1.2em auto;
   padding: .5em;
   color: #b9d1db;
@@ -215,6 +216,9 @@
 #amr button[data-turn="0"] {font:14px monospace;width:74px;color:#d4eef5}
 #amr button:hover {background:#173849}
 #amr :focus-visible {outline:2px solid #26e2f5;outline-offset:2px}
+#amr figcaption {display:block;margin:8px auto 0;font:600 15px/1.6 var(--md-text-font-family,sans-serif);text-align:center}
+#amr figcaption a {display:inline-block;padding:6px;color:#26e2f5;text-decoration:underline;text-underline-offset:4px}
+#amr figcaption a:hover {color:white}
 @media print {
   #amr .active img {visibility:visible}
   #amr canvas, #amr .amr-controls:not([hidden]) {display:none}
