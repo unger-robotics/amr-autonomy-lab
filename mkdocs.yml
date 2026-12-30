@@ -13,7 +13,10 @@ site_description: >-
 site_author: "Jan Unger"
 repo_url: "https://github.com/unger-robotics/amr-autonomy-lab"
 repo_name: "unger-robotics/amr-autonomy-lab"
-copyright: "© 2026 Jan Unger – AMR-Plattform Dokumentation"
+copyright: >-
+  © 2026 Jan Unger – AMR-Plattform Dokumentation<br>
+  <a href="https://www.messlabor.cloud/impressum">Impressum</a> ·
+  <a href="https://www.messlabor.cloud/datenschutz#amr">Datenschutz</a>
 
 # =============================================================================
 # Theme
