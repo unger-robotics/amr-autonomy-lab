@@ -101,7 +101,7 @@
     {\amrheading\color{amrmut}AMR-Fahrzeuglabor\quad\textperiodcentered\quad
       Jan Unger\quad\textperiodcentered\quad 28. Dezember 2026\par}
     \vfill
-    \noindent\includegraphics[width=\linewidth]{../../hardware/media/amr-draufsicht_web.png}\par
+    \noindent\includegraphics[width=\linewidth]{../../hardware/media/amr-seitenansicht_web.png}\par
     \vfill
     {\color{amrline}\hrule height 0.6pt}
     \medskip

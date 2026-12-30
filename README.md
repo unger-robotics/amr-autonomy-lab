@@ -8,7 +8,22 @@
 
 Projektarbeit nach VDI 2206: Ein Autonomer Mobiler Roboter (AMR / Autonomous Mobile Robot) mit Differentialantrieb als skaliertes Modell eines autonomen Fahrzeugs (Kfz). Zwei ESP32-S3 Mikrocontroller steuern unter FreeRTOS die Echtzeit-Regelung und kommunizieren via micro-ROS mit einem Raspberry Pi 5, der ROS 2 Jazzy fuer Navigation, SLAM und Sensorfusion ausfuehrt. Die Dreischicht-Architektur bildet die Subsysteme eines modernen Kfz nach — vom Motorsteuergeraet ueber Sensorfusion bis zur ADAS-Objekterkennung.
 
-![AMR Draufsicht](hardware/media/amr-draufsicht_web.png)
+## Werkstattfotos
+
+[**AMR im Messlabor drehen**](https://www.messlabor.cloud/#amr) · [Drehansicht auf GitHub Pages](https://unger-robotics.github.io/amr-autonomy-lab/#amr)
+
+| Front | Seite | Draufsicht |
+|:---:|:---:|:---:|
+| [![Kamera, Ultraschallkapseln und Kantensensor mit gruener LED](hardware/media/amr-frontansicht_web.png)](hardware/media/amr-frontansicht_web.png) | [![Kamerabuegel, drei Chassisebenen und LiDAR ueber der Radachse](hardware/media/amr-seitenansicht_web.png)](hardware/media/amr-seitenansicht_web.png) | [![LiDAR, USB-Leitungen und Flachbandkabel zum Kamerakopf](hardware/media/amr-draufsicht_web.png)](hardware/media/amr-draufsicht_web.png) |
+
+Die Aufnahmen vom 28.12.2026 zeigen den AMR auf einem Holzbock. Unter dem Kantensensor liegt ein weisses Blatt. Ein Klick auf ein Foto oeffnet die grosse Ansicht. In der Drehansicht sind Kabelwege und Halterungen vereinfacht.
+
+<details>
+<summary>Drehansicht aktualisieren</summary>
+
+Die [Zeichenfunktionen](docs/assets/amr.js) verwenden die Proportionen der A3-Zeichnung und Details der drei Fotos. Nach einer Aenderung im Projektordner mit `node scripts/amr-zeichnung.cjs` die [SVG-Ansicht](docs/assets/amr-schema.svg) neu erzeugen. Mit `node scripts/amr-zeichnung.cjs --check` den Stand und alle Drehwinkel pruefen. Die Vektorgrafik erscheint auch ohne JavaScript. Das Messlabor uebernimmt dieselben Dateien bei der separaten Veroeffentlichung auf dem Server.
+
+</details>
 
 **Projektziel.** Im Mittelpunkt steht das autonome Fahren im Raum nach Winner (2024). Der AMR soll seine Position bestimmen, das Umfeld erfassen und seine Fahrt planen und ausfuehren. Ein Kleinladungstraeger (KLT) veranschaulicht einen moeglichen Einsatz in der industriellen Intralogistik, etwa in einem Amazon-Lager. Die Dockingstation dient ausschliesslich zur Untersuchung des Andockens nach dem Vorbild von Saugrobotern. Sie hat keine Ladefunktion.
 

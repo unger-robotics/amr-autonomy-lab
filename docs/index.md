@@ -12,6 +12,25 @@ das im Rahmen einer Projektarbeit entsteht.
 Die Plattform dient als **Lernplattform fuer autonomes Fahren (Kfz)** und
 die Entwicklung folgt dem **VDI-2206-V-Modell** fuer mechatronische Systeme.
 
+<figure id="amr">
+  <div class="amr-model">
+    <img src="assets/amr-schema.svg" width="700" height="566" alt="AMR mit drei Chassisebenen, LiDAR, Schwenkkamera und Sensoren an der Front">
+    <canvas hidden width="700" height="566" tabindex="0" role="slider" aria-label="Ansicht des mobilen Roboters drehen" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="amr-hilfe"></canvas>
+  </div>
+  <div class="amr-controls" hidden>
+    <span id="amr-hilfe">Ziehen oder Pfeiltasten</span>
+    <div>
+      <button type="button" data-turn="-15" aria-label="15 Grad nach links drehen">‹</button>
+      <button type="button" data-turn="0" aria-label="Ausgangsansicht wiederherstellen">↺ <span>0°</span></button>
+      <button type="button" data-turn="15" aria-label="15 Grad nach rechts drehen">›</button>
+    </div>
+  </div>
+</figure>
+
+Die Drehansicht zeigt den Werkstattstand vom 28.12.2026. Kabel und Halterungen sind vereinfacht.
+[Werkstattfotos auf GitHub](https://github.com/unger-robotics/amr-autonomy-lab#werkstattfotos) ·
+[AMR im Messlabor](https://www.messlabor.cloud/#amr)
+
 Das Projekt untersucht das **autonome Fahren im Raum** nach Winner (2024).
 Ein Kleinladungstraeger
 (KLT) dient als Beispiel aus der industriellen Intralogistik. Mit einer
@@ -29,6 +48,8 @@ Das System besteht aus zwei Rechenebenen, die ueber micro-ROS kommunizieren:
 | **High-Level** | Raspberry Pi 5 (8 GB) | Navigation, SLAM, Planung | ROS 2 Jazzy (Python/C++) |
 
 ## Kerndaten
+
+[![AMR von vorn, von der Seite und von oben. Vorn sitzen Kamera, Ultraschall und Kantensensor. Der LiDAR sitzt ueber den Elektronikplatinen.](assets/og-image.png)](https://github.com/unger-robotics/amr-autonomy-lab#werkstattfotos)
 
 - **Antrieb:** Differentialantrieb mit JGA25-370-Motoren (Uebersetzung 1:34)
 - **Sensorik:** RPLIDAR A1 (360 Grad LiDAR), MPU-6050 (IMU), HC-SR04 (Ultraschall), IR-Cliff-Sensor

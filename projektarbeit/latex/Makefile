@@ -31,7 +31,7 @@ export TTFONTS := $(abspath $(AMR_NOTES_DIR))/fonts:$(TTFONTS):
 export OPENTYPEFONTS := $(abspath $(AMR_NOTES_DIR))/fonts:$(OPENTYPEFONTS):
 STYLE_FILES := $(wildcard $(AMR_NOTES_DIR)/fonts/*.*tf $(AMR_NOTES_DIR)/*-klein.pdf $(AMR_NOTES_DIR)/qr-*.pdf)
 endif
-SOURCES += ../../hardware/media/amr-draufsicht_web.png $(STYLE_FILES) Makefile
+SOURCES += ../../hardware/media/amr-seitenansicht_web.png $(STYLE_FILES) Makefile
 
 # -------------------------  Standardziel  ------------------------------------
 .PHONY: all once clean distclean watch check wc help
