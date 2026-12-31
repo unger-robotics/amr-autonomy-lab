@@ -1,0 +1,8 @@
+{# Eigener Schalter, damit Material seine speichernde Farbsteuerung nicht startet. #}
+<button id="amr-farbschema" class="md-header__button md-icon" type="button" hidden>
+  {% for option in config.theme.palette %}
+    <span data-scheme="{{ option.scheme }}" data-action="{{ option.toggle.name }}" aria-hidden="true" hidden>
+      {% include ".icons/" ~ option.toggle.icon ~ ".svg" %}
+    </span>
+  {% endfor %}
+</button>

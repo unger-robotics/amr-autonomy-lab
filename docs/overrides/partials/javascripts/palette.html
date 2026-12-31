@@ -1,0 +1,30 @@
+{# Ersetzt auch die frühe Abfrage des Farbschemas im Standard-Theme. #}
+<script>
+  (() => {
+    const button = document.getElementById("amr-farbschema");
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function apply(dark) {
+      const scheme = dark ? "slate" : "default";
+      document.body.dataset.mdColorScheme = scheme;
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      for (const icon of button.children) {
+        icon.hidden = icon.dataset.scheme !== scheme;
+        if (!icon.hidden) {
+          button.title = icon.dataset.action;
+          button.setAttribute("aria-label", icon.dataset.action);
+        }
+      }
+    }
+
+    const followSystem = () => apply(system.matches);
+    followSystem();
+    system.addEventListener("change", followSystem);
+    button.addEventListener("click", () => {
+      // Bei interner Navigation bleibt der Seitenkopf mit dieser Auswahl erhalten.
+      system.removeEventListener("change", followSystem);
+      apply(document.body.dataset.mdColorScheme !== "slate");
+    });
+    button.hidden = false;
+  })();
+</script>

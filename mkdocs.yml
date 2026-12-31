@@ -56,7 +56,6 @@ theme:
     - search.suggest
     - search.highlight
     - content.code.copy
-    - content.tabs.link
     - toc.follow
 
 # =============================================================================
@@ -76,6 +75,7 @@ exclude_docs: |
 
 hooks:
   - scripts/amr_werkstatt.py
+  - scripts/pruefe_browserspeicher.py
 
 plugins:
   - search:
