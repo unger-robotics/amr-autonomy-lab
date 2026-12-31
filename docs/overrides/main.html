@@ -1,5 +1,16 @@
 {% extends "base.html" %}
 
+{% block header %}
+  {# Auch bei einem nativen GET ohne JavaScript keine Eingabe übertragen. #}
+  {{ super() | replace('name="query"', '') }}
+{% endblock %}
+
+{% block scripts %}
+  {# Das temporäre Fragment vor der Ankersteuerung von Material auslesen. #}
+  <script src="{{ 'assets/suche.js' | url }}"></script>
+  {{ super() }}
+{% endblock %}
+
 {% block extrahead %}
   {#- Beschreibung: Seiten-Frontmatter > globale Site-Description -#}
   {% set meta_desc = page.meta.description if (page.meta and page.meta.description) else config.site_description %}

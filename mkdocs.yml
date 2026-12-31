@@ -54,7 +54,7 @@ theme:
     - navigation.expand
     - navigation.top
     - search.suggest
-    - search.highlight
+    # Die Treffer markiert assets/suche.js ohne Suchwörter im HTTP-Abruf.
     - content.code.copy
     - toc.follow
 

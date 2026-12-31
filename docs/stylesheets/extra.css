@@ -133,6 +133,18 @@
   background-color: #111D2B;
 }
 
+/* Auch in Tabellen und farbigem Quelltext klar erkennbar. */
+.md-typeset mark[data-amr-treffer] {
+  color: #0b131e;
+  background-color: #ffe083;
+  padding: 0;
+  box-shadow: none;
+}
+
+[data-md-color-scheme="slate"] .md-typeset mark[data-amr-treffer] {
+  background-color: #7deaf5;
+}
+
 /* ---------- Light-Mode Overrides ---------- */
 [data-md-color-scheme="default"] {
   --md-primary-fg-color:  #0B131E;
