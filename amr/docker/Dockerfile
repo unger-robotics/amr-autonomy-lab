@@ -129,8 +129,9 @@ RUN python3 -m venv --system-site-packages /opt/amr_venv && \
         tqdm && \
     pip install --no-cache-dir --no-deps openwakeword==0.6.0
 
-# openwakeword-Modelle herunterladen (hey_jarvis Wake-Word)
-RUN python3 -c "from openwakeword.utils import download_models; download_models(model_names=['hey_jarvis_v0.1'])"
+# Modellgewichte gehören nicht ins Image. Auch bei einer geänderten Wheel-
+# Auslieferung einen unbeabsichtigten Modelleinbau beim Build erkennen.
+RUN python3 -c "import importlib.util as u, pathlib as p; root=p.Path(u.find_spec('openwakeword').origin).parent; assert not any(root.rglob('*.onnx')) and not any(root.rglob('*.tflite'))"
 
 WORKDIR /ros2_ws
 

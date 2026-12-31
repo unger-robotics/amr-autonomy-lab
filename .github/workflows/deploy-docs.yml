@@ -11,6 +11,9 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'scripts/amr_werkstatt.py'
+      - 'scripts/pruefe_browserspeicher.py'
+      - 'requirements-docs.txt'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:   # Manueller Trigger via GitHub UI
 
@@ -35,21 +38,13 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14'
 
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-mkdocs-material
-          restore-keys: ${{ runner.os }}-pip-
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
 
       - name: Install dependencies
-        run: |
-          pip install \
-            mkdocs-material \
-            mkdocs-minify-plugin \
-            pymdown-extensions
+        run: python -m pip install -r requirements-docs.txt
 
       - name: Build site
         run: mkdocs build --strict --verbose

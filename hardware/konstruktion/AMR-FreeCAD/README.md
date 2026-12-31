@@ -92,3 +92,7 @@ Zeichnungen, Geometrieexport, Blender-Szene, Film und Offline-Simulation werden 
 - Die Simulation beschreibt die Kinematik ohne Schlupf auf ebener Strecke. Sie sendet keine Befehle an das Fahrzeug. Der Vergleichskreis von 150 mm und der Modellradius von rund 259 mm sind keine Freigabe fuer Fahrversuche.
 
 Die verwendeten Three.js-Dateien stehen unter der [MIT-Lizenz](scripts/three-0.186.0/LICENSE).
+
+## Maßquellen und Rechte
+
+Das Projekt modelliert die Baugruppe parametrisch nach Maßangaben und einer Händlerzeichnung. Die Annahmen zur Platte (228 × 148 × 2 mm, 109 Öffnungen) sind am realen Teil zu prüfen. Die Zeichnung selbst ist von der Freigabe ausgenommen. Skripte stehen unter MIT. Eigene Geometrie, Zeichnungsausgaben, `AMR_Animation.blend`, GIF und der separat exportierte Film sind unter CC BY 4.0 nutzbar. Bisherige MIT-Rechte bleiben erhalten. Die Websimulation enthält [Three.js 0.186.0 unter MIT](scripts/three-0.186.0/LICENSE).

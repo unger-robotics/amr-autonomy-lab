@@ -113,6 +113,9 @@ async function testen() {
   // Jede Seite dient als Einstieg und jedes Dokument im Index auch als Ziel.
   const titel = new Map(index.docs.filter(d => !d.location.includes("#")).map(d => [d.location, d.title]));
   const ziele = [...titel.keys()].sort();
+  for (const ziel of ["nutzungsrechte/", "drittlizenzen/"]) {
+    assert.ok(titel.has(ziel), `Rechteseite fehlt im Suchindex: ${ziel}`);
+  }
   assert.deepEqual(ziele, seiten.filter(p => p !== "404.html"));
   const browser = await chromium.launch({channel: "chrome", chromiumSandbox: true});
   const fehler = [], ergebnisse = [], anfragen = [];

@@ -7,3 +7,5 @@ Roboto und Roboto Mono
   Variable WOFF2-Dateien für latin und latin-ext, jeweils normal und kursiv.
   Die Regeln aus wght.css und wght-italic.css stehen in stylesheets/schriften.css
   mit lokalen Pfaden und an das Theme angepassten Familiennamen.
+
+Weitere Komponenten, Quellen und Lizenztexte stehen in ../../drittlizenzen.md und ../lizenzen/. Die beiden Sprachmodule entsprechen lunr-languages 1.14.0. Andere Sprachdateien werden vor der Veröffentlichung ausgeschlossen.

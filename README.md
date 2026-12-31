@@ -515,7 +515,9 @@ umfasst die Dokumentation 35 Seiten, davon 30 in der Sitemap.
 
 Copyright (c) 2025-2026 Jan Unger
 
-Fuer die eigenen Projektinhalte gilt die [MIT-Lizenz](LICENSE).
+Eigener Programmcode steht unter [MIT](LICENSE). Bisherige MIT-Freigaben bleiben erhalten. Für eigene Lehrtexte und Abbildungen gibt es zusätzlich CC BY 4.0. Fremdmodelle sind ausgenommen.
 Die Schriften [Roboto](docs/assets/vendor/roboto/LICENSE.txt) und
 [Roboto Mono](docs/assets/vendor/roboto-mono/LICENSE.txt) stehen unter der
 SIL Open Font License 1.1.
+
+[Lizenz](LICENSE) · [Nutzungsrechte](docs/nutzungsrechte.md) · [Drittlizenzen und KI-Mitwirkung](DRITTLIZENZEN.md)

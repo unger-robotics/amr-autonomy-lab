@@ -15,6 +15,8 @@ repo_url: "https://github.com/unger-robotics/amr-autonomy-lab"
 repo_name: "unger-robotics/amr-autonomy-lab"
 copyright: >-
   © 2026 Jan Unger – AMR-Plattform Dokumentation<br>
+  <a href="/amr-autonomy-lab/nutzungsrechte/">Nutzungsrechte</a> ·
+  <a href="/amr-autonomy-lab/drittlizenzen/">Drittlizenzen</a> ·
   <a href="https://www.messlabor.cloud/impressum">Impressum</a> ·
   <a href="https://www.messlabor.cloud/datenschutz#amr">Datenschutz</a>
 
@@ -192,3 +194,7 @@ nav:
       - Schreibstil: projektarbeit_style.md
       - Literatur-Workflow: literature_workflow.md
       - Dokumentations-QA: docs-qa.md
+
+  - Rechtliches:
+      - Nutzungsrechte: nutzungsrechte.md
+      - Drittlizenzen: drittlizenzen.md

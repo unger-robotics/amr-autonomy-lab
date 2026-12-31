@@ -247,6 +247,24 @@ _TEST_ALIASES: dict[str, str] = {
 }
 
 
+def _wakeword_paths(model: str) -> dict:
+    """Lokale ONNX-Dateien für openWakeWord 0.6.0, ohne Netz-Zugriff."""
+    folder = os.environ.get("AMR_WAKEWORD_DIR", "/opt/amr-wakeword")
+    name = model if model.endswith(".onnx") else model + ".onnx"
+    paths = [
+        os.path.join(folder, value)
+        for value in (name, "melspectrogram.onnx", "embedding_model.onnx")
+    ]
+    for path in paths:
+        if not os.path.isfile(path) or not os.path.getsize(path):
+            raise FileNotFoundError(f"{path} fehlt oder ist leer. Siehe amr/docker/README.md")
+    return {
+        "wakeword_models": [paths[0]],
+        "melspec_model_path": paths[1],
+        "embedding_model_path": paths[2],
+    }
+
+
 class VoiceCommandNode(Node):
     """ROS2-Node: Sprachsteuerung via ReSpeaker VAD + lokales Whisper STT."""
 
@@ -361,12 +379,12 @@ class VoiceCommandNode(Node):
         self._stream_running = False
 
         # Startzustand VOR Thread-Start setzen (Race Condition vermeiden)
-        self._state = _WAKE_LISTENING if self._use_wakeword else _IDLE
+        self._state = _IDLE
 
         if self._use_wakeword and HAS_OWW:
             try:
                 self._oww_model = OwwModel(
-                    wakeword_models=[self._wakeword_model],
+                    **_wakeword_paths(self._wakeword_model),
                     inference_framework="onnx",
                 )
                 self.get_logger().info(
@@ -384,6 +402,8 @@ class VoiceCommandNode(Node):
                 "— Fallback auf VAD-Modus"
             )
             self._use_wakeword = False
+
+        self._state = self._idle_state
 
         # Audio-Stream-Thread immer starten (fuer Wake-Word UND VAD-Modus)
         self._stream_running = True
@@ -438,7 +458,9 @@ class VoiceCommandNode(Node):
         self._muted = msg.data
         if msg.data:
             self._state = self._idle_state
-            self.get_logger().info("Mikrofon stumm — Wake-Word-Modus")
+            self.get_logger().info(
+                "Mikrofon stumm — Wake-Word-Modus" if self._use_wakeword else "Mikrofon stumm"
+            )
         else:
             self._state = _IDLE
             self.get_logger().info("Mikrofon aktiv — VAD-Modus (kein Wake-Word)")

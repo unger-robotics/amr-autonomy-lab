@@ -40,6 +40,8 @@ services:
       - "/dev/snd:/dev/snd"                 # I2S Audio-Ausgabe (MAX98357A)
 
     volumes:
+      # Leerer Projektordner oder separat bereitgestellte ONNX-Dateien.
+      - ${AMR_WAKEWORD_DIR:-./wakeword}:/opt/amr-wakeword:ro
       # ROS2 Workspace (read-write fuer colcon build); ganzes src/, damit
       # weitere Pakete (ab K7) ohne Aenderung dieser Datei gebaut werden
       - ../pi5/ros2_ws/src:/ros2_ws/src:rw

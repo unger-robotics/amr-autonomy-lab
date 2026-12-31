@@ -22,6 +22,9 @@ Voraussetzungen:
   - dashboard_bridge muss laufen (MJPEG auf Port 8082)
   - hailort Python-Paket installiert (oder --fallback Modus)
   - HEF-Modell vorhanden (oder --fallback Modus)
+    Referenz: Hailo Model Zoo v2.11.0 / hailo8l / yolov8s.hef.
+    SHA-256 und abweichende Lizenzangaben siehe DRITTLIZENZEN.md im Projekt.
+    Kein Bestandteil der MIT-Freigabe. Kein automatischer Download.
 
 Verwendung:
   python3 host_hailo_runner.py --model hardware/models/yolov8s.hef

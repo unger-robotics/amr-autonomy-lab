@@ -1,0 +1,5 @@
+planung/Karte.png export-ignore
+
+# Zeilenenden der übernommenen Lizenz- und Quelltexte erhalten.
+docs/assets/lizenzen/*.txt -text
+LICENSES/**/*.txt -text

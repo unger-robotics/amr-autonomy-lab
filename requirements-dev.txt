@@ -1,4 +1,4 @@
-# Entwicklungs- und Pruefwerkzeuge auf dem Host (Python 3.13 oder neuer, .venv)
+# Entwicklungs- und Pruefwerkzeuge auf dem Host (Python 3.14, .venv)
 #
 # Installation:
 #   python3 -m venv .venv
@@ -19,10 +19,9 @@
 
 cantools==43.0.2
 coverage==7.18.0
-mkdocs-material==9.8.1
-mkdocs-minify-plugin==0.8.0
+-r requirements-docs.txt
 mypy==2.4.1
 pre-commit==4.7.0
 pytest==9.1.1
-PyYAML==6.0.3
+
 ruff==0.9.10

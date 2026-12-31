@@ -50,14 +50,5 @@ ctl.!default {
 ALSA_EOF
 fi
 
-# openwakeword-Modelle sicherstellen (Fallback falls im Image fehlend)
-# Paketpfad ohne Import ermitteln (venv /opt/amr_venv)
-OWW_DIR=$(python3 -c "import importlib.util as u; s = u.find_spec('openwakeword'); print(s.submodule_search_locations[0] if s else '')" 2>/dev/null || true)
-OWW_MODEL_DIR="$OWW_DIR/resources/models"
-if [ -n "$OWW_DIR" ] && [ ! -f "$OWW_MODEL_DIR/hey_jarvis_v0.1.onnx" ]; then
-    echo ">>> openwakeword-Modelle nicht gefunden, lade herunter..."
-    python3 -c "from openwakeword.utils import download_models; download_models(model_names=['hey_jarvis_v0.1'])" 2>/dev/null || \
-        echo ">>> WARNUNG: openwakeword-Modelle konnten nicht geladen werden"
-fi
-
+# Kein automatischer Modelldownload beim Start.
 exec "$@"

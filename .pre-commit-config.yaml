@@ -48,15 +48,21 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # Lizenzoriginale bleiben bytegetreu. Ein leeres URL-Feld am Ende
+      # der npm-Tabelle benötigt den abschließenden Tabulator.
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
         exclude: >-
           (?x)^(projektarbeit|sources)/
           |^amr/mcu_firmware/common/can/amr_vehicle\.(c|h)$
+          |^LICENSES/(.*\.txt|npm\.tsv)$
+          |^docs/assets/lizenzen/.*\.txt$
       - id: end-of-file-fixer
         exclude: >-
           (?x)^(projektarbeit|sources)/
           |^amr/mcu_firmware/common/can/amr_vehicle\.(c|h)$
+          |^LICENSES/(.*\.txt|npm\.tsv)$
+          |^docs/assets/lizenzen/.*\.txt$
       - id: check-yaml
         args: [--allow-multiple-documents, --unsafe]
       - id: check-added-large-files

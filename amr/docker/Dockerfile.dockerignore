@@ -1,0 +1,6 @@
+# Nur Build-Eingaben übertragen. Insbesondere keine Schlüssel und Modelle.
+**
+!amr/
+!amr/docker/
+!amr/docker/entrypoint.sh
+!amr/docker/stop_guard.py

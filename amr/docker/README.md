@@ -58,7 +58,7 @@ docker compose build
 
 ## Container-Architektur
 
-**Basis-Image:** `ros:jazzy-ros-base` (Ubuntu 24.04, Python 3.12, amd64 und arm64), im Dockerfile per Digest festgelegt. RViz2, Nav2, SLAM Toolbox, rplidar_ros, cv_bridge und v4l2_camera kommen als `ros-jazzy-*`-Pakete. Der micro-ROS Agent wird aus Source gebaut (Zweig `jazzy` von micro-ROS-Agent und micro_ros_msgs, Commits in `/opt/microros_ws/*_commit.txt`), da es kein apt-Paket `ros-jazzy-micro-ros-agent` gibt. Python-Abhaengigkeiten liegen in der venv `/opt/amr_venv` mit `--system-site-packages` (Ubuntu 24.04 sperrt `pip install` ins System-Python, PEP 668): `numpy<2` als Constraint (cv_bridge nutzt das System-NumPy 1.26), `openwakeword==0.6.0` ohne Abhaengigkeitsaufloesung (`tflite-runtime` hat kein cp312-aarch64-Wheel), `faster-whisper` (lokales STT, Offline-Fallback), `google-genai` (Gemini Audio-STT, Cloud-primaer). openwakeword-Modelle (`hey_jarvis`) werden im Build heruntergeladen, mit Fallback im Entrypoint.
+**Basis-Image:** `ros:jazzy-ros-base` (Ubuntu 24.04, Python 3.12, amd64 und arm64), im Dockerfile per Digest festgelegt. RViz2, Nav2, SLAM Toolbox, rplidar_ros, cv_bridge und v4l2_camera kommen als `ros-jazzy-*`-Pakete. Der micro-ROS Agent wird aus Source gebaut (Zweig `jazzy` von micro-ROS-Agent und micro_ros_msgs, Commits in `/opt/microros_ws/*_commit.txt`), da es kein apt-Paket `ros-jazzy-micro-ros-agent` gibt. Python-Abhaengigkeiten liegen in der venv `/opt/amr_venv` mit `--system-site-packages` (Ubuntu 24.04 sperrt `pip install` ins System-Python, PEP 668): `numpy<2` als Constraint (cv_bridge nutzt das System-NumPy 1.26), `openwakeword==0.6.0` ohne Abhaengigkeitsaufloesung (`tflite-runtime` hat kein cp312-aarch64-Wheel), `faster-whisper` (lokales STT, Offline-Fallback), `google-genai` (Gemini Audio-STT, Cloud-primaer). Weckwortmodelle sind optional und liegen außerhalb des Images.
 
 **Netzwerk:** `network_mode: host` -- noetig fuer ROS2 DDS Multicast Discovery. Alle ROS2-Topics sind direkt auf dem Host sichtbar.
 
@@ -208,3 +208,34 @@ v4l2-ctl -d /dev/video10 --all
 ## Lizenz
 
 Siehe [../LICENSE](../LICENSE).
+
+## Installation mit und ohne Weckwort
+
+**Basis.** Wie oben bauen. Weder Build noch Entrypoint laden Weckwortgewichte. Das mitgelieferte Verzeichnis `wakeword/` ist bis auf die Git-Ausschlussregel leer. Ohne gültiges Modell bleibt das Mikrofon zunächst stumm. Nach manueller Aktivierung funktioniert der VAD-Modus. Whisper und Cloud-Dienste sind davon unabhängige Funktionen.
+
+**Option für nichtkommerzielle Projekte.** Der [Programmcode von David Scripka](https://github.com/dscripka/openWakeWord/tree/v0.6.0#license) ist Apache-2.0. Für die vortrainierten Modelle nennt das Projekt [CC BY-NC-SA 4.0](../../LICENSES/CC-BY-NC-SA-4.0.txt). Bei Weitergabe Namensnennung, Originalquelle und Lizenz erhalten, Änderungen kennzeichnen und Bearbeitungen unter den einschlägigen ShareAlike-Bedingungen weitergeben. Keine kommerzielle Nutzung unter dieser Modelllizenz. Für die beiden gemeinsamen Vorstufen wird hier keine weitergehende Erlaubnis angenommen.
+
+Aus `amr/docker` auf dem Pi nur bei passendem Nutzungszweck aufrufen.
+
+```sh
+sh weckwort-laden.sh --cc-by-nc-sa-4.0
+docker compose up -d
+```
+
+Der [Upstream-Release v0.5.1](https://github.com/dscripka/openWakeWord/releases/tag/v0.5.1) liefert die drei zu 0.6.0 passenden ONNX-Dateien für Hey Jarvis, Melspektrogramm und Embedding. Ein zuvor exportiertes `AMR_WAKEWORD_DIR` kann auf ein separates absolutes Hostverzeichnis zeigen. Compose bindet es nur lesend unter `/opt/amr-wakeword` ein. Bei laufendem Container den Sprachknoten nach der Installation neu starten. Die Modelle gehören weder ins Git noch in weitergegebene Images. Der isolierte Entwicklungsdienst benötigt keine Modelle.
+
+### Prüfung ohne Sensoren
+
+Vom Projektstamm prüft `.venv/bin/python -m pytest -q tests/test_wakeword.py` den Start mit fehlenden, unvollständigen, leeren, ungültigen und vollständig angegebenen Dateien. Dieser Test ersetzt ROS, Mikrofon und ONNX-Laufzeit durch Testobjekte. Nach einem neuen Imagebau lässt sich die Basis ohne Hardware und ohne Netz prüfen.
+
+```sh
+docker run --rm --network none --entrypoint python3 amr-ros2-jazzy:latest -c '
+import importlib.util
+from pathlib import Path
+root = Path(importlib.util.find_spec("openwakeword").origin).parent
+assert not any(root.rglob("*.onnx"))
+assert not any(root.rglob("*.tflite"))
+assert not Path("/opt/amr-wakeword/hey_jarvis_v0.1.onnx").exists()
+print("Keine Weckwortgewichte im Basispaket")
+'
+```
