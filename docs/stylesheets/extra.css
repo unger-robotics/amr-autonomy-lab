@@ -164,8 +164,12 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.md-typeset table:not([class]) {
+/* Nur mit Scrollrahmen kann die Tabelle selbst breiter als die Textspalte sein. */
+.md-typeset__scrollwrap table:not([class]) {
   display: table;
+}
+
+.md-typeset table:not([class]) {
   min-width: 100%;
   font-size: 0.8rem;
 }

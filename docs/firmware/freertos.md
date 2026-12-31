@@ -148,11 +148,7 @@ Die C++-Tests verwenden die produktiven Treiber und Schutzfunktionen mit
 einer virtuellen Uhr und einem Registermodell. Im stoerungsfreien Modell
 fallen pro Sekunde 100 IMU-Lesevorgaenge zu je 153 SCL-Takten, 20 Batteriesaetze
 zu je 180 Takten und 50 Servo-Schreibvorgaenge mit Ruecklesen zu je 189 Takten an.
-Die rechnerische Busbelegung beträgt
-
-$$
-\frac{28\,350}{400\,000} \approx 7{,}09\,\%.
-$$
+Die rechnerische Busbelegung betraegt **28 350 / 400 000 ≈ 7,09 %**.
 
 Bei gleichzeitig faelligen Zugriffen ergeben sich 522 Takte oder 1,305 ms.
 Start- und Stoppzeiten, Treiberlaufzeit, Wartezeiten und Wiederholungen
