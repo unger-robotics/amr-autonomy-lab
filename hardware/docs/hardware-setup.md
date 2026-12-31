@@ -21,7 +21,7 @@ Dieses Dokument beschreibt den **physischen Aufbau** (Stromversorgung, Verkabelu
 - **IMX296 Global-Shutter-Kamera** (CSI) mit Objektiv PT361060M3MP12 (6 mm, CS-Mount), v4l2loopback-Bridge nach `/dev/video10`
 - **Hailo-8L** (PCIe, HailoRT 4.23.0) fuer die Objekterkennung
 - **Audio:** MAX98357A (I2S-Verstaerker) mit Lautsprecher ADA3351, ReSpeaker Mic Array v2.0 (USB)
-- **LED-Streifen** 12 V SMD 5050 (2 Segmente mit je 3 LEDs) ueber IRLZ24N (Low-Side)
+- **LED-Streifen** 12 V SMD 5050 (2 Segmente mit je 3 LEDs) ueber [IRLZ24N](https://www.infineon.com/part/IRLZ24N) (Low-Side)
 - **Energie:** Akkupack 3S1P aus Samsung INR18650-35E ohne BMS, Hauptsicherung 10 A, DC/DC-Wandler fuer den Pi 5 (5 V) und die Servos (6 V)
 
 > Schaltplaene (nur lokal, nicht im Repository, siehe Abschnitt 13): `amr-fahrzeuglabor/amr-elektronik/schaltplan/amr_ESP32-S3#1_DriveNode.pdf`, `amr_ESP32-S3#2_SensorNode.pdf`, `amr_Raspberry_Pi5.pdf` und `amr_schaltplan_can.pdf` (Stand 03/2026) sowie `schaltplan.pdf` (Spannungsversorgung, Stand 12/2025). Massgeblich fuer Pins und Parameter sind `config_drive.h` und `config_sensors.h`.

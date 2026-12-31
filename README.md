@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/unger-robotics/amr-autonomy-lab)](https://github.com/unger-robotics/amr-autonomy-lab/releases/latest)
 [![Docs](https://img.shields.io/badge/docs-online-00E5FF)](https://unger-robotics.github.io/amr-autonomy-lab/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](amr/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy-blue)](https://docs.ros.org/en/jazzy/)
 [![Platform](https://img.shields.io/badge/platform-Raspberry_Pi_5-c51a4a)](https://www.raspberrypi.com/products/raspberry-pi-5/)
 
@@ -513,6 +513,9 @@ umfasst die Dokumentation 35 Seiten, davon 30 in der Sitemap.
 
 ## Lizenz
 
-MIT — siehe [LICENSE](amr/LICENSE)
+Copyright (c) 2025-2026 Jan Unger
 
-Copyright (c) 2025–2026 unger-robotics
+Fuer die eigenen Projektinhalte gilt die [MIT-Lizenz](LICENSE).
+Die Schriften [Roboto](docs/assets/vendor/roboto/LICENSE.txt) und
+[Roboto Mono](docs/assets/vendor/roboto-mono/LICENSE.txt) stehen unter der
+SIL Open Font License 1.1.

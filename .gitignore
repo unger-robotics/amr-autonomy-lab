@@ -68,6 +68,7 @@ hardware/schaltplan/*.pdf
 hardware/schaltplan/*.png
 hardware/schaltplan.pdf
 hardware/datasheet/*.pdf
+hardware/datasheet/*.PDF
 hardware/datasheet/*.png
 hardware/datasheet/images/
 hardware/can-bus/*.pdf
