@@ -54,11 +54,20 @@ async function pruefen(page, quelle, ziel, begriff) {
 
 // Das Fragment muss bereits vor der Sprungsteuerung verschwinden.
 // Der normale Klick und der neue Tab sollen denselben Abschnitt erreichen.
-async function abschnitt(kontext, neuerTab) {
+async function abschnitt(kontext, neuerTab, langsam = false) {
   const page = await kontext.newPage();
+  if (langsam) {
+    await page.setViewportSize({ width: 390, height: 900 });
+    // Bei verzögertem Artikelwechsel darf die alte Scrollposition nicht gewinnen.
+    await page.route(basis + "dashboard/", async route => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await route.continue();
+    });
+  }
   await page.goto(basis);
   await page.waitForFunction(() => document.querySelector(".md-search-result__meta")?.textContent.includes("Suchbegriff"));
-  await page.locator(feld).click();
+  if (langsam) await page.locator('header label.md-header__button[for=__search]').tap();
+  else await page.locator(feld).click();
   await suche(page, "Lidar " + probe);
   const link = page.locator('.md-search-result__link[href*="dashboard/#"]').first();
   const ziel = new URL(await link.getAttribute("href"), basis);
@@ -72,11 +81,17 @@ async function abschnitt(kontext, neuerTab) {
       kontext.waitForEvent("page"),
       link.click({ modifiers: ["ControlOrMeta"] }),
     ]);
+  } else if (langsam) {
+    await link.tap();
   } else {
     await link.click();
   }
   await artikel.waitForURL(ziel.href);
   await artikel.locator(marke).first().waitFor({ state: "attached" });
+  await artikel.waitForFunction(hash => {
+    const y = document.getElementById(hash.slice(1))?.getBoundingClientRect().top;
+    return y >= document.querySelector("header").getBoundingClientRect().bottom && y < innerHeight;
+  }, ziel.hash);
   const start = new URL(await artikel.evaluate(() => window.startadresse));
   assert.equal(start.search, "");
   assert.equal(start.hash.includes(probe), neuerTab);
@@ -102,7 +117,7 @@ async function testen() {
   const browser = await chromium.launch({channel: "chrome", chromiumSandbox: true});
   const fehler = [], ergebnisse = [], anfragen = [];
   try {
-    const kontext = await browser.newContext({locale: "de-DE", viewport: {width: 1280, height: 900}});
+    const kontext = await browser.newContext({locale: "de-DE", hasTouch: true, viewport: {width: 1280, height: 900}});
     kontext.setDefaultTimeout(8800);
     kontext.on("weberror", e => fehler.push(e.error().message));
     kontext.on("request", r => {
@@ -149,9 +164,10 @@ async function testen() {
     await Promise.all([durchlauf(), durchlauf()]);
     await abschnitt(kontext, false);
     await abschnitt(kontext, true);
+    await abschnitt(kontext, false, true);
     assert.equal((await kontext.cookies()).length, 0);
     console.log(JSON.stringify({version: browser.version(), seiten: ergebnisse.length,
-      abrufe: anfragen.length, abschnitt: ["intern", "neuer Tab"], fehler, ergebnisse}, null, 2));
+      abrufe: anfragen.length, abschnitt: ["intern", "neuer Tab", "Touch mit Verzögerung"], fehler, ergebnisse}, null, 2));
     assert.deepEqual(fehler, []);
     assert.equal(ergebnisse.length, seiten.length);
     assert.deepEqual([...new Set(ergebnisse.map(e => e.ziel))].sort(), ziele);

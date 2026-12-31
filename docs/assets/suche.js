@@ -107,14 +107,29 @@
       return;
     }
     // A: Im selben Dokument bleibt die Auswahl im Arbeitsspeicher.
-    auswahl = { pfad: link.pathname, text: feld.value };
+    auswahl = { pfad: link.pathname, text: feld.value, anker: link.hash };
+    // Beim ersten Sprung im selben Artikel kann Material ihn nochmals ersetzen.
+    // Sofort markieren und die Auswahl erst beim Dokumentwechsel verbrauchen.
     if (seitenpfad === auswahl.pfad) markieren(auswahl.text);
   });
 
   function nachSeitenwechsel() {
     seitenpfad = location.pathname;
-    if (auswahl?.pfad !== seitenpfad) auswahl = null;
-    if (auswahl) markieren(auswahl.text);
+    const treffer = auswahl;
+    auswahl = null;
+    if (treffer?.pfad !== seitenpfad) return;
+    markieren(treffer.text);
+    if (treffer.anker === undefined) return; // Vollständiger Abruf, der Browser springt selbst.
+
+    // Bei langsamer Navigation kann Material noch die Scrollposition und
+    // den Anker des vorigen Artikels übernehmen. Das gewählte Ziel gilt einmal.
+    if (treffer.anker) {
+      // Ein nativer Fragmentsprung berücksichtigt den Abstand zur Kopfzeile.
+      location.replace(treffer.anker);
+    } else {
+      if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
