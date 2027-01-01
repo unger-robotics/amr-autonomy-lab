@@ -6,7 +6,7 @@ description: >-
 
 # Build und Deployment
 
-Fuer eine schrittweise Inbetriebnahme-Anleitung siehe [benutzerhandbuch.md](benutzerhandbuch.md).
+Das [Benutzerhandbuch](benutzerhandbuch.md) führt durch die Inbetriebnahme. Die [Entwicklerinfo](projekt/Entwicklerinfo.md) zeigt, wie du Änderungen zuerst ohne Fahrzeug prüfst.
 
 ## Entwicklerinfo zur Projektarbeit
 

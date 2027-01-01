@@ -181,6 +181,7 @@ nav:
       - Vision-Pipeline: vision_pipeline.md
   - Betrieb:
       - Benutzerhandbuch: benutzerhandbuch.md
+      - Entwicklerinfo: projekt/Entwicklerinfo.md
       - Build & Deployment: build_and_deploy.md
       - Update-Strategie: update_strategy.md
       - Roboter-Parameter: robot_parameters.md
