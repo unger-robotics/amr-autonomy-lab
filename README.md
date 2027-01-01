@@ -16,7 +16,7 @@
 
 Auf GitHub Pages und im Messlabor kannst du am Chassis, am LiDAR oder direkt am Objektiv ziehen. Das Steuerkreuz bewegt die Kamera aus Sicht des Roboters. Wähle 5° oder 1° pro Schritt. Mit Fokus auf dem Steuerkreuz funktionieren auch die Pfeiltasten. **Zentrieren** stellt beide Achsen auf 90°. Die Bedienung bewegt nur das Modell.
 
-**[Projektarbeit nach VDI 2206 (PDF, 46 Seiten)](projektarbeit/AMR-Projektarbeit.pdf)** · [XeLaTeX-Quellen](projektarbeit/latex/)
+**[Projektarbeit nach VDI 2206 im Messlabor herunterladen (PDF, 46 Seiten)](https://www.messlabor.cloud/amr-projektarbeit.pdf)** · [Vorschau auf GitHub](projektarbeit/AMR-Projektarbeit.pdf) · [XeLaTeX-Quellen](projektarbeit/latex/)
 
 Ein Autonomer Mobiler Roboter (AMR / Autonomous Mobile Robot) mit Differentialantrieb als skaliertes Modell eines autonomen Fahrzeugs (Kfz). Zwei ESP32-S3 Mikrocontroller steuern unter FreeRTOS die Echtzeit-Regelung und kommunizieren via micro-ROS mit einem Raspberry Pi 5, der ROS 2 Jazzy fuer Navigation, SLAM und Sensorfusion ausfuehrt. Die Dreischicht-Architektur bildet die Subsysteme eines modernen Kfz nach — vom Motorsteuergeraet ueber Sensorfusion bis zur ADAS-Objekterkennung.
 
@@ -426,6 +426,8 @@ Für die [Dashboard-Prüfung](docs/dashboard.md) nach `npm ci` im Ordner `dashbo
 | [Dokumentation](docs/) · [Projektplanung](docs/plan/) · [Versuchsplanung](planung/) | MkDocs-Quellen, interne Arbeitspläne und Messprotokolle |
 | [Projektarbeit](projektarbeit/) · [Quellen](sources/) | [PDF](projektarbeit/AMR-Projektarbeit.pdf), Markdown, LaTeX und Kernaussagen der Literatur |
 | [Werkzeuge](scripts/) · [Arbeitsaufträge](transfer/) | Wartung, CAN-Codegenerator, Synchronisation und Auftragseingang |
+
+[Entwicklerinfo zur Projektarbeit](docs/build_and_deploy.md#entwicklerinfo-zur-projektarbeit) · [LaTeX-Befehle](CLAUDE.md#latex-dokumente)
 
 Detaillierte Entwicklerdokumentation in `CLAUDE.md` (Root), `amr/CLAUDE.md`, `amr/mcu_firmware/CLAUDE.md` und `dashboard/CLAUDE.md`.
 

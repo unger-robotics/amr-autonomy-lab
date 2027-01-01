@@ -256,9 +256,11 @@ T1 ist einmalig (Reset + Pruefung), T2-T4 sind langlebige Prozesse in separaten 
 
 ### LaTeX-Dokumente
 
+[Projektarbeit nach VDI 2206 im Messlabor herunterladen (PDF, 46 Seiten)](https://www.messlabor.cloud/amr-projektarbeit.pdf) · [Entwicklerinfo zur Projektarbeit](docs/build_and_deploy.md#entwicklerinfo-zur-projektarbeit)
+
 ```bash
-cd projektarbeit/latex/ && make        # Projektarbeit PDF (2x pdflatex)
-cd projektarbeit/latex/ && make once   # Schnelldurchlauf (1x)
+make -C projektarbeit/latex -B     # Projektarbeit neu setzen (3x XeLaTeX)
+make -C projektarbeit/latex once   # Schnelldurchlauf (1x)
 ```
 
 ### Linting

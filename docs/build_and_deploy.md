@@ -8,6 +8,19 @@ description: >-
 
 Fuer eine schrittweise Inbetriebnahme-Anleitung siehe [benutzerhandbuch.md](benutzerhandbuch.md).
 
+## Entwicklerinfo zur Projektarbeit
+
+**[AMR-Projektarbeit nach VDI 2206 im Messlabor herunterladen (PDF, 46 Seiten)](https://www.messlabor.cloud/amr-projektarbeit.pdf)**
+
+Die [XeLaTeX-Quellen](https://github.com/unger-robotics/amr-autonomy-lab/tree/main/projektarbeit/latex) liegen in `projektarbeit/latex/`. Diese Befehle setzen die PDF vom Projektstamm aus neu und melden unter anderem fehlende Verweise.
+
+```bash
+make -C projektarbeit/latex -B
+make -C projektarbeit/latex check
+```
+
+Die lokale Ausgabe liegt in `projektarbeit/latex/main.pdf`. Erst `make -C projektarbeit/latex druckfassung` ersetzt die [PDF im Repository](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/projektarbeit/AMR-Projektarbeit.pdf). Nach einem Push die Druckfassung im Messlabor separat aktualisieren.
+
 ## Firmware (PlatformIO, zwei getrennte Projekte)
 
 Die MCU-Firmware besteht aus zwei getrennten PlatformIO-Projekten mit identischem Dual-Core-Pattern (Core 0: micro-ROS Executor, Core 1: Echtzeit-Datenerfassung + CAN).
