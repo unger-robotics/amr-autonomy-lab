@@ -71,6 +71,7 @@ exclude_docs: |
   /images/*.HEIC
   /images/*.heic
   /plan/
+  /assets/ki-architektur-navigation.svg
   /architecture/zielarchitektur.md
   /architecture/signalbedarf.md
   /architecture/can-signalkatalog.md

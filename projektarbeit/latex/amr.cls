@@ -1,5 +1,5 @@
 % AMR-Projektarbeit mit KOMA-Script. Gestaltung nach dem hellen Notizenstil
-% von Jan Unger in schreiben_md_pdf, Stand 491767d. Siehe README.md.
+% von Jan Unger in schreiben_md_pdf, Stand 7752498. Siehe README.md.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{amr}[2026/12/30 v2.2 AMR-Projektarbeit]
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{scrreprt}}

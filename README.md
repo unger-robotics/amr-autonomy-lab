@@ -2,7 +2,8 @@
 
 [![Release](https://img.shields.io/github/v/release/unger-robotics/amr-autonomy-lab)](https://github.com/unger-robotics/amr-autonomy-lab/releases/latest)
 [![Docs](https://img.shields.io/badge/docs-online-00E5FF)](https://unger-robotics.github.io/amr-autonomy-lab/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Code unter MIT](https://img.shields.io/badge/Code-MIT-green)](LICENSE-MIT)
+[![Eigene Lehrinhalte unter CC BY 4.0](https://img.shields.io/badge/Lehrinhalte-CC%20BY%204.0-blue)](LICENSE-CC-BY-4.0)
 [![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy-blue)](https://docs.ros.org/en/jazzy/)
 [![Platform](https://img.shields.io/badge/platform-Raspberry_Pi_5-c51a4a)](https://www.raspberrypi.com/products/raspberry-pi-5/)
 
@@ -221,6 +222,10 @@ Protokolle: `validation/Stoppzeiten/README.md` (Kante, Ausfall des Sensor-Knoten
 ## Projektstand
 
 **[Projektübersicht zu Anforderungen, Phasen und Arbeitsplan](docs/plan/projektuebersicht.md)**
+
+**[Arbeitsplan zur KI-gestützten Navigation und Erfolgskontrolle](docs/plan/arbeitsplan-ki-navigation.md) (Entwurf).** Der Plan trennt den Vergleich von Zielvorschlägen am Mac von der Fahrt mit Nav2 und der unabhängigen Prüfung der erreichten Position.
+
+[KI-Planung für Roboterarm, Mars-Rover und AMR · Kurzfassung V0.2](docs/plan/Gesamtuebersicht-KI-Robotik-V0.2.md)
 
 **28.12.2026 · [Gesamtprüfung AP00–AP11](docs/plan/gesamtpruefung-ap00-ap11.md) · [Nächste Schritte mit und ohne Roboter](docs/plan/naechste-schritte.md)**
 
@@ -515,9 +520,10 @@ umfasst die Dokumentation 35 Seiten, davon 30 in der Sitemap.
 
 Copyright (c) 2025-2026 Jan Unger
 
-Eigener Programmcode steht unter [MIT](LICENSE). Bisherige MIT-Freigaben bleiben erhalten. Für eigene Lehrtexte und Abbildungen gibt es zusätzlich CC BY 4.0. Fremdmodelle sind ausgenommen.
+Eigener Programmcode steht unter [MIT](LICENSE-MIT). Für eigene Lehrtexte und Abbildungen gilt zusätzlich [CC BY 4.0](LICENSE-CC-BY-4.0). Bisherige MIT-Freigaben bleiben erhalten. Fremdmodelle und persönliche Kennzeichen sind ausgenommen.
+
 Die Schriften [Roboto](docs/assets/vendor/roboto/LICENSE.txt) und
 [Roboto Mono](docs/assets/vendor/roboto-mono/LICENSE.txt) stehen unter der
 SIL Open Font License 1.1.
 
-[Lizenz](LICENSE) · [Nutzungsrechte](docs/nutzungsrechte.md) · [Drittlizenzen und KI-Mitwirkung](DRITTLIZENZEN.md)
+[Geltungsbereiche und Ausnahmen](LIZENZ.md) · [Nutzungsrechte](docs/nutzungsrechte.md) · [Drittlizenzen und KI-Mitwirkung](DRITTLIZENZEN.md)

@@ -1,10 +1,10 @@
 # Herkunft und Drittlizenzen · amr-autonomy-lab
 
-[Projektlizenz](LICENSE) · [Nutzungsrechte](docs/nutzungsrechte.md) · Stand 31.12.2026
+[Geltungsbereiche und Ausnahmen](LIZENZ.md) · [Nutzungsrechte](docs/nutzungsrechte.md) · Stand 01.01.2027
 
 ## Sprachsteuerung und Bilderkennung
 
-- [openWakeWord 0.6.0](https://github.com/dscripka/openWakeWord/tree/v0.6.0#license), David Scripka, Programmcode unter [Apache 2.0](LICENSES/Apache-2.0.txt). Die [Docker-Anleitung](amr/docker/README.md) trennt die Basisinstallation von den optionalen ONNX-Dateien aus Release v0.5.1. Die vortrainierten Weckwortmodelle haben die eigene Beschränkung [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt). Auch die beiden Vorstufen bleiben außerhalb des Images.
+- [openWakeWord 0.6.0](https://github.com/dscripka/openWakeWord/tree/v0.6.0#license), David Scripka, Programmcode unter [Apache 2.0](LICENSES/Dritte/Apache-2.0.txt). Die [Docker-Anleitung](amr/docker/README.md) trennt die Basisinstallation von den optionalen ONNX-Dateien aus Release v0.5.1. Die vortrainierten Weckwortmodelle haben die eigene Beschränkung [CC BY-NC-SA 4.0](LICENSES/Dritte/CC-BY-NC-SA-4.0.txt). Auch die beiden Vorstufen bleiben außerhalb des Images.
 - `hardware/models/yolov8s.hef` liegt außerhalb des Git-Bestands. Die geprüfte lokale Datei stimmt mit dem [Hailo Model Zoo v2.11.0 für Hailo-8L](https://hailo-model-zoo.s3.eu-west-2.amazonaws.com/ModelZoo/Compiled/v2.11.0/hailo8l/yolov8s.hef) überein. SHA-256 `8845ed8f14b11b8c17f2c9038304f24fe553d52172d4b3d90c29149598c66896`. Die [Netzbeschreibung von Hailo](https://github.com/hailo-ai/hailo_model_zoo/blob/v2.11/hailo_model_zoo/cfg/networks/yolov8s.yaml) nennt GPL-3.0. Beim verlinkten [Ultralytics-Projekt](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) steht AGPL-3.0. Aus dieser Quellenkette lässt sich die Weitergabe des kompilierten Gewichts nicht eindeutig ableiten. Ausgeschlossen lassen, bis für diese Fassung die Bedingungen samt Quellangebot geklärt sind. Der eigene [Host-Runner](amr/scripts/host_hailo_runner.py) ist getrennt davon nutzbar.
 - Dieser Bestand liefert Quellcode, kein vorinstalliertes ROS-System, Containerabbild, Whisper-Modell oder fertiges Firmwarepaket. Für selbst bezogene externe Pakete und Dienste gelten deren Bedingungen.
 
@@ -30,7 +30,7 @@ Die beiden `platformio.ini` unter `amr/mcu_firmware` verwenden Espressif32 6.13.
 | Adafruit BusIO 1.17.4 | MIT, Copyright und Erlaubnis erhalten |
 | Adafruit GFX 1.12.5, INA260 1.5.3, MPU6050 2.2.9, PWM Servo Driver 3.0.3 und SSD1306 2.5.16 | BSD-Bedingungen des jeweiligen Pakets einschließlich Haftungsausschluss bei Quellen und Binärausgaben mitgeben |
 | Adafruit Unified Sensor 1.1.15 | Apache 2.0, Lizenz, vorhandene Hinweise und Änderungsvermerke mitgeben |
-| Adafruit NeoPixel 1.15.4 | LGPL 3 oder später, [LGPL](LICENSES/LGPL-3.0-only.txt) und [GPL](LICENSES/GPL-3.0-only.txt) |
+| Adafruit NeoPixel 1.15.4 | LGPL 3 oder später, [LGPL](LICENSES/Dritte/LGPL-3.0-only.txt) und [GPL](LICENSES/Dritte/GPL-3.0-only.txt) |
 | [micro_ros_platformio](https://github.com/micro-ROS/micro_ros_platformio/tree/cfee17faffaa532363b7151dd13af6a85c69d3c1) | Apache 2.0, [NOTICE](LICENSES/PlatformIO/micro-ROS-NOTICE.txt) und [weitere Komponenten](LICENSES/PlatformIO/micro-ROS-3rd-party-licenses.txt) beachten |
 
 Für statisch gelinkte LGPL-Bestandteile bei Weitergabe insbesondere die verwendeten Bibliotheksquellen samt Änderungen, Hinweise, Texte und eine Möglichkeit zum Austausch und erneuten Linken vorsehen, etwa Objektdateien mit Bauanleitung. Die jeweilige Lizenzfassung entscheidet über die konkrete Form.
@@ -48,4 +48,4 @@ Für statisch gelinkte LGPL-Bestandteile bei Weitergabe insbesondere die verwend
 
 ## KI-Mitwirkung
 
-Im Projektverlauf nennt der Commit [`86cebc8`](https://github.com/unger-robotics/amr-autonomy-lab/commit/86cebc8) Claude in seiner Mitwirkungszeile. Dieser Nachweis gilt für den betreffenden Beitrag. Am 31.12.2026 unterstützte OpenAI Codex die Arbeiten im Bereich Modelltrennung, Tests, Signalton und Webdokumentation. Die Zuordnung fremder Inhalte richtet sich weiterhin nach ihrer Quelle.
+Im Projektverlauf nennt der Commit [`86cebc8`](https://github.com/unger-robotics/amr-autonomy-lab/commit/86cebc8) Claude in seiner Mitwirkungszeile. Dieser Nachweis gilt für den betreffenden Beitrag. Am 31.12.2026 unterstützte OpenAI Codex die Arbeiten im Bereich Modelltrennung, Tests, Signalton und Webdokumentation. Am 01.01.2027 unterstützte OpenAI Codex die Kurzfassung der KI-Gesamtübersicht, die Korrektur der Verweise und die Trennung der Lizenztexte. Die Zuordnung fremder Inhalte richtet sich weiterhin nach ihrer Quelle.

@@ -56,12 +56,14 @@ repos:
           (?x)^(projektarbeit|sources)/
           |^amr/mcu_firmware/common/can/amr_vehicle\.(c|h)$
           |^LICENSES/(.*\.txt|npm\.tsv)$
+          |^LICENSE-(MIT|CC-BY-4\.0)$
           |^docs/assets/lizenzen/.*\.txt$
       - id: end-of-file-fixer
         exclude: >-
           (?x)^(projektarbeit|sources)/
           |^amr/mcu_firmware/common/can/amr_vehicle\.(c|h)$
           |^LICENSES/(.*\.txt|npm\.tsv)$
+          |^LICENSE-(MIT|CC-BY-4\.0)$
           |^docs/assets/lizenzen/.*\.txt$
       - id: check-yaml
         args: [--allow-multiple-documents, --unsafe]

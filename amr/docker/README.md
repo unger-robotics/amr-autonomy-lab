@@ -213,7 +213,7 @@ Siehe [../LICENSE](../LICENSE).
 
 **Basis.** Wie oben bauen. Weder Build noch Entrypoint laden Weckwortgewichte. Das mitgelieferte Verzeichnis `wakeword/` ist bis auf die Git-Ausschlussregel leer. Ohne gültiges Modell bleibt das Mikrofon zunächst stumm. Nach manueller Aktivierung funktioniert der VAD-Modus. Whisper und Cloud-Dienste sind davon unabhängige Funktionen.
 
-**Option für nichtkommerzielle Projekte.** Der [Programmcode von David Scripka](https://github.com/dscripka/openWakeWord/tree/v0.6.0#license) ist Apache-2.0. Für die vortrainierten Modelle nennt das Projekt [CC BY-NC-SA 4.0](../../LICENSES/CC-BY-NC-SA-4.0.txt). Bei Weitergabe Namensnennung, Originalquelle und Lizenz erhalten, Änderungen kennzeichnen und Bearbeitungen unter den einschlägigen ShareAlike-Bedingungen weitergeben. Keine kommerzielle Nutzung unter dieser Modelllizenz. Für die beiden gemeinsamen Vorstufen wird hier keine weitergehende Erlaubnis angenommen.
+**Option für nichtkommerzielle Projekte.** Der [Programmcode von David Scripka](https://github.com/dscripka/openWakeWord/tree/v0.6.0#license) ist Apache-2.0. Für die vortrainierten Modelle nennt das Projekt [CC BY-NC-SA 4.0](../../LICENSES/Dritte/CC-BY-NC-SA-4.0.txt). Bei Weitergabe Namensnennung, Originalquelle und Lizenz erhalten, Änderungen kennzeichnen und Bearbeitungen unter den einschlägigen ShareAlike-Bedingungen weitergeben. Keine kommerzielle Nutzung unter dieser Modelllizenz. Für die beiden gemeinsamen Vorstufen wird hier keine weitergehende Erlaubnis angenommen.
 
 Aus `amr/docker` auf dem Pi nur bei passendem Nutzungszweck aufrufen.
 

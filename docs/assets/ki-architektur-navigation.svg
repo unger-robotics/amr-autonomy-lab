@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="688" viewBox="0 0 980 688" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title description" xml:lang="de">
+  <title id="title">AMR  /  ROS 2 JAZZY · Ist der AMR am Ziel angekommen?</title>
+  <desc id="description">Zwei getrennte Beispiele. Oben schlägt die KI am Mac einen Wegpunkt vor und schickt nichts an Nav2. Unten setzt ein Fahrer das Ziel. Nav2 meldet Erfolg. Eine unabhängige Messung der tatsächlichen Fahrzeugposition fehlt.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #142f45; }
+      .over { font-size: 16px; font-weight: bold; letter-spacing: 1.65px; }
+      .title { font-size: 34px; font-weight: bold; }
+      .explain { font-size: 17px; }
+      .sub { font-size: 25px; font-weight: bold; }
+      .label { font-size: 22px; font-weight: bold; }
+      .api { font-family: Menlo, Consolas, monospace; font-size: 24px; font-weight: bold; }
+      .note { font-size: 19px; fill: #394f63; }
+      .muted { fill: #496174; }
+      .blue { fill: #155e9a; }
+      .teal { fill: #006c61; }
+      .danger { fill: #a23527; }
+      .amber { fill: #8a5209; }
+      .paper { fill: #fff; }
+      .band { fill: #f0f5f8; }
+      .rule { stroke: #c4d2dc; }
+      .edge { stroke: #274962; }
+      .wire { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+      .read { stroke: #22679c; }
+      .write { stroke: #00796c; }
+      .compare { stroke: #4a697e; }
+      .plate { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke: #28485e; fill: #fff; }
+      .case { fill: #d3e2ec; }
+      .shade { fill: #91afc3; }
+      .navy { fill: #1c3e55; }
+      .tire { fill: #213747; stroke: #142e41; }
+      .pearl { fill: #f7fbfc; }
+      .turq { fill: #0e9688; }
+      .aqua { fill: #d4eee9; }
+      .signal { fill: #ffbf5d; }
+      .peg { fill: #e85a43; stroke: #9e3327; }
+      .tiny { font-family: Menlo, Consolas, monospace; font-size: 16px; font-weight: bold; fill: #243d55; }
+      @media (prefers-color-scheme: dark) {
+        .paper { fill: #101f2d; }
+        .band { fill: #172d40; }
+        .rule { stroke: #35566d; }
+        text { fill: #f4f8fa; }
+        .note, .muted { fill: #c5d6e0; }
+        .blue { fill: #8acbfe; }
+        .teal { fill: #6de1cb; }
+        .danger { fill: #ffad9c; }
+        .amber { fill: #ffd28b; }
+        .read { stroke: #8acbfe; }
+        .write { stroke: #6de1cb; }
+        .compare { stroke: #b6d0df; }
+        .tiny { fill: #243d55; }
+      }
+    </style>
+    <marker id="arrow-read" markerWidth="15" markerHeight="18" viewBox="0 0 15 18" refX="12" refY="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2 2L12 9L2 16" class="wire read"/>
+    </marker>
+    <marker id="arrow-write" markerWidth="15" markerHeight="18" viewBox="0 0 15 18" refX="12" refY="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2 2L12 9L2 16" class="wire write"/>
+    </marker>
+    <marker id="arrow-compare" markerWidth="15" markerHeight="18" viewBox="0 0 15 18" refX="12" refY="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2 2L12 9L2 16" class="wire compare"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="980" height="688"/>
+  <rect class="band" y="365" width="980" height="323"/>
+  <text class="over blue" x="34" y="37" text-anchor="start">AMR  /  ROS 2 JAZZY</text>
+  <text class="over muted" x="946" y="37" text-anchor="end">ARCHITEKTUR  ·  ENTWURF</text>
+  <text class="title" x="34" y="81" text-anchor="start">Ist der AMR am Ziel angekommen?</text>
+  <path class="rule" d="M34 103H946M0 365H980" stroke-width="1.5"/>
+  <!-- Der Planer liest drei Arten von Information. -->
+  <text class="api blue" x="34" y="145" text-anchor="start">spec</text>
+  <text class="explain muted" x="111" y="144" text-anchor="start">Vorgabe</text>
+  <text class="input" x="34" y="173" text-anchor="start">WP1 im Zielkatalog.</text>
+  <text class="api blue" x="34" y="226" text-anchor="start">status</text>
+  <text class="explain muted" x="138" y="225" text-anchor="start">Zustand</text>
+  <text class="input" x="34" y="254" text-anchor="start">Offline-Fall am Mac.</text>
+  <text class="api blue" x="34" y="307" text-anchor="start">observe</text>
+  <text class="explain muted" x="151" y="306" text-anchor="start">Beobachtung</text>
+  <text class="input" x="34" y="335" text-anchor="start">Weg im Modell frei.</text>
+  <path d="M273 148H297Q310 148 310 161V296Q310 309 297 309H273" class="wire read"/>
+  <path class="wire read" d="M273 229H360" marker-end="url(#arrow-read)"/>
+  <circle cx="310" cy="229" r="4.3" class="blue"/>
+  <g transform="translate(359 141)" class="plate">
+    <path d="M17 7 Q17 1 24 1 H164 Q171 1 171 8 V104 H17Z" class="navy"/>
+    <rect x="24" y="9" width="140" height="87" rx="3" class="pearl" stroke="none"/>
+    <circle cx="94" cy="5" r="1.5" fill="#afcee2" stroke="none"/>
+    <path d="M17 104H171L188 125Q187 131 181 131H7Q1 131 0 125Z" class="shade"/>
+    <path d="M17 104H171L188 124H0Z" class="case"/>
+    <path d="M30 109H158M25 114H163" stroke="#688ba3" stroke-width="2.8" stroke-dasharray="6 4"/>
+    <path d="M75 118H113L116 123H72Z" fill="#edf6fa" stroke="#8ba8b7" stroke-width="1.3"/>
+    <g transform="translate(24 9)" stroke-width="1.5">
+      <path d="M21 5V82M45 5V82M69 5V82M93 5V82M117 5V82M6 17H134M6 43H134M6 69H134" stroke="#d8e6ee" fill="none"/>
+      <path d="M9 10H45V46H24V31H9ZM74 43H96V68H74ZM110 59H132V78H110Z" class="case" stroke="#91afc3"/>
+      <path d="M22 66H47Q59 66 59 54V35Q59 24 69 24H114" fill="none" stroke="#087767" stroke-width="3" stroke-dasharray="5 5"/>
+      <path d="M11 58L32 66L11 74L16 66Z" class="turq"/>
+      <circle cx="114" cy="24" r="10" class="signal"/>
+      <circle cx="114" cy="24" r="3" class="navy"/>
+    </g>
+  </g>
+  <text class="label" x="453" y="306" text-anchor="middle">KI-Planer</text>
+  <text class="note" x="453" y="333" text-anchor="middle">Nur zur Auswertung</text>
+  <!-- Vorschlag und Abschlussmeldung haben unterschiedliche Bedeutungen. -->
+  <path d="M547 229H580" class="wire write"/>
+  <path class="wire write" d="M580 229V162Q580 149 593 149H617" marker-end="url(#arrow-write)"/>
+  <path class="wire write" d="M580 229V260Q580 273 593 273H617" marker-end="url(#arrow-write)"/>
+  <circle cx="580" cy="229" r="4.3" class="teal"/>
+  <text class="api teal" x="637" y="157" text-anchor="start">act</text>
+  <text class="explain muted" x="700" y="156" text-anchor="start">Vorschlag</text>
+  <text class="input" x="637" y="187" text-anchor="start">WP1 als Ziel vorschlagen.</text>
+  <text class="note" x="637" y="214" text-anchor="start">Kein Auftrag an Nav2.</text>
+  <text class="api teal" x="637" y="280" text-anchor="start">finish</text>
+  <text class="explain muted" x="742" y="279" text-anchor="start">Planungsende</text>
+  <text class="input" x="637" y="310" text-anchor="start">Vorschlag protokolliert.</text>
+  <text class="note" x="637" y="337" text-anchor="start">Die Planung endet hier.</text>
+  <!-- Das Urteil beruht auf einer eigenen Beobachtung oder Referenzrechnung. -->
+  <text class="sub" x="34" y="408" text-anchor="start">Ankunft bei einer gesonderten Fahrt prüfen</text>
+  <text class="over muted" x="946" y="406" text-anchor="end">KEINE FAHRFREIGABE</text>
+  <g transform="translate(52 427)" class="plate">
+    <path d="M18 105L153 128L213 94L86 76Z" fill="#d2e0e9" stroke="#a1b7c8"/>
+    <path d="M143 78L179 67V103L143 120Z" class="navy"/>
+    <path d="M52 93L64 106V118L52 121L42 116V106Z" class="tire"/>
+    <path d="M15 81L137 104L211 71V91L137 126L15 102Z" class="navy"/>
+    <path d="M15 81L88 49L211 71L137 104Z" class="case"/>
+    <path d="M20 90L136 111L205 81" stroke="#e1ad5f" stroke-width="4" fill="none"/>
+    <path d="M28 52V81M133 71V103M201 46V73M84 29V55" stroke="#28485e" stroke-width="6"/>
+    <path d="M58 64L117 76V94L58 83Z" class="turq"/>
+    <path d="M34 67V85M46 69V87" stroke="#5d7d95" stroke-width="3"/>
+    <path d="M15 46L86 16L213 38L137 72Z" class="pearl"/>
+    <path d="M15 46V54L137 80V72Z" class="shade"/>
+    <path d="M137 72L213 38V47L137 80Z" class="case"/>
+    <path d="M42 43L78 29L110 35L77 51Z" class="turq"/>
+    <path d="M52 43L68 46M60 39L80 43M69 35L91 39" stroke="#c1eee5"/>
+    <path d="M100 27V45C100 60 167 60 167 45V27Z" class="navy"/>
+    <ellipse cx="133.5" cy="27" rx="33.5" ry="12" class="shade"/>
+    <path d="M110 20V28C110 39 157 39 157 28V20Z" class="turq"/>
+    <ellipse cx="133.5" cy="20" rx="23.5" ry="8" class="case"/>
+    <path d="M176 16L190 11M180 24L207 23M175 30L191 34" stroke="#158b7b" stroke-width="2.5"/>
+    <path d="M172 70L200 57V72L172 85Z" class="navy"/>
+    <path d="M178 72L192 65" stroke="#81ead6" stroke-width="3"/>
+    <g transform="translate(92 108) rotate(-14)">
+      <path d="M0 -29L16 -29C50 -27 50 27 16 28L0 29Z" class="tire"/>
+      <ellipse rx="26" ry="30" class="tire"/>
+      <ellipse rx="21" ry="24" fill="none" stroke="#7795a8" stroke-dasharray="4 6" stroke-width="4"/>
+      <ellipse rx="15" ry="18" class="case"/>
+      <ellipse rx="7" ry="9" class="turq"/>
+    </g>
+    <path d="M202 81L212 75M202 89L224 81M202 96L215 96" stroke="#168b7b" stroke-width="2.7"/>
+  </g>
+  <path class="wire compare" d="M300 505H371" marker-end="url(#arrow-compare)"/>
+  <g transform="translate(391 427)" class="plate">
+    <g transform="matrix(1 .19 -.51 .76 51 18)">
+      <path d="M0 113H140V0L144 5V118H4Z" class="shade"/>
+      <rect x="0" y="0" width="140" height="113" class="pearl"/>
+      <path d="M28 0V113M56 0V113M84 0V113M112 0V113M0 28H140M0 56H140M0 84H140" stroke="#c3d6e0" fill="none" stroke-width="1.3"/>
+      <path d="M6 22V6H22M117 6H134V22M134 90V107H117M22 107H6V90" fill="none" stroke-width="3"/>
+      <circle cx="70" cy="56" r="30" class="aqua" stroke="#107c70" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <path d="M70 15V43M70 69V98M28 56H56M84 56H111" stroke="#087567" stroke-width="3.2"/>
+      <circle cx="70" cy="56" r="5" class="turq"/>
+    </g>
+    <path d="M63 5L167 25L158 40L54 20Z" class="signal" stroke-width="1.5"/>
+    <path d="M71 7L67 14M81 9L78 14M91 11L87 18M101 13L98 18M111 15L107 22M121 17L118 22M131 19L127 26M141 21L138 26M151 23L147 30" stroke-width="1.5"/>
+  </g>
+  <path class="wire compare" d="M606 505H702" marker-end="url(#arrow-compare)"/>
+  <g transform="translate(808 501)" class="wire">
+    <circle r="48" stroke="#a76b19" fill="#ffefce" stroke-width="2.4"/>
+    <path d="M-16 -12Q-15 -27 1 -27Q17 -27 17 -13C17 0 0 -2 0 11" fill="none" stroke="#905718" stroke-width="6.5"/>
+    <circle cx="0" cy="24" r="4" fill="#905718" stroke="none"/>
+  </g>
+  <text class="label" x="166" y="604" text-anchor="middle">Fahrer und Nav2</text>
+  <text class="note" x="166" y="635" text-anchor="middle">Der Fahrer setzt das Ziel.</text>
+  <text class="note" x="166" y="660" text-anchor="middle">Nav2 meldet „erreicht“.</text>
+  <text class="label" x="487" y="604" text-anchor="middle">Außenreferenz</text>
+  <text class="note" x="487" y="635" text-anchor="middle">Der Vergleich mit den</text>
+  <text class="note" x="487" y="660" text-anchor="middle">Bodenmarken fehlt.</text>
+  <text class="label amber" x="808" y="604" text-anchor="middle">Nachweis offen</text>
+  <text class="note" x="808" y="635" text-anchor="middle">Die Position ist extern</text>
+  <text class="note" x="808" y="660" text-anchor="middle">noch nicht bestätigt.</text>
+</svg>
