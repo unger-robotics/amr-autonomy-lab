@@ -7,7 +7,7 @@ description: >-
 
 # AMR – Entwicklerinfo
 
-**Stand 02.01.2027** · Geprüfte Softwarebasis [`23c32c2`](https://github.com/unger-robotics/amr-autonomy-lab/commit/23c32c2db01053aeb0369c67a91c41088af4d421) auf `main` · Mitwirkung von GPT-6 (Codex)
+**Stand 02.01.2027** · Softwarebasis [`23c32c2`](https://github.com/unger-robotics/amr-autonomy-lab/commit/23c32c2db01053aeb0369c67a91c41088af4d421) · Mitwirkung von GPT-6 (Codex)
 
 ## Wie prüfe ich den ersten Fehlerfall ohne Fahrzeug?
 
@@ -52,6 +52,20 @@ Für den ersten Python-Test reichen die ersten beiden Befehle. Die [Entwicklungs
 | Dokumentation | MkDocs 1.6.1, Material for MkDocs 9.8.1 |
 
 Die Tabelle beschreibt den Testrechner. Für den Raspberry Pi 5 mit ROS 2 Jazzy im Container und die beiden Mikrocontroller gilt der separat dokumentierte [Hardware- und Softwarestand](../reference/hardware-software.md).
+
+### Wie baue ich diese Anleitung als PDF?
+
+Die [aktuelle Druckfassung im Messlabor](https://www.messlabor.cloud/amr-entwicklerinfo.pdf) entsteht aus `docs/projekt/Entwicklerinfo.md`. Zum Nachbauen brauchst du Git, GNU Make, Python 3, Pandoc, XeLaTeX, `rsvg-convert`, qpdf und `pdfinfo` aus Poppler.
+
+Das Makefile liest die [Vorlage schreiben_md_pdf](https://github.com/unger-robotics/schreiben_md_pdf) am Stand `7edb8b3` aus einem lokalen Git-Klon. Liegt der Klon unter `../../../latex/schreiben_md_pdf_github`, genügt `make entwicklerinfo`. Die folgende Variante sucht den Klon direkt neben dem AMR-Projekt.
+
+```bash
+make entwicklerinfo VORLAGE=../schreiben_md_pdf
+```
+
+Die Zwischendateien liegen in `build/entwicklerinfo/`. Nach der Prüfung der PDF und ihrer internen Sprungziele ersetzt Make die Druckfassung neben der Markdown-Datei. Prüfe vor dem Commit die Seitenumbrüche und öffne das Schaubild sowie den Download der Projektarbeit.
+
+Die Vorlage liefert die Schriften Oswald, TeX Gyre Pagella und JetBrains Mono. Die [Lizenztexte der Schriften](https://github.com/unger-robotics/schreiben_md_pdf/tree/7edb8b388b6415de7a03ea506e2b4766c46c6655/latex/fonts) liegen bei den Schriftdateien.
 
 ## Wie gelangt ein Fahrbefehl zum Antrieb?
 
@@ -112,4 +126,19 @@ Für die Zuordnung der Geräte, das Übertragen der Firmware und den Start des R
 
 Die [Bauanleitung für die Projektarbeit](../build_and_deploy.md#entwicklerinfo-zur-projektarbeit) erklärt den Unterschied zwischen der lokalen Ausgabe und der versionierten Druckfassung.
 
-Vor dem Commit mit `git diff --cached --stat` und `git diff --cached --check` die Auswahl prüfen. Änderungen an `docs/` oder `mkdocs.yml` veröffentlicht der [Pages-Workflow](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/.github/workflows/deploy-docs.yml) nach dem Push auf `main`. Bei einer neuen Druckfassung zusätzlich die Datei im [Messlabor](https://www.messlabor.cloud/#amr-modell) aktualisieren und ihre SHA-256-Prüfsumme mit `projektarbeit/AMR-Projektarbeit.pdf` aus dem veröffentlichten Commit vergleichen.
+Vor dem Commit mit `git diff --cached --stat` und `git diff --cached --check` die Auswahl prüfen. Änderungen an `docs/` oder `mkdocs.yml` veröffentlicht der [Pages-Workflow](https://github.com/unger-robotics/amr-autonomy-lab/blob/main/.github/workflows/deploy-docs.yml) nach dem Push auf `main`. Die Downloads auf der [AMR-Projektkarte im Messlabor](https://www.messlabor.cloud/#amr-modell) werden separat aktualisiert.
+
+### Wie prüfe ich die veröffentlichten PDFs?
+
+Vergleiche nach dem Update jede PDF mit der Datei aus dem veröffentlichten Commit. Wenn `HEAD` diesem Commit entspricht, kannst du im Projektstamm beide SHA-256-Prüfsummenpaare berechnen.
+
+```bash
+web=https://www.messlabor.cloud
+git show HEAD:docs/projekt/Entwicklerinfo.pdf | shasum -a 256
+curl -fsS "$web/amr-entwicklerinfo.pdf" | shasum -a 256
+
+git show HEAD:projektarbeit/AMR-Projektarbeit.pdf | shasum -a 256
+curl -fsS "$web/amr-projektarbeit.pdf" | shasum -a 256
+```
+
+Jeder Abruf muss ohne Fehler enden. Die ersten beiden Prüfsummen gehören zur Entwicklerinfo, die letzten beiden zur Projektarbeit. Innerhalb jedes Paares müssen die Werte übereinstimmen.

@@ -7,7 +7,7 @@
 [![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy-blue)](https://docs.ros.org/en/jazzy/)
 [![Platform](https://img.shields.io/badge/platform-Raspberry_Pi_5-c51a4a)](https://www.raspberrypi.com/products/raspberry-pi-5/)
 
-**[Benutzerhandbuch](docs/benutzerhandbuch.md) · [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) · [Build und Deployment](docs/build_and_deploy.md)**
+**[Benutzerhandbuch](docs/benutzerhandbuch.md) · [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) · [Entwicklerinfo im Messlabor herunterladen (PDF, 5 Seiten)](https://www.messlabor.cloud/amr-entwicklerinfo.pdf) · [Build und Deployment](docs/build_and_deploy.md)**
 
 <p align="center">
   <a href="https://www.messlabor.cloud/#amr"><img src="docs/assets/amr-schema.svg" width="600" alt="AMR mit LiDAR, Schwenkkamera und Antrieb. Zum Drehen im Messlabor öffnen."></a><br>
@@ -429,7 +429,9 @@ Für die [Dashboard-Prüfung](docs/dashboard.md) nach `npm ci` im Ordner `dashbo
 | [Projektarbeit](projektarbeit/) · [Quellen](sources/) | [PDF](projektarbeit/AMR-Projektarbeit.pdf), Markdown, LaTeX und Kernaussagen der Literatur |
 | [Werkzeuge](scripts/) · [Arbeitsaufträge](transfer/) | Wartung, CAN-Codegenerator, Synchronisation und Auftragseingang |
 
-[Entwicklerinfo](docs/projekt/Entwicklerinfo.md) · [Projektarbeit mit XeLaTeX bauen](docs/build_and_deploy.md#entwicklerinfo-zur-projektarbeit) · [LaTeX-Befehle](CLAUDE.md#latex-dokumente)
+[Entwicklerinfo](docs/projekt/Entwicklerinfo.md) · [PDF-Vorschau auf GitHub](docs/projekt/Entwicklerinfo.pdf) · [Projektarbeit mit XeLaTeX bauen](docs/build_and_deploy.md#entwicklerinfo-zur-projektarbeit) · [LaTeX-Befehle](CLAUDE.md#latex-dokumente)
+
+Mit `make entwicklerinfo` erstellst du die PDF neben der Markdown-Datei. Den Pfad zur Vorlage `schreiben_md_pdf` kannst du über `VORLAGE` angeben. Die [Bauanleitung](docs/projekt/Entwicklerinfo.md#wie-baue-ich-diese-anleitung-als-pdf) nennt alle Werkzeuge.
 
 Detaillierte Entwicklerdokumentation in `CLAUDE.md` (Root), `amr/CLAUDE.md`, `amr/mcu_firmware/CLAUDE.md` und `dashboard/CLAUDE.md`.
 

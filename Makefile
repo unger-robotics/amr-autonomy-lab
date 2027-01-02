@@ -12,6 +12,7 @@
 # make konventionen            Selbsttests zu Namen, Dokumentation und Einheiten
 # make konventionen SRC=Datei  Zusatzpruefung nur fuer die angegebene Datei
 # make test-linux              Tests zu launch_guard und lifecycle_start im Jazzy-Container (sonst uebersprungen)
+# make entwicklerinfo          Entwicklerinfo als PDF setzen und prüfen (VORLAGE für schreiben_md_pdf)
 # make clean                   Nur build/lokal entfernen
 #
 # make check SRC=amr/scripts/launch_guard.py    Eine Datei pruefen (.py, .c, .cpp, .h, .hpp)
@@ -243,6 +244,29 @@ test-linux:
 	  $$t --collect-only $(LINUXTESTS:%=tests/test_%.py) 2>/dev/null | grep :: > /tmp/faelle; \
 	  test -s /tmp/faelle || { echo "Keine Tests gefunden"; exit 1; }; \
 	  xargs -P 4 -I{} bash -c "o=\$$(\$$t \"{}\" 2>&1) && echo \"ok {}\" || { echo \"\$$o\"; exit 1; }" < /tmp/faelle'
+
+# PDF aus der MkDocs-Quelle mit dem Vorlagenstand der Mars-Rover-Handreichungen.
+VORLAGE ?= $(abspath ../../../latex/schreiben_md_pdf_github)
+VORLAGENSTAND := 7edb8b388b6415de7a03ea506e2b4766c46c6655
+SATZ := build/entwicklerinfo
+INFO := docs/projekt/Entwicklerinfo
+
+.PHONY: entwicklerinfo
+entwicklerinfo:
+	@mkdir -p $(SATZ)/docs/projekt $(SATZ)/images
+	@git -C "$(VORLAGE)" archive $(VORLAGENSTAND) Makefile latex > $(SATZ)/vorlage.tar
+	@tar -xf $(SATZ)/vorlage.tar -C $(SATZ)
+	@cp $(INFO).md $(SATZ)/$(INFO).md
+	@cp docs/assets/diagramme/fahrbefehle.svg $(SATZ)/images/
+	@cp scripts/entwicklerinfo.lua $(SATZ)/
+	@# Die Vorlagenregel erzeugt das Vektorbild. Weblinks bleiben im Text anklickbar.
+	@printf '%s\n' 'svgpdfs := images/fahrbefehle.pdf' \
+	  'PANDOC_OPTS := --lua-filter=entwicklerinfo.lua --toc-depth=1 $$(filter-out --toc-depth=2 --lua-filter=$$(FILTER_LINKS),$$(PANDOC_OPTS))' | \
+	  $(MAKE) -s -B -C $(SATZ) -f Makefile -f - $(INFO).pdf
+	@qpdf --check $(SATZ)/$(INFO).pdf
+	@qpdf --json=2 --json-key=qpdf $(SATZ)/$(INFO).pdf | python3 $(SATZ)/latex/linkziele.py
+	@LC_ALL=C pdfinfo $(SATZ)/$(INFO).pdf | grep -E '^Pages:|^Page size:'
+	@cp $(SATZ)/$(INFO).pdf $(INFO).pdf
 
 clean:
 	@rm -rf build/lokal
